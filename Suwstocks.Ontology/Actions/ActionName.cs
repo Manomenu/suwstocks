@@ -11,4 +11,11 @@ public enum ActionName
     RecordEvent,
     MergeEvents,
     SplitEvent,
+    AddCompany,
+    ProposeThesisChange,
+    AcceptProposal,
+    RejectProposal,
+    ChangeThesis,
+    ChangeAssumptionState,
+    ReportNoThesis,
 }

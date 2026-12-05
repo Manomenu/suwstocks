@@ -21,12 +21,30 @@ async function callTool(page: Page, name: string, args: object): Promise<ToolRes
     return (JSON.parse(data.slice("data:".length)) as { result: ToolResult }).result;
 }
 
-function followThroughClaude(page: Page, ticker: string, ownerAsked: boolean) {
-    return callTool(page, "start-following-company", { ownerAsked, input: { ticker, name: `Spółka ${ticker}` } });
+function thesisThroughClaude(page: Page, ticker: string, ownerAsked: boolean) {
+    return callTool(page, "change-thesis", {
+        ownerAsked,
+        input: {
+            company: ticker,
+            sentence: "Spółka zamienia klientów w abonament.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Abonament rośnie szybciej niż sprzęt",
+                        watch: { event: "results" },
+                        threshold: "dwa kwartały wolniej",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
 }
 
-async function follow(page: Page, ticker: string) {
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name: `Spółka ${ticker}` } });
+async function add(page: Page, ticker: string) {
+    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name: `Spółka ${ticker}` } });
     expect(response.ok()).toBe(true);
 }
 
@@ -51,38 +69,47 @@ function share(ticker: string, number: number, withSource = true) {
 }
 
 function historyOf(page: Page) {
-    return page.getByRole("list", { name: "Historia" }).getByRole("listitem");
+    return page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem");
 }
 
-test("AC-ontology-actions-8: a company Claude starts following on the owner's word shows on its page with the owner, through Claude, in its history", async ({
+test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, the company is followed, and the history says the owner did it through Claude", async ({
     page,
 }) => {
     const ticker = freshTicker();
+    await add(page, ticker);
 
-    await followThroughClaude(page, ticker, true);
+    await thesisThroughClaude(page, ticker, true);
     await page.goto(`/spolki/${ticker}`);
 
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${ticker}` })).toBeVisible();
-    await expect(historyOf(page)).toHaveCount(1);
+    await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await expect(historyOf(page)).toHaveCount(2);
     await expect(historyOf(page).first()).toContainText("Ty, przez Claude'a");
-    await expect(historyOf(page).first()).toContainText("Rozpoczęto śledzenie spółki");
+    await expect(historyOf(page).first()).toContainText("Zmieniono tezę");
 });
 
-test("AC-ontology-actions-8: a company Claude is asked to follow without the owner's word is not followed", async ({ page }) => {
+test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company is not followed", async ({
+    page,
+}) => {
     const ticker = freshTicker();
+    await add(page, ticker);
 
-    const result = await followThroughClaude(page, ticker, false);
+    const result = await thesisThroughClaude(page, ticker, false);
     await page.goto(`/spolki/${ticker}`);
 
     expect(result.isError).toBe(true);
-    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.", { exact: true })).toBeVisible();
+    await expect(
+        page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
+    ).toBeVisible();
+    await expect(historyOf(page)).toHaveCount(1);
 });
 
 test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and its history line says Claude", async ({
     page,
 }) => {
     const ticker = freshTicker();
-    await follow(page, ticker);
+    await add(page, ticker);
     const byAgent = await page.request.post("/api/actions/record-observation", { data: share(ticker, 30), headers: { Actor: "agent" } });
     expect(byAgent.ok()).toBe(true);
 
@@ -102,7 +129,7 @@ test("AC-ontology-actions-10: a fact Claude records without a source is refused 
     page,
 }) => {
     const ticker = freshTicker();
-    await follow(page, ticker);
+    await add(page, ticker);
 
     const result = await callTool(page, "record-observation", { input: share(ticker, 34.5, false) });
     await page.goto(`/spolki/${ticker}`);

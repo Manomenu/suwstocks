@@ -4,6 +4,7 @@ using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
+using Suwstocks.Ontology.Thesis;
 
 namespace Suwstocks.Ontology;
 
@@ -16,7 +17,7 @@ public static class OntologyServices
         services.AddSingleton<ActionRegistry>();
         services.AddSingleton<Journal>();
         services.AddSingleton<CompanyStore>();
-        services.AddSingleton<RegisteredAction, StartFollowingCompany>();
+        services.AddSingleton<RegisteredAction, AddCompany>();
         services.AddSingleton<RegisteredAction, StopFollowingCompany>();
         services.AddSingleton<KnowledgeStore>();
         services.AddSingleton<EventStore>();
@@ -24,6 +25,14 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, RecordEvent>();
         services.AddSingleton<RegisteredAction, MergeEvents>();
         services.AddSingleton<RegisteredAction, SplitEvent>();
+        services.AddSingleton<ThesisStore>();
+        services.AddSingleton<RegisteredAction, StartFollowingCompany>();
+        services.AddSingleton<RegisteredAction, ProposeThesisChange>();
+        services.AddSingleton<RegisteredAction, ChangeThesis>();
+        services.AddSingleton<RegisteredAction, AcceptProposal>();
+        services.AddSingleton<RegisteredAction, RejectProposal>();
+        services.AddSingleton<RegisteredAction, ChangeAssumptionState>();
+        services.AddSingleton<RegisteredAction, ReportNoThesis>();
         return services;
     }
 }

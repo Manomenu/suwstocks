@@ -6,7 +6,7 @@ One line per top-level path (at most 300 characters each). suwgate's `repository
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
-- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
+- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
 - `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`: the same as tools; `Research/`, the researcher's clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
@@ -137,7 +137,7 @@ To add an action:
 3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
    of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
 
-To add a part (Thesis, Threads):
+To add a part (such as Threads):
 
 1. A folder and namespace under `Suwstocks.Ontology/`, and its layer in `layers.json` in the order of ADR 0003, below `.` and
    above the parts it reads.
@@ -154,8 +154,8 @@ To add a part (Thesis, Threads):
    words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
    feature instead, since a feature does not import another.
 
-An action names what it concerned in its journal entry (`JournalSubject`: an observation or an event today; a later part adds its
-own kind, such as an assumption or a thread). The screen words a history line from that subject and the knowledge it already shows,
+An action names what it concerned in its journal entry (`JournalSubject`: an observation, an event, a thesis change or an
+assumption's state change today; a later part adds its own kind, such as a thread). The screen words a history line from that subject and the knowledge it already shows,
 so the journal stores no copy of a value or a sentence.
 
 ## Knowledge
@@ -185,9 +185,43 @@ Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticke
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
 (the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
 
-What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, period), which is stable, and
+What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, and a period or none for every period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event
 merged into another keeps its id and points at the one that replaced it (`merged_into`), so a verdict on it follows the merge.
+
+## Thesis
+
+The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in four tables:
+
+- `theses`: one row per company: the sentence and the optional line on what the market does not see, or, before a thesis is
+  accepted, the reason no thesis could be built ("no thesis" is a result, not an empty row).
+- `assumptions`: one row per assumption: its kind, claim, breaking threshold, time horizon, its place in the thesis, and what it
+  looks at in Knowledge: an indicator with the subject its part needs and optionally a period (no period: every period of that
+  fact), or an event kind, checked by `IndicatorRule`, so an assumption never points at something Knowledge cannot hold. Its
+  id is its identity: rewording updates the row and keeps the id; replacing ends the row (`removed_at`) and adds a new one.
+- `assumption_states`: one row per change of an assumption's state, with the event that caused it when there is one; the state
+  that holds is the newest row (none: "holds"), so the state is stored once.
+- `thesis_changes`: one row per change of the content, as the edit it makes (`ThesisEdit`: the sentence, the market line, and per
+  assumption add, reword, replace or remove with its draft and the facts it follows from); status waiting (a proposal),
+  accepted or rejected. A direct change by the owner is a row accepted at once; accepting a proposal checks its edit again
+  against the thesis as it is now and applies it, so a proposal the thesis has outgrown is refused, not half applied.
+
+Actions: `propose-thesis-change`, `report-no-thesis` and `change-assumption-state` (agent, Claude), `change-thesis`,
+`accept-proposal`, `reject-proposal` and `start-following-company` (the owner, also through Claude). A company is added
+(`add-company`, in Companies) to get to know it: knowledge can be gathered and a thesis worked out. It becomes followed when
+its first thesis is accepted (or written by the owner); `start-following-company` lives here because it follows again only a
+company that has an accepted thesis. "Thesis to rethink" is derived, never stored: the company is followed and an assumption
+became broken after the last accepted change of the thesis.
+
+Reads, the same for the screen and for MCP: `ThesisStore.ThesisAsync(ticker)` (the thesis, its current assumptions with their
+states, the waiting proposals, the reason for no thesis, whether to rethink) and `ThesisStore.HistoryAsync(ticker)` (the
+journal entries of the thesis, each with its edit or state change and the ids of the assumptions it concerns: the history of
+one assumption is the entries that name it).
+
+What Threads attaches to: an assumption by its id, which survives rewording, so a thread follows the assumption and not its
+wording, and a replaced assumption's threads stay with the old id. A verdict that changes an assumption's state runs
+`change-assumption-state` with the verdict's event as `event`; a verdict "important, outside the thesis" runs
+`propose-thesis-change` with that event among the proposed assumption's `events`. Neither needs a new column here.
 
 ## The gate
 

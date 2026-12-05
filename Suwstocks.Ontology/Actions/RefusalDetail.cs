@@ -29,6 +29,26 @@ public static class RefusalDetail
             ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",
             ActionRefusal.SplitInvalid =>
                 "Move some, not all, of the event's own sources to the new event: name at least one of them and leave at least one.",
+            ActionRefusal.CompanyAlreadyKnown => "A company with this ticker is already in the ontology: open it instead of adding it.",
+            ActionRefusal.ThesisMissing =>
+                "The company has no accepted thesis yet: following starts when the owner accepts its first thesis.",
+            ActionRefusal.ThesisAccepted => "The company already has an accepted thesis: propose a change to it instead.",
+            ActionRefusal.ThesisIncomplete =>
+                "A thesis is one sentence and at least one assumption: send the sentence of a company's first thesis and keep at least one assumption.",
+            ActionRefusal.ChangeEmpty => "Send what changes: the sentence, the market line or at least one assumption.",
+            ActionRefusal.AssumptionIncomplete =>
+                "Every assumption needs its kind, a claim, what it looks at, a breaking threshold and a time horizon, none of them blank; a removal names only the assumption.",
+            ActionRefusal.WatchInvalid =>
+                "An assumption looks at one thing in the company's knowledge: either an indicator (with the subject its part needs and, optionally, a period that fits it) or an event kind, never both.",
+            ActionRefusal.AssumptionUnknown =>
+                "No current assumption of this company has this id, or the change names it twice: read the company's thesis for the ids.",
+            ActionRefusal.BasisMissing =>
+                "Every proposed assumption names the facts it follows from: the ids of the company's observations or events.",
+            ActionRefusal.BasisUnknown => "Every fact a proposal names must be an observation or an event of the same company.",
+            ActionRefusal.ProposalUnknown => "No waiting proposal has this id: read the company's thesis for the waiting proposals.",
+            ActionRefusal.StateMissing => "Send the state the assumption is in now: holds, strengthened, under pressure or broken.",
+            ActionRefusal.StateUnchanged => "The assumption is already in this state: there is nothing to change.",
+            ActionRefusal.ReasonMissing => "Say why: this action needs a reason.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

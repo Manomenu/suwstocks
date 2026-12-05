@@ -7,4 +7,6 @@ public enum JournalSubjectKind
 {
     Observation,
     Event,
+    ThesisChange,
+    AssumptionState,
 }

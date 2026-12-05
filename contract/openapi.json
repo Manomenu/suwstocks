@@ -193,6 +193,73 @@
         }
       }
     },
+    "/api/companies/{ticker}/thesis": {
+      "get": {
+        "tags": [
+          "ThesisEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyThesis"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/thesis/history": {
+      "get": {
+        "tags": [
+          "ThesisEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ThesisHistoryEntry"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -502,6 +569,342 @@
           }
         }
       }
+    },
+    "/api/actions/add-company": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCompanyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/propose-thesis-change": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThesisChangeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/accept-proposal": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/reject-proposal": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/change-thesis": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThesisChangeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/change-assumption-state": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAssumptionStateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/report-no-thesis": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportNoThesisInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -531,7 +934,14 @@
           "record-observation",
           "record-event",
           "merge-events",
-          "split-event"
+          "split-event",
+          "add-company",
+          "propose-thesis-change",
+          "accept-proposal",
+          "reject-proposal",
+          "change-thesis",
+          "change-assumption-state",
+          "report-no-thesis"
         ]
       },
       "ActionRefusal": {
@@ -551,7 +961,21 @@
           "event-incomplete",
           "event-unknown",
           "merge-invalid",
-          "split-invalid"
+          "split-invalid",
+          "company-already-known",
+          "thesis-missing",
+          "thesis-accepted",
+          "thesis-incomplete",
+          "change-empty",
+          "assumption-incomplete",
+          "watch-invalid",
+          "assumption-unknown",
+          "basis-missing",
+          "basis-unknown",
+          "proposal-unknown",
+          "state-missing",
+          "state-unchanged",
+          "reason-missing"
         ]
       },
       "Actor": {
@@ -561,6 +985,362 @@
           "claude",
           "owner-via-claude"
         ]
+      },
+      "AddCompanyInput": {
+        "required": [
+          "ticker",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Assumption": {
+        "required": [
+          "id",
+          "kind",
+          "claim",
+          "watch",
+          "threshold",
+          "horizon",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssumptionKind"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "watch": {
+            "$ref": "#/components/schemas/AssumptionWatch"
+          },
+          "threshold": {
+            "type": "string"
+          },
+          "horizon": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssumptionState"
+          }
+        }
+      },
+      "AssumptionChange": {
+        "required": [
+          "change"
+        ],
+        "type": "object",
+        "properties": {
+          "change": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionChangeKind"
+              }
+            ]
+          },
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
+          "facts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "events": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "AssumptionChangeKind": {
+        "enum": [
+          "add",
+          "reword",
+          "replace",
+          "remove"
+        ]
+      },
+      "AssumptionDraft": {
+        "required": [
+          "kind",
+          "claim",
+          "watch",
+          "threshold",
+          "horizon"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionKind"
+              }
+            ]
+          },
+          "claim": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "watch": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionWatch"
+              }
+            ]
+          },
+          "threshold": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "horizon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AssumptionEdit": {
+        "required": [
+          "change",
+          "assumption",
+          "replaced",
+          "claim",
+          "draft",
+          "facts",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/AssumptionChangeKind"
+          },
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "replaced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "AssumptionKind": {
+        "enum": [
+          "must-happen",
+          "must-stay-true",
+          "must-not-happen",
+          "may-happen"
+        ]
+      },
+      "AssumptionState": {
+        "enum": [
+          "holds",
+          "strengthened",
+          "under-pressure",
+          "broken"
+        ]
+      },
+      "AssumptionWatch": {
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Indicator"
+              }
+            ]
+          },
+          "subject": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SlotSubject"
+              }
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "event": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EventKind"
+              }
+            ]
+          }
+        }
+      },
+      "ChangeAssumptionStateInput": {
+        "required": [
+          "assumption",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionState"
+              }
+            ]
+          },
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "Company": {
         "required": [
@@ -666,6 +1446,52 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Company"
+            }
+          }
+        }
+      },
+      "CompanyThesis": {
+        "required": [
+          "sentence",
+          "marketBlind",
+          "noThesis",
+          "rethink",
+          "assumptions",
+          "proposals"
+        ],
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketBlind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "noThesis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rethink": {
+            "type": "boolean"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            }
+          },
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThesisProposal"
             }
           }
         }
@@ -829,7 +1655,9 @@
       "JournalSubjectKind": {
         "enum": [
           "observation",
-          "event"
+          "event",
+          "thesis-change",
+          "assumption-state"
         ]
       },
       "MergeEventsInput": {
@@ -963,6 +1791,28 @@
               {
                 "$ref": "#/components/schemas/InitiativeStage"
               }
+            ]
+          }
+        }
+      },
+      "ProposalDecisionInput": {
+        "required": [
+          "proposal"
+        ],
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -1128,6 +1978,24 @@
             "items": {
               "$ref": "#/components/schemas/MistakeOfActionRefusal"
             }
+          }
+        }
+      },
+      "ReportNoThesisInput": {
+        "required": [
+          "company",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1320,13 +2188,48 @@
           "ticker": {
             "type": "string"
           },
-          "name": {
+          "reason": {
             "type": [
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "StateChange": {
+        "required": [
+          "assumption",
+          "claim",
+          "state",
+          "event",
+          "eventTitle"
+        ],
+        "type": "object",
+        "properties": {
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           },
-          "reason": {
+          "claim": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssumptionState"
+          },
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "eventTitle": {
             "type": [
               "null",
               "string"
@@ -1348,6 +2251,142 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ThesisChangeInput": {
+        "required": [
+          "company"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "sentence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketBlind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assumptions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AssumptionChange"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ThesisEdit": {
+        "required": [
+          "sentence",
+          "marketBlind",
+          "assumptions"
+        ],
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "marketBlind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssumptionEdit"
+            }
+          }
+        }
+      },
+      "ThesisHistoryEntry": {
+        "required": [
+          "entry",
+          "edit",
+          "state",
+          "concerns"
+        ],
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/JournalEntry"
+          },
+          "edit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ThesisEdit"
+              }
+            ]
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StateChange"
+              }
+            ]
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "ThesisProposal": {
+        "required": [
+          "id",
+          "proposedAt",
+          "edit"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "proposedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/ThesisEdit"
           }
         }
       },
@@ -1373,6 +2412,9 @@
     },
     {
       "name": "KnowledgeEndpoints"
+    },
+    {
+      "name": "ThesisEndpoints"
     },
     {
       "name": "Suwstocks.Server"

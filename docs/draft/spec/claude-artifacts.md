@@ -5,5 +5,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
-| Żywa teza spółki | [2026-12-05-living-thesis.html](2026-12-05-living-thesis.html) | <https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17> | 2026-12-05 |
 | Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-05 |

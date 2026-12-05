@@ -1,0 +1,266 @@
+using System.Text.Json;
+using Dapper;
+using Npgsql;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
+
+namespace Suwstocks.Ontology.Thesis;
+
+public sealed class ThesisStore(NpgsqlDataSource dataSource)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private const string SelectThesis =
+        "SELECT sentence, market_blind AS MarketBlind, no_thesis AS NoThesis FROM theses WHERE company = @company";
+
+    private const string SelectCurrent =
+        $"SELECT {AssumptionRow.Columns} WHERE a.company = @company AND a.removed_at IS NULL ORDER BY a.position, a.id";
+
+    private static readonly string SelectWaiting =
+        $"SELECT id, proposed_at AS ProposedAt, edit::text AS Edit FROM thesis_changes WHERE company = @company AND status = '{KebabCase.Of(ProposalStatus.Waiting)}' ORDER BY id";
+
+    private static readonly string SelectRethink = $"""
+        SELECT c.followed AS Followed,
+            (SELECT max(decided_at) FROM thesis_changes WHERE company = @company AND status = '{KebabCase.Of(
+            ProposalStatus.Accepted
+        )}') AS LastChange
+        FROM companies c WHERE c.ticker = @company
+        """;
+
+    private static readonly string SelectHistory = $"""
+        SELECT j.id, j.at, j.actor, j.action, j.company, j.subject_kind AS SubjectKind, j.subject_id AS SubjectId, j.reason,
+            tc.edit::text AS Edit, st.assumption AS StateOf, st.state AS State, a.claim AS StateClaim, st.event AS StateEvent, e.title AS EventTitle
+        FROM journal j
+        LEFT JOIN thesis_changes tc ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThesisChange)}' AND tc.id = j.subject_id::bigint
+        LEFT JOIN assumption_states st ON j.subject_kind = '{KebabCase.Of(
+            JournalSubjectKind.AssumptionState
+        )}' AND st.id = j.subject_id::bigint
+        LEFT JOIN assumptions a ON a.id = st.assumption
+        LEFT JOIN events e ON e.id = st.event
+        WHERE j.company = @company AND (tc.id IS NOT NULL OR st.id IS NOT NULL OR j.action = '{KebabCase.Of(ActionName.ReportNoThesis)}')
+        ORDER BY j.id DESC
+        """;
+
+    public async Task<CompanyThesis> ThesisAsync(Ticker company, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var parameters = new { company = company.Value };
+        CommandDefinition Command(string sql)
+        {
+            return new(sql, parameters, cancellationToken: cancellationToken);
+        }
+        var thesis = await connection.QuerySingleOrDefaultAsync<ThesisRow>(Command(SelectThesis));
+        var assumptions = (await connection.QueryAsync<AssumptionRow>(Command(SelectCurrent))).ToList();
+        var waiting = await connection.QueryAsync<WaitingRow>(Command(SelectWaiting));
+        var follow = await connection.QuerySingleOrDefaultAsync<RethinkRow>(Command(SelectRethink));
+        var rethink =
+            follow is { Followed: true }
+            && assumptions.Any(one => one.CurrentState == AssumptionState.Broken && one.StateAt > (follow.LastChange ?? DateTime.MinValue));
+        return new CompanyThesis(
+            thesis?.Sentence,
+            thesis?.MarketBlind,
+            thesis?.NoThesis,
+            rethink,
+            [.. assumptions.Select(one => one.ToAssumption())],
+            [.. waiting.Select(row => new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), EditOf(row.Edit)))]
+        );
+    }
+
+    public async Task<IReadOnlyList<ThesisHistoryEntry>> HistoryAsync(Ticker company, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<ThesisHistoryRow>(
+            new CommandDefinition(SelectHistory, new { company = company.Value }, cancellationToken: cancellationToken)
+        );
+        return [.. rows.Select(row => row.ToEntry())];
+    }
+
+    internal static Task<ThesisRow?> ThesisForChangeAsync(ActionScope scope, string company, CancellationToken cancellationToken) =>
+        scope.Connection.QuerySingleOrDefaultAsync<ThesisRow>(
+            scope.Command($"{SelectThesis} FOR UPDATE", new { company }, cancellationToken)
+        );
+
+    internal static async Task<IReadOnlyList<AssumptionRow>> AssumptionsForChangeAsync(
+        ActionScope scope,
+        string company,
+        CancellationToken cancellationToken
+    ) =>
+        [
+            .. await scope.Connection.QueryAsync<AssumptionRow>(
+                scope.Command($"{SelectCurrent} FOR UPDATE OF a", new { company }, cancellationToken)
+            ),
+        ];
+
+    internal static Task<AssumptionRow?> AssumptionForChangeAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
+        scope.Connection.QuerySingleOrDefaultAsync<AssumptionRow>(
+            scope.Command(
+                $"SELECT {AssumptionRow.Columns} WHERE a.id = @id AND a.removed_at IS NULL FOR UPDATE OF a",
+                new { id },
+                cancellationToken
+            )
+        );
+
+    internal static Task SaveThesisAsync(ActionScope scope, string company, ThesisRow thesis, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO theses (company, sentence, market_blind, no_thesis) VALUES (@company, @Sentence, @MarketBlind, @NoThesis)
+                ON CONFLICT (company) DO UPDATE SET sentence = EXCLUDED.sentence, market_blind = EXCLUDED.market_blind, no_thesis = EXCLUDED.no_thesis
+                """,
+                new
+                {
+                    company,
+                    thesis.Sentence,
+                    thesis.MarketBlind,
+                    thesis.NoThesis,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task<long> AddAssumptionAsync(
+        ActionScope scope,
+        string company,
+        int position,
+        CheckedDraft draft,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteScalarAsync<long>(
+            scope.Command(
+                """
+                INSERT INTO assumptions (company, position, kind, claim, indicator, subject, competitor, period, event_kind, threshold, horizon)
+                VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon)
+                RETURNING id
+                """,
+                new
+                {
+                    company,
+                    position,
+                    kind = KebabCase.Of(draft.Kind),
+                    claim = draft.Claim,
+                    indicator = draft.Watch.Indicator is { } indicator ? KebabCase.Of(indicator) : null,
+                    subject = draft.Watch.Subject,
+                    competitor = draft.Watch.Competitor,
+                    period = draft.Watch.Period,
+                    eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
+                    threshold = draft.Threshold,
+                    horizon = draft.Horizon,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task RewordAsync(ActionScope scope, long id, CheckedDraft draft, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                UPDATE assumptions SET kind = @kind, claim = @claim, indicator = @indicator, subject = @subject, competitor = @competitor,
+                    period = @period, event_kind = @eventKind, threshold = @threshold, horizon = @horizon
+                WHERE id = @id
+                """,
+                new
+                {
+                    id,
+                    kind = KebabCase.Of(draft.Kind),
+                    claim = draft.Claim,
+                    indicator = draft.Watch.Indicator is { } indicator ? KebabCase.Of(indicator) : null,
+                    subject = draft.Watch.Subject,
+                    competitor = draft.Watch.Competitor,
+                    period = draft.Watch.Period,
+                    eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
+                    threshold = draft.Threshold,
+                    horizon = draft.Horizon,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task RemoveAssumptionAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command("UPDATE assumptions SET removed_at = now() WHERE id = @id", new { id }, cancellationToken)
+        );
+
+    internal static Task<long> AddStateAsync(
+        ActionScope scope,
+        long assumption,
+        AssumptionState state,
+        long? @event,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteScalarAsync<long>(
+            scope.Command(
+                "INSERT INTO assumption_states (assumption, state, event) VALUES (@assumption, @state, @event) RETURNING id",
+                new
+                {
+                    assumption,
+                    state = KebabCase.Of(state),
+                    @event,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task<long> AddChangeAsync(
+        ActionScope scope,
+        string company,
+        ThesisEdit edit,
+        ProposalStatus status,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteScalarAsync<long>(
+            scope.Command(
+                """
+                INSERT INTO thesis_changes (company, edit, status, decided_at)
+                VALUES (@company, CAST(@edit AS jsonb), @status, CASE WHEN @waiting THEN NULL ELSE now() END)
+                RETURNING id
+                """,
+                new
+                {
+                    company,
+                    edit = JsonSerializer.Serialize(edit, Json),
+                    status = KebabCase.Of(status),
+                    waiting = status == ProposalStatus.Waiting,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static async Task<(string Company, ThesisEdit Edit)?> WaitingForChangeAsync(
+        ActionScope scope,
+        long id,
+        CancellationToken cancellationToken
+    ) =>
+        await scope.Connection.QuerySingleOrDefaultAsync<ProposalRow>(
+            scope.Command(
+                "SELECT company, edit::text AS Edit FROM thesis_changes WHERE id = @id AND status = @waiting FOR UPDATE",
+                new { id, waiting = KebabCase.Of(ProposalStatus.Waiting) },
+                cancellationToken
+            )
+        )
+            is { } row
+            ? (row.Company, EditOf(row.Edit))
+            : null;
+
+    internal static Task DecideAsync(
+        ActionScope scope,
+        long id,
+        ProposalStatus status,
+        ThesisEdit edit,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                "UPDATE thesis_changes SET status = @status, decided_at = now(), edit = CAST(@edit AS jsonb) WHERE id = @id",
+                new
+                {
+                    id,
+                    status = KebabCase.Of(status),
+                    edit = JsonSerializer.Serialize(edit, Json),
+                },
+                cancellationToken
+            )
+        );
+
+    internal static ThesisEdit EditOf(string json) =>
+        JsonSerializer.Deserialize<ThesisEdit>(json, Json) ?? throw new InvalidOperationException("A thesis change holds no edit.");
+}

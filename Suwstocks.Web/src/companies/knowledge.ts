@@ -14,6 +14,18 @@ export type Source = Schemas["Source"];
 type ObservationValue = Schemas["ObservationValue"];
 
 const { knowledge } = text;
+
+export type NamedPart = "engine" | "initiative" | "competitor";
+
+export const ANCHORS = { capital: "fact-capital", management: "fact-management", events: "fact-events" };
+
+export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): string {
+    const competitor = fundamental.competitor;
+    return competitor == null
+        ? `fact-${part}-${(fundamental.name ?? "").toLowerCase().replace(/\s+/gu, "-")}`
+        : `fact-competitor-${competitor.ticker}`;
+}
+
 const QUARTERS = ["I", "II", "III", "IV"];
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 

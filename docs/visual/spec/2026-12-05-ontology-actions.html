@@ -436,11 +436,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Przejrzyj raport kwartalny</td><td>agent, Claude</td><td>stany wszystkich założeń naraz</td></tr>
     <tr><td>Zmień stan założenia</td><td>agent, Claude</td><td>stan jednego założenia, z powodem</td></tr>
     <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude</td><td>propozycja, która czeka na Ciebie</td></tr>
+    <tr><td>Powiedz „Nie widzę tezy”</td><td>agent, Claude</td><td>wynik bez tezy, z powodem</td></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
     <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>zdanie tezy i założenia</td></tr>
     <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent tylko jako rozstrzygnięty</td><td>wątek</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
-    <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane</td></tr>
+    <tr><td>Dodaj spółkę</td><td>tylko Ty, także przez Claude'a</td><td>spółka, którą poznajesz: zbierasz wiedzę i wypracowujesz tezę</td></tr>
+    <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane; śledzenie zaczyna się samo, gdy przyjmiesz pierwszą tezę</td></tr>
   </table>
   <p>Jedna zmiana krok po kroku.</p>
   <ol class="seq">
@@ -471,10 +473,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>
     <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: badacza, pierwszego agenta.</i></li>
-    <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: tezę i wątki; dziś Claude czyta spółki, ich historię, wiedzę i zdarzenia.</i></li>
+    <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: wątki; dziś Claude czyta spółki, ich historię, wiedzę, zdarzenia oraz tezę z założeniami, propozycjami i historią.</i></li>
     <li><b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”. <i>Czeka na: badacza.</i></li>
     <li><b>Claude mówi, że prosisz, tylko gdy prosisz.</b> Testy pilnują, że bez Twojego wyraźnego polecenia Twoja akcja jest odrzucana, a z nim ma wpis „Ty, przez Claude'a”; że Claude zgłasza takie polecenie tylko wtedy, gdy naprawdę padło w rozmowie, zależy od modelu. <i>Czeka na: test jakości na prawdziwym modelu, uruchamiany na żądanie.</i></li>
-    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: tezę i wątki.</i></li>
+    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: wątki; historia tezy i każdego założenia już jest.</i></li>
   </ul>
 </section>
 

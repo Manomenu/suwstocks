@@ -1,0 +1,48 @@
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Knowledge;
+
+namespace Suwstocks.Ontology.Thesis;
+
+public sealed record AssumptionRow(
+    long Id,
+    string Company,
+    int Position,
+    string Kind,
+    string Claim,
+    string? Indicator,
+    string? Subject,
+    string? Competitor,
+    string? Period,
+    string? EventKind,
+    string Threshold,
+    string Horizon,
+    string? State,
+    DateTime? StateAt
+)
+{
+    internal const string Columns = """
+        a.id, a.company, a.position, a.kind, a.claim, a.indicator, a.subject, a.competitor, a.period, a.event_kind AS EventKind,
+        a.threshold, a.horizon, latest.state, latest.at AS StateAt
+        FROM assumptions a
+        LEFT JOIN LATERAL (SELECT s.state, s.at FROM assumption_states s WHERE s.assumption = a.id ORDER BY s.id DESC LIMIT 1) latest ON true
+        """;
+
+    internal AssumptionState CurrentState => State is null ? AssumptionState.Holds : KebabCase.Parse<AssumptionState>(State);
+
+    internal Assumption ToAssumption() =>
+        new(
+            Id,
+            KebabCase.Parse<AssumptionKind>(Kind),
+            Claim,
+            new CheckedWatch(
+                Indicator is null ? null : KebabCase.Parse<Indicator>(Indicator),
+                Subject,
+                Competitor,
+                Period,
+                EventKind is null ? null : KebabCase.Parse<EventKind>(EventKind)
+            ).Shown,
+            Threshold,
+            Horizon,
+            CurrentState
+        );
+}

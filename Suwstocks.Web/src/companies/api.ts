@@ -4,6 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
 import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
+import type { CompanyThesis, ThesisHistoryEntry } from "./thesis";
 
 type Schemas = components["schemas"];
 
@@ -38,21 +39,43 @@ function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[
     return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
+function fetchThesis(ticker: string): Promise<CompanyThesis> {
+    return dataOf(api.GET("/api/companies/{ticker}/thesis", { params: { path: { ticker } } }));
+}
+
+function fetchThesisHistory(ticker: string): Promise<ThesisHistoryEntry[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/thesis/history", { params: { path: { ticker } } }));
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
             if (company === null) return null;
-            const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
-            return { company, history, known, events };
+            const [known, events, thesis, thesisHistory] = await Promise.all([
+                fetchKnowledge(ticker, asOf),
+                fetchEvents(ticker, asOf),
+                fetchThesis(ticker),
+                fetchThesisHistory(ticker),
+            ]);
+            return { company, history, known, events, thesis, thesisHistory };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });
 }
 
-export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/start-following-company", { body: { ticker, name } }));
+export function addCompany(ticker: string, name: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, name } }));
+}
+
+export function startFollowing(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/start-following-company", { body: { ticker } }));
+}
+
+export function decide(proposal: number | string, accept: boolean): Promise<JournalEntry> {
+    const body = { proposal };
+    return dataOf(accept ? api.POST("/api/actions/accept-proposal", { body }) : api.POST("/api/actions/reject-proposal", { body }));
 }
 
 export function stopFollowing(ticker: string): Promise<JournalEntry> {

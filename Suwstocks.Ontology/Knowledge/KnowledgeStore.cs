@@ -169,4 +169,19 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                 cancellationToken
             )
         );
+
+    internal static async Task<bool> AllObservationsOfAsync(
+        ActionScope scope,
+        string company,
+        IReadOnlyList<long> ids,
+        CancellationToken cancellationToken
+    ) =>
+        ids.Count == 0
+        || await scope.Connection.ExecuteScalarAsync<int>(
+            scope.Command(
+                "SELECT count(*) FROM observations o JOIN slots s ON s.id = o.slot WHERE s.company = @company AND o.id = ANY(@ids)",
+                new { company, ids = ids.Distinct().ToArray() },
+                cancellationToken
+            )
+        ) == ids.Distinct().Count();
 }

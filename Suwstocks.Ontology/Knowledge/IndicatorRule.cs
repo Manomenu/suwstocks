@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
@@ -46,6 +47,16 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
             _ => throw new UnreachableException($"The period shape {Period} has no check."),
         };
     }
+
+    public bool SubjectFits(SlotSubject? subject, Ticker company) =>
+        Part switch
+        {
+            FundamentalPart.RevenueEngine or FundamentalPart.Initiative => subject is { Ticker: null }
+                && !string.IsNullOrWhiteSpace(subject.Name),
+            FundamentalPart.Competitor => Ticker.Parse(subject?.Ticker) is { } rival && rival != company,
+            FundamentalPart.Capital or FundamentalPart.Management => subject is null,
+            _ => throw new UnreachableException($"The part {Part} has no subject rule."),
+        };
 
     public ObservationValue? Checked(ObservationValue? value)
     {

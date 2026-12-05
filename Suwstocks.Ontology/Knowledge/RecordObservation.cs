@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 
@@ -48,7 +47,7 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         {
             return Refuse(ActionRefusal.ValueInvalid);
         }
-        if (!SubjectFits(rule.Part, input.Subject, company))
+        if (!rule.SubjectFits(input.Subject, company))
         {
             return Refuse(ActionRefusal.SubjectInvalid);
         }
@@ -97,14 +96,4 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         }
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Observation, observation));
     }
-
-    private static bool SubjectFits(FundamentalPart part, SlotSubject? subject, Ticker company) =>
-        part switch
-        {
-            FundamentalPart.RevenueEngine or FundamentalPart.Initiative => subject is { Ticker: null }
-                && !string.IsNullOrWhiteSpace(subject.Name),
-            FundamentalPart.Competitor => Ticker.Parse(subject?.Ticker) is { } rival && rival != company,
-            FundamentalPart.Capital or FundamentalPart.Management => subject is null,
-            _ => throw new UnreachableException($"The part {part} has no subject rule."),
-        };
 }

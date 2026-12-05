@@ -69,7 +69,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.FollowAsync(client, ticker);
+        await Calls.AddAsync(client, ticker);
 
         var result = await claude.CallToolAsync(
             KebabCase.Of(ActionName.RecordObservation),
@@ -91,7 +91,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        var result = await FollowAsync(claude, ticker, ownerAsked: false);
+        var result = await AddAsync(claude, ticker, ownerAsked: false);
 
         Assert.True(result.IsError);
         Assert.Contains(KebabCase.Of(ActionRefusal.ActorNotAllowed), TextOf(result), StringComparison.Ordinal);
@@ -108,12 +108,12 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        var result = await FollowAsync(claude, ticker, ownerAsked: true);
+        var result = await AddAsync(claude, ticker, ownerAsked: true);
 
         Assert.NotEqual(true, result.IsError);
-        Assert.True((await Calls.CompanyAsync(client, ticker))?.Followed);
+        Assert.NotNull(await Calls.CompanyAsync(client, ticker));
         var entry = Assert.Single(await Calls.HistoryAsync(client, ticker));
-        Assert.Equal((Actor.OwnerViaClaude, ActionName.StartFollowingCompany), (entry.Actor, entry.Action));
+        Assert.Equal((Actor.OwnerViaClaude, ActionName.AddCompany), (entry.Actor, entry.Action));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.FollowAsync(client, ticker);
+        await Calls.AddAsync(client, ticker);
         var observed = await Facts.EntryOf(await Facts.ObserveAsync(client, Facts.Share(ticker, 34.5m, Facts.Filing())));
         var happened = await Calls.RunAsync(
             client,
@@ -205,9 +205,9 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             ownsHttpClient: true
         );
 
-    private static ValueTask<CallToolResult> FollowAsync(McpClient claude, string ticker, bool ownerAsked) =>
+    private static ValueTask<CallToolResult> AddAsync(McpClient claude, string ticker, bool ownerAsked) =>
         claude.CallToolAsync(
-            KebabCase.Of(ActionName.StartFollowingCompany),
+            KebabCase.Of(ActionName.AddCompany),
             new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker, name = $"Spółka {ticker}" } },
             cancellationToken: Cancellation
         );

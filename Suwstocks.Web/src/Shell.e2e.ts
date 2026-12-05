@@ -13,11 +13,34 @@ function freshTicker(): string {
     return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
 }
 
+async function follow(page: Page, ticker: string, name: string) {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+    expect(added.ok()).toBe(true);
+    const thesis = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: ticker,
+            sentence: "Spółka zamienia klientów w abonament.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Abonament rośnie szybciej niż sprzęt",
+                        watch: { event: "results" },
+                        threshold: "dwa kwartały wolniej",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(thesis.ok()).toBe(true);
+}
+
 async function followed(page: Page): Promise<{ ticker: string; name: string }> {
     const ticker = freshTicker();
     const name = `Spółka ${ticker}`;
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
-    expect(response.ok()).toBe(true);
+    await follow(page, ticker, name);
     return { ticker, name };
 }
 
@@ -250,7 +273,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     expect(response.ok()).toBe(true);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("list", { name: text.journal.title }).getByRole("listitem")).toHaveCount(2);
+    await expect(page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem")).toHaveCount(3);
 });
 
 test("AC-interface-3 the company field opens with a click or /, shows the followed companies and narrows them as you type", async ({

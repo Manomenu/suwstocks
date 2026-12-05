@@ -32,7 +32,10 @@ function resolvingTo(server: URL): FetchLike {
 
 export async function asClaude<T>(address: string, work: (claude: Client) => Promise<T>, hostResolvesTo?: string): Promise<T> {
     const claude = new Client({ name: "claude-desktop-twin", version: "1.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL(address), hostResolvesTo ? { fetch: resolvingTo(new URL(hostResolvesTo)) } : {});
+    const transport = new StreamableHTTPClientTransport(
+        new URL(address),
+        hostResolvesTo ? { fetch: resolvingTo(new URL(hostResolvesTo)) } : {},
+    );
     await claude.connect(transport);
     try {
         return await work(claude);

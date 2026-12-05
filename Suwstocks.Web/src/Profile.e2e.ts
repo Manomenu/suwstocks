@@ -101,7 +101,9 @@ test("AC-ontology-actions-16: Claude connects to the address shown on this machi
     expect(seen.connection.mcpAddress).toBe(address);
 });
 
-test("AC-ontology-actions-16: the door answers Claude under the public name the app shows and sees its actions and reads", async ({ page }) => {
+test("AC-ontology-actions-16: the door answers Claude under the public name the app shows and sees its actions and reads", async ({
+    page,
+}) => {
     await serveAsPublicName(page);
     const guide = await openGuide(page);
     const shown = new URL(await guide.locator("pre").innerText());

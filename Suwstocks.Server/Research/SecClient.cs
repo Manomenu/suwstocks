@@ -23,21 +23,16 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
         );
     }
 
-    public async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> ListFilingsAsync(Cik cik, CancellationToken cancellationToken)
-    {
-        var submissions = await GetAsync(
-            new Uri(new Uri(options.Value.DataUrl), $"submissions/CIK{cik.Padded}.json"),
-            (content, cancel) => content.ReadFromJsonAsync<SecSubmissions>(JsonSerializerOptions.Web, cancel),
-            cancellationToken
-        );
-        return submissions.Match(
-            found =>
-                found is null
-                    ? ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(SecFailure.Unavailable)
-                    : ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(Filings(cik, found.Filings.Recent)),
+    public async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> ListFilingsAsync(Cik cik, CancellationToken cancellationToken) =>
+        (
+            await GetJsonAsync<SecSubmissions>(
+                new Uri(new Uri(options.Value.DataUrl), $"submissions/CIK{cik.Padded}.json"),
+                cancellationToken
+            )
+        ).Match(
+            found => ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(Filings(cik, found.Filings.Recent)),
             ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of
         );
-    }
 
     public Task<ServiceReply<string, SecFailure>> ReadDocumentAsync(SecFiling filing, CancellationToken cancellationToken) =>
         GetAsync(
@@ -49,21 +44,11 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
             cancellationToken
         );
 
-    public async Task<ServiceReply<SecCompanyFacts, SecFailure>> ReadFactsAsync(Cik cik, CancellationToken cancellationToken)
-    {
-        var facts = await GetAsync(
+    public Task<ServiceReply<SecCompanyFacts, SecFailure>> ReadFactsAsync(Cik cik, CancellationToken cancellationToken) =>
+        GetJsonAsync<SecCompanyFacts>(
             new Uri(new Uri(options.Value.DataUrl), $"api/xbrl/companyfacts/CIK{cik.Padded}.json"),
-            (content, cancel) => content.ReadFromJsonAsync<SecCompanyFacts>(JsonSerializerOptions.Web, cancel),
             cancellationToken
         );
-        return facts.Match(
-            found =>
-                found is null
-                    ? ServiceReply<SecCompanyFacts, SecFailure>.Of(SecFailure.Unavailable)
-                    : ServiceReply<SecCompanyFacts, SecFailure>.Of(found),
-            ServiceReply<SecCompanyFacts, SecFailure>.Of
-        );
-    }
 
     private static List<SecFiling> Filings(Cik cik, SecRecentFilings recent) =>
         [
@@ -80,6 +65,15 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
                     )
             ),
         ];
+
+    private async Task<ServiceReply<T, SecFailure>> GetJsonAsync<T>(Uri address, CancellationToken cancellationToken)
+        where T : class =>
+        (
+            await GetAsync(address, (content, cancel) => content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancel), cancellationToken)
+        ).Match(
+            found => found is null ? ServiceReply<T, SecFailure>.Of(SecFailure.Unavailable) : ServiceReply<T, SecFailure>.Of(found),
+            ServiceReply<T, SecFailure>.Of
+        );
 
     private async Task<ServiceReply<T, SecFailure>> GetAsync<T>(
         Uri address,

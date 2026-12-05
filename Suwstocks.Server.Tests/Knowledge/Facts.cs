@@ -34,17 +34,20 @@ internal static class Facts
             source,
         };
 
-    public static async Task<CompanyKnowledge> KnowledgeAsync(HttpClient client, string ticker, DateTimeOffset? asOf = null)
-    {
-        var query = asOf is { } moment ? $"?asOf={Uri.EscapeDataString(moment.ToString("O"))}" : "";
-        return await client.GetFromJsonAsync<CompanyKnowledge>(
-            $"/api/companies/{ticker}/knowledge{query}",
+    private static string AsOfQuery(DateTimeOffset? asOf) =>
+        asOf is { } moment ? $"?asOf={Uri.EscapeDataString(moment.ToString("O"))}" : "";
+
+    public static async Task<CompanyKnowledge> KnowledgeAsync(HttpClient client, string ticker, DateTimeOffset? asOf = null) =>
+        await client.GetFromJsonAsync<CompanyKnowledge>(
+            $"/api/companies/{ticker}/knowledge{AsOfQuery(asOf)}",
             TestContext.Current.CancellationToken
         ) ?? throw new InvalidOperationException("The knowledge read returned nothing.");
-    }
 
-    public static async Task<CompanyEvent[]> EventsAsync(HttpClient client, string ticker) =>
-        await client.GetFromJsonAsync<CompanyEvent[]>($"/api/companies/{ticker}/events", TestContext.Current.CancellationToken) ?? [];
+    public static async Task<CompanyEvent[]> EventsAsync(HttpClient client, string ticker, DateTimeOffset? asOf = null) =>
+        await client.GetFromJsonAsync<CompanyEvent[]>(
+            $"/api/companies/{ticker}/events{AsOfQuery(asOf)}",
+            TestContext.Current.CancellationToken
+        ) ?? [];
 
     public static async Task<JournalEntry> EntryOf(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JournalEntry>(TestContext.Current.CancellationToken)

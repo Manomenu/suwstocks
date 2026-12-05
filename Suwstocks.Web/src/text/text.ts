@@ -65,7 +65,6 @@ const pl = {
         "company-not-followed": "Nie śledzisz tej spółki.",
         "source-missing": "Brak źródła.",
         "source-invalid": "Źródło musi mieć adres, tytuł i datę.",
-        "source-not-accepted": "Fora i anonimowe konta nie są źródłem.",
         "subject-invalid": "Ten fakt dotyczy czegoś innego.",
         "period-invalid": "Okres nie pasuje do tego faktu.",
         "indicator-missing": "Brakuje wskaźnika, którego dotyczy fakt.",

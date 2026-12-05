@@ -25,7 +25,11 @@ internal static class KnowledgeEndpoints
 
     private static async Task<Results<Ok<IReadOnlyList<CompanyEvent>>, NotFound>> Events(
         string ticker,
+        DateTimeOffset? asOf,
         EventStore store,
         CancellationToken cancellationToken
-    ) => Ticker.Parse(ticker) is { } known ? TypedResults.Ok(await store.EventsAsync(known, cancellationToken)) : TypedResults.NotFound();
+    ) =>
+        Ticker.Parse(ticker) is { } known
+            ? TypedResults.Ok(await store.EventsAsync(known, asOf, cancellationToken))
+            : TypedResults.NotFound();
 }

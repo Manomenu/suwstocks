@@ -426,7 +426,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Wartość ze źródła jest obserwacją, a obserwacje jednego wskaźnika i okresu trafiają do jednego slotu. Pokazuje: AC-company-knowledge-1, 2, 3.</p>
   <div class="links">
     <div class="row">
-      <div class="node"><b>Źródło</b><span>pierwotne albo prasa; zapisane raz</span></div>
+      <div class="node"><b>Źródło</b><span>pierwotne albo nie; zapisane raz</span></div>
       <span class="edge">dowodzi</span>
       <div class="node"><b>Obserwacja albo zdarzenie</b><span>wartość, źródło, kiedy zapisano</span></div>
     </div>
@@ -457,12 +457,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-company-knowledge-1</code> <b>Slot ma jeden wpis.</b> Ta sama spółka, ten sam wskaźnik i ten sam okres dają jeden slot, niezależnie od tego, ile razy i z ilu źródeł zebrano wartość.</li>
     <li><code>AC-company-knowledge-2</code> <b>Obserwacja bez źródła nie istnieje.</b> Każda obserwacja i każde zdarzenie wskazuje co najmniej jeden dokument źródłowy z datą.</li>
-    <li><code>AC-company-knowledge-13</code> <b>Źródło jest pierwotne albo prasowe.</b> Pierwotne to raport spółki, jej komunikat, transkrypt, urząd i sąd, prasa to uznane serwisy i agencje, a anonimowych kont i forów produkt nie zbiera.</li>
+    <li><code>AC-company-knowledge-13</code> <b>Przy każdym źródle widać, czy jest pierwotne.</b> Pierwotne to raport spółki, jej komunikat, transkrypt, urząd i sąd; każde inne, prasa czy wpis na forum, jest niepierwotne i nie przeważa nad pierwotnym, a przy każdym fakcie widać rodzaj jego źródła.</li>
     <li><code>AC-company-knowledge-14</code> <b>Źródło pierwotne wygrywa.</b> Gdy fakt ma źródło pierwotne, obowiązuje obserwacja z niego, także wtedy, gdy prasa podaje inną wartość.</li>
     <li><code>AC-company-knowledge-15</code> <b>Zdarzenie znane tylko z prasy jest niepotwierdzone.</b> Ma oznaczenie „niepotwierdzone”, dopóki nie dojdzie do niego źródło pierwotne.</li>
     <li><code>AC-company-knowledge-3</code> <b>Nowa obserwacja zastępuje starą i zostawia historię.</b> Slot pokazuje obserwację obowiązującą, a poprzednie zostają z oznaczeniem „zastąpiona”.</li>
     <li><code>AC-company-knowledge-10</code> <b>Sprzeczne źródła widać obok siebie.</b> Gdy dwa źródła podają różne wartości tego samego slotu, widać obie obserwacje i to, która obowiązuje.</li>
-    <li><code>AC-company-knowledge-11</code> <b>Wiedzę da się zobaczyć taką, jaka była znana danego dnia.</b> Obserwacja ma okres, którego dotyczy, i chwilę zapisania, a dla wybranej daty slot pokazuje obserwację obowiązującą tamtego dnia.</li>
+    <li><code>AC-company-knowledge-11</code> <b>Fakty i zdarzenia da się zobaczyć takie, jakie były znane danego dnia.</b> Obserwacja ma okres, którego dotyczy, i chwilę zapisania, a dla wybranej daty slot pokazuje obserwację obowiązującą tamtego dnia. Tak samo zdarzenia: widać tylko te znane tamtego dnia, ze źródłami, które wtedy miały, bez późniejszych scaleń i rozdzieleń.</li>
     <li><code>AC-company-knowledge-4</code> <b>Dwa doniesienia o tym samym to jedno zdarzenie.</b> Kolejny dokument o zapisanym już zdarzeniu dopisuje się do niego jako źródło i nie tworzy drugiego zdarzenia.</li>
     <li><code>AC-company-knowledge-12</code> <b>Pomyłkę w rozpoznaniu zdarzenia da się naprawić.</b> Dwa zdarzenia można scalić, a jedno rozdzielić, i ich źródła idą za nimi.</li>
   </ul>
@@ -487,6 +487,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
+    <li><b>Nie ma listy zakazanych adresów.</b> Zaufanie bierze się z widocznego źródła i z pierwszeństwa dokumentów pierwotnych, więc wpis na forum jest po prostu źródłem niepierwotnym.</li>
     <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">

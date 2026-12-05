@@ -27,11 +27,12 @@ interface Loaded {
 }
 
 async function load(ticker: string, asOf: string | null): Promise<Loaded> {
+    const moment = asOfMoment(asOf);
     const [company, history, known, events] = await Promise.all([
         fetchCompany(ticker),
         fetchHistory(ticker),
-        fetchKnowledge(ticker, asOfMoment(asOf)),
-        fetchEvents(ticker),
+        fetchKnowledge(ticker, moment),
+        fetchEvents(ticker, moment),
     ]);
     return { company, history, known, events };
 }

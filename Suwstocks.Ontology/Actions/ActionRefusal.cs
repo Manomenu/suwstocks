@@ -13,7 +13,6 @@ public enum ActionRefusal
     CompanyNotFollowed,
     SourceMissing,
     SourceInvalid,
-    SourceNotAccepted,
     SubjectInvalid,
     IndicatorMissing,
     PeriodInvalid,

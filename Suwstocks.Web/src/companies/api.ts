@@ -32,8 +32,8 @@ export function fetchKnowledge(ticker: string, asOf: string | null): Promise<Com
     return dataOf(api.GET("/api/companies/{ticker}/knowledge", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
-export function fetchEvents(ticker: string): Promise<CompanyEvent[]> {
-    return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker } } }));
+export function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
 export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {

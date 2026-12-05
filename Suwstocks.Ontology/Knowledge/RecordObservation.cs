@@ -28,9 +28,9 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         {
             return Refuse(ActionRefusal.SourceMissing);
         }
-        if (SourceCheck.RefusalOf(sourceInput) is { } refusal)
+        if (!SourceCheck.IsValid(sourceInput))
         {
-            return Refuse(refusal);
+            return Refuse(ActionRefusal.SourceInvalid);
         }
         if (input.Indicator is not { } indicator)
         {

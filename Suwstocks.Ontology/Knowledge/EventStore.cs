@@ -9,30 +9,28 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
 {
     private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn";
 
-    public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, CancellationToken cancellationToken)
+    private static readonly string SelectEvents = $"""
+        SELECT {Columns} FROM events e
+        WHERE e.company = @company AND {AsOf.Holds("e.recorded_at", "e.merged_at")}
+        ORDER BY e.occurred_on DESC, e.id DESC
+        """;
+
+    private static readonly string SelectSources = $"""
+        SELECT es.event AS Backs, {SourceRow.Columns}
+        FROM event_sources es JOIN sources src ON src.id = es.source JOIN events e ON e.id = es.event
+        WHERE e.company = @company AND {AsOf.Holds("es.added_at", "es.removed_at")}
+        ORDER BY src.published_on, src.id
+        """;
+
+    public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var parameters = new { company = company.Value };
+        var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
         var events = await connection.QueryAsync<EventRow>(
-            new CommandDefinition(
-                $"SELECT {Columns} FROM events e WHERE e.company = @company AND e.merged_into IS NULL ORDER BY e.occurred_on DESC, e.id DESC",
-                parameters,
-                cancellationToken: cancellationToken
-            )
+            new CommandDefinition(SelectEvents, parameters, cancellationToken: cancellationToken)
         );
         var sources = (
-            await connection.QueryAsync<SourceRow>(
-                new CommandDefinition(
-                    $"""
-                    SELECT es.event AS Backs, {SourceRow.Columns}
-                    FROM event_sources es JOIN sources src ON src.id = es.source JOIN events e ON e.id = es.event
-                    WHERE e.company = @company AND e.merged_into IS NULL
-                    ORDER BY src.published_on, src.id
-                    """,
-                    parameters,
-                    cancellationToken: cancellationToken
-                )
-            )
+            await connection.QueryAsync<SourceRow>(new CommandDefinition(SelectSources, parameters, cancellationToken: cancellationToken))
         ).ToLookup(row => row.Backs, row => row.ToSource());
         return
         [
@@ -72,7 +70,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     internal static Task BackAsync(ActionScope scope, long @event, long source, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO event_sources (event, source) VALUES (@event, @source) ON CONFLICT DO NOTHING",
+                "INSERT INTO event_sources (event, source) VALUES (@event, @source) ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING",
                 new { @event, source },
                 cancellationToken
             )
@@ -98,7 +96,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         scope.Connection.QueryFirstOrDefaultAsync<long?>(
             scope.Command(
                 """
-                SELECT e.id FROM events e JOIN event_sources es ON es.event = e.id
+                SELECT e.id FROM events e JOIN event_sources es ON es.event = e.id AND es.removed_at IS NULL
                 WHERE e.company = @company AND e.merged_into IS NULL AND es.source = @source
                   AND (@kind::text IS NULL OR e.kind = @kind) AND (@occurredOn::date IS NULL OR e.occurred_on = @occurredOn)
                 ORDER BY e.id
@@ -135,7 +133,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     internal static async Task<IReadOnlyList<long>> SourcesOfAsync(ActionScope scope, long @event, CancellationToken cancellationToken) =>
         [
             .. await scope.Connection.QueryAsync<long>(
-                scope.Command("SELECT source FROM event_sources WHERE event = @event", new { @event }, cancellationToken)
+                scope.Command(
+                    "SELECT source FROM event_sources WHERE event = @event AND removed_at IS NULL",
+                    new { @event },
+                    cancellationToken
+                )
             ),
         ];
 
@@ -150,9 +152,9 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 INSERT INTO event_sources (event, source)
-                SELECT @to, source FROM event_sources WHERE event = @from AND source = ANY(@sources)
-                ON CONFLICT DO NOTHING;
-                DELETE FROM event_sources WHERE event = @from AND source = ANY(@sources);
+                SELECT @to, source FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
+                ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING;
+                UPDATE event_sources SET removed_at = now() WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
                 """,
                 new
                 {
@@ -167,7 +169,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     internal static Task MergeAsync(ActionScope scope, long merged, long into, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "UPDATE events SET merged_into = @into WHERE id = @merged OR merged_into = @merged",
+                "UPDATE events SET merged_into = @into, merged_at = coalesce(merged_at, now()) WHERE id = @merged OR merged_into = @merged",
                 new { merged, into },
                 cancellationToken
             )

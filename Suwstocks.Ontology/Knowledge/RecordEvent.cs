@@ -27,9 +27,9 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.SourceMissing);
         }
-        if (SourceCheck.RefusalOf(sourceInput) is { } refusal)
+        if (!SourceCheck.IsValid(sourceInput))
         {
-            return Refuse(refusal);
+            return Refuse(ActionRefusal.SourceInvalid);
         }
         var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
         var known = await EventStore.BackedByAsync(scope, company.Value, source, input.Kind, input.OccurredOn, cancellationToken);

@@ -163,6 +163,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -536,7 +544,6 @@
           "company-not-followed",
           "source-missing",
           "source-invalid",
-          "source-not-accepted",
           "subject-invalid",
           "indicator-missing",
           "period-invalid",

@@ -34,12 +34,10 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     }
 
     [Theory]
-    [InlineData("https://www.reddit.com/r/stocks/comments/abc", "source-not-accepted")]
-    [InlineData("https://stocktwits.com/symbol/AXON", "source-not-accepted")]
-    [InlineData("https://forum.example.com/thread/1", "source-not-accepted")]
     [InlineData("not a url", "source-invalid")]
     [InlineData("ftp://example.com/report.pdf", "source-invalid")]
-    public async Task A_source_that_is_not_a_document_of_a_known_kind_is_refused(string url, string refusal)
+    [InlineData("https://www.reddit.com/r/stocks/comments/abc", null)]
+    public async Task A_source_needs_an_absolute_http_url_and_a_forum_is_one(string url, string? refusal)
     {
         var (client, ticker) = await CompanyAsync();
         var source = new

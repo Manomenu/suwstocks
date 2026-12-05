@@ -7,8 +7,6 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
 {
-    private static string KnownBy(string moment) => $"(CAST(@asOf AS timestamptz) IS NULL OR {moment} <= @asOf)";
-
     private const string SelectSlots = """
         SELECT s.id, s.indicator, s.subject, s.competitor, c.name AS CompetitorName, c.followed AS CompetitorFollowed, s.period
         FROM slots s LEFT JOIN companies c ON c.ticker = s.competitor
@@ -19,7 +17,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
     private static readonly string SelectObservations = $"""
         SELECT {ObservationRow.Columns}
         FROM observations o JOIN slots s ON s.id = o.slot
-        WHERE s.company = @company AND {KnownBy("o.recorded_at")}
+        WHERE s.company = @company AND {AsOf.Known("o.recorded_at")}
         ORDER BY o.id
         """;
 
@@ -29,7 +27,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         JOIN sources src ON src.id = os.source
         JOIN observations o ON o.id = os.observation
         JOIN slots s ON s.id = o.slot
-        WHERE s.company = @company AND {KnownBy("os.added_at")}
+        WHERE s.company = @company AND {AsOf.Known("os.added_at")}
         ORDER BY src.published_on, src.id
         """;
 
@@ -38,7 +36,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         FROM slots s
         JOIN companies c ON c.ticker = s.company
         JOIN observations o ON o.slot = s.id
-        WHERE s.competitor = @company AND {KnownBy("o.recorded_at")}
+        WHERE s.competitor = @company AND {AsOf.Known("o.recorded_at")}
         ORDER BY c.ticker
         """;
 

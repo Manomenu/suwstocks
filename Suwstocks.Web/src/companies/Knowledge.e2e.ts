@@ -114,7 +114,7 @@ test("AC-company-knowledge-2: a fact or an event without a source is refused, an
     }
 });
 
-test("AC-company-knowledge-13: every source shows whether it is the company's own, an authority's, a court's or the press, and forums are refused", async ({
+test("AC-company-knowledge-13: every source shows whether it is primary, and a forum is a non-primary source that does not outweigh a primary one", async ({
     page,
 }) => {
     const kinds: Record<Schemas["SourceKind"], string> = {
@@ -135,22 +135,21 @@ test("AC-company-knowledge-13: every source shows whether it is the company's ow
             source: source(kind),
         });
     }
-    const forum = await act(page, "record-observation", {
-        company: ticker,
-        indicator: "revenue-engine-payer",
-        subject: { name: "Z forum" },
-        value: { text: "ktoś na forum" },
-        source: { ...source("press"), url: "https://www.reddit.com/r/stocks/comments/axon" },
-    });
+    const forum = { ...source("press", "Wpis na forum"), url: `https://www.reddit.com/r/stocks/comments/${fresh(8)}` };
+    await share(page, ticker, 34.5, source("filing"));
+    await share(page, ticker, 40, forum);
 
     await page.goto(`/spolki/${ticker}`);
 
-    expect(((await forum.json()) as { code: string }).code).toBe("source-not-accepted");
-    await expect(part(page, "Silniki przychodu").getByRole("region", { name: "Z forum" })).toHaveCount(0);
     for (const [kind, label] of Object.entries(kinds)) {
         const engine = part(page, "Silniki przychodu").getByRole("region", { name: `Silnik ${kind}` });
         await expect(row(engine, "Kto płaci").getByRole("link")).toHaveText(`${label}, ${DAY}`);
     }
+    const shared = facts(row(part(page, "Silniki przychodu"), SHARE));
+    await expect(shared.filter({ hasText: "34,5%" })).toContainText("obowiązuje");
+    const fromForum = shared.filter({ hasText: "40%" });
+    await expect(fromForum).toContainText("sporna");
+    await expect(fromForum.getByRole("link")).toHaveAttribute("href", forum.url);
 });
 
 test("AC-company-knowledge-14: a value from a primary source holds even when the press reports another", async ({ page }) => {
@@ -208,21 +207,36 @@ test("AC-company-knowledge-10: two sources that disagree are shown side by side 
     await expect(fact.filter({ hasText: "40%" })).toBeVisible();
 });
 
-test("AC-company-knowledge-11: the page shows the knowledge as it was known at a chosen time", async ({ page }) => {
+test("AC-company-knowledge-11: the page shows the facts and the events as they were known at a chosen time", async ({ page }) => {
     const ticker = await company(page);
+    const lawsuit = source("press", "Reuters");
+    const kept = await event(page, ticker, "Pozew o rynek kamer", lawsuit);
     const first = await share(page, ticker, 34.5);
     await share(page, ticker, 36);
+    await done(page, "record-event", { company: ticker, event: kept.subject?.id, source: source("court", "Postanowienie sądu") });
+    const probe = await event(page, ticker, "Dochodzenie urzędu", source("regulator", "Pismo urzędu"), "regulatory");
+    await done(page, "merge-events", { event: kept.subject?.id, merged: probe.subject?.id });
 
     await page.goto(`/spolki/${ticker}?na=${encodeURIComponent(first.at)}`);
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
     await expect(fact).toHaveCount(1);
     await expect(fact).toContainText("34,5%");
+    const listed = part(page, "Zdarzenia").getByRole("listitem");
+    await expect(listed).toHaveCount(1);
+    await expect(listed.getByRole("link")).toHaveAttribute("href", lawsuit.url);
+    await expect(listed).toContainText("niepotwierdzone");
+
+    await page.goto(`/spolki/${ticker}?na=${encodeURIComponent(probe.at)}`);
+    await expect(listed).toHaveCount(2);
+    await expect(row(part(page, "Zdarzenia"), "Pozew o rynek kamer").getByRole("link")).toHaveCount(2);
 
     await page.getByLabel("Stan na dzień", { exact: true }).fill("2020-01-01");
     await expect(knowledgeOf(page)).toContainText("O tej spółce nie ma jeszcze wiedzy.");
 
     await page.getByRole("button", { name: "Pokaż stan obecny", exact: true }).click();
     await expect(facts(row(part(page, "Silniki przychodu"), SHARE)).first()).toContainText("36%");
+    await expect(listed).toHaveCount(1);
+    await expect(listed.getByRole("link")).toHaveCount(3);
 });
 
 test("AC-company-knowledge-4: a second document about a recorded event joins it as a source", async ({ page }) => {

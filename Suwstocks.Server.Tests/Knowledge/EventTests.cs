@@ -13,9 +13,8 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
         return (client, ticker);
     }
 
-    private static async Task<long> RecordAsync(HttpClient client, string ticker, object source, string title = "Pozew o rynek kamer")
-    {
-        var response = await Calls.RunAsync(
+    private static Task<HttpResponseMessage> EventAsync(HttpClient client, string ticker, string title, object source) =>
+        Calls.RunAsync(
             client,
             "record-event",
             new
@@ -28,8 +27,9 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
             },
             "agent"
         );
-        return (await Facts.EntryOf(response)).Subject?.Id ?? 0;
-    }
+
+    private static async Task<long> RecordAsync(HttpClient client, string ticker, object source, string title = "Pozew o rynek kamer") =>
+        (await Facts.EntryOf(await EventAsync(client, ticker, title, source))).Subject?.Id ?? 0;
 
     [Fact]
     public async Task An_event_without_a_source_is_refused()
@@ -171,6 +171,56 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
 
         Assert.Equal(2, one.Sources.Count);
         Assert.Equal([("Dochodzenie", "two"), ("Pozew", "one")], two.Select(@event => (@event.Title, Assert.Single(@event.Sources).Title)));
+    }
+
+    [Fact]
+    public async Task Events_as_of_a_moment_leave_out_what_was_recorded_merged_or_split_later()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var recorded = await Facts.EntryOf(await EventAsync(client, ticker, "Pozew", Facts.Press("one")));
+        var other = await Facts.EntryOf(await EventAsync(client, ticker, "Pozew zbiorowy", Facts.Press("two")));
+        var kept = recorded.Subject?.Id;
+        var joined = await Facts.EntryOf(
+            await Calls.RunAsync(
+                client,
+                "record-event",
+                new
+                {
+                    company = ticker,
+                    @event = kept,
+                    source = Facts.Press("three"),
+                },
+                "agent"
+            )
+        );
+        var merged = await Facts.EntryOf(await Calls.RunAsync(client, "merge-events", new { @event = kept, merged = other.Subject?.Id }));
+        var moving = Assert.Single(await Facts.EventsAsync(client, ticker)).Sources.Single(source => source.Title == "two").Id;
+        await Calls.RunAsync(
+            client,
+            "split-event",
+            new
+            {
+                @event = kept,
+                sources = new[] { moving },
+                kind = "regulatory",
+                title = "Dochodzenie",
+                occurredOn = "2025-11-02",
+            }
+        );
+
+        async Task<IEnumerable<(string, string)>> AsOfAsync(DateTimeOffset? moment)
+        {
+            return (await Facts.EventsAsync(client, ticker, moment))
+                .Select(@event => (@event.Title, string.Join(",", @event.Sources.Select(source => source.Title).Order())))
+                .Order();
+        }
+
+        Assert.Empty(await AsOfAsync(recorded.At.AddTicks(-10)));
+        Assert.Equal([("Pozew", "one")], await AsOfAsync(recorded.At));
+        Assert.Equal([("Pozew", "one"), ("Pozew zbiorowy", "two")], await AsOfAsync(other.At));
+        Assert.Equal([("Pozew", "one,three"), ("Pozew zbiorowy", "two")], await AsOfAsync(joined.At));
+        Assert.Equal([("Pozew", "one,three,two")], await AsOfAsync(merged.At));
+        Assert.Equal([("Dochodzenie", "two"), ("Pozew", "one,three")], await AsOfAsync(null));
     }
 
     [Fact]

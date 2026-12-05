@@ -33,8 +33,18 @@ the first user.
 just tmux-dev start
 ```
 
-It starts the database, the server and the web app in one tmux session, says what it is doing, and prints the address to
-open when everything answers: http://localhost:3370. The first start installs the web app's packages and builds the server,
+First it asks where the researcher takes its model and the companies' filings from: the twin (press Enter; a pretend model
+and two sample companies, free) or the real model through OpenRouter and the real filings of the SEC, which cost tokens.
+The real ones need two lines in the `.env` file at the root of the repository, and the question says which one is
+missing:
+
+```sh
+OpenRouter__ApiKey=<your key from https://openrouter.ai/keys>
+Sec__UserAgent="<your name> <your contact e-mail>"
+```
+
+Then it starts the database, the server, the web app and, unless you chose the real ones, the twin, in one tmux session,
+says what it is doing, and prints the address to open when everything answers: http://localhost:3370. The first start installs the web app's packages and builds the server,
 so it takes a minute or two. `Ctrl-b d` leaves the session running in the background; `just tmux-dev start` opens it again.
 `just tmux-dev stop` stops everything; the data stays.
 

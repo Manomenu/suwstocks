@@ -25,6 +25,8 @@ services:
       dockerfile: Suwstocks.Server/Dockerfile
     environment:
       ConnectionStrings__Default: ${ConnectionStrings__Default:-Host=db;Port=5432;Database=suwstocks;Username=suwstocks;Password=suwstocks}
+      OpenRouter__ApiKey: ${OpenRouter__ApiKey:-}
+      Sec__UserAgent: ${Sec__UserAgent:-}
     depends_on:
       db:
         condition: service_healthy

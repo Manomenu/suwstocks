@@ -4,6 +4,10 @@
     <Project Path="Suwstocks.Server/Suwstocks.Server.csproj" />
     <Project Path="Suwstocks.Server.Tests/Suwstocks.Server.Tests.csproj" />
   </Folder>
+  <Folder Name="/Suwstocks.Twins/">
+    <Project Path="Suwstocks.Twins/Suwstocks.Twins.csproj" />
+    <Project Path="Suwstocks.Twins.Tests/Suwstocks.Twins.Tests.csproj" />
+  </Folder>
   <Folder Name="/Suwstocks.Gate/">
     <Project Path="Suwstocks.Gate/Suwstocks.Gate.csproj" />
   </Folder>

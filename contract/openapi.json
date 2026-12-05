@@ -1294,7 +1294,8 @@
           "transcript",
           "regulator",
           "court",
-          "press"
+          "press",
+          "other"
         ]
       },
       "SplitEventInput": {

@@ -12,4 +12,5 @@ public enum SourceKind
     Regulator,
     Court,
     Press,
+    Other,
 }

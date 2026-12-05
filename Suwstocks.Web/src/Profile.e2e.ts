@@ -1,11 +1,19 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { asClaude, SERVER, textOf } from "../e2e/claude-desktop";
 import { text } from "./text/text";
 
-const SERVER = `http://127.0.0.1:${process.env["E2E_SERVER_PORT"] ?? "6371"}`;
+const PUBLIC_HOST = "suwstocks.example.com";
 
 function profile(page: Page) {
     return page.getByRole("banner").getByRole("button", { name: text.buttons.showProfile });
+}
+
+function serveAsPublicName(page: Page) {
+    return page.route("**/api/connection", async (route) => {
+        const response = await page.request.get(`${SERVER}/api/connection`, { headers: { Host: PUBLIC_HOST } });
+        await route.fulfill({ response });
+    });
 }
 
 async function openGuide(page: Page) {
@@ -15,13 +23,25 @@ async function openGuide(page: Page) {
     return page.getByRole("dialog", { name: text.connection.title });
 }
 
-async function toolsAt(page: Page, address: string): Promise<number> {
-    const response = await page.request.post(address, {
-        headers: { Accept: "application/json, text/event-stream" },
-        data: { jsonrpc: "2.0", id: 1, method: "tools/list" },
-    });
-    expect(response.ok()).toBe(true);
-    return (await response.text()).split("\n").filter((line) => line.startsWith("data:")).length;
+interface ShownConnection {
+    mcpAddress: string;
+}
+
+async function seenByClaude(address: string, hostResolvesTo?: string) {
+    return asClaude(
+        address,
+        async (claude) => ({
+            tools: (await claude.listTools()).tools.map((tool) => tool.name),
+            connection: JSON.parse(textOf(await claude.callTool({ name: "connection", arguments: {} }))) as ShownConnection,
+        }),
+        hostResolvesTo,
+    );
+}
+
+function expectEveryKindOfTool(tools: string[]) {
+    expect(tools.length).toBeGreaterThan(0);
+    expect(tools).toContain("start-following-company");
+    expect(tools).toContain("list-companies");
 }
 
 test("AC-interface-47 the profile in the bar lists only what works today, and Esc closes the list and gives focus back", async ({
@@ -54,7 +74,6 @@ test("AC-ontology-actions-14: an app on this machine shows the entry for Claude 
     expect(server?.command).toBe("npx");
     const address = server?.args.at(-1) ?? "";
     expect(address).toBe(`${SERVER}/mcp`);
-    expect(await toolsAt(page, address)).toBe(1);
 
     await page.keyboard.press("Escape");
     await expect(guide).toBeHidden();
@@ -62,14 +81,34 @@ test("AC-ontology-actions-14: an app on this machine shows the entry for Claude 
 });
 
 test("AC-ontology-actions-15: an app reached under a public name shows the custom connector steps with that address", async ({ page }) => {
-    await page.route("**/api/connection", async (route) => {
-        const response = await page.request.get(`${SERVER}/api/connection`, { headers: { Host: "suwstocks.example.com" } });
-        await route.fulfill({ response });
-    });
+    await serveAsPublicName(page);
 
     const guide = await openGuide(page);
 
     await expect(guide.getByRole("listitem")).toHaveText(text.connection.guides.deployed.steps);
-    await expect(guide.locator("pre")).toHaveText("http://suwstocks.example.com/mcp");
+    await expect(guide.locator("pre")).toHaveText(`http://${PUBLIC_HOST}/mcp`);
     await expect(guide.getByText(text.connection.guides.deployed.code)).toBeVisible();
+});
+
+test("AC-ontology-actions-16: Claude connects to the address shown on this machine and sees its actions and reads", async ({ page }) => {
+    const guide = await openGuide(page);
+    const entry = JSON.parse(await guide.locator("pre").innerText()) as { mcpServers: Record<string, { args: string[] }> };
+    const address = entry.mcpServers[text.app.name]?.args.at(-1) ?? "";
+
+    const seen = await seenByClaude(address);
+
+    expectEveryKindOfTool(seen.tools);
+    expect(seen.connection.mcpAddress).toBe(address);
+});
+
+test("AC-ontology-actions-16: the door answers Claude under the public name the app shows and sees its actions and reads", async ({ page }) => {
+    await serveAsPublicName(page);
+    const guide = await openGuide(page);
+    const shown = new URL(await guide.locator("pre").innerText());
+    expect(shown.host).toBe(PUBLIC_HOST);
+
+    const seen = await seenByClaude(shown.href, SERVER);
+
+    expectEveryKindOfTool(seen.tools);
+    expect(seen.connection.mcpAddress).toBe(shown.href);
 });

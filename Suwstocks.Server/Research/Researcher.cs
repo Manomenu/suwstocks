@@ -109,7 +109,7 @@ internal sealed partial class Researcher(
     {
         var since = Since(today);
         var from = since.AddDays(-LookBackDays);
-        var company = await prices.DailyAsync(ticker, from, today, cancellationToken);
+        var company = await prices.DailyAsync(ticker.Value, from, today, cancellationToken);
         var market = await prices.DailyAsync(TiingoClient.Market, from, today, cancellationToken);
         var failure = company.Match(_ => (PriceFailure?)null, failed => failed) ?? market.Match(_ => (PriceFailure?)null, failed => failed);
         if (failure is not null)

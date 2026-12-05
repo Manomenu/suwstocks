@@ -4,7 +4,7 @@ namespace Suwstocks.Twins.Tiingo;
 
 internal sealed class TiingoState(TimeProvider clock)
 {
-    public const decimal CalmSwing = 0.01m;
+    private const decimal CalmSwing = 0.01m;
 
     private static readonly DateOnly FirstDay = new(2025, 1, 1);
 

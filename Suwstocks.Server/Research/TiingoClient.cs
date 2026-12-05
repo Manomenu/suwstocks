@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
-using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
@@ -18,13 +17,6 @@ internal sealed partial class TiingoClient(HttpClient http, IOptions<TiingoOptio
                 $"tiingo/daily/{Uri.EscapeDataString(ticker.ToLowerInvariant())}/prices?startDate={from:yyyy-MM-dd}&endDate={to:yyyy-MM-dd}"
             )
         );
-
-    public Task<ServiceReply<IReadOnlyList<DailyClose>, PriceFailure>> DailyAsync(
-        Ticker ticker,
-        DateOnly from,
-        DateOnly to,
-        CancellationToken cancellationToken
-    ) => DailyAsync(ticker.Value, from, to, cancellationToken);
 
     public async Task<ServiceReply<IReadOnlyList<DailyClose>, PriceFailure>> DailyAsync(
         string ticker,

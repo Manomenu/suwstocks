@@ -22,10 +22,7 @@ internal static class TiingoEndpoints
     private static IResult Prices(string ticker, DateOnly? startDate, DateOnly? endDate, HttpContext context, TiingoState state)
     {
         var header = context.Request.Headers.Authorization.ToString();
-        var token = header.StartsWith(TokenPrefix, StringComparison.Ordinal)
-            ? header[TokenPrefix.Length..]
-            : context.Request.Query["token"].ToString();
-        if (token.Trim().Length == 0)
+        if (!header.StartsWith(TokenPrefix, StringComparison.Ordinal) || header[TokenPrefix.Length..].Trim().Length == 0)
         {
             return Results.Json(new { detail = "Please supply a token" }, statusCode: StatusCodes.Status401Unauthorized);
         }

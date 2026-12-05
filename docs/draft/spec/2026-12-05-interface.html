@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">27 kryteriów, 25 w pierwszej wersji</li>
+    <li class="mark">28 kryteriów, 26 w pierwszej wersji</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -524,6 +524,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-20</code> <b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce.</li>
     <li><code>AC-interface-7</code> <b>Zamknięcie jako szum cofasz w tym samym miejscu.</b> W miejscu zamkniętego wpisu stoi „Cofnij”, które do opuszczenia listy przywraca wpis i otwiera wątek z powrotem.</li>
     <li><code>AC-interface-8</code> <b>Listę przejdziesz samą klawiaturą.</b> Klawisze j i k przenoszą zaznaczenie między wpisami, Enter otwiera zaznaczony wpis, a Esc na stronie spółki wraca na listę.</li>
+    <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a „?” albo ikona klawiatury w pasku rozwija ściągę tylko dla otwartego ekranu: ikona, klawisz i najwyżej dwa słowa na pozycję.</li>
   </ul>
   <h3>Gdy jesteś na stronie spółki</h3>
   <ul class="checks">
@@ -579,7 +580,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają 21, 23 i 24</td></tr>
     <tr><td>Ruch</td><td>kryterium</td><td>reduced motion (26)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>frequency-gated motion, ease-out vs ease-in, interruptible animation, spatial continuity, rubber-banding, hitstop / juice: jedyny ruch to znikanie wpisu</td></tr>
-    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (4), information scent (AC-thesis-threads-8), recognition over recall (3), Hick's law (2), empty state (9), keyboard-first / command palette (3, 8)</td></tr>
+    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (4), information scent (AC-thesis-threads-8), recognition over recall (3, 28), Hick's law (2), empty state (9), keyboard-first / command palette (3, 8, 28)</td></tr>
     <tr><td></td><td>strażnik</td><td>affordance / signifier: do dodania, klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
     <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (10), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
     <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (7, 20), poka-yoke i idempotency (13), error prevention / recovery i autosave / no lost work (22), complete state coverage (23), graceful degradation (24)</td></tr>

@@ -7,6 +7,9 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
 {
     public override ActionName Name => ActionName.RecordEvent;
 
+    public override string Description =>
+        "Records something that happened to a followed company, backed by a source document: a new event needs its kind, title and day; a source of an event already known (or of the event named by its id) is added to that event. Refused without a source.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

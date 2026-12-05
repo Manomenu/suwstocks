@@ -30,6 +30,7 @@ services:
       Sec__UserAgent: ${Sec__UserAgent:-}
       Sec__BaseUrl:
       Sec__DataUrl:
+      Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:
       db:
         condition: service_healthy

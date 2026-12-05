@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "suwstocks": {
+      "type": "http",
+      "url": "http://localhost:6370/mcp"
+    }
+  }
+}

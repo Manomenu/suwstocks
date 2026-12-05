@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 
 import { CompanyJump } from "./companies/CompanyJump";
+import { Profile } from "./Profile";
 import { readingListQuery } from "./reading/readingList";
 import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
 import type { ScreenName } from "./screen/screens";
@@ -27,6 +28,7 @@ export function TopBar({ screen }: { screen: ScreenName }) {
             <div className="flex items-center gap-2">
                 <CompanyJump inputRef={jump} />
                 <CheatSheet screen={screen} sheet={sheet} />
+                <Profile />
             </div>
         </header>
     );

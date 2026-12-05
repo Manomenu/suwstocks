@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">8 kryteriów z testem, 20 obietnic czeka na zbudowanie</li>
+    <li class="mark">9 kryteriów z testem, 20 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -430,9 +430,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="alt"><span class="tag note">druga wersja</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
   </div>
 
-  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie. Pokazuje: AC-interface-3.</p>
+  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Pokazuje: AC-interface-3, 47.</p>
   <div class="wire after"><span class="wf-label">Szkic: pasek i lista do przeczytania</span>
-    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-grow"></span><span class="wf-muted">Badam MSFT…</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span></div>
+    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-grow"></span><span class="wf-muted">Badam MSFT…</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span><span class="wf-muted">⌨ ?</span><span class="wf-btn">profil</span></div>
     <div class="wf-body">
       <div class="wf-card">
         <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
@@ -526,6 +526,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
     <li><code>AC-interface-27</code> <b>Liczby mają cyfry równej szerokości.</b> Każda liczba w wiedzy, w historii i na liście jest pisana cyframi tabelarycznymi.</li>
     <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a ikona klawiatury w pasku pokazuje ściągę tylko dla otwartego ekranu, gdy wskaźnik jest nad nią albo ma ona fokus z klawiatury; „?” i kliknięcie ikony pokazują ją i chowają, a Esc zamyka. Pozycja ściągi to ikona, klawisz i najwyżej dwa słowa.</li>
+    <li><code>AC-interface-47</code> <b>Profil w pasku ma tylko to, co dziś działa.</b> Ikona profilu w pasku, bez imienia i konta, otwiera listę opcji, która dziś ma jedną: „Podłącz Claude Desktop”; Esc zamyka listę, a fokus wraca na ikonę; kliknięcie obok też zamyka listę, a fokus zostaje tam, gdzie kliknięto.</li>
   </ul>
 </section>
 
@@ -533,7 +534,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
-    <li><b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, pole „Przejdź do spółki” i ikonę klawiatury, a nic więcej poza znakiem trwającego badania. <i>Zbuduje i przypilnuje: wątki (liczba nieprzeczytanych wpisów) i badacz (znak trwającego badania).</i></li>
+    <li><b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, pole „Przejdź do spółki”, ikonę klawiatury i profil, a nic więcej poza znakiem trwającego badania. <i>Zbuduje i przypilnuje: wątki (liczba nieprzeczytanych wpisów) i badacz (znak trwającego badania).</i></li>
     <li><b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania. <i>Zbuduje i przypilnuje: wątki.</i></li>
     <li><b>Otwarty wpis jest przeczytany.</b> Po powrocie na listę otwartego wpisu już na niej nie ma, a liczba w pasku jest o jeden mniejsza. <i>Zbuduje i przypilnuje: wątki.</i></li>
     <li><b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania. <i>Zbuduje i przypilnuje: wątki i teza (propozycje).</i></li>

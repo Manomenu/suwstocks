@@ -6,6 +6,9 @@ public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompa
 {
     public override ActionName Name => ActionName.StartFollowingCompany;
 
+    public override string Description =>
+        "Starts following a US-listed company by its ticker, so it is monitored: a company new to the ontology also needs its name; one followed before needs only the ticker.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

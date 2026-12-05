@@ -411,7 +411,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
     <li class="mark">1 kryterium</li>
-    <li class="mark">8 obietnic czeka na zbudowanie</li>
+    <li class="mark">9 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -461,7 +461,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="waiting">
   <h2>Czeka na zbudowanie</h2>
-  <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje, bo ich części aplikacji nie ma. Każda wraca do „Co obiecujemy”, gdy zbuduje ją część podana przy niej.</p>
+  <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo strażnik nie powstał. Przy każdej stoi, na co czeka.</p>
   <ul class="leads">
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”, gdy powstanie wiedza.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: wiedzę, pierwszą część z akcjami, których wpis ma powód.</i></li>
@@ -470,6 +470,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: wiedzę, tezę i wątki; dziś Claude czyta spółki i ich historię.</i></li>
     <li><b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude. <i>Czeka na: wiedzę, pierwsze akcje, które Claude może wykonać sam.</i></li>
     <li><b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”. <i>Czeka na: wiedzę i badacza.</i></li>
+    <li><b>Claude mówi, że prosisz, tylko gdy prosisz.</b> Testy pilnują, że bez Twojego wyraźnego polecenia Twoja akcja jest odrzucana, a z nim ma wpis „Ty, przez Claude'a”; że Claude zgłasza takie polecenie tylko wtedy, gdy naprawdę padło w rozmowie, zależy od modelu. <i>Czeka na: test jakości na prawdziwym modelu, uruchamiany na żądanie.</i></li>
     <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: tezę i wątki.</i></li>
   </ul>
 </section>

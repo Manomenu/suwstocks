@@ -163,8 +163,8 @@ so the journal stores no copy of a value or a sentence.
 The facts about a company, stored once (ADR 0001, decisions 4, 5 and 8), in six tables:
 
 - `sources`: one row per source document (url, unique; kind: a company's filing or announcement, a transcript, a regulator, a court,
-  or the press; title; publication day). No address is refused: a forum post is one more source that is not primary, so it never
-  outweighs a primary one and its link is shown like any other.
+  the press, or other, such as a forum post; title; publication day). No address is refused: the press and other sources are not primary, so they never
+  outweigh a primary one and their links are shown like any other.
 - `slots`: one row per company, indicator, subject and period: the identity of a fact. The subject is a revenue engine's or an
   initiative's name, or a competitor, which is another row of `companies`, created unfollowed when first named.
 - `observations`: a value one or more sources claim for a slot (text, number, flag or an initiative's stage), with the moment it

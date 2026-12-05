@@ -40,6 +40,13 @@ async function mark(page: Page, target: Locator): Promise<void> {
     await page.waitForTimeout(MARK_MS);
 }
 
+function clickable(page: Page, name: string): Locator {
+    return page
+        .getByRole("button", { name, exact: true })
+        .or(page.getByRole("link", { name, exact: true }))
+        .or(page.getByRole("menuitem", { name, exact: true }));
+}
+
 export const page = {
     open: {
         args: ["path"],
@@ -68,22 +75,22 @@ export const page = {
     },
     click: {
         args: ["name"],
-        does: "click the button or the link with this name",
+        does: "click the button, the link or the menu item with this name",
         run: async (stage, args) => {
             const name = arg(args, 0);
-            const target = stage.page.getByRole("button", { name, exact: true }).or(stage.page.getByRole("link", { name, exact: true }));
-            await shown(target, `a button or a link named "${name}"`);
+            const target = clickable(stage.page, name);
+            await shown(target, `a button, a link or a menu item named "${name}"`);
             await mark(stage.page, target);
             await target.click();
         },
     },
     hover: {
         args: ["name"],
-        does: "rest the pointer on the button or the link with this name, to show what appears on hover",
+        does: "rest the pointer on the button, the link or the menu item with this name, to show what appears on hover",
         run: async (stage, args) => {
             const name = arg(args, 0);
-            const target = stage.page.getByRole("button", { name, exact: true }).or(stage.page.getByRole("link", { name, exact: true }));
-            await shown(target, `a button or a link named "${name}"`);
+            const target = clickable(stage.page, name);
+            await shown(target, `a button, a link or a menu item named "${name}"`);
             await mark(stage.page, target);
             await target.hover();
         },

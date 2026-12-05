@@ -1,26 +1,22 @@
-import { Anchor, Button } from "@maniumek/suwfrontkit";
+import { Anchor } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
-import { Keyboard } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { CompanyJump } from "./companies/CompanyJump";
 import { ResearchMark } from "./companies/Research";
 import { readingListQuery } from "./reading/api";
-import { CheatSheet } from "./screen/CheatSheet";
-import { KeyCap } from "./screen/KeyCap";
+import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
 import type { ScreenName } from "./screen/screens";
 import { useShortcuts } from "./screen/useShortcuts";
 import { text } from "./text/text";
 
 export function TopBar({ screen }: { screen: ScreenName }) {
     const jump = useRef<HTMLInputElement>(null);
-    const [keysShown, showKeys] = useState(false);
+    const sheet = useCheatSheet();
     const unread = useQuery(readingListQuery).data?.length ?? 0;
     useShortcuts("everywhere", {
         "go-to-company": () => jump.current?.focus(),
-        "show-keys": () => {
-            showKeys(true);
-        },
+        "show-keys": sheet.toggle,
     });
 
     return (
@@ -32,20 +28,8 @@ export function TopBar({ screen }: { screen: ScreenName }) {
             <div className="flex items-center gap-2">
                 <ResearchMark />
                 <CompanyJump inputRef={jump} />
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={text.buttons.showKeys}
-                    onClick={() => {
-                        showKeys(true);
-                    }}
-                >
-                    <Keyboard aria-hidden />
-                    <KeyCap of="show-keys" />
-                </Button>
+                <CheatSheet screen={screen} sheet={sheet} />
             </div>
-            <CheatSheet screen={screen} open={keysShown} onOpenChange={showKeys} />
         </header>
     );
 }

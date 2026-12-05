@@ -77,6 +77,17 @@ export const page = {
             await target.click();
         },
     },
+    hover: {
+        args: ["name"],
+        does: "rest the pointer on the button or the link with this name, to show what appears on hover",
+        run: async (stage, args) => {
+            const name = arg(args, 0);
+            const target = stage.page.getByRole("button", { name, exact: true }).or(stage.page.getByRole("link", { name, exact: true }));
+            await shown(target, `a button or a link named "${name}"`);
+            await mark(stage.page, target);
+            await target.hover();
+        },
+    },
     see: {
         args: ["text"],
         does: "wait until this exact text is on the screen; the recording fails when it never shows",

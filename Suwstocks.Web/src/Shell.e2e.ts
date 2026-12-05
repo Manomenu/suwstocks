@@ -9,8 +9,14 @@ import { text } from "./text/text";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
+function letters(length: number, from = "A", to = "Z"): string {
+    const first = from.charCodeAt(0);
+    const span = to.charCodeAt(0) - first + 1;
+    return Array.from({ length }, () => String.fromCharCode(first + Math.floor(Math.random() * span))).join("");
+}
+
 function freshTicker(): string {
-    return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
+    return letters(5);
 }
 
 async function follow(page: Page, ticker: string, name: string) {
@@ -67,9 +73,7 @@ async function withEntry(page: Page): Promise<string> {
     return ticker;
 }
 
-async function followed(page: Page): Promise<{ ticker: string; name: string }> {
-    const ticker = freshTicker();
-    const name = `Spółka ${ticker}`;
+async function followed(page: Page, ticker = freshTicker(), name = `Spółka ${ticker}`): Promise<{ ticker: string; name: string }> {
     await follow(page, ticker, name);
     return { ticker, name };
 }
@@ -162,18 +166,33 @@ for (const screen of SCREEN_NAMES) {
         await expect(bar.getByRole("button")).toHaveAccessibleName(text.buttons.showKeys);
     });
 
-    test(`AC-interface-28 every key of ${screen} is shown beside its action and on the cheat sheet`, async ({ page }) => {
-        await open(page, screen);
+    test(`AC-interface-28 every key of ${screen} is shown beside its action and on the sheet the keyboard icon shows`, async ({ page }) => {
+        const opened = await open(page, screen);
         const ids = shortcutsOnScreen(screen);
+        const sheet = page.getByRole("dialog", { name: text.keys.title });
+        const icon = page.getByRole("button", { name: text.buttons.showKeys });
 
         for (const id of ids) await expect(page.locator("kbd").getByText(capOf(id), { exact: true })).toBeVisible();
         await page.keyboard.press("?");
-        const sheet = page.getByRole("dialog", { name: text.keys.title });
         await expect(sheet.getByRole("listitem")).toHaveText(ids.map((id) => `${capOf(id)}${SHORTCUTS[id].label}`));
+        await page.keyboard.press("?");
+        await expect(sheet).toBeHidden();
+        await page.keyboard.press("?");
+        await expect(sheet).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(sheet).toBeHidden();
-        await page.getByRole("button", { name: text.buttons.showKeys }).click();
+        await expect(opened.ready(page)).toBeVisible();
+
+        await icon.hover();
         await expect(sheet.getByRole("listitem")).toHaveCount(ids.length);
+        await page.mouse.move(10, 500);
+        await expect(sheet).toBeHidden();
+        await icon.click();
+        await page.mouse.move(10, 500);
+        await expect(sheet).toBeVisible();
+        await icon.click();
+        await page.mouse.move(10, 500);
+        await expect(sheet).toBeHidden();
     });
 
     test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({
@@ -215,7 +234,7 @@ for (const screen of SCREEN_NAMES) {
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
     });
 
-    test(`AC-interface-25 data arriving on ${screen} does not move what is already shown`, async ({ page }) => {
+    test(`AC-interface-25 data arriving on ${screen} shifts the layout by less than 0.1, so the bar stays`, async ({ page }) => {
         const opened = await WITH_DATA[screen](page);
         await page.addInitScript(() => {
             const shifts: number[] = [];
@@ -278,7 +297,7 @@ for (const screen of SCREEN_NAMES) {
         expect(proportional).toEqual([]);
     });
 
-    test(`AC-interface-11 ${screen} shows no word of the ontology's inside`, async ({ page }) => {
+    test(`AC-interface-11 ${screen} shows no raw value of the contract's enums`, async ({ page }) => {
         await open(page, screen);
         const shown = await page.locator("body").innerText();
 
@@ -316,24 +335,37 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await expect(page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem")).toHaveCount(3);
 });
 
-test("AC-interface-3 the company field opens with a click or /, shows the followed companies and narrows them as you type", async ({
+test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({
     page,
 }) => {
-    const { ticker, name } = await followed(page);
+    const word = letters(7);
+    const gapped = await followed(page, freshTicker(), `Grupa ${word}`);
+    const exact = await followed(page, letters(4, "N", "Z"));
+    const looser = await followed(page, `A${letters(4)}`, `Holding ${exact.ticker}`);
     await page.goto("/");
     const field = page.getByLabel(text.bar.goToCompany, { exact: true });
     const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");
+    const heading = (name: string) => page.getByRole("heading", { level: 1, name });
 
     await field.click();
-    await expect(offered.filter({ hasText: ticker })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await expect(offered.filter({ hasText: gapped.ticker })).toBeVisible();
+    await page.keyboard.type(`${gapped.ticker.slice(0, 2)}${gapped.ticker.slice(3)}`);
+    await expect(offered.first()).toHaveText(`${gapped.ticker}${gapped.name}`);
+    await page.keyboard.press("Enter");
+    await expect(heading(gapped.name)).toBeVisible();
+
     await page.keyboard.press("/");
     await expect(field).toBeFocused();
-    await page.keyboard.type(name);
-    await expect(offered).toHaveText([`${ticker}${name}`]);
-    await page.keyboard.press("Enter");
+    await page.keyboard.type(`${word.slice(0, 3)}${word.slice(4)}`.toLowerCase());
+    await expect(offered.first()).toHaveText(`${gapped.ticker}${gapped.name}`);
+    await page.keyboard.press("Escape");
 
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await page.keyboard.press("/");
+    await page.keyboard.type(exact.ticker.toLowerCase());
+    await expect(offered.first()).toHaveText(`${exact.ticker}${exact.name}`);
+    await expect(offered.filter({ hasText: looser.ticker })).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(heading(exact.name)).toBeVisible();
 });
 
 test("Esc on a company page goes back to the reading list", async ({ page }) => {

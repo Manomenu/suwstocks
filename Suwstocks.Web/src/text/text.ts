@@ -2,6 +2,8 @@ import type { components } from "../api/openapi";
 
 type Schemas = components["schemas"];
 
+const appName = "suwstocks";
+
 const PLURAL = new Intl.PluralRules("pl-PL");
 
 function counted(count: number, one: string, few: string, many: string): string {
@@ -12,7 +14,7 @@ function counted(count: number, one: string, few: string, many: string): string 
 const pl = {
     locale: "pl-PL",
     app: {
-        name: "suwstocks",
+        name: appName,
         failed: "Coś poszło nie tak",
         saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
     },
@@ -29,6 +31,10 @@ const pl = {
         researchAgain: "Zbadaj ponownie",
         closeAsNoise: "Zamknij jako szum",
         undo: "Cofnij",
+        showProfile: "Pokaż profil",
+        connectClaude: "Podłącz Claude Desktop",
+        copy: "Skopiuj",
+        close: "Zamknij",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -51,6 +57,37 @@ const pl = {
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
         researching: (tickers: string) => `Badam ${tickers}…`,
+    },
+    profile: {
+        options: "Profil",
+    },
+    connection: {
+        title: "Podłącz Claude Desktop",
+        loading: "Wczytuję adres aplikacji…",
+        copied: "Skopiowano",
+        guides: {
+            "self-hosted": {
+                intro: "Aplikacja działa na tym komputerze, więc Claude Desktop na nim łączy się z nią przez wpis w swoim pliku konfiguracji, gdy aplikacja jest uruchomiona. Wpis potrzebuje Node.js.",
+                steps: [
+                    "W Claude Desktop wybierz z menu Claude „Settings…”, potem kartę „Developer” i „Edit Config”.",
+                    `Wklej do pliku wpis poniżej; gdy plik ma już „mcpServers”, dopisz do nich tylko „${appName}”.`,
+                    "Zapisz plik, zamknij Claude Desktop całkiem i uruchom go ponownie.",
+                    `W rozmowie kliknij „+”, potem „Connectors” i włącz „${appName}”.`,
+                ],
+                code: "Wpis do pliku konfiguracji",
+            },
+            deployed: {
+                intro: "Aplikacja działa na serwerze, więc dodajesz ją w Claude jako własny łącznik pod jej adresem. Claude łączy się z nią z chmury Anthropic, więc adres musi być osiągalny z internetu przez https.",
+                steps: [
+                    "W Claude otwórz „Customize”, potem „Connectors”.",
+                    "Wybierz „Add”, potem „Add custom connector”.",
+                    "Wklej adres poniżej i kliknij „Continue”.",
+                    "Jako logowanie zostaw albo wybierz „No sign-in” i kliknij „Add”.",
+                    "W rozmowie kliknij „+”, potem „Connectors” i włącz nowy łącznik.",
+                ],
+                code: "Adres łącznika",
+            },
+        } satisfies Record<Schemas["Installation"], { intro: string; steps: string[]; code: string }>,
     },
     reading: {
         title: "Do przeczytania",

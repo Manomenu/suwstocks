@@ -4,6 +4,7 @@ import { useRef } from "react";
 
 import { CompanyJump } from "./companies/CompanyJump";
 import { ResearchMark } from "./companies/Research";
+import { Profile } from "./Profile";
 import { readingListQuery } from "./reading/api";
 import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
 import type { ScreenName } from "./screen/screens";
@@ -29,6 +30,7 @@ export function TopBar({ screen }: { screen: ScreenName }) {
                 <ResearchMark />
                 <CompanyJump inputRef={jump} />
                 <CheatSheet screen={screen} sheet={sheet} />
+                <Profile />
             </div>
         </header>
     );

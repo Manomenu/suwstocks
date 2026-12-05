@@ -14,6 +14,7 @@ internal static class ServerApp
         .. ThesisEndpoints.Reads,
         .. ResearchEndpoints.Reads,
         .. ThreadEndpoints.Reads,
+        .. ConnectionEndpoints.Reads,
     ];
 
     public static WebApplication Build(string[] args)
@@ -22,6 +23,12 @@ internal static class ServerApp
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         builder.Services.AddMcpDoor(Reads);
+        builder.Services.AddHttpContextAccessor();
+        builder
+            .Services.AddOptions<ConnectionOptions>()
+            .BindConfiguration(ConnectionOptions.Section)
+            .Validate(ConnectionOptions.IsValid, ConnectionOptions.Invalid)
+            .ValidateOnStart();
         builder.Services.AddResearch();
 
         var app = builder.Build();
@@ -34,6 +41,7 @@ internal static class ServerApp
         api.MapThesis();
         api.MapResearch();
         api.MapThreads();
+        api.MapConnection();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

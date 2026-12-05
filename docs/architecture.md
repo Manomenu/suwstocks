@@ -8,14 +8,14 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`: the same as tools; `Research/`, the researcher and its clients of OpenRouter and the SEC.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
 - `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
 - `compose.yaml` — the whole stack on a laptop from the same Dockerfiles: db (profile `db`), server, web; everything configured from `.env` (`.env.example`) with ASP.NET names (`Section__Key`); only web publishes a port (8260).
-- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` to the server.
+- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` and the MCP door `/mcp` to the server.
 - `.dockerignore` — keeps `node_modules`, `bin`, `obj` and `.env` out of the build context.
 - `.github/` — `workflows/ci.yml`: one call of suwgate's reusable gate workflow: the gate (the browser tests and the database included) and the images built and smoke-tested (`smoke: true`); nothing is published, the registry is project-specific.
 - `.vscode/` — the editor's glue for reading the repository: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting. No style rules (they live in `.editorconfig` and the formatters' configs).
@@ -49,6 +49,9 @@ from code; `appsettings.json` holds the real one, `appsettings.Development.json`
 - A client answers with a value, never an exception for an expected failure: `ServiceReply<T, TFailure>` holds the answer
   or one value of the service's closed set of failures (`ModelFailure`, `SecFailure`).
 - The gate keeps the rule: a test of `Suwstocks.Gate` fails when server code names a host that is not loopback.
+- Claude Desktop is not a service the app calls but a client of its MCP door, so its twin is a test client, not a server: the
+  browser tests connect through `Suwstocks.Web/e2e/claude-desktop.ts`, the official MCP TypeScript SDK client over Streamable HTTP,
+  with the handshake Claude does, to the address the app shows. It stands in for Claude Desktop and its bridge, not for the model.
 
 The spec of this mechanism is `docs/visual/spec/2026-12-05-service-twin.html`; the template's Slack twin
 ([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl)) was its pattern.
@@ -133,6 +136,12 @@ true runs it as `owner-via-claude` (the owner asked for it in the conversation),
 A refusal comes back as a tool error with the refusal's code and sentence; nothing changed. The server's MCP instructions hold
 Claude's working agreement. Reads are tools too: each calls the same handler method its `GET` route maps, or the plain `…Async` beside it that both call
 (a handler that returns an HTTP result has one), so both doors read the same thing.
+
+How Claude Desktop reaches the door depends on where the app runs, so the server says it: `GET /api/connection` (a read tool too)
+gives the door's address, from `Connection:PublicAddress` when set (behind a proxy that hides the public name; an invalid value stops the server at start, and compose passes it as `Connection__PublicAddress`) or else from the host
+the request came to (a proxy in front forwards the `Host` header with its port), and the kind of installation: self-hosted when that host is a loopback one, deployed otherwise. The profile in
+the web app's bar shows Claude Desktop's steps for that kind: an entry in its configuration file that bridges to the local address
+(`mcp-remote` through `npx`), or a custom connector added by URL, which Anthropic's cloud reaches over public https.
 
 To add an action:
 

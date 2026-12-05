@@ -1,7 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
+
 const TWIN = process.env["E2E_TWIN_URL"] ?? "";
-const MCP = `http://127.0.0.1:${process.env["E2E_SERVER_PORT"] ?? "6371"}/mcp`;
 const WHILE_RESEARCHING = { timeout: 20_000 };
 
 test.describe.configure({ mode: "serial" });
@@ -30,18 +31,11 @@ async function ended(page: Page, ticker: string): Promise<void> {
         .not.toBe("running");
 }
 
-async function claudeResearches(page: Page, ticker: string): Promise<void> {
-    const response = await page.request.post(MCP, {
-        headers: { Accept: "application/json, text/event-stream" },
-        data: {
-            jsonrpc: "2.0",
-            id: 1,
-            method: "tools/call",
-            params: { name: "research-company", arguments: { ownerAsked: true, input: { ticker } } },
-        },
-    });
-    expect(response.ok()).toBe(true);
-    expect(await response.text()).not.toContain('"isError":true');
+async function claudeResearches(ticker: string): Promise<void> {
+    const result = await asClaude(MCP_DOOR, (claude) =>
+        claude.callTool({ name: "research-company", arguments: { ownerAsked: true, input: { ticker } } }),
+    );
+    expect(result.isError).not.toBe(true);
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -94,32 +88,26 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent on t
     expect((await started).ok()).toBe(true);
     await ended(page, "HLVD");
 
-    const correction = await page.request.post(MCP, {
-        headers: { Accept: "application/json, text/event-stream" },
-        data: {
-            jsonrpc: "2.0",
-            id: 1,
-            method: "tools/call",
-            params: {
-                name: "record-observation",
-                arguments: {
-                    input: {
-                        company: "HLVD",
-                        indicator: "net-debt",
-                        period: "2025",
-                        value: { number: 63_900_000 },
-                        source: {
-                            url: "https://www.sec.gov/Archives/edgar/data/9000001/000900000126000011/hlvd-20260930.htm",
-                            kind: "filing",
-                            title: "10-Q z 2026-11-05",
-                            publishedOn: "2026-11-05",
-                        },
+    const correction = await asClaude(MCP_DOOR, (claude) =>
+        claude.callTool({
+            name: "record-observation",
+            arguments: {
+                input: {
+                    company: "HLVD",
+                    indicator: "net-debt",
+                    period: "2025",
+                    value: { number: 63_900_000 },
+                    source: {
+                        url: "https://www.sec.gov/Archives/edgar/data/9000001/000900000126000011/hlvd-20260930.htm",
+                        kind: "filing",
+                        title: "10-Q z 2026-11-05",
+                        publishedOn: "2026-11-05",
                     },
                 },
             },
-        },
-    });
-    expect(correction.ok()).toBe(true);
+        }),
+    );
+    expect(correction.isError).not.toBe(true);
 
     await expect(historyOf(page).first()).toContainText("Claude", WHILE_RESEARCHING);
     await expect(historyOf(page).first()).toContainText("Zapisano fakt");
@@ -133,7 +121,7 @@ test("AC-interface-29: research Claude starts on the owner's word shows in the b
     await known(page, "QRNT", "Quarant Bio");
     await script(page, [{ kind: "Says", text: "Gotowe.", delayMs: 6000 }]);
 
-    await claudeResearches(page, "QRNT");
+    await claudeResearches("QRNT");
     await page.goto("/spolki/QRNT");
 
     await expect(page.getByRole("banner").getByText("Badam QRNT…", { exact: true })).toBeVisible();

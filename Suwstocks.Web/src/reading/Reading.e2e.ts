@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 
@@ -9,7 +10,6 @@ type Headers = Record<string, string>;
 
 const AGENT = { Actor: "agent" };
 const OWNER = {};
-const MCP = `http://127.0.0.1:${process.env["E2E_SERVER_PORT"] ?? "6371"}/mcp`;
 const LIVE = { timeout: 10_000 };
 
 function fresh(length = 5): string {
@@ -147,15 +147,9 @@ function historyOf(page: Page): Locator {
     return page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem");
 }
 
-async function callTool<T>(page: Page, name: string, args: object): Promise<T> {
-    const response = await page.request.post(MCP, {
-        headers: { Accept: "application/json, text/event-stream" },
-        data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
-    });
-    expect(response.ok()).toBe(true);
-    const data = (await response.text()).split("\n").find((line) => line.startsWith("data:")) ?? "";
-    const result = (JSON.parse(data.slice("data:".length)) as { result: { content: { text: string }[] } }).result;
-    return JSON.parse(result.content[0]?.text ?? "null") as T;
+async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    const result = await asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
+    return JSON.parse(textOf(result)) as T;
 }
 
 test("AC-interface-33 AC-interface-34 AC-thesis-threads-10: an entry opens its thread, is read after it, comes back when the thread grows, and an empty list says so", async ({
@@ -405,8 +399,8 @@ test("AC-interface-46: the last shown list stays on screen when the server stops
 test("AC-ontology-actions-13: Claude reads the same threads and reading list the screens show", async ({ page }) => {
     const told = await story(page, "Kontrakt z armią");
 
-    const threads = await callTool<Schemas["CompanyThreads"]>(page, "company-threads", { ticker: told.ticker });
-    const list = await callTool<Schemas["ReadingEntry"][]>(page, "reading-list", {});
+    const threads = await callTool<Schemas["CompanyThreads"]>("company-threads", { ticker: told.ticker });
+    const list = await callTool<Schemas["ReadingEntry"][]>("reading-list", {});
 
     const read = threads.threads[0];
     const listed = list.find((one) => one.kind === "thread" && String(one.id) === String(told.thread));

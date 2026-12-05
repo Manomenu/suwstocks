@@ -6,6 +6,9 @@ public sealed class MergeEvents : ActionDefinition<MergeEventsInput>
 {
     public override ActionName Name => ActionName.MergeEvents;
 
+    public override string Description =>
+        "Merges two events of the same company that are one happening: the merged event keeps its id, points at the one it was merged into, and its sources move there.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.OwnerAndAgents;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

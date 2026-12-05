@@ -2,7 +2,7 @@
   "projects": {
     "Suwstocks.Ontology": { "layers": [".", "Knowledge", "Companies", "Actions"] },
     "Suwstocks.Server": {
-      "layers": ["Api", "Research"],
+      "layers": ["Api", "Mcp", "Research"],
       "references": ["Suwstocks.Ontology"],
       "internalsVisibleTo": ["Suwstocks.Gate", "Suwstocks.Server.Tests"]
     },

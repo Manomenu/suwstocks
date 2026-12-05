@@ -8,6 +8,9 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
 {
     public override ActionName Name => ActionName.RecordObservation;
 
+    public override string Description =>
+        "Records a value of one fact about a followed company (an indicator, with its subject and period where the indicator has them), backed by a source document; a value equal to the one that holds adds its source to it instead. Refused without a source.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.OwnerAndAgents;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

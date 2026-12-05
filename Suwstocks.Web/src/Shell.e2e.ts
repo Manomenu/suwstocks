@@ -96,13 +96,15 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 });
 
 for (const screen of SCREEN_NAMES) {
-    test(`the bar on ${screen} holds only the reading list, the company field and the keys`, async ({ page }) => {
+    test(`the bar on ${screen} holds only the reading list, the company field, the keys and the profile`, async ({ page }) => {
         await open(page, screen);
 
         const bar = page.getByRole("banner");
         await expect(bar.getByRole("link")).toHaveText([text.bar.readingList]);
         await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
-        await expect(bar.getByRole("button")).toHaveAccessibleName(text.buttons.showKeys);
+        await expect(bar.getByRole("button")).toHaveCount(2);
+        await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.buttons.showKeys);
+        await expect(bar.getByRole("button").nth(1)).toHaveAccessibleName(text.buttons.showProfile);
     });
 
     test(`AC-interface-28 every key of ${screen} is shown beside its action and on the sheet the keyboard icon shows`, async ({ page }) => {

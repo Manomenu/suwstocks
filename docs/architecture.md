@@ -8,14 +8,14 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (ASP.NET Core minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door the screens use, maps the action endpoints from the registry and the reads; `Research/`, the researcher's clients of OpenRouter and the SEC; later the MCP door.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher's clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
 - `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
 - `compose.yaml` — the whole stack on a laptop from the same Dockerfiles: db (profile `db`), server, web; everything configured from `.env` (`.env.example`) with ASP.NET names (`Section__Key`); only web publishes a port (8260).
-- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` to the server.
+- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` and the MCP door `/mcp` to the server.
 - `.dockerignore` — keeps `node_modules`, `bin`, `obj` and `.env` out of the build context.
 - `.github/` — `workflows/ci.yml`: one call of suwgate's reusable gate workflow: the gate (the browser tests and the database included) and the images built and smoke-tested (`smoke: true`); nothing is published, the registry is project-specific.
 - `.vscode/` — the editor's glue for reading the repository: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting. No style rules (they live in `.editorconfig` and the formatters' configs).
@@ -31,7 +31,7 @@ Files at the root: `suwgate.yml` (the gate), `layers.json` (the layers of the on
 `Directory.Build.props` (the target framework, the settings NuGet reads before any package, and `Suwgate.Architecture`, which brings
 the strict compiler, the analyzers and the banned APIs), `Directory.Build.rsp` (no idle MSBuild workers), `Directory.Packages.props`
 (every package version, once), `.editorconfig` (whitespace and this app's own rule overrides), `global.json`, `nuget.config`,
-`.gitattributes`, `.gitignore`.
+`.gitattributes`, `.gitignore`, `.mcp.json` (Claude Code in this folder gets the MCP door of the running app).
 
 ## External services and their twins
 
@@ -49,6 +49,9 @@ from code; `appsettings.json` holds the real one, `appsettings.Development.json`
 - A client answers with a value, never an exception for an expected failure: `ServiceReply<T, TFailure>` holds the answer
   or one value of the service's closed set of failures (`ModelFailure`, `SecFailure`).
 - The gate keeps the rule: a test of `Suwstocks.Gate` fails when server code names a host that is not loopback.
+- Claude Desktop is not a service the app calls but a client of its MCP door, so its twin is a test client, not a server: the
+  browser tests connect through `Suwstocks.Web/e2e/claude-desktop.ts`, the official MCP TypeScript SDK client over Streamable HTTP,
+  with the handshake Claude does, to the address the app shows. It stands in for Claude Desktop and its bridge, not for the model.
 
 The spec of this mechanism is `docs/visual/spec/2026-12-05-service-twin.html`; the template's Slack twin
 ([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl)) was its pattern.
@@ -120,11 +123,26 @@ A door reaches an action through `ActionDoor<T>`: every registered action opens 
 maps `POST /api/actions/<name>`, typed in the contract, lists them at `GET /api/actions`, and acts as the owner unless the request
 says `Actor: agent`; a door without HTTP (MCP, the researcher) calls the pipeline with its own actor.
 
+The MCP door (`Mcp`, `/mcp` of the same server, Streamable HTTP, stateless, no login: the server listens on localhost only) is
+built from the same registry: every action becomes a tool named by its kebab name, described by its `Description`, its typed
+input as the tool's `input` argument, run as `claude`. An action `claude` may not run gets a required `ownerAsked` argument:
+true runs it as `owner-via-claude` (the owner asked for it in the conversation), false as `claude`, which the pipeline refuses.
+A refusal comes back as a tool error with the refusal's code and sentence; nothing changed. The server's MCP instructions hold
+Claude's working agreement. Reads are tools too: each calls the same handler method its `GET` route maps, or the plain `…Async` beside it that both call
+(a handler that returns an HTTP result has one), so both doors read the same thing.
+
+How Claude Desktop reaches the door depends on where the app runs, so the server says it: `GET /api/connection` (a read tool too)
+gives the door's address, from `Connection:PublicAddress` when set (behind a proxy that hides the public name; an invalid value stops the server at start, and compose passes it as `Connection__PublicAddress`) or else from the host
+the request came to (a proxy in front forwards the `Host` header with its port), and the kind of installation: self-hosted when that host is a loopback one, deployed otherwise. The profile in
+the web app's bar shows Claude Desktop's steps for that kind: an entry in its configuration file that bridges to the local address
+(`mcp-remote` through `npx`), or a custom connector added by URL, which Anthropic's cloud reaches over public https.
+
 To add an action:
 
 1. Add its name to `ActionName` and any new reason to `ActionRefusal`, with its sentence in `RefusalDetail`.
-2. Write the input record and the action class in its part, and register it in `OntologyServices` with
-   `AddSingleton<RegisteredAction, TheAction>()`. The HTTP endpoint appears by itself.
+2. Write the input record and the action class in its part (its `Description` tells Claude what it changes, in English), and
+   register it in `OntologyServices` with `AddSingleton<RegisteredAction, TheAction>()`. The HTTP endpoint and the MCP tool
+   appear by themselves.
 3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
    of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
 
@@ -137,7 +155,11 @@ To add a part (Thesis, Threads):
    `OntologyServices`. Then its actions, as above.
 4. Its reads at the HTTP door: a `*Endpoints` class in `Suwstocks.Server/Api` with `GET` routes that call the store, mapped from
    `ServerApp`; tests of the part at the HTTP API in `Suwstocks.Server.Tests/<Part>/`.
-5. Its screen: a folder under `src/` of the web app (in `features` of `eslint.config.js`), its calls in `<feature>/api.ts`, and its
+5. Its reads at the MCP door: in the same class, a `Reads` list with one `ReadTool` per read (kebab name, the route of its `GET`,
+   an English description of what it reads, and the same handler method the `GET` route maps; a handler that returns an HTTP
+   result gets a plain `…Async` beside it that both call), and its `Reads` added to the reads `ServerApp` passes to `AddMcpDoor`.
+   A server test walks the app's `GET` routes under `/api` and fails while one has no read tool, or a read tool no route.
+6. Its screen: a folder under `src/` of the web app (in `features` of `eslint.config.js`), its calls in `<feature>/api.ts`, and its
    words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
    feature instead, since a feature does not import another.
 
@@ -168,7 +190,7 @@ stored: the observation that holds is the newest one backed by a primary source,
 superseded, a newer one that lost to a primary source is disputed. A value equal to the one that holds (or a disputed one) adds its
 source to it instead of a second observation. A new leader recorded over a known one is also a `management-change` event.
 
-Reads, the same for the screen and later for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
+Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
 (the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
 

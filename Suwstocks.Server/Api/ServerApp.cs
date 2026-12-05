@@ -1,16 +1,31 @@
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
+using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Research;
 
 namespace Suwstocks.Server.Api;
 
 internal static class ServerApp
 {
+    public static readonly IReadOnlyList<ReadTool> Reads =
+    [
+        .. CompanyEndpoints.Reads,
+        .. KnowledgeEndpoints.Reads,
+        .. ConnectionEndpoints.Reads,
+    ];
+
     public static WebApplication Build(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
+        builder.Services.AddMcpDoor(Reads);
+        builder.Services.AddHttpContextAccessor();
+        builder
+            .Services.AddOptions<ConnectionOptions>()
+            .BindConfiguration(ConnectionOptions.Section)
+            .Validate(ConnectionOptions.IsValid, ConnectionOptions.Invalid)
+            .ValidateOnStart();
         builder.Services.AddResearch();
 
         var app = builder.Build();
@@ -20,7 +35,9 @@ internal static class ServerApp
         api.MapHealthStatus();
         api.MapCompanies();
         api.MapKnowledge();
+        api.MapConnection();
         ActionEndpoints.Map(api);
+        app.MapMcpDoor();
         return app;
     }
 }

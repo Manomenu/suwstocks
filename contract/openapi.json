@@ -24,6 +24,25 @@
         }
       }
     },
+    "/api/connection": {
+      "get": {
+        "tags": [
+          "ConnectionEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies": {
       "get": {
         "tags": [
@@ -670,6 +689,22 @@
           }
         }
       },
+      "Connection": {
+        "required": [
+          "mcpAddress",
+          "installation"
+        ],
+        "type": "object",
+        "properties": {
+          "mcpAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "installation": {
+            "$ref": "#/components/schemas/Installation"
+          }
+        }
+      },
       "EventKind": {
         "enum": [
           "results",
@@ -753,6 +788,12 @@
           "in-progress",
           "separate-revenue-line",
           "abandoned"
+        ]
+      },
+      "Installation": {
+        "enum": [
+          "self-hosted",
+          "deployed"
         ]
       },
       "JournalEntry": {
@@ -1367,6 +1408,9 @@
   "tags": [
     {
       "name": "HealthEndpoints"
+    },
+    {
+      "name": "ConnectionEndpoints"
     },
     {
       "name": "CompanyEndpoints"

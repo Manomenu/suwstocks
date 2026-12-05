@@ -6,6 +6,9 @@ public sealed class SplitEvent : ActionDefinition<SplitEventInput>
 {
     public override ActionName Name => ActionName.SplitEvent;
 
+    public override string Description =>
+        "Splits an event that was two happenings: the named sources of the event move to a new event with its own kind, title and day; at least one source stays.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.OwnerAndAgents;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

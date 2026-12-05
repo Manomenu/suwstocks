@@ -499,6 +499,31 @@ test("AC-interface-48: the company page shows a thread unread with a dot and a b
     await expect(title).toHaveCSS("font-weight", "600");
 });
 
+test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, beside your own verdict in the history", async ({
+    page,
+}) => {
+    const company = await covered(page);
+    const lost = await happened(page, company.ticker, "Utrata kontraktu rządowego", "contract");
+
+    await judged(page, lost, "breaks", first(company), OWNER, "Rząd zerwał umowę abonamentową.");
+    await page.goto(`/spolki/${company.ticker}`);
+
+    const growth = page
+        .getByRole("region", { name: text.thesis.title, exact: true })
+        .getByRole("list", { name: text.thesis.assumptions, exact: true })
+        .getByRole("listitem", { name: "Abonament rośnie szybciej niż sprzęt", exact: true });
+    await expect(growth).toContainText(
+        new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
+    );
+    const verdict = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const state = historyOf(page).filter({ hasText: text.journal.actions["change-assumption-state"] });
+    await expect(verdict).toHaveCount(1);
+    await expect(verdict).toContainText(text.journal.actors.owner);
+    await expect(state).toHaveCount(1);
+    await expect(state).toContainText(text.journal.actors["owner-via-agent"]);
+    await expect(state).not.toContainText(text.journal.actors.owner);
+});
+
 test("AC-living-thesis-17: rewording an assumption keeps its threads, which show the new wording", async ({ page }) => {
     const told = await story(page, "Wzrost abonamentu");
 

@@ -146,6 +146,7 @@ const pl = {
             agent: "Agent",
             claude: "Claude",
             "owner-via-claude": "Ty, przez Claude'a",
+            "owner-via-agent": "w Twoim imieniu",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",

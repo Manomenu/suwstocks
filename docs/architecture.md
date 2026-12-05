@@ -114,7 +114,9 @@ action of its own. The ontology shows its internals to no project; `architecture
 without a line in `layers.json`, and `layers.json` never gives `Suwstocks.Server` the ontology's internals.
 
 An action may run another inside its own transaction with `ActionScope.RunAlongAsync`: the inner action keeps its own
-conditions and journal entry, written under the outer actor, and a refusal of either rolls both back. A verdict uses it to
+conditions, its actor check and journal entry, written under the outer actor, or under `owner-via-agent` when the owner
+ran the outer action and the inner one is not his (the action lists `owner-via-agent` among its actors to allow being
+carried out on the owner's behalf; no door sends that actor). A refusal of either rolls both back. A verdict uses it to
 change an assumption's state or propose a change of the thesis, so the rule that only one action writes each thing holds.
 
 An action is one class in the part it changes, derived from `ActionDefinition<TInput>`: its name (a value of `ActionName`, kebab

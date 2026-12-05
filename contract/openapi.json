@@ -1530,7 +1530,8 @@
           "owner",
           "agent",
           "claude",
-          "owner-via-claude"
+          "owner-via-claude",
+          "owner-via-agent"
         ]
       },
       "AddCompanyInput": {

@@ -16,7 +16,7 @@ public sealed class ProposeThesisChange : ActionDefinition<ThesisChangeInput>
         + "Every proposed assumption names the facts it follows from: facts (observation ids) or events (event ids) of the company's knowledge, "
         + "never an analyst's opinion or another company's price.";
 
-    public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
+    public override IReadOnlySet<Actor> Actors => AllowedActors.AgentsOrOnOwnersBehalf;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(
         ThesisChangeInput input,

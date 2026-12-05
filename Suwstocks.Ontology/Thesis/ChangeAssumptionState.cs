@@ -11,7 +11,7 @@ public sealed class ChangeAssumptionState : ActionDefinition<ChangeAssumptionSta
         "Changes the state of one assumption of a company's thesis (holds, strengthened, under pressure, broken), with the reason and, when an event caused it, "
         + "the event's id. The only change to a thesis an agent or Claude makes without the owner; a broken assumption marks the company's thesis for rethinking.";
 
-    public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
+    public override IReadOnlySet<Actor> Actors => AllowedActors.AgentsOrOnOwnersBehalf;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(
         ChangeAssumptionStateInput input,

@@ -6,6 +6,13 @@ internal static class AllowedActors
 
     public static readonly IReadOnlySet<Actor> Agents = new HashSet<Actor> { Actor.Agent, Actor.Claude };
 
+    public static readonly IReadOnlySet<Actor> AgentsOrOnOwnersBehalf = new HashSet<Actor>
+    {
+        Actor.Agent,
+        Actor.Claude,
+        Actor.OwnerViaAgent,
+    };
+
     public static readonly IReadOnlySet<Actor> Researcher = new HashSet<Actor> { Actor.Agent };
 
     public static readonly IReadOnlySet<Actor> Everyone = new HashSet<Actor>

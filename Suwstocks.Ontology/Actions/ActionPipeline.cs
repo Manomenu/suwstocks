@@ -38,7 +38,7 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
         var along = new List<JournalEntry>();
         foreach (var ran in scope.Along)
         {
-            along.Add(await WriteAsync(scope, actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
+            along.Add(await WriteAsync(scope, ran.Actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
         }
         var entry = await WriteAsync(scope, actor, action.Name, effect, input.Reason, cancellationToken);
         await transaction.CommitAsync(cancellationToken);

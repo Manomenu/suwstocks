@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-05-thesis-threads.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-thesis-threads.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki i lista; kurs, wykres i poranny przebieg czekają</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">21 kryteriów</li>
+    <li class="mark">7 kryteriów z testem, 15 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -423,7 +423,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-3, 4, 8, 9, 10, 11, 19.</p>
+  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-9, 10, 19 oraz czekające obietnice o ruchu kursu, raporcie i ciszy.</p>
   <div class="wire"><span class="wf-label">Szkic: do przeczytania 4</span>
     <div class="wf-body">
       <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
@@ -441,7 +441,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
     </div>
   </div>
-  <p>Szkic wykresu spółki. Pokazuje: AC-thesis-threads-14, 15.</p>
+  <p>Szkic wykresu spółki. Pokazuje czekające obietnice o wykresie.</p>
   <div class="wire"><span class="wf-label">Szkic: AXON, kurs i teza</span>
     <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
     <div class="wf-body">
@@ -457,32 +457,37 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy coś się dzieje</h3>
   <ul class="checks">
     <li><code>AC-thesis-threads-1</code> <b>Rozwój historii aktualizuje wątek.</b> Zdarzenie należące do otwartego wątku nie tworzy nowego: opis wątku mówi o stanie bieżącym, a na jego osi czasu przybywa wpis.</li>
-    <li><code>AC-thesis-threads-2</code> <b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki.</li>
-    <li><code>AC-thesis-threads-3</code> <b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”.</li>
-    <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa zdanie tezy, dostaje werdykt „ważne, poza tezą” i staje się propozycją zmiany tezy.</li>
-    <li><code>AC-thesis-threads-4</code> <b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma.</li>
-    <li><code>AC-thesis-threads-5</code> <b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ten sam ruch o 5% jest wyzwalaczem dla spółki spokojnej i nie jest dla takiej, która rusza się tak co tydzień, a ruch całego rynku jest odejmowany.</li>
-    <li><code>AC-thesis-threads-6</code> <b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan.</li>
-    <li><code>AC-thesis-threads-7</code> <b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”.</li>
+    <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie z werdyktem „ważne, poza tezą” staje się propozycją zmiany tezy: czeka na Ciebie na liście i na stronie spółki, a nie znika jako szum.</li>
     <li><code>AC-thesis-threads-16</code> <b>Werdykt łączy zdarzenie z założeniem.</b> Jedno zdarzenie może mieć osobne werdykty dla kilku założeń, każdy z kierunkiem, uzasadnieniem i autorem.</li>
     <li><code>AC-thesis-threads-17</code> <b>Werdykt możesz zmienić.</b> Po Twojej zmianie obowiązuje Twój werdykt, a poprzedni zostaje w historii.</li>
   </ul>
   <h3>Gdy czytasz</h3>
   <ul class="checks">
-    <li><code>AC-thesis-threads-8</code> <b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło.</li>
     <li><code>AC-thesis-threads-9</code> <b>Kolejność wyznacza waga dla tezy.</b> Najpierw zmiany stanu założeń i propozycje zmiany tezy, potem reszta, nigdy według czasu ani spółek.</li>
     <li><code>AC-thesis-threads-10</code> <b>Lista się kończy.</b> Przeczytany wpis znika i wraca dopiero, gdy wątek się rozwinie, a pusta lista mówi „Nic nie wymaga uwagi”.</li>
-    <li><code>AC-thesis-threads-20</code> <b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie.</li>
-    <li><code>AC-thesis-threads-21</code> <b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale.</li>
-    <li><code>AC-thesis-threads-11</code> <b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”.</li>
-    <li><code>AC-thesis-threads-18</code> <b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude.</li>
     <li><code>AC-thesis-threads-12</code> <b>Szum wyrzucasz jednym ruchem.</b> Zamknięcie wątku jako szum da się cofnąć, a kolejne newsy o tej historii nie otwierają go ponownie.</li>
-    <li><code>AC-thesis-threads-13</code> <b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu.</li>
   </ul>
-  <h3>Gdy patrzysz na wykres</h3>
-  <ul class="checks">
-    <li><code>AC-thesis-threads-14</code> <b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku.</li>
-    <li><code>AC-thesis-threads-15</code> <b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika.</li>
+</section>
+
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo to, co pisze model, sprawdzi dopiero test jakości. Przy każdej stoi, na co czeka.</p>
+  <ul class="leads">
+    <li><b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki. <i>Czeka na: poranny przebieg, który przyniesie newsy, i test jakości, który sprawdzi, że model nie robi z nich wpisów.</i></li>
+    <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa zdanie tezy, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
+    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: kurs i wykres (ruch kursu) i poranny przebieg (raport i komunikat).</i></li>
+    <li><b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ten sam ruch o 5% jest wyzwalaczem dla spółki spokojnej i nie jest dla takiej, która rusza się tak co tydzień, a ruch całego rynku jest odejmowany. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
+    <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
+    <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
+    <li><b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie. <i>Czeka na: poranny przebieg.</i></li>
+    <li><b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale. <i>Czeka na: test jakości (teksty modelu); interfejs już bierze teksty tylko ze słownika po polsku.</i></li>
+    <li><b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”. <i>Czeka na: poranny przebieg.</i></li>
+    <li><b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude. <i>Czeka na: poranny przebieg (sprawdzone); przeczytane już jest danymi, które czyta też Claude.</i></li>
+    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: kurs i wykres (zamknięty wątek z wykresu); z listy i ze strony spółki wątek już schodzi.</i></li>
+    <li><b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika. <i>Czeka na: kurs i wykres.</i></li>
   </ul>
 </section>
 

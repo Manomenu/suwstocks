@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Suwstocks.Twins.OpenRouter;
 
-internal static class DefaultResearch
+internal static partial class DefaultResearch
 {
     public const int TurnDelayMs = 1000;
 
@@ -26,6 +28,7 @@ internal static class DefaultResearch
             Role(message) == "user" && Text(message).Contains($"({Researched})", StringComparison.Ordinal)
         );
         var filings = Filings(messages);
+        var judged = Judged(body, messages);
         var turn = (answered, researched, filings) switch
         {
             (0, _, _) => ModelTurn.CallsTool("list_filings", "{}"),
@@ -35,6 +38,10 @@ internal static class DefaultResearch
                 Observe("net-debt", null, 63_800_000m, annual),
                 Observe("revenue-engine-share", "Kalibracja i subskrypcje oprogramowania", 29m, annual),
                 Happened(current)
+            ),
+            (3, true, _) when judged is var (@event, assumption) => ModelTurn.CallsTools(
+                Judge(@event, assumption),
+                Open(@event, assumption)
             ),
             (_, true, _) => Finish(
                 "Z raportu rocznego 10-K zapisano liczbę akcji, dług netto i udział kalibracji i subskrypcji w przychodach za 2025, a z raportu 8-K program skupu akcji."
@@ -111,6 +118,61 @@ internal static class DefaultResearch
                 }
             )
         );
+
+    private static (long Event, long Assumption)? Judged(JsonElement body, List<JsonElement> messages)
+    {
+        var judges = body.GetProperty("tools")
+            .EnumerateArray()
+            .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "assign_verdict");
+        var assumption = messages
+            .Where(message => Role(message) == "user")
+            .Select(message => AssumptionId().Match(Text(message)))
+            .FirstOrDefault(found => found.Success);
+        var @event = messages
+            .Where(message => Role(message) == "tool")
+            .Select(message => EventId().Match(Text(message)))
+            .LastOrDefault(found => found.Success);
+        return judges && assumption is not null && @event is not null
+            ? (
+                long.Parse(@event.Groups[1].Value, CultureInfo.InvariantCulture),
+                long.Parse(assumption.Groups[1].Value, CultureInfo.InvariantCulture)
+            )
+            : null;
+    }
+
+    private static ScriptedCall Judge(long @event, long assumption) =>
+        new(
+            "assign_verdict",
+            Json(
+                new
+                {
+                    @event,
+                    verdict = "supports",
+                    assumption,
+                    reason = "Skup akcji za 40 mln USD pokazuje, że spółka ma wolną gotówkę.",
+                }
+            )
+        );
+
+    private static ScriptedCall Open(long @event, long assumption) =>
+        new(
+            "open_thread",
+            Json(
+                new
+                {
+                    @event,
+                    assumption,
+                    title = "Skup akcji",
+                    summary = "Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.",
+                }
+            )
+        );
+
+    [GeneratedRegex(@"assumption (\d+)")]
+    private static partial Regex AssumptionId();
+
+    [GeneratedRegex(@"Done: event (\d+)")]
+    private static partial Regex EventId();
 
     private static ModelTurn Finish(string summary) => ModelTurn.CallsTool("finish", Json(new { summary }));
 

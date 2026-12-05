@@ -1,5 +1,5 @@
 import { Dialog } from "@maniumek/suwfrontkit";
-import { CornerUpLeft, Keyboard, type LucideIcon, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, CornerUpLeft, Keyboard, type LucideIcon, Search } from "lucide-react";
 
 import { text } from "../text/text";
 import { KeyCap } from "./KeyCap";
@@ -10,6 +10,9 @@ const ICONS: Record<ShortcutId, LucideIcon> = {
     "go-to-company": Search,
     "show-keys": Keyboard,
     "back-to-list": CornerUpLeft,
+    "next-entry": ArrowDown,
+    "previous-entry": ArrowUp,
+    "open-entry": CornerDownLeft,
 };
 
 export function CheatSheet({ screen, open, onOpenChange }: { screen: ScreenName; open: boolean; onOpenChange: (open: boolean) => void }) {

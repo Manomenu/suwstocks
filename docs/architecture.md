@@ -110,6 +110,10 @@ they return. Everything that writes is internal: the stores' writing methods, th
 action of its own. The ontology shows its internals to no project; `architecture/project-references` fails when one is added
 without a line in `layers.json`, and `layers.json` never gives `Suwstocks.Server` the ontology's internals.
 
+An action may run another inside its own transaction with `ActionScope.RunAlongAsync`: the inner action keeps its own
+conditions and journal entry, written under the outer actor, and a refusal of either rolls both back. A verdict uses it to
+change an assumption's state or propose a change of the thesis, so the rule that only one action writes each thing holds.
+
 An action is one class in the part it changes, derived from `ActionDefinition<TInput>`: its name (a value of `ActionName`, kebab
 case in the contract), its input (a record that implements `IActionInput`, so every action can say why), the actors allowed to run
 it, its conditions (each failure `Refuse(<a value of ActionRefusal>)`) and what it changes, through the internal writing methods
@@ -139,7 +143,7 @@ To add an action:
 3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
    of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
 
-To add a part (such as Threads):
+To add a part (as Threads was added):
 
 1. A folder and namespace under `Suwstocks.Ontology/`, and its layer in `layers.json` in the order of ADR 0003, below `.` and
    above the parts it reads.
@@ -156,8 +160,8 @@ To add a part (such as Threads):
    words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
    feature instead, since a feature does not import another.
 
-An action names what it concerned in its journal entry (`JournalSubject`: an observation, an event, a thesis change or an
-assumption's state change today; a later part adds its own kind, such as a thread). The screen words a history line from that subject and the knowledge it already shows,
+An action names what it concerned in its journal entry (`JournalSubject`: an observation, an event, a thesis change, an
+assumption's state change, a research run, a verdict, a thread or a thread's entry; a new part adds its own kind). The screen words a history line from that subject and the knowledge it already shows,
 so the journal stores no copy of a value or a sentence.
 
 ## Knowledge
@@ -225,6 +229,37 @@ wording, and a replaced assumption's threads stay with the old id. A verdict tha
 `change-assumption-state` with the verdict's event as `event`; a verdict "important, outside the thesis" runs
 `propose-thesis-change` with that event among the proposed assumption's `events`. Neither needs a new column here.
 
+## Threads
+
+What the thesis made of the news (ADR 0002): verdicts on events and the threads that gather them, in four tables:
+
+- `verdicts`: one row per verdict of an event: toward an assumption (supports, pressures, breaks), or with no assumption
+  "important, outside the thesis" or noise. One current verdict per event and assumption (a partial unique index, the null
+  assumption counted as one); changing it ends the row (`replaced_at`) and adds a new one, so the old verdict stays in the
+  history. Its reason and author are its journal entry's.
+- `threads`: one row per thread: its company, its assumption (none: outside the thesis), title, when it opened, and how it
+  closed (resolved or noise) with when; reopening clears both.
+- `thread_events`: one row per event in a thread, with the summary its author wrote when adding it; the newest row's summary
+  is the thread's current description, and an event is at most once in a thread.
+- `read_marks`: what the owner has read, per kind (thread, proposal, research) and subject, up to which row; an entry is unread
+  while something newer than its mark exists, so a read thread comes back when it grows.
+
+Actions: `assign-verdict` (agent, Claude, the owner) needs an accepted thesis and a reason; a verdict that breaks or pressures
+an assumption runs `change-assumption-state` with the event, one "important, outside the thesis" runs `propose-thesis-change`
+with the drafted assumption and the event. `open-thread` and `extend-thread` (agent, Claude) need a verdict on the event that is
+not noise and a summary, and refuse an event already in the thread or a closed thread. `close-thread` (everyone; as noise only
+the owner), `reopen-thread`, `mark-as-read` and `mark-as-unread` (the owner; the last is the screen's "Cofnij").
+
+Reads, the same for the screen and for MCP: `ThreadStore.ThreadsAsync(ticker)` (`company-threads`: every thread with its
+timeline, newest first, and every current verdict of the company, noise included) and `ThreadStore.ReadingListAsync()`
+(`reading-list`: the unread entries in order: a thread with new events whose assumption is not removed, carrying a waiting
+proposal its events led to; a waiting proposal of its own; the latest research run of a company once it ended; first what
+pressures or breaks an assumption or proposes a change, then the rest, newest first).
+
+The researcher judges only a company with an accepted thesis: then its prompt lists the assumptions with their states and the
+open threads, and it gets `assign_verdict`, `open_thread` and `extend_thread` besides its knowledge tools. Without a thesis it
+records knowledge only.
+
 ## Research
 
 The researcher (ADR 0003) is one agent in the server's process: `ResearchWorker`, a background service, and `Researcher`,
@@ -239,7 +274,7 @@ and starts the run in the background; it ends with `finish-research`, which name
   running until it ends, failed with a reason, or finished. A unique index lets one run per company go at a time, so a
   second request is refused with `research-running`.
 - The loop: the SEC's number of the company (`SecClient.FindCompanyAsync`), then turns of the model (`OpenRouterClient`)
-  with six tools: `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
+  with six tools (nine with a thesis, see Threads): `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
   `read_company_facts` (the concepts, or the latest values of the ones named), `record_observation` and `record_event`
   (the action's input as the tool's parameters, derived from its record, the company filled in by the loop, run through
   the pipeline as `agent`), and `finish` (a summary, kept as the reason of `finish-research`). A refusal goes back to the

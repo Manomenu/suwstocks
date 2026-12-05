@@ -1,6 +1,6 @@
 import { Alert, Anchor, Badge, Button, Field, Input, Page, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
@@ -15,6 +15,8 @@ import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } fr
 import { ResearchButton, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
+import { Threads } from "./Threads";
+import { type CompanyThreads, threadWords } from "./threads";
 
 const AS_OF = "na";
 
@@ -25,6 +27,7 @@ interface Shown {
     events: CompanyEvent[];
     thesis: CompanyThesis;
     thesisHistory: ThesisHistoryEntry[];
+    threads: CompanyThreads;
 }
 
 function BackToList() {
@@ -37,7 +40,7 @@ function BackToList() {
 }
 
 function CompanyView({
-    shown: { company, history, known, events, thesis, thesisHistory },
+    shown: { company, history, known, events, thesis, thesisHistory, threads },
     asOf,
     onAsOf,
 }: {
@@ -52,8 +55,12 @@ function CompanyView({
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
     const hasThesis = thesis.sentence != null;
-    const words = new Map([...subjectWords(known, events), ...thesisWords(thesisHistory)]);
+    const words = new Map([...subjectWords(known, events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
+    useEffect(() => {
+        const anchor = decodeURIComponent(window.location.hash.slice(1));
+        if (anchor !== "") document.getElementById(anchor)?.scrollIntoView();
+    }, []);
 
     return (
         <Page
@@ -88,8 +95,11 @@ function CompanyView({
                 {followed ? text.companies.followed : hasThesis ? text.companies.notFollowed : text.companies.known}
             </p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
+            <div id="badanie" className="scroll-mt-4">
+                <ResearchStatus research={research} known={known} events={events} />
+            </div>
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
-            <ResearchStatus research={research} known={known} events={events} />
+            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} />}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
                 <JournalHistory entries={history} words={words} />

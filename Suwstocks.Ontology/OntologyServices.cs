@@ -5,6 +5,7 @@ using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Ontology;
 
@@ -36,6 +37,14 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, RejectProposal>();
         services.AddSingleton<RegisteredAction, ChangeAssumptionState>();
         services.AddSingleton<RegisteredAction, ReportNoThesis>();
+        services.AddSingleton<ThreadStore>();
+        services.AddSingleton<RegisteredAction, AssignVerdict>();
+        services.AddSingleton<RegisteredAction, OpenThread>();
+        services.AddSingleton<RegisteredAction, ExtendThread>();
+        services.AddSingleton<RegisteredAction, CloseThread>();
+        services.AddSingleton<RegisteredAction, ReopenThread>();
+        services.AddSingleton<RegisteredAction, MarkAsRead>();
+        services.AddSingleton<RegisteredAction, MarkAsUnread>();
         return services;
     }
 }

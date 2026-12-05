@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Knowledge;
+using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Server.Research;
 
@@ -21,6 +22,9 @@ internal sealed class ResearchTools(
     public const string ReadCompanyFacts = "read_company_facts";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
+    public const string Judge = "assign_verdict";
+    public const string Open = "open_thread";
+    public const string Extend = "extend_thread";
     public const string Finish = "finish";
 
     private const int ListedFilings = 40;
@@ -28,7 +32,33 @@ internal sealed class ResearchTools(
 
     private IReadOnlyList<SecFiling>? filings;
 
-    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json) =>
+    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges) =>
+        [
+            .. Knowing(json),
+            .. judges ? Judging(json) : [],
+            ChatTool.Of(Finish, "Ends the research with a short summary, in Polish, of what was recorded.", Schema<FinishArguments>(json)),
+        ];
+
+    private static IReadOnlyList<ChatTool> Judging(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                Judge,
+                "Gives one event you recorded its verdict for the thesis, with the reason: supports, pressures or breaks one assumption (its id), outside-thesis (important but no assumption covers it; send the proposal: the assumption it calls for) or noise; a refusal says what to correct.",
+                Schema<AssignVerdictInput>(json)
+            ),
+            ChatTool.Of(
+                Open,
+                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in Polish.",
+                Schema<OpenThreadInput>(json)
+            ),
+            ChatTool.Of(
+                Extend,
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
+                Schema<ExtendThreadInput>(json)
+            ),
+        ];
+
+    private static IReadOnlyList<ChatTool> Knowing(JsonSerializerOptions json) =>
         [
             ChatTool.Of(
                 ListFilings,
@@ -55,7 +85,6 @@ internal sealed class ResearchTools(
                 "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
                 Schema<RecordEventInput>(json)
             ),
-            ChatTool.Of(Finish, "Ends the research with a short summary, in Polish, of what was recorded.", Schema<FinishArguments>(json)),
         ];
 
     public async Task<ToolOutcome> CallAsync(ToolCall call, CancellationToken cancellationToken)
@@ -89,12 +118,25 @@ internal sealed class ResearchTools(
                 tally.Event,
                 cancellationToken
             ),
+            Judge => await RecordAsync(
+                registry.Actions.OfType<AssignVerdict>().Single(),
+                arguments,
+                _ => null,
+                _ => { },
+                cancellationToken
+            ),
+            Open => await RecordAsync(registry.Actions.OfType<OpenThread>().Single(), arguments, _ => null, _ => { }, cancellationToken),
+            Extend => await RecordAsync(
+                registry.Actions.OfType<ExtendThread>().Single(),
+                arguments,
+                _ => null,
+                _ => { },
+                cancellationToken
+            ),
             Finish => Parsed<FinishArguments>(arguments) is { } finish
                 ? ToolOutcome.Ends(ResearchEnd.Finished(finish.Summary))
                 : ToolOutcome.Ends(ResearchEnd.Finished(null)),
-            _ => ToolOutcome.Answer(
-                $"There is no tool {call.Function.Name}: use {ListFilings}, {ReadFiling}, {ReadCompanyFacts}, {RecordFact}, {RecordHappening} or {Finish}."
-            ),
+            _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
 
@@ -261,10 +303,10 @@ internal sealed class ResearchTools(
         }
         var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
         return outcome.Match(
-            _ =>
+            entry =>
             {
                 count(source(input));
-                return ToolOutcome.Answer("Recorded.");
+                return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
             },
             reason => ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}")
         );

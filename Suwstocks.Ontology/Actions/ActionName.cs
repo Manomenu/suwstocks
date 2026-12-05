@@ -20,4 +20,11 @@ public enum ActionName
     ReportNoThesis,
     ResearchCompany,
     FinishResearch,
+    AssignVerdict,
+    OpenThread,
+    ExtendThread,
+    CloseThread,
+    ReopenThread,
+    MarkAsRead,
+    MarkAsUnread,
 }

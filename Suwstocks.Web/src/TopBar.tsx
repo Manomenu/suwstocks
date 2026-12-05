@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 
 import { CompanyJump } from "./companies/CompanyJump";
 import { ResearchMark } from "./companies/Research";
-import { readingListQuery } from "./reading/readingList";
+import { readingListQuery } from "./reading/api";
 import { CheatSheet } from "./screen/CheatSheet";
 import { KeyCap } from "./screen/KeyCap";
 import type { ScreenName } from "./screen/screens";
@@ -25,7 +25,7 @@ export function TopBar({ screen }: { screen: ScreenName }) {
 
     return (
         <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
-            <Anchor href="/" className="font-semibold">
+            <Anchor href="/" className="font-semibold tabular-nums">
                 {text.bar.readingList}
                 {unread > 0 && text.bar.count(unread)}
             </Anchor>

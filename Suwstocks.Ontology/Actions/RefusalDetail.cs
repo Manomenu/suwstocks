@@ -52,6 +52,20 @@ public static class RefusalDetail
             ActionRefusal.ResearchRunning =>
                 "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
             ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
+            ActionRefusal.VerdictInvalid =>
+                "A verdict toward an assumption (supports, pressures, breaks) names the assumption; outside-thesis and noise name none, and outside-thesis also sends the proposed assumption (proposal) the event calls for.",
+            ActionRefusal.VerdictUnchanged => "The event already has this verdict for this assumption: there is nothing to change.",
+            ActionRefusal.VerdictMissing =>
+                "A thread follows events that have a verdict other than noise for its assumption (outside-thesis for a thread outside the thesis): assign the verdict first.",
+            ActionRefusal.ThreadIncomplete =>
+                "A new thread needs a title and a one-sentence summary of what happened, an extension a summary of what changed, and closing a thread says how: resolved or noise.",
+            ActionRefusal.ThreadUnknown => "No thread has this id: read the company's threads for the ids.",
+            ActionRefusal.ThreadClosed =>
+                "The thread is closed: a later event of a story closed as noise does not reopen it; the owner reopens a thread when he wants to.",
+            ActionRefusal.ThreadNotClosed => "The thread is open: there is nothing to reopen.",
+            ActionRefusal.EventInThread =>
+                "This event already belongs to a thread of this assumption: extend that thread with new events instead of opening another one.",
+            ActionRefusal.EntryUnknown => "No entry of the reading list has this kind and id: read the reading list for them.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

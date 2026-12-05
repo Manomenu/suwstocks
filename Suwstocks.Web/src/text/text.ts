@@ -28,6 +28,8 @@ const pl = {
         reject: "Odrzuć",
         research: "Zbadaj spółkę",
         researchAgain: "Zbadaj ponownie",
+        closeAsNoise: "Zamknij jako szum",
+        undo: "Cofnij",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -39,6 +41,9 @@ const pl = {
         goToCompany: "Znajdź spółkę",
         showKeys: "Pokaż klawisze",
         backToList: "Do listy",
+        nextEntry: "Następny wpis",
+        previousEntry: "Poprzedni wpis",
+        openEntry: "Otwórz wpis",
     },
     bar: {
         readingList: "Do przeczytania",
@@ -51,6 +56,34 @@ const pl = {
     reading: {
         title: "Do przeczytania",
         empty: "Nic nie wymaga uwagi.",
+        entries: "Wpisy",
+        entryLabel: (company: string, title: string) => `${company} ${title}`,
+        proposal: "Propozycja",
+        knowledgeReady: (facts: number, documents: number) =>
+            `Wiedza gotowa: ${counted(facts, "fakt", "fakty", "faktów")} z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
+        researchFailed: "Badanie przerwane",
+        research: "badanie",
+        read: "Przeczytane.",
+        closedAsNoise: "Zamknięte jako szum.",
+    },
+    threads: {
+        title: "Wątki",
+        empty: "Żaden wątek nie jest otwarty.",
+        outside: "poza tezą",
+        assumption: (claim: string, state: string) => `„${claim}” ${state}`,
+        sources: (count: number) => counted(count, "źródło", "źródła", "źródeł"),
+        timeline: "Oś czasu",
+        verdicts: {
+            supports: "wspiera",
+            pressures: "osłabia",
+            breaks: "łamie",
+            "outside-thesis": "ważne, poza tezą",
+            noise: "szum dla tezy",
+        } satisfies Record<Schemas["VerdictKind"], string>,
+        closures: {
+            resolved: "rozstrzygnięty",
+            noise: "zamknięty jako szum",
+        } satisfies Record<Schemas["ThreadClosure"], string>,
     },
     companies: {
         name: "Nazwa",
@@ -93,6 +126,13 @@ const pl = {
             "report-no-thesis": "Nie widać tezy",
             "research-company": "Zlecono badanie spółki",
             "finish-research": "Zakończono badanie spółki",
+            "assign-verdict": "Oceniono zdarzenie",
+            "open-thread": "Otwarto wątek",
+            "extend-thread": "Rozwinięto wątek",
+            "close-thread": "Zamknięto wątek",
+            "reopen-thread": "Otwarto wątek ponownie",
+            "mark-as-read": "Oznaczono jako przeczytane",
+            "mark-as-unread": "Przywrócono do przeczytania",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -128,6 +168,15 @@ const pl = {
         "reason-missing": "Brakuje powodu.",
         "research-running": "Badanie tej spółki już trwa.",
         "research-not-running": "Żadne badanie tej spółki nie trwa.",
+        "verdict-invalid": "Werdykt wobec założenia musi je wskazać, a „ważne, poza tezą” musi mieć propozycję założenia.",
+        "verdict-unchanged": "To zdarzenie ma już ten werdykt.",
+        "verdict-missing": "Wątek prowadzi tylko zdarzenia z werdyktem innym niż szum.",
+        "thread-incomplete": "Wątek potrzebuje tytułu i zdania o tym, co się zmieniło.",
+        "thread-unknown": "Tego wątku już nie ma.",
+        "thread-closed": "Ten wątek jest już zamknięty.",
+        "thread-not-closed": "Ten wątek jest otwarty.",
+        "event-in-thread": "To zdarzenie już jest w wątku tego założenia.",
+        "entry-unknown": "Tego wpisu już nie ma.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Teza",
@@ -279,3 +328,13 @@ const pl = {
 };
 
 export const text = pl;
+
+export function editText(edit: Schemas["ThesisEdit"]): string {
+    const { thesis } = pl;
+    const parts = [
+        edit.sentence == null ? null : thesis.sentence(edit.sentence),
+        edit.marketBlind == null ? null : edit.marketBlind === "" ? thesis.marketBlindRemoved : thesis.marketBlindIs(edit.marketBlind),
+        ...edit.assumptions.map((one) => thesis.edits[one.change](one.claim)),
+    ];
+    return parts.filter((part) => part !== null).join("; ");
+}

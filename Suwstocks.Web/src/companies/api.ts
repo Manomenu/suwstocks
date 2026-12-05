@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import type { components } from "../api/openapi";
 import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
 import type { CompanyThesis, ThesisHistoryEntry } from "./thesis";
+import type { CompanyThreads } from "./threads";
 
 type Schemas = components["schemas"];
 
@@ -48,19 +49,24 @@ function fetchThesisHistory(ticker: string): Promise<ThesisHistoryEntry[]> {
     return dataOf(api.GET("/api/companies/{ticker}/thesis/history", { params: { path: { ticker } } }));
 }
 
+function fetchThreads(ticker: string): Promise<CompanyThreads> {
+    return dataOf(api.GET("/api/companies/{ticker}/threads", { params: { path: { ticker } } }));
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
             if (company === null) return null;
-            const [known, events, thesis, thesisHistory] = await Promise.all([
+            const [known, events, thesis, thesisHistory, threads] = await Promise.all([
                 fetchKnowledge(ticker, asOf),
                 fetchEvents(ticker, asOf),
                 fetchThesis(ticker),
                 fetchThesisHistory(ticker),
+                fetchThreads(ticker),
             ]);
-            return { company, history, known, events, thesis, thesisHistory };
+            return { company, history, known, events, thesis, thesisHistory, threads };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });
@@ -90,4 +96,12 @@ export const researchQuery = queryOptions({
 
 export function startResearch(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/research-company", { body: { ticker } }));
+}
+
+export function closeAsNoise(thread: number | string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/close-thread", { body: { thread, as: "noise" } }));
+}
+
+export function reopenThread(thread: number | string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/reopen-thread", { body: { thread } }));
 }

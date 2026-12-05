@@ -10,4 +10,7 @@ public enum JournalSubjectKind
     ThesisChange,
     AssumptionState,
     ResearchRun,
+    Verdict,
+    Thread,
+    ThreadEntry,
 }

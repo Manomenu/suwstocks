@@ -37,6 +37,36 @@ async function follow(page: Page, ticker: string, name: string) {
     expect(thesis.ok()).toBe(true);
 }
 
+async function readEverything(page: Page): Promise<void> {
+    const entries = (await (await page.request.get("/api/reading-list")).json()) as { kind: string; id: number | string }[];
+    for (const { kind, id } of entries) {
+        const read = await page.request.post("/api/actions/mark-as-read", { data: { kind, id } });
+        expect(read.ok()).toBe(true);
+    }
+}
+
+async function agent(page: Page, action: string, data: object): Promise<number | string> {
+    const response = await page.request.post(`/api/actions/${action}`, { data, headers: { Actor: "agent" } });
+    expect(response.ok(), await response.text()).toBe(true);
+    return ((await response.json()) as { subject: { id: number | string } | null }).subject?.id ?? 0;
+}
+
+async function withEntry(page: Page): Promise<string> {
+    const { ticker } = await followed(page);
+    const thesis = (await (await page.request.get(`/api/companies/${ticker}/thesis`)).json()) as { assumptions: { id: number | string }[] };
+    const assumption = thesis.assumptions[0]?.id ?? 0;
+    const event = await agent(page, "record-event", {
+        company: ticker,
+        kind: "contract",
+        title: "Kontrakt na 12 mln USD",
+        occurredOn: "2026-11-02",
+        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Komunikat", publishedOn: "2026-11-02" },
+    });
+    await agent(page, "assign-verdict", { event, verdict: "supports", assumption, reason: "Kontrakt jest abonamentowy." });
+    await agent(page, "open-thread", { event, assumption, title: "Kontrakt na 12 mln USD", summary: "Klient kupił abonament na 3 lata." });
+    return ticker;
+}
+
 async function followed(page: Page): Promise<{ ticker: string; name: string }> {
     const ticker = freshTicker();
     const name = `Spółka ${ticker}`;
@@ -51,21 +81,22 @@ interface Opened {
 }
 
 const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
-    "reading-list": () =>
-        Promise.resolve({
-            path: "/",
-            readsServer: false,
-            ready: (page) => page.getByRole("heading", { level: 1, name: text.reading.title }),
-        }),
+    "reading-list": async (page) => {
+        await withEntry(page);
+        return { path: "/", readsServer: true, ready: (shown) => shown.getByRole("list", { name: text.reading.entries, exact: true }) };
+    },
     company: async (page) => {
         const { ticker, name } = await followed(page);
         return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
 };
 
-const EMPTY: Record<ScreenName, () => { path: string; sentence: string }> = {
-    "reading-list": () => ({ path: "/", sentence: text.reading.empty }),
-    company: () => ({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
+const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
+    "reading-list": async (page) => {
+        await readEverything(page);
+        return { path: "/", sentence: text.reading.empty };
+    },
+    company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {
@@ -119,11 +150,14 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 });
 
 for (const screen of SCREEN_NAMES) {
-    test(`the bar on ${screen} holds only the reading list, the company field and the keys`, async ({ page }) => {
+    test(`AC-interface-42 the bar on ${screen} holds only the reading list with its unread count, the company field and the keys`, async ({
+        page,
+    }) => {
         await open(page, screen);
+        const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
 
         const bar = page.getByRole("banner");
-        await expect(bar.getByRole("link")).toHaveText([text.bar.readingList]);
+        await expect(bar.getByRole("link")).toHaveText([`${text.bar.readingList}${text.bar.count(unread)}`]);
         await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
         await expect(bar.getByRole("button")).toHaveAccessibleName(text.buttons.showKeys);
     });
@@ -175,7 +209,7 @@ for (const screen of SCREEN_NAMES) {
     });
 
     test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
-        const empty = EMPTY[screen]();
+        const empty = await EMPTY[screen](page);
         await page.goto(empty.path);
 
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
@@ -254,6 +288,7 @@ for (const screen of SCREEN_NAMES) {
 
 test("the last shown company stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
     const { name } = await followed(page);
+    await readEverything(page);
     await page.goto("/");
     await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(name);
     await page.getByRole("list", { name: text.bar.targets }).getByRole("link").click();

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { CompanyKnowledge } from "./knowledge";
-import { editText, watchHref, watchText } from "./thesis";
+import { editText } from "../text/text";
+import { watchHref, watchText } from "./thesis";
 
 const KNOWN: CompanyKnowledge = {
     revenueEngines: [{ name: "Chmura", competitor: null, slots: [] }],

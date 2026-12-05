@@ -1,0 +1,265 @@
+using System.Net.Http.Json;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
+using Suwstocks.Server.Tests.Knowledge;
+
+namespace Suwstocks.Server.Tests.Threads;
+
+public sealed class ThreadTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
+{
+    private const string Agent = "agent";
+
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    private async Task<(HttpClient Client, string Ticker, long Assumption)> FollowedAsync()
+    {
+        database.SkipWhenUnavailable();
+        var client = server.App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.FollowAsync(client, ticker);
+        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
+        return (client, ticker, Assert.Single(thesis?.Assumptions ?? []).Id);
+    }
+
+    private static async Task<long> EventAsync(HttpClient client, string ticker, string title = "Pozew o rynek kamer")
+    {
+        var response = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind = "legal",
+                title,
+                occurredOn = "2025-10-01",
+                source = Facts.Filing(),
+            },
+            Agent
+        );
+        return (await Facts.EntryOf(response)).Subject?.Id ?? 0;
+    }
+
+    private static Task<HttpResponseMessage> VerdictAsync(
+        HttpClient client,
+        long @event,
+        string verdict,
+        long? assumption = null,
+        object? proposal = null,
+        string? actor = Agent
+    ) =>
+        Calls.RunAsync(
+            client,
+            "assign-verdict",
+            new
+            {
+                @event,
+                verdict,
+                assumption,
+                proposal,
+                reason = "the filing says so",
+            },
+            actor
+        );
+
+    private static async Task<long> ThreadOf(HttpResponseMessage opened, HttpClient client, string ticker)
+    {
+        Assert.True(opened.IsSuccessStatusCode, await opened.Content.ReadAsStringAsync(Cancellation));
+        return (await ThreadsAsync(client, ticker)).Threads[0].Id;
+    }
+
+    private static Task<HttpResponseMessage> OpenAsync(HttpClient client, long @event, long? assumption, string title = "Pozew") =>
+        Calls.RunAsync(
+            client,
+            "open-thread",
+            new
+            {
+                @event,
+                assumption,
+                title,
+                summary = "Sąd przyjął pozew.",
+            },
+            Agent
+        );
+
+    private static Task<HttpResponseMessage> ExtendAsync(HttpClient client, long thread, long @event, string summary) =>
+        Calls.RunAsync(
+            client,
+            "extend-thread",
+            new
+            {
+                thread,
+                @event,
+                summary,
+            },
+            Agent
+        );
+
+    private static async Task<CompanyThreads> ThreadsAsync(HttpClient client, string ticker) =>
+        await client.GetFromJsonAsync<CompanyThreads>($"/api/companies/{ticker}/threads", Cancellation)
+        ?? throw new InvalidOperationException("The threads read returned nothing.");
+
+    private static async Task<ReadingEntry[]> ListOf(HttpClient client, string ticker) =>
+        [
+            .. (await client.GetFromJsonAsync<ReadingEntry[]>("/api/reading-list/", Cancellation) ?? []).Where(entry =>
+                entry.Company == ticker
+            ),
+        ];
+
+    private static Task<HttpResponseMessage> MarkAsync(HttpClient client, string action, string kind, long id) =>
+        Calls.RunAsync(client, action, new { kind, id });
+
+    [Fact]
+    public async Task A_pressuring_verdict_puts_its_assumption_under_pressure_with_the_event_as_the_cause_in_the_thesis_history()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var @event = await EventAsync(client, ticker);
+
+        var response = await VerdictAsync(client, @event, "pressures", assumption);
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Cancellation));
+        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
+        Assert.Equal(AssumptionState.UnderPressure, Assert.Single(thesis?.Assumptions ?? []).State);
+        var history = await client.GetFromJsonAsync<ThesisHistoryEntry[]>($"/api/companies/{ticker}/thesis/history", Cancellation);
+        var change = Assert.Single(history ?? [], entry => entry.State is not null);
+        Assert.Equal((Actor.Agent, @event), (change.Entry.Actor, change.State?.Event));
+        var verdict = Assert.Single((await ThreadsAsync(client, ticker)).Verdicts);
+        Assert.Equal(
+            (VerdictKind.Pressures, assumption, Actor.Agent, "the filing says so"),
+            (verdict.Kind, verdict.Assumption, verdict.By, verdict.Reason)
+        );
+    }
+
+    [Fact]
+    public async Task A_verdict_needs_an_accepted_thesis_and_an_important_event_outside_it_becomes_a_proposal_that_follows_from_it()
+    {
+        var (client, ticker, _) = await FollowedAsync();
+        var known = Calls.FreshTicker();
+        await Calls.AddAsync(client, known);
+        var unjudged = await EventAsync(client, known);
+        var @event = await EventAsync(client, ticker, "Konkurent wchodzi w chmurę");
+
+        Assert.Equal("thesis-missing", await Calls.RefusalOf(await VerdictAsync(client, unjudged, "noise")));
+        Assert.Equal("verdict-invalid", await Calls.RefusalOf(await VerdictAsync(client, @event, "outside-thesis")));
+        var response = await VerdictAsync(
+            client,
+            @event,
+            "outside-thesis",
+            proposal: Calls.Assumption("Policja nie odchodzi do konkurenta")
+        );
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Cancellation));
+        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
+        var proposed = Assert.Single(Assert.Single(thesis?.Proposals ?? []).Edit.Assumptions);
+        Assert.Equal(("Policja nie odchodzi do konkurenta", @event), (proposed.Claim, Assert.Single(proposed.Events)));
+    }
+
+    [Fact]
+    public async Task A_thread_follows_one_story_and_shows_once_on_the_reading_list_with_its_newest_summary()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var first = await EventAsync(client, ticker);
+        var noise = await EventAsync(client, ticker, "Wyprzedaż sektora");
+        await VerdictAsync(client, first, "pressures", assumption);
+        await VerdictAsync(client, noise, "noise");
+
+        Assert.Equal("verdict-missing", await Calls.RefusalOf(await OpenAsync(client, noise, null)));
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption), client, ticker);
+        Assert.Equal("event-in-thread", await Calls.RefusalOf(await OpenAsync(client, first, assumption)));
+        var second = await EventAsync(client, ticker, "Sąd dopuścił pozew zbiorowy");
+        await VerdictAsync(client, second, "supports", assumption);
+        var extended = await ExtendAsync(client, thread, second, "Sąd dopuścił pozew zbiorowy.");
+
+        Assert.True(extended.IsSuccessStatusCode, await extended.Content.ReadAsStringAsync(Cancellation));
+        var shown = Assert.Single((await ThreadsAsync(client, ticker)).Threads);
+        Assert.Equal([second, first], [.. shown.Timeline.Select(entry => entry.Event)]);
+        var entry = Assert.Single(await ListOf(client, ticker));
+        Assert.Equal(
+            (ReadingEntryKind.Thread, thread, "Sąd dopuścił pozew zbiorowy.", VerdictKind.Supports, AssumptionState.UnderPressure),
+            (entry.Kind, entry.Id, entry.Thread?.Summary, entry.Thread?.Verdict, entry.Thread?.State)
+        );
+    }
+
+    [Fact]
+    public async Task A_read_thread_leaves_the_list_until_it_develops_and_marking_it_unread_brings_it_back()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var first = await EventAsync(client, ticker);
+        await VerdictAsync(client, first, "supports", assumption);
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption), client, ticker);
+
+        Assert.True((await MarkAsync(client, "mark-as-read", "thread", thread)).IsSuccessStatusCode);
+        Assert.Empty(await ListOf(client, ticker));
+        Assert.True((await MarkAsync(client, "mark-as-unread", "thread", thread)).IsSuccessStatusCode);
+        Assert.Single(await ListOf(client, ticker));
+        await MarkAsync(client, "mark-as-read", "thread", thread);
+        var second = await EventAsync(client, ticker, "Ugoda");
+        await VerdictAsync(client, second, "supports", assumption);
+        await ExtendAsync(client, thread, second, "Strony zawarły ugodę.");
+
+        Assert.Equal("Strony zawarły ugodę.", Assert.Single(await ListOf(client, ticker)).Thread?.Summary);
+        Assert.Equal(
+            "actor-not-allowed",
+            await Calls.RefusalOf(await Calls.RunAsync(client, "mark-as-read", new { kind = "thread", id = thread }, Agent))
+        );
+    }
+
+    [Fact]
+    public async Task Only_the_owner_closes_a_thread_as_noise_a_later_event_does_not_reopen_it_and_reopening_brings_it_back()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var first = await EventAsync(client, ticker);
+        await VerdictAsync(client, first, "supports", assumption);
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption), client, ticker);
+
+        var byAgent = await Calls.RunAsync(client, "close-thread", new { thread, @as = "noise" }, Agent);
+        Assert.Equal("actor-not-allowed", await Calls.RefusalOf(byAgent));
+        Assert.True((await Calls.RunAsync(client, "close-thread", new { thread, @as = "noise" })).IsSuccessStatusCode);
+        Assert.Empty(await ListOf(client, ticker));
+        var later = await EventAsync(client, ticker, "Kolejny artykuł");
+        await VerdictAsync(client, later, "supports", assumption);
+        Assert.Equal("thread-closed", await Calls.RefusalOf(await ExtendAsync(client, thread, later, "Znowu o tym samym.")));
+
+        Assert.True((await Calls.RunAsync(client, "reopen-thread", new { thread })).IsSuccessStatusCode);
+        Assert.Single(await ListOf(client, ticker));
+        Assert.Null(Assert.Single((await ThreadsAsync(client, ticker)).Threads).ClosedAs);
+    }
+
+    [Fact]
+    public async Task A_changed_verdict_replaces_the_current_one_and_the_previous_stays_in_the_history()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var @event = await EventAsync(client, ticker);
+        await VerdictAsync(client, @event, "pressures", assumption);
+
+        Assert.Equal("verdict-unchanged", await Calls.RefusalOf(await VerdictAsync(client, @event, "pressures", assumption)));
+        var changed = await VerdictAsync(client, @event, "supports", assumption, actor: null);
+
+        Assert.True(changed.IsSuccessStatusCode, await changed.Content.ReadAsStringAsync(Cancellation));
+        var verdict = Assert.Single((await ThreadsAsync(client, ticker)).Verdicts);
+        Assert.Equal((VerdictKind.Supports, Actor.Owner), (verdict.Kind, verdict.By));
+        var verdicts = (await Calls.HistoryAsync(client, ticker)).Where(entry => entry.Action == ActionName.AssignVerdict).ToArray();
+        Assert.Equal([Actor.Owner, Actor.Agent], verdicts.Select(entry => entry.Actor).ToArray());
+    }
+
+    [Fact]
+    public async Task The_reading_list_puts_what_changes_the_thesis_first_and_shows_a_proposal_with_the_thread_it_came_from()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var pressured = await EventAsync(client, ticker, "Pozew");
+        await VerdictAsync(client, pressured, "pressures", assumption);
+        await OpenAsync(client, pressured, assumption, "Pozew");
+        var outside = await EventAsync(client, ticker, "Konkurent");
+        await VerdictAsync(client, outside, "outside-thesis", proposal: Calls.Assumption("Policja zostaje"));
+        await OpenAsync(client, outside, null, "Konkurent");
+        var supporting = await EventAsync(client, ticker, "Kontrakt");
+        await VerdictAsync(client, supporting, "supports", assumption);
+        await OpenAsync(client, supporting, assumption, "Kontrakt");
+
+        var entries = await ListOf(client, ticker);
+
+        Assert.Equal(["Konkurent", "Pozew", "Kontrakt"], entries.Select(entry => entry.Thread?.Title).ToArray());
+        Assert.Equal("Policja zostaje", Assert.Single(entries[0].Proposal?.Edit.Assumptions ?? []).Claim);
+        Assert.DoesNotContain(entries, entry => entry.Kind == ReadingEntryKind.Proposal);
+    }
+}

@@ -1,5 +1,5 @@
 import type { components } from "../api/openapi";
-import { text } from "../text/text";
+import { editText, text } from "../text/text";
 import { ANCHORS, type CompanyKnowledge, type Fundamental, fundamentalAnchor, periodText } from "./knowledge";
 
 type Schemas = components["schemas"];
@@ -8,7 +8,6 @@ export type CompanyThesis = Schemas["CompanyThesis"];
 export type ThesisHistoryEntry = Schemas["ThesisHistoryEntry"];
 export type Assumption = Schemas["Assumption"];
 type AssumptionWatch = Schemas["AssumptionWatch"];
-type ThesisEdit = Schemas["ThesisEdit"];
 type StateChange = Schemas["StateChange"];
 
 const { thesis, knowledge } = text;
@@ -46,15 +45,6 @@ export function watchText(watch: AssumptionWatch, known: CompanyKnowledge): stri
     return parts.filter((part) => part != null && part !== "").join(" · ");
 }
 
-export function editText(edit: ThesisEdit): string {
-    const parts = [
-        edit.sentence == null ? null : thesis.sentence(edit.sentence),
-        edit.marketBlind == null ? null : edit.marketBlind === "" ? thesis.marketBlindRemoved : thesis.marketBlindIs(edit.marketBlind),
-        ...edit.assumptions.map((one) => thesis.edits[one.change](one.claim)),
-    ];
-    return parts.filter((part) => part !== null).join("; ");
-}
-
 function stateText(state: StateChange): string {
     const change = thesis.stateChange(state.claim, thesis.states[state.state]);
     return state.eventTitle == null ? change : `${change} · ${thesis.causedBy(state.eventTitle)}`;
@@ -73,4 +63,8 @@ export function thesisWords(history: ThesisHistoryEntry[]): Map<string, string> 
 
 export function historyOfAssumption(history: ThesisHistoryEntry[], assumption: Assumption): ThesisHistoryEntry[] {
     return history.filter((one) => one.concerns.some((id) => String(id) === String(assumption.id)));
+}
+
+export function proposalAnchor(proposal: Pick<CompanyThesis["proposals"][number], "id">): string {
+    return `propozycja-${String(proposal.id)}`;
 }

@@ -2,7 +2,7 @@ import { Alert, Anchor, Badge, Button, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import { text } from "../text/text";
+import { editText, text } from "../text/text";
 import { decide } from "./api";
 import { refusalText } from "./follow";
 import { JournalHistory } from "./JournalHistory";
@@ -10,8 +10,8 @@ import type { CompanyKnowledge } from "./knowledge";
 import {
     type Assumption,
     type CompanyThesis,
-    editText,
     historyOfAssumption,
+    proposalAnchor,
     type ThesisHistoryEntry,
     watchHref,
     watchText,
@@ -94,7 +94,11 @@ function ProposalItem({
         ),
     ].filter((one) => one !== undefined);
     return (
-        <article aria-label={words.proposal} className="flex flex-col gap-2 rounded-md border border-border p-3">
+        <article
+            id={proposalAnchor(proposal)}
+            aria-label={words.proposal}
+            className="flex scroll-mt-4 flex-col gap-2 rounded-md border border-border p-3"
+        >
             <p>
                 <span className="text-muted-foreground">{words.proposal}: </span>
                 {editText(proposal.edit)}

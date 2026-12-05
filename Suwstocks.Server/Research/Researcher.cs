@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
+using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Server.Research;
 
@@ -10,6 +12,8 @@ internal sealed partial class Researcher(
     SecClient sec,
     ActionPipeline pipeline,
     ActionRegistry registry,
+    ThesisStore theses,
+    ThreadStore threads,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
@@ -60,13 +64,18 @@ internal sealed partial class Researcher(
             return ResearchEnd.Failed(ResearchFailures.Of(found.Match(_ => SecFailure.Unavailable, failure => failure)));
         }
         var serializer = json.Value.SerializerOptions;
+        var thesis = await theses.ThesisAsync(ticker, cancellationToken);
+        var judges = thesis.Sentence is not null;
         var tools = new ResearchTools(company, sec, pipeline, registry, serializer, options.Value, tally);
-        var definitions = ResearchTools.Definitions(serializer);
-        List<ChatMessage> conversation =
-        [
-            ChatMessage.System(ResearchPrompt.System),
-            ChatMessage.User(ResearchPrompt.Task(company, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime))),
-        ];
+        var definitions = ResearchTools.Definitions(serializer, judges);
+        var task = ResearchPrompt.Task(company, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        List<ChatMessage> conversation = judges
+            ?
+            [
+                ChatMessage.System(ResearchPrompt.System + ResearchPrompt.Judging),
+                ChatMessage.User(task + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)),
+            ]
+            : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var reply = await model.CompleteAsync(conversation, definitions, cancellationToken);

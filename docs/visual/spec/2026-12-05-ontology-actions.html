@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">4 kryteria</li>
-    <li class="mark">6 obietnic czeka na zbudowanie</li>
+    <li class="mark">5 kryteriów</li>
+    <li class="mark">5 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -440,8 +440,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Powiedz „Nie widzę tezy”</td><td>agent, Claude</td><td>wynik bez tezy, z powodem</td></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
     <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>zdanie tezy i założenia</td></tr>
-    <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent tylko jako rozstrzygnięty</td><td>wątek</td></tr>
+    <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent i Claude zamykają tylko jako rozstrzygnięty i nie otwierają ponownie</td><td>wątek</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
+    <tr><td>Przywróć do przeczytania</td><td>Ty</td><td>listę do przeczytania: „Cofnij” po oznaczeniu jako przeczytane</td></tr>
     <tr><td>Dodaj spółkę</td><td>tylko Ty, także przez Claude'a</td><td>spółka, którą poznajesz: zbierasz wiedzę i wypracowujesz tezę</td></tr>
     <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane; śledzenie zaczyna się samo, gdy przyjmiesz pierwszą tezę</td></tr>
   </table>
@@ -466,6 +467,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy działa Claude</h3>
   <ul class="checks">
+    <li><code>AC-ontology-actions-13</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki, wiedzę o spółce i listę do przeczytania Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
     <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
     <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
   </ul>
@@ -478,9 +480,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>
     <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: test w przeglądarce, który naśle agenta na te akcje (teza i badacz już są).</i></li>
-    <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: wątki; dziś Claude czyta spółki, ich historię, wiedzę, zdarzenia oraz tezę z założeniami, propozycjami i historią.</i></li>
     <li><b>Claude mówi, że prosisz, tylko gdy prosisz.</b> Testy pilnują, że bez Twojego wyraźnego polecenia Twoja akcja jest odrzucana, a z nim ma wpis „Ty, przez Claude'a”; że Claude zgłasza takie polecenie tylko wtedy, gdy naprawdę padło w rozmowie, zależy od modelu. <i>Czeka na: test jakości na prawdziwym modelu, uruchamiany na żądanie.</i></li>
-    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: wątki; historia tezy i każdego założenia już jest.</i></li>
+    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: historię wątku na stronie spółki; historia tezy i każdego założenia już jest, a werdykty i zmiany wątków mają już swoje wpisy w historii spółki.</i></li>
   </ul>
 </section>
 

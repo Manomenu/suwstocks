@@ -1,4 +1,7 @@
 using System.Globalization;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Server.Research;
 
@@ -27,6 +30,42 @@ internal static class ResearchPrompt
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
         - When a tool refuses, read its reason, correct the call and try again, or move on.
         """;
+
+    public const string Judging = """
+
+        This company has an accepted thesis, listed in the task with its assumptions and open threads. After recording:
+        5. Give each event you recorded in this run a verdict with assign_verdict and a reason: supports, pressures or breaks
+           the assumption it bears on (its id), outside-thesis when no assumption covers it but it changes the company's
+           fundamentals or undermines the thesis sentence (send the proposal: the draft of the assumption it calls for), or
+           noise. Judge only from what the documents say; when in doubt between noise and a verdict, give the verdict.
+        6. For every verdict other than noise, extend the open thread of the same story with extend_thread, or open a new
+           one with open_thread: a short title of the story and one sentence on what happened, in Polish.
+        """;
+
+    public static string Thesis(CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                $"The accepted thesis: {thesis.Sentence}",
+                "Its assumptions:",
+                .. thesis.Assumptions.Select(one =>
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
+                    )
+                ),
+                "Its open threads:",
+                .. threads
+                    .Where(thread => thread is { ClosedAs: null, AssumptionRemoved: false })
+                    .Select(thread =>
+                        string.Create(
+                            CultureInfo.InvariantCulture,
+                            $"- thread {thread.Id} ({(thread.Assumption is { } id ? $"assumption {id}" : "outside the thesis")}): {thread.Title}"
+                        )
+                    ),
+            ]
+        );
 
     public static string Task(SecCompany company, DateOnly today) =>
         string.Create(

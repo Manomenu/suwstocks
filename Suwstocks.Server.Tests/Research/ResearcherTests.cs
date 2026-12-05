@@ -6,6 +6,8 @@ using Microsoft.Extensions.Configuration;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
+using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Tests.Knowledge;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
@@ -134,7 +136,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.DoesNotContain("<", ToolMessage(requests[2]), StringComparison.Ordinal);
         Assert.Contains("41250000", ToolMessage(requests[3]), StringComparison.Ordinal);
         Assert.Contains("source-missing", ToolMessage(requests[4]), StringComparison.Ordinal);
-        Assert.Equal("Recorded.", ToolMessage(requests[5]));
+        Assert.StartsWith("Done: observation ", ToolMessage(requests[5]), StringComparison.Ordinal);
         Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
         Assert.Equal(
             [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
@@ -158,6 +160,75 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(SourceKind.Filing, source.Kind);
         Assert.EndsWith("hlvd-20251231.htm", source.Url.AbsolutePath, StringComparison.Ordinal);
         Assert.Contains(events, happened => happened.Kind == EventKind.Capital && happened.OccurredOn == new DateOnly(2026, 11, 17));
+    }
+
+    [Fact]
+    public async Task With_an_accepted_thesis_the_model_gets_the_assumptions_and_gives_its_events_verdicts_and_threads_as_the_agent()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        await Calls.FollowAsync(client, Quarant);
+        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{Quarant}/thesis", Cancellation);
+        var assumption = Assert.Single(thesis?.Assumptions ?? []).Id;
+        var recorded = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = Quarant,
+                kind = "capital",
+                title = "Emisja akcji",
+                occurredOn = "2026-03-02",
+                source = Filing("qrnt-8k.htm"),
+            },
+            "agent"
+        );
+        var @event = (await Facts.EntryOf(recorded)).Subject?.Id ?? 0;
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var run = await ResearchedAsync(
+            App,
+            Quarant,
+            ModelTurn.CallsTools(
+                new ScriptedCall(
+                    "assign_verdict",
+                    Arguments(
+                        new
+                        {
+                            @event,
+                            verdict = "pressures",
+                            assumption,
+                            reason = "Emisja rozwadnia.",
+                        }
+                    )
+                ),
+                new ScriptedCall(
+                    "open_thread",
+                    Arguments(
+                        new
+                        {
+                            @event,
+                            assumption,
+                            title = "Emisja",
+                            summary = "Spółka sprzedała nowe akcje.",
+                        }
+                    )
+                )
+            ),
+            ModelTurn.CallsTools(Finish("Oceniono emisję."))
+        );
+        var request = App.Twin.OpenRouter.Received.Skip(before).First();
+        var thread = Assert.Single(
+            (await client.GetFromJsonAsync<CompanyThreads>($"/api/companies/{Quarant}/threads", Cancellation))?.Threads ?? []
+        );
+
+        Assert.Equal(ResearchState.Finished, run.State);
+        Assert.Contains("assign_verdict", request.ToolNames);
+        Assert.Contains(request.Messages, message =>
+            message.GetProperty("content").GetString()?.Contains($"assumption {assumption} ", StringComparison.Ordinal) == true
+        );
+        var entry = Assert.Single(thread.Timeline);
+        Assert.Equal((@event, VerdictKind.Pressures, Actor.Agent), (entry.Event, entry.Verdict, entry.By));
     }
 
     [Fact]

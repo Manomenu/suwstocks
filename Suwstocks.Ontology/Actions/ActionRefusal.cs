@@ -37,4 +37,13 @@ public enum ActionRefusal
     ReasonMissing,
     ResearchRunning,
     ResearchNotRunning,
+    VerdictInvalid,
+    VerdictUnchanged,
+    VerdictMissing,
+    ThreadIncomplete,
+    ThreadUnknown,
+    ThreadClosed,
+    ThreadNotClosed,
+    EventInThread,
+    EntryUnknown,
 }

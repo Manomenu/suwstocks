@@ -178,3 +178,45 @@ test("AC-interface-32: a failed research says why in Polish, offers to research 
     await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();
     await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-03-02");
 });
+
+test("AC-interface-41: with a thesis the researcher judges the buy-back toward an assumption and opens its thread, and the finished research reaches the list", async ({
+    page,
+}) => {
+    await known(page, "HLVD", "Halvard Instruments");
+    const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as { sentence: string | null };
+    if (thesis.sentence === null) {
+        const accepted = await page.request.post("/api/actions/change-thesis", {
+            data: {
+                company: "HLVD",
+                sentence: "Halvard zarabia na przyrządach, a nadwyżkę gotówki oddaje akcjonariuszom.",
+                assumptions: [
+                    {
+                        change: "add",
+                        draft: {
+                            kind: "must-happen",
+                            claim: "Spółka ma wolną gotówkę ponad potrzeby inwestycji",
+                            watch: { event: "capital" },
+                            threshold: "skup akcji wstrzymany albo nowy dług",
+                            horizon: "do końca 2027",
+                        },
+                    },
+                ],
+            },
+        });
+        expect(accepted.ok(), await accepted.text()).toBe(true);
+    }
+    await page.goto("/spolki/HLVD");
+
+    await researchButton(page).click();
+
+    const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
+    await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);
+    await expect(thread).toContainText("Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.");
+    await ended(page, "HLVD");
+    await page.goto("/");
+    const finished = page.getByRole("list", { name: "Wpisy", exact: true }).getByRole("listitem", { name: "HLVD badanie", exact: true });
+    await expect(finished).toContainText(/^.*Wiedza gotowa: \d+ fakt/u);
+    await finished.getByRole("link", { name: "badanie", exact: true }).click();
+    await expect(page).toHaveURL("/spolki/HLVD#badanie");
+    await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
+});

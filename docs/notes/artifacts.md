@@ -16,6 +16,7 @@ part of the first version.
 | Wątki tezy (spec) | threads instead of news, verdicts, triggers, the price chart | https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP | `docs/draft/spec/2026-12-05-thesis-threads.html` |
 | Akcje ontologii (spec) | named actions as the only way to change the ontology | https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq | `docs/draft/spec/2026-12-05-ontology-actions.html` |
 | Interfejs (spec) | the shell and the three screens as sketches: reading list, company page, chart | https://claude.ai/artifact/V3zDU6o5FTJDDUPckKeWMq | `docs/draft/spec/2026-12-05-interface.html` |
+| Bliźniaki usług zewnętrznych (spec) | the twins of OpenRouter and the SEC: tests and the local start never reach the network | https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS | `docs/visual/spec/2026-12-05-service-twin.html` |
 | Na później | ideas kept for after the first version: history backfill, the market's view against the thesis, the XTB portfolio view | https://claude.ai/artifact/L5SUgBXCjSTf4PkDzQ7etJ | `docs/visual/plan/2026-12-05-later-ideas.html` |
 
 All five specs are drafts waiting for the owner's approval; no open question is left. The first version is being built (ADR 0003).

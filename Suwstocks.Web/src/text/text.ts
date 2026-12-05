@@ -109,6 +109,7 @@ const pl = {
         assumption: (claim: string, state: string) => `„${claim}” ${state}`,
         sources: (count: number) => counted(count, "źródło", "źródła", "źródeł"),
         timeline: "Oś czasu",
+        now: "teraz",
         unread: "nieprzeczytany",
         verdicts: {
             supports: "wspiera",

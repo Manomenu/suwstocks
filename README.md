@@ -40,6 +40,11 @@ so it takes a minute or two. `Ctrl-b d` leaves the session running in the backgr
 It needs [just](https://just.systems), tmux, Docker (or Podman with its `docker` command), the .NET 10 SDK, and Node 24 with
 pnpm (`corepack enable`). A missing one is named when you start, with what to install.
 
+With the app running, Claude Code opened in this folder reads and changes the ontology through the app's MCP door
+(`.mcp.json` points it at http://localhost:6370/mcp; Claude Code asks once to allow it). It changes things only through the
+same actions as the screens, and the history says it was Claude, or you through Claude when it ran one of your actions on
+your word. There is no login: the server listens only on this machine.
+
 ## For agents
 
 The rules are in [AGENTS.md](AGENTS.md), where the code goes in [docs/architecture.md](docs/architecture.md), and how to run

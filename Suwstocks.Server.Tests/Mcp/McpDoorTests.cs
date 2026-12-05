@@ -1,0 +1,144 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Server.Mcp;
+
+namespace Suwstocks.Server.Tests.Mcp;
+
+public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
+{
+    private const string OwnerAsked = "ownerAsked";
+
+    private TestApp App => server.App;
+
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Every_registered_action_and_every_read_is_a_tool_and_nothing_else_is()
+    {
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        var actions = App.Services.GetRequiredService<ActionRegistry>().Actions;
+
+        var tools = (await claude.ListToolsAsync(cancellationToken: Cancellation)).ToDictionary(tool => tool.Name);
+
+        Assert.Equivalent(
+            actions.Select(action => KebabCase.Of(action.Name)).Concat(App.Services.GetServices<ReadTool>().Select(read => read.Name)),
+            tools.Keys,
+            strict: true
+        );
+        foreach (var action in actions)
+        {
+            var tool = tools[KebabCase.Of(action.Name)].ProtocolTool;
+            Assert.Equal(action.Description, tool.Description);
+            Assert.Equal(!action.Actors.Contains(Actor.Claude), RequiredArguments(tool).Contains(OwnerAsked));
+        }
+    }
+
+    [Fact]
+    public async Task An_owner_only_action_without_the_owners_word_is_refused_and_changes_nothing()
+    {
+        database.SkipWhenUnavailable();
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        using var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+
+        var result = await FollowAsync(claude, ticker, ownerAsked: false);
+
+        Assert.True(result.IsError);
+        Assert.Contains(KebabCase.Of(ActionRefusal.ActorNotAllowed), TextOf(result), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/companies/{ticker}", Cancellation)).StatusCode);
+        Assert.Empty(await Calls.HistoryAsync(client, ticker));
+    }
+
+    [Fact]
+    public async Task An_owner_only_action_on_the_owners_word_runs_and_the_journal_says_the_owner_ran_it_through_claude()
+    {
+        database.SkipWhenUnavailable();
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        using var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+
+        var result = await FollowAsync(claude, ticker, ownerAsked: true);
+
+        Assert.NotEqual(true, result.IsError);
+        Assert.True((await Calls.CompanyAsync(client, ticker))?.Followed);
+        var entry = Assert.Single(await Calls.HistoryAsync(client, ticker));
+        Assert.Equal((Actor.OwnerViaClaude, ActionName.StartFollowingCompany), (entry.Actor, entry.Action));
+    }
+
+    [Fact]
+    public async Task A_read_tool_returns_what_its_get_endpoint_returns()
+    {
+        database.SkipWhenUnavailable();
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        using var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.FollowAsync(client, ticker);
+        await Calls.RunAsync(client, "stop-following-company", new { ticker, reason = "teza nie działa" });
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                Listed(await GetAsync(client, "/api/companies"), ticker),
+                Listed(await ReadAsync(claude, "list-companies", []), ticker)
+            )
+        );
+        Assert.True(
+            JsonNode.DeepEquals(await GetAsync(client, $"/api/companies/{ticker}"), await ReadAsync(claude, "find-company", Ticker(ticker)))
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                await GetAsync(client, $"/api/companies/{ticker}/history"),
+                await ReadAsync(claude, "company-history", Ticker(ticker))
+            )
+        );
+    }
+
+    private HttpClientTransport Transport() =>
+        new(
+            new HttpClientTransportOptions
+            {
+                Endpoint = new Uri(App.Server.BaseAddress, McpDoor.Route),
+                TransportMode = HttpTransportMode.StreamableHttp,
+            },
+            App.CreateClient(),
+            ownsHttpClient: true
+        );
+
+    private static ValueTask<CallToolResult> FollowAsync(McpClient claude, string ticker, bool ownerAsked) =>
+        claude.CallToolAsync(
+            KebabCase.Of(ActionName.StartFollowingCompany),
+            new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker, name = $"Spółka {ticker}" } },
+            cancellationToken: Cancellation
+        );
+
+    private static Dictionary<string, object?> Ticker(string ticker) => new() { ["ticker"] = ticker };
+
+    private static async Task<JsonNode?> ReadAsync(McpClient claude, string tool, Dictionary<string, object?> arguments)
+    {
+        var result = await claude.CallToolAsync(tool, arguments, cancellationToken: Cancellation);
+        Assert.NotEqual(true, result.IsError);
+        return JsonNode.Parse(TextOf(result));
+    }
+
+    private static async Task<JsonNode?> GetAsync(HttpClient client, string path) =>
+        await client.GetFromJsonAsync<JsonNode>(path, Cancellation);
+
+    private static JsonNode? Listed(JsonNode? companies, string ticker) =>
+        Assert.Single(companies?.AsArray() ?? [], company => company?["ticker"]?.GetValue<string>() == ticker);
+
+    private static string TextOf(CallToolResult result) =>
+        string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
+
+    private static List<string?> RequiredArguments(Tool tool) =>
+        tool.InputSchema.TryGetProperty("required", out var required)
+            ? [.. required.EnumerateArray().Select(name => name.GetString())]
+            : [];
+}

@@ -1,0 +1,44 @@
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Suwstocks.Twins.OpenRouter;
+using Suwstocks.Twins.Sec;
+
+namespace Suwstocks.Twins.Api;
+
+internal sealed class RunningTwin : IAsyncDisposable
+{
+    private readonly WebApplication app;
+
+    private RunningTwin(WebApplication app, Uri address)
+    {
+        this.app = app;
+        OpenRouterBaseAddress = new Uri(address, "openrouter/api/v1/");
+        SecBaseAddress = new Uri(address, "sec/www/");
+        SecDataAddress = new Uri(address, "sec/data/");
+    }
+
+    public Uri OpenRouterBaseAddress { get; }
+
+    public Uri SecBaseAddress { get; }
+
+    public Uri SecDataAddress { get; }
+
+    public OpenRouterState OpenRouter => app.Services.GetRequiredService<OpenRouterState>();
+
+    public SecState Sec => app.Services.GetRequiredService<SecState>();
+
+    public static Task RunUntilStoppedAsync(string[] arguments) => TwinApp.Build(arguments).RunAsync();
+
+    public static RunningTwin Start(OpenRouterState openRouter) => Start([], openRouter);
+
+    public static RunningTwin Start(IEnumerable<string> arguments, OpenRouterState? openRouter = null)
+    {
+        string[] fixedArguments = ["--Twin:Url=http://127.0.0.1:0", "--Logging:LogLevel:Default=Warning"];
+        var app = TwinApp.Build([.. fixedArguments, .. arguments], openRouter);
+        app.Start();
+        var address = (app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses ?? []).Single();
+        return new RunningTwin(app, new Uri(address));
+    }
+
+    public ValueTask DisposeAsync() => app.DisposeAsync();
+}

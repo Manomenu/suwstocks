@@ -1,5 +1,6 @@
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
+using Suwstocks.Server.Research;
 
 namespace Suwstocks.Server.Api;
 
@@ -10,6 +11,7 @@ internal static class ServerApp
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
+        builder.Services.AddResearch();
 
         var app = builder.Build();
         app.MapServerDefaults();

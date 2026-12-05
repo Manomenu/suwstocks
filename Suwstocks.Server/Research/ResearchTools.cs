@@ -107,35 +107,19 @@ internal sealed class ResearchTools(
             RecordFact => await RecordAsync(
                 registry.Actions.OfType<RecordObservation>().Single(),
                 arguments,
-                input => input.Source?.Url,
-                tally.Fact,
+                input => tally.Fact(input.Source?.Url),
                 cancellationToken
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),
                 arguments,
-                input => input.Source?.Url,
-                tally.Event,
+                input => tally.Event(input.Source?.Url),
                 cancellationToken
             ),
-            Judge => await RecordAsync(
-                registry.Actions.OfType<AssignVerdict>().Single(),
-                arguments,
-                _ => null,
-                _ => { },
-                cancellationToken
-            ),
-            Open => await RecordAsync(registry.Actions.OfType<OpenThread>().Single(), arguments, _ => null, _ => { }, cancellationToken),
-            Extend => await RecordAsync(
-                registry.Actions.OfType<ExtendThread>().Single(),
-                arguments,
-                _ => null,
-                _ => { },
-                cancellationToken
-            ),
-            Finish => Parsed<FinishArguments>(arguments) is { } finish
-                ? ToolOutcome.Ends(ResearchEnd.Finished(finish.Summary))
-                : ToolOutcome.Ends(ResearchEnd.Finished(null)),
+            Judge => await RecordAsync(registry.Actions.OfType<AssignVerdict>().Single(), arguments, _ => { }, cancellationToken),
+            Open => await RecordAsync(registry.Actions.OfType<OpenThread>().Single(), arguments, _ => { }, cancellationToken),
+            Extend => await RecordAsync(registry.Actions.OfType<ExtendThread>().Single(), arguments, _ => { }, cancellationToken),
+            Finish => ToolOutcome.Ends(ResearchEnd.Finished(Parsed<FinishArguments>(arguments)?.Summary)),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
@@ -281,8 +265,7 @@ internal sealed class ResearchTools(
     private async Task<ToolOutcome> RecordAsync<TInput>(
         ActionDefinition<TInput> action,
         JsonObject arguments,
-        Func<TInput, Uri?> source,
-        Action<Uri?> count,
+        Action<TInput> recorded,
         CancellationToken cancellationToken
     )
         where TInput : class, IActionInput
@@ -305,7 +288,7 @@ internal sealed class ResearchTools(
         return outcome.Match(
             entry =>
             {
-                count(source(input));
+                recorded(input);
                 return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
             },
             reason => ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}")

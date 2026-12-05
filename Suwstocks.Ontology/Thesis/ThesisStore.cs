@@ -132,20 +132,7 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                 VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon)
                 RETURNING id
                 """,
-                new
-                {
-                    company,
-                    position,
-                    kind = KebabCase.Of(draft.Kind),
-                    claim = draft.Claim,
-                    indicator = draft.Watch.Indicator is { } indicator ? KebabCase.Of(indicator) : null,
-                    subject = draft.Watch.Subject,
-                    competitor = draft.Watch.Competitor,
-                    period = draft.Watch.Period,
-                    eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
-                    threshold = draft.Threshold,
-                    horizon = draft.Horizon,
-                },
+                DraftParameters(draft, new { company, position }),
                 cancellationToken
             )
         );
@@ -158,22 +145,30 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                     period = @period, event_kind = @eventKind, threshold = @threshold, horizon = @horizon
                 WHERE id = @id
                 """,
-                new
-                {
-                    id,
-                    kind = KebabCase.Of(draft.Kind),
-                    claim = draft.Claim,
-                    indicator = draft.Watch.Indicator is { } indicator ? KebabCase.Of(indicator) : null,
-                    subject = draft.Watch.Subject,
-                    competitor = draft.Watch.Competitor,
-                    period = draft.Watch.Period,
-                    eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
-                    threshold = draft.Threshold,
-                    horizon = draft.Horizon,
-                },
+                DraftParameters(draft, new { id }),
                 cancellationToken
             )
         );
+
+    private static DynamicParameters DraftParameters(CheckedDraft draft, object row)
+    {
+        var parameters = new DynamicParameters(row);
+        parameters.AddDynamicParams(
+            new
+            {
+                kind = KebabCase.Of(draft.Kind),
+                claim = draft.Claim,
+                indicator = draft.Watch.Indicator is { } indicator ? KebabCase.Of(indicator) : null,
+                subject = draft.Watch.Subject,
+                competitor = draft.Watch.Competitor,
+                period = draft.Watch.Period,
+                eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
+                threshold = draft.Threshold,
+                horizon = draft.Horizon,
+            }
+        );
+        return parameters;
+    }
 
     internal static Task RemoveAssumptionAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(

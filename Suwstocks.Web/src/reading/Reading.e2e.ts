@@ -475,6 +475,30 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
 });
 
+test("AC-interface-48: the company page shows a thread unread with a dot and a bold title, read once opened from the list, and unread again when restored", async ({
+    page,
+}) => {
+    const told = await story(page, "Nowa fabryka");
+    await page.goto(`/spolki/${told.ticker}`);
+    const thread = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
+    const dot = thread.getByText(text.threads.unread, { exact: true });
+    const title = thread.getByRole("heading", { level: 3 });
+    await expect(dot).toHaveCount(1);
+    await expect(title).toHaveCSS("font-weight", "600");
+
+    await page.goto("/");
+    await entry(page, told.ticker, told.title).getByRole("link", { name: told.title, exact: true }).click();
+
+    await expect(page).toHaveURL(`/spolki/${told.ticker}#watek-${String(told.thread)}`);
+    await expect(dot).toHaveCount(0, LIVE);
+    await expect(title).toHaveCSS("font-weight", "400");
+
+    await done(page, "mark-as-unread", { kind: "thread", id: told.thread }, OWNER);
+
+    await expect(dot).toHaveCount(1, LIVE);
+    await expect(title).toHaveCSS("font-weight", "600");
+});
+
 test("AC-living-thesis-17: rewording an assumption keeps its threads, which show the new wording", async ({ page }) => {
     const told = await story(page, "Wzrost abonamentu");
 

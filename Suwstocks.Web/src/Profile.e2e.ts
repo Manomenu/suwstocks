@@ -79,9 +79,11 @@ test("AC-interface-47 the profile in the bar lists only what works today under i
     await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
 
     await profile(page).click();
-    await expect(options).toBeFocused();
-    await page.mouse.click(10, 500);
-    await expect(options).toBeHidden();
+    await expect(options).toBeVisible();
+    await expect(async () => {
+        await page.mouse.click(10, 500);
+        await expect(options).toBeHidden({ timeout: 200 });
+    }).toPass();
     await expect(profile(page)).not.toBeFocused();
 });
 

@@ -39,6 +39,11 @@ const pl = {
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
+        history: "Historia przeglądania",
+        back: "Wstecz",
+        forward: "Dalej",
+        backTo: (page: string) => `Wróć do: ${page}`,
+        forwardTo: (page: string) => `Dalej do: ${page}`,
     },
     connection: {
         title: "Podłącz Claude Desktop",

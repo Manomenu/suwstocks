@@ -2,6 +2,7 @@ import { Anchor } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 
+import { BackForward } from "./BackForward";
 import { CompanyJump } from "./companies/CompanyJump";
 import { Profile } from "./Profile";
 import { readingListQuery } from "./reading/readingList";
@@ -21,10 +22,13 @@ export function TopBar({ screen }: { screen: ScreenName }) {
 
     return (
         <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
-            <Anchor href="/" className="font-semibold">
-                {text.bar.readingList}
-                {unread > 0 && text.bar.count(unread)}
-            </Anchor>
+            <div className="flex items-center gap-3">
+                <BackForward />
+                <Anchor href="/" className="font-semibold">
+                    {text.bar.readingList}
+                    {unread > 0 && text.bar.count(unread)}
+                </Anchor>
+            </div>
             <div className="flex items-center gap-2">
                 <CompanyJump inputRef={jump} />
                 <CheatSheet screen={screen} sheet={sheet} />

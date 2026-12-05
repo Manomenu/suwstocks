@@ -23,15 +23,20 @@ async function followed(page: Page): Promise<{ ticker: string; name: string }> {
 
 interface Opened {
     path: string;
+    readsServer: boolean;
     ready: (page: Page) => Locator;
 }
 
 const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
     "reading-list": () =>
-        Promise.resolve({ path: "/", ready: (page) => page.getByRole("heading", { level: 1, name: text.reading.title }) }),
+        Promise.resolve({
+            path: "/",
+            readsServer: false,
+            ready: (page) => page.getByRole("heading", { level: 1, name: text.reading.title }),
+        }),
     company: async (page) => {
         const { ticker, name } = await followed(page);
-        return { path: `/spolki/${ticker}`, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
+        return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
 };
 
@@ -116,27 +121,29 @@ for (const screen of SCREEN_NAMES) {
         const opened = await WITH_DATA[screen](page);
         const { asked, release } = await holdApi(page);
         await page.goto(opened.path);
-        await expect(opened.ready(page).or(page.locator("main [aria-busy=true]"))).toBeVisible();
-        if (asked.length > 0) {
-            await expect(page.locator("main [aria-busy=true]")).toBeVisible();
-            await expect(page.getByRole("status")).toHaveCount(0);
+        if (!opened.readsServer) {
+            await expect(opened.ready(page)).toBeVisible();
+            expect(asked, `${screen} now reads the server: set readsServer and let this test prove its loading and error states`).toEqual(
+                [],
+            );
+            return;
         }
+        await expect.poll(() => asked.length).toBeGreaterThan(0);
+        await expect(page.locator("main [aria-busy=true]")).toBeVisible();
+        await expect(page.getByRole("status")).toHaveCount(0);
         release();
         await expect(opened.ready(page)).toBeVisible();
         await page.unrouteAll({ behavior: "ignoreErrors" });
 
         let failing = true;
-        const askedWhileFailing = await apiCalls(page, async (route) => {
+        await apiCalls(page, async (route) => {
             await (failing ? route.fulfill({ status: 500 }) : route.continue());
         });
         await page.reload();
-        await expect(opened.ready(page).or(page.getByText(text.screen.failed))).toBeVisible({ timeout: 15_000 });
-        if (askedWhileFailing.length > 0) {
-            await expect(page.getByRole("alert")).toContainText(text.screen.failedReason);
-            failing = false;
-            await page.getByRole("button", { name: text.buttons.retry }).click();
-            await expect(opened.ready(page)).toBeVisible();
-        }
+        await expect(page.getByRole("alert")).toContainText(text.screen.failedReason, { timeout: 15_000 });
+        failing = false;
+        await page.getByRole("button", { name: text.buttons.retry }).click();
+        await expect(opened.ready(page)).toBeVisible();
     });
 
     test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
@@ -178,6 +185,7 @@ for (const screen of SCREEN_NAMES) {
         await page.keyboard.press("/");
         await page.keyboard.press("Escape");
         await page.keyboard.press("?");
+        await expect(page.getByRole("dialog", { name: text.keys.title })).toBeVisible();
 
         const moving = await page.evaluate(
             () =>

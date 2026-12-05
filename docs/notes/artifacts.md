@@ -18,7 +18,7 @@ part of the first version.
 | Interfejs (spec) | the shell and the three screens as sketches: reading list, company page, chart | https://claude.ai/artifact/V3zDU6o5FTJDDUPckKeWMq | `docs/visual/spec/2026-12-05-interface.html` |
 | Na później | ideas kept for after the first version: history backfill, the market's view against the thesis, the XTB portfolio view | https://claude.ai/artifact/L5SUgBXCjSTf4PkDzQ7etJ | `docs/visual/plan/2026-12-05-later-ideas.html` |
 
-All five specs are drafts waiting for the owner's approval; no open question is left. The first version is being built (ADR 0003).
+The interface spec is built in part: its shell has tests, the rest of its promises wait for their features. The other four specs are drafts; no open question is left. The first version is being built (ADR 0003).
 
 Related, not artifacts: the accepted design decisions in `docs/adr/0001-operational-ontology.md` and
 `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`, the owner's brief in

@@ -567,24 +567,24 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p><b>Każde z 57 pojęć z notatek o interfejsie ma jedno miejsce.</b> Kryterium z testem, gdy to widać; strażnik bramki, gdy to zasada budowy ekranów; „nie dotyczy” albo „po co”, gdy to sposób oceniania.</p>
   <table>
     <tr><th>Grupa</th><th>Miejsce</th><th>Pojęcia i co je trzyma</th></tr>
-    <tr><td>Szybkość odczuwana</td><td>kryterium</td><td>optimistic UI (21), skeleton screen i animate the result, not the wait (23), stale-while-revalidate (24)</td></tr>
+    <tr><td>Szybkość odczuwana</td><td>kryterium</td><td>optimistic UI (czeka: „Wynik akcji widać od razu”), skeleton screen i animate the result, not the wait (23), stale-while-revalidate (czeka: „Ostatni znany stan zostaje na ekranie”)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>response time limits, Doherty threshold: bez obietnic w milisekundach; prefetch on intent: sposób budowy, niewidoczny</td></tr>
-    <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają 21, 23 i 24</td></tr>
+    <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają 23 i dwie czekające obietnice o wyniku akcji i ostatnim stanie</td></tr>
     <tr><td>Ruch</td><td>kryterium</td><td>reduced motion (26)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>frequency-gated motion, ease-out vs ease-in, interruptible animation, spatial continuity, rubber-banding, hitstop / juice: jedyny ruch to znikanie wpisu</td></tr>
-    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (4), information scent (specyfikacja wątków: na liście jest wątek, nigdy news), recognition over recall (3, 28), Hick's law (2), empty state (9), keyboard-first / command palette (3, 8, 28)</td></tr>
+    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (czeka: „Wpis prowadzi do sedna jednym ruchem”), information scent (specyfikacja wątków: na liście jest wątek, nigdy news), recognition over recall (3, 28), Hick's law (czeka: „Pasek u góry jest na każdym ekranie taki sam”), empty state (23), keyboard-first / command palette (3, 28; czeka: „Listę przejdziesz samą klawiaturą”)</td></tr>
     <tr><td></td><td>strażnik</td><td>affordance / signifier: klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
-    <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (10), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
-    <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (7, 20), poka-yoke i idempotency (13), error prevention / recovery i autosave / no lost work (22), complete state coverage (23), graceful degradation (24)</td></tr>
+    <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (czeka: „Propozycję przyjmujesz tam, gdzie ją czytasz”), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
+    <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (czeka: „Cofnij” przy zamknięciu i przejściu dalej), poka-yoke i idempotency (czeka: „Badania nie da się zacząć drugi raz w trakcie”), error prevention / recovery i autosave / no lost work (czeka: „Odrzucona albo nieudana akcja nic nie gubi”), complete state coverage (23), graceful degradation (czeka: „Ostatni znany stan zostaje na ekranie”)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
-    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (9), tabular numerals (27)</td></tr>
+    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (czeka: „Strona spółki ma zawsze ten sam porządek”), tabular numerals (27)</td></tr>
     <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
     <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
     <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
     <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
     <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
-    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę i wiedza gotowa (12–15); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
-    <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (22), cold start (23), eventual consistency (17)</td></tr>
+    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę i wiedza gotowa (czekają na badacza); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
+    <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (czeka: „Odrzucona albo nieudana akcja nic nie gubi”), cold start (23), eventual consistency (czeka: „Otwarty ekran sam pokazuje zmianę”)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
   </table>
   <div class="cols">

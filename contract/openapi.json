@@ -110,6 +110,89 @@
         }
       }
     },
+    "/api/companies/{ticker}/knowledge": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyKnowledge"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/events": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyEvent"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -227,6 +310,198 @@
           }
         }
       }
+    },
+    "/api/actions/record-observation": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordObservationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/record-event": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordEventInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/merge-events": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeEventsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/split-event": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitEventInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -252,7 +527,11 @@
       "ActionName": {
         "enum": [
           "start-following-company",
-          "stop-following-company"
+          "stop-following-company",
+          "record-observation",
+          "record-event",
+          "merge-events",
+          "split-event"
         ]
       },
       "ActionRefusal": {
@@ -262,7 +541,17 @@
           "company-name-missing",
           "company-unknown",
           "company-already-followed",
-          "company-not-followed"
+          "company-not-followed",
+          "source-missing",
+          "source-invalid",
+          "subject-invalid",
+          "indicator-missing",
+          "period-invalid",
+          "value-invalid",
+          "event-incomplete",
+          "event-unknown",
+          "merge-invalid",
+          "split-invalid"
         ]
       },
       "Actor": {
@@ -292,6 +581,142 @@
           }
         }
       },
+      "CompanyEvent": {
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "occurredOn",
+          "confirmed",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EventKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "CompanyKnowledge": {
+        "required": [
+          "revenueEngines",
+          "competitors",
+          "initiatives",
+          "capital",
+          "management",
+          "competitorOf"
+        ],
+        "type": "object",
+        "properties": {
+          "revenueEngines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "initiatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "capital": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          },
+          "management": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          },
+          "competitorOf": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Company"
+            }
+          }
+        }
+      },
+      "EventKind": {
+        "enum": [
+          "results",
+          "announcement",
+          "management-change",
+          "acquisition",
+          "contract",
+          "product",
+          "legal",
+          "regulatory",
+          "competition",
+          "capital",
+          "other"
+        ]
+      },
+      "Fundamental": {
+        "required": [
+          "name",
+          "competitor",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "competitor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Company"
+              }
+            ]
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          }
+        }
+      },
       "HealthStatus": {
         "required": [
           "status"
@@ -303,6 +728,33 @@
           }
         }
       },
+      "Indicator": {
+        "enum": [
+          "revenue-engine-payer",
+          "revenue-engine-offering",
+          "revenue-engine-share",
+          "revenue-engine-growth",
+          "competitor-strength",
+          "competitor-weakness",
+          "initiative-stage",
+          "shares-outstanding",
+          "net-debt",
+          "cash-returned",
+          "acquisition-spending",
+          "leader",
+          "leader-founder",
+          "leader-since",
+          "management-shareholding"
+        ]
+      },
+      "InitiativeStage": {
+        "enum": [
+          "open-option",
+          "in-progress",
+          "separate-revenue-line",
+          "abandoned"
+        ]
+      },
       "JournalEntry": {
         "required": [
           "id",
@@ -310,7 +762,7 @@
           "actor",
           "action",
           "company",
-          "change",
+          "subject",
           "reason"
         ],
         "type": "object",
@@ -336,11 +788,72 @@
           "company": {
             "type": "string"
           },
-          "change": {
+          "subject": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JournalSubject"
+              }
+            ]
+          },
+          "reason": {
             "type": [
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "JournalSubject": {
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/JournalSubjectKind"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "JournalSubjectKind": {
+        "enum": [
+          "observation",
+          "event"
+        ]
+      },
+      "MergeEventsInput": {
+        "required": [
+          "event",
+          "merged"
+        ],
+        "type": "object",
+        "properties": {
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "merged": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           },
           "reason": {
             "type": [
@@ -368,6 +881,204 @@
             "type": "string"
           },
           "at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Observation": {
+        "required": [
+          "id",
+          "value",
+          "status",
+          "recordedAt",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ObservationValue"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ObservationStatus"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "ObservationStatus": {
+        "enum": [
+          "current",
+          "superseded",
+          "disputed"
+        ]
+      },
+      "ObservationValue": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "flag": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InitiativeStage"
+              }
+            ]
+          }
+        }
+      },
+      "RecordEventInput": {
+        "required": [
+          "company",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EventKind"
+              }
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RecordObservationInput": {
+        "required": [
+          "company",
+          "indicator",
+          "value",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "indicator": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Indicator"
+              }
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/ObservationValue"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "subject": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SlotSubject"
+              }
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
             "type": [
               "null",
               "string"
@@ -420,6 +1131,185 @@
           }
         }
       },
+      "Slot": {
+        "required": [
+          "id",
+          "indicator",
+          "kind",
+          "period",
+          "observations"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "indicator": {
+            "$ref": "#/components/schemas/Indicator"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ValueKind"
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            }
+          }
+        }
+      },
+      "SlotSubject": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Source": {
+        "required": [
+          "id",
+          "url",
+          "kind",
+          "title",
+          "publishedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SourceInput": {
+        "required": [
+          "url",
+          "kind",
+          "title",
+          "publishedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SourceKind": {
+        "enum": [
+          "filing",
+          "announcement",
+          "transcript",
+          "regulator",
+          "court",
+          "press"
+        ]
+      },
+      "SplitEventInput": {
+        "required": [
+          "event",
+          "sources",
+          "kind",
+          "title",
+          "occurredOn"
+        ],
+        "type": "object",
+        "properties": {
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EventKind"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "StartFollowingCompanyInput": {
         "required": [
           "ticker"
@@ -459,6 +1349,17 @@
             ]
           }
         }
+      },
+      "ValueKind": {
+        "enum": [
+          "text",
+          "money",
+          "percent",
+          "count",
+          "year",
+          "flag",
+          "stage"
+        ]
       }
     }
   },
@@ -468,6 +1369,9 @@
     },
     {
       "name": "CompanyEndpoints"
+    },
+    {
+      "name": "KnowledgeEndpoints"
     },
     {
       "name": "Suwstocks.Server"

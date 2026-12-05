@@ -1,0 +1,107 @@
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
+
+namespace Suwstocks.Ontology.Knowledge;
+
+internal static class KnowledgeShape
+{
+    public static CompanyKnowledge Of(
+        IReadOnlyList<SlotRow> slotRows,
+        IReadOnlyList<ObservationRow> observationRows,
+        IReadOnlyList<SourceRow> sourceRows,
+        IReadOnlyList<Company> competitorOf
+    )
+    {
+        var sources = sourceRows.ToLookup(row => row.Backs, row => row.ToSource());
+        var observations = observationRows.ToLookup(row => row.Slot);
+        var known = slotRows
+            .Select(row => (Row: row, Slot: SlotOf(row, observations[row.Id], sources)))
+            .Where(known => known.Slot.Observations.Count > 0)
+            .ToList();
+        IEnumerable<(SlotRow Row, Slot Slot)> In(FundamentalPart part)
+        {
+            return known.Where(one => IndicatorRule.Of(one.Slot.Indicator).Part == part);
+        }
+
+        return new CompanyKnowledge(
+            RevenueEngines: [.. Named(In(FundamentalPart.RevenueEngine), FundamentalPart.RevenueEngine)],
+            Competitors:
+            [
+                .. In(FundamentalPart.Competitor)
+                    .GroupBy(one => one.Row.Competitor)
+                    .Select(group =>
+                    {
+                        var row = group.First().Row;
+                        return new Fundamental(
+                            Name: null,
+                            new Company(row.Competitor ?? "", row.CompetitorName ?? "", row.CompetitorFollowed ?? false),
+                            Complete(group.Select(one => one.Slot), FundamentalPart.Competitor, period: null)
+                        );
+                    }),
+            ],
+            Initiatives: [.. Named(In(FundamentalPart.Initiative), FundamentalPart.Initiative)],
+            Capital: Capital([.. In(FundamentalPart.Capital).Select(one => one.Slot)]),
+            Management: Complete(In(FundamentalPart.Management).Select(one => one.Slot), FundamentalPart.Management, period: null),
+            CompetitorOf: competitorOf
+        );
+    }
+
+    private static Slot SlotOf(SlotRow row, IEnumerable<ObservationRow> rows, ILookup<long, Source> sources)
+    {
+        var claims = rows.OrderBy(observation => observation.Id)
+            .Select(observation => (Row: observation, Sources: sources[observation.Id].ToList()))
+            .ToList();
+        var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Sources.Any(source => source.Primary))));
+        var indicator = KebabCase.Parse<Indicator>(row.Indicator);
+        return new Slot(
+            row.Id,
+            indicator,
+            IndicatorRule.Of(indicator).Kind,
+            row.Period,
+            [
+                .. claims.Select(claim => new Observation(
+                    claim.Row.Id,
+                    claim.Row.Value,
+                    CurrentObservation.StatusOf(claim.Row.Id, current ?? claim.Row.Id),
+                    new DateTimeOffset(claim.Row.RecordedAt),
+                    claim.Sources
+                )),
+            ]
+        );
+    }
+
+    private static IEnumerable<Fundamental> Named(IEnumerable<(SlotRow Row, Slot Slot)> slots, FundamentalPart part) =>
+        slots
+            .GroupBy(one => one.Row.Subject?.ToUpperInvariant())
+            .Select(group => new Fundamental(
+                group.First().Row.Subject,
+                Competitor: null,
+                Complete(group.Select(one => one.Slot), part, period: null)
+            ));
+
+    private static IReadOnlyList<Slot> Capital(IReadOnlyList<Slot> slots)
+    {
+        var periods = slots.Select(slot => slot.Period).Distinct().OrderDescending(StringComparer.Ordinal).ToList();
+        return periods.Count == 0
+            ? Complete([], FundamentalPart.Capital, period: null)
+            : [.. periods.SelectMany(period => Complete(slots.Where(slot => slot.Period == period), FundamentalPart.Capital, period))];
+    }
+
+    private static IReadOnlyList<Slot> Complete(IEnumerable<Slot> slots, FundamentalPart part, string? period)
+    {
+        var known = slots.ToList();
+        return
+        [
+            .. IndicatorRule
+                .InPart(part)
+                .SelectMany(indicator =>
+                {
+                    var of = known
+                        .Where(slot => slot.Indicator == indicator)
+                        .OrderByDescending(slot => slot.Period, StringComparer.Ordinal)
+                        .ToList();
+                    return of.Count > 0 ? of : [new Slot(Id: null, indicator, IndicatorRule.Of(indicator).Kind, period, [])];
+                }),
+        ];
+    }
+}

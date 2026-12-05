@@ -2,6 +2,7 @@ import { ApiError, dataOf, refusalReader } from "@maniumek/suwfrontkit";
 
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
+import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
 
 type Schemas = components["schemas"];
 
@@ -25,6 +26,14 @@ export async function fetchCompany(ticker: string): Promise<Company | null> {
 
 export function fetchHistory(ticker: string): Promise<JournalEntry[]> {
     return dataOf(api.GET("/api/companies/{ticker}/history", { params: { path: { ticker } } }));
+}
+
+export function fetchKnowledge(ticker: string, asOf: string | null): Promise<CompanyKnowledge> {
+    return dataOf(api.GET("/api/companies/{ticker}/knowledge", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
+}
+
+export function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
 export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {

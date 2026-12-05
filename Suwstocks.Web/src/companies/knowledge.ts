@@ -1,0 +1,96 @@
+import { formatDate } from "@maniumek/suwfrontkit";
+
+import type { components } from "../api/openapi";
+import { text } from "../text/text";
+
+type Schemas = components["schemas"];
+
+export type CompanyKnowledge = Schemas["CompanyKnowledge"];
+export type CompanyEvent = Schemas["CompanyEvent"];
+export type Fundamental = Schemas["Fundamental"];
+export type Slot = Schemas["Slot"];
+export type Observation = Schemas["Observation"];
+export type Source = Schemas["Source"];
+type ObservationValue = Schemas["ObservationValue"];
+
+const { knowledge } = text;
+const QUARTERS = ["I", "II", "III", "IV"];
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function numberOf(value: ObservationValue): number {
+    return Number(value.number);
+}
+
+function formatted(options: Intl.NumberFormatOptions, value: number): string {
+    return new Intl.NumberFormat(text.locale, { maximumFractionDigits: 1, ...options }).format(value);
+}
+
+const VALUE_TEXT: Record<Schemas["ValueKind"], (value: ObservationValue) => string> = {
+    text: (value) => value.text ?? "",
+    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, numberOf(value)),
+    percent: (value) => formatted({ style: "percent" }, numberOf(value) / 100),
+    count: (value) => formatted({ notation: "compact" }, numberOf(value)),
+    year: (value) => String(numberOf(value)),
+    flag: (value) => (value.flag === true ? knowledge.yes : knowledge.no),
+    stage: (value) => (value.stage == null ? "" : knowledge.stages[value.stage]),
+};
+
+export function valueText(slot: Slot, observation: Observation): string {
+    return VALUE_TEXT[slot.kind](observation.value);
+}
+
+export function periodText(period: string | null): string | null {
+    if (period === null) return null;
+    const [year = period, quarter] = period.split("-Q");
+    return quarter === undefined ? year : knowledge.quarter(QUARTERS[Number(quarter) - 1] ?? quarter, year);
+}
+
+export function slotLabel(slot: Slot): string {
+    const period = periodText(slot.period);
+    const indicator = knowledge.indicators[slot.indicator];
+    return period === null ? indicator : `${indicator} · ${period}`;
+}
+
+export function sourceText(source: Source): string {
+    return knowledge.source(knowledge.sourceKinds[source.kind], source.publishedOn);
+}
+
+export function asOfMoment(chosen: string | null): string | null {
+    if (chosen === null || chosen === "") return null;
+    const day = DAY.exec(chosen);
+    if (day !== null) return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]), 23, 59, 59, 999).toISOString();
+    return Number.isNaN(Date.parse(chosen)) ? null : chosen;
+}
+
+export function asOfDay(chosen: string | null): string {
+    if (chosen === null || asOfMoment(chosen) === null) return "";
+    return DAY.test(chosen) ? chosen : formatDate(chosen);
+}
+
+export function isEmpty(known: CompanyKnowledge, events: CompanyEvent[]): boolean {
+    return (
+        [known.revenueEngines, known.competitors, known.initiatives, known.competitorOf, events].every((part) => part.length === 0) &&
+        [...known.capital, ...known.management].every((slot) => slot.observations.length === 0)
+    );
+}
+
+function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] {
+    const named = [...known.revenueEngines, ...known.competitors, ...known.initiatives].flatMap((fundamental) =>
+        fundamental.slots.map((slot) => ({ slot, of: fundamental.name ?? fundamental.competitor?.name ?? null })),
+    );
+    return [...named, ...[...known.capital, ...known.management].map((slot) => ({ slot, of: null }))];
+}
+
+export function subjectWords(known: CompanyKnowledge, events: CompanyEvent[]): Map<string, string> {
+    const words = new Map<string, string>();
+    for (const { slot, of } of allSlots(known)) {
+        const label = of === null ? slotLabel(slot) : `${slotLabel(slot)}, ${of}`;
+        for (const observation of slot.observations) {
+            words.set(`observation:${String(observation.id)}`, `${label}: ${valueText(slot, observation)}`);
+        }
+    }
+    for (const event of events) {
+        words.set(`event:${String(event.id)}`, `${knowledge.eventKinds[event.kind]}: ${event.title}`);
+    }
+    return words;
+}

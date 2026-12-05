@@ -5,4 +5,5 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
+| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-05 |
 | Bliźniaki usług zewnętrznych: OpenRouter i SEC | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-05 |

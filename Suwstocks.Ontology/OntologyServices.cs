@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
+using Suwstocks.Ontology.Knowledge;
 
 namespace Suwstocks.Ontology;
 
@@ -17,6 +18,12 @@ public static class OntologyServices
         services.AddSingleton<CompanyStore>();
         services.AddSingleton<RegisteredAction, StartFollowingCompany>();
         services.AddSingleton<RegisteredAction, StopFollowingCompany>();
+        services.AddSingleton<KnowledgeStore>();
+        services.AddSingleton<EventStore>();
+        services.AddSingleton<RegisteredAction, RecordObservation>();
+        services.AddSingleton<RegisteredAction, RecordEvent>();
+        services.AddSingleton<RegisteredAction, MergeEvents>();
+        services.AddSingleton<RegisteredAction, SplitEvent>();
         return services;
     }
 }

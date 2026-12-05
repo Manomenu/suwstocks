@@ -49,6 +49,9 @@ from code; `appsettings.json` holds the real one, `appsettings.Development.json`
 - A client answers with a value, never an exception for an expected failure: `ServiceReply<T, TFailure>` holds the answer
   or one value of the service's closed set of failures (`ModelFailure`, `SecFailure`).
 - The gate keeps the rule: a test of `Suwstocks.Gate` fails when server code names a host that is not loopback.
+- Claude Desktop is not a service the app calls but a client of its MCP door, so its twin is a test client, not a server: the
+  browser tests connect through `Suwstocks.Web/e2e/claude-desktop.ts`, the official MCP TypeScript SDK client over Streamable HTTP,
+  with the handshake Claude does, to the address the app shows. It stands in for Claude Desktop and its bridge, not for the model.
 
 The spec of this mechanism is `docs/visual/spec/2026-12-05-service-twin.html`; the template's Slack twin
 ([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl)) was its pattern.

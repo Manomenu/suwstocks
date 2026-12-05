@@ -1,12 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Server.Api;
 using Suwstocks.Server.Mcp;
+using Suwstocks.Server.Tests.Knowledge;
 
 namespace Suwstocks.Server.Tests.Mcp;
 
@@ -28,7 +30,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         var tools = (await claude.ListToolsAsync(cancellationToken: Cancellation)).ToDictionary(tool => tool.Name);
 
         Assert.Equivalent(
-            actions.Select(action => KebabCase.Of(action.Name)).Concat(CompanyEndpoints.Reads.Select(read => read.Name)),
+            actions.Select(action => KebabCase.Of(action.Name)).Concat(ServerApp.Reads.Select(read => read.Name)),
             tools.Keys,
             strict: true
         );
@@ -38,6 +40,42 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             Assert.Equal(action.Description, tool.Description);
             Assert.Equal(!action.Actors.Contains(Actor.Claude), RequiredArguments(tool).Contains(OwnerAsked));
         }
+    }
+
+    [Fact]
+    public void Every_get_route_under_api_is_a_read_tool_and_every_read_tool_is_a_get_route()
+    {
+        string[] notReadsOfTheOntology = ["/api/health", "/api/actions/"];
+        var getRoutes = App
+            .Services.GetRequiredService<EndpointDataSource>()
+            .Endpoints.OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods.Contains("GET") == true)
+            .Select(endpoint => "/" + endpoint.RoutePattern.RawText?.TrimStart('/'))
+            .Where(route => route.StartsWith("/api/", StringComparison.Ordinal))
+            .Except(notReadsOfTheOntology);
+
+        Assert.Equivalent(getRoutes, ServerApp.Reads.Select(read => read.Route), strict: true);
+    }
+
+    [Fact]
+    public async Task A_claude_action_runs_without_the_owners_word_and_the_journal_says_claude_ran_it()
+    {
+        database.SkipWhenUnavailable();
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        using var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.FollowAsync(client, ticker);
+
+        var result = await claude.CallToolAsync(
+            KebabCase.Of(ActionName.RecordObservation),
+            new Dictionary<string, object?> { ["input"] = Facts.Share(ticker, 34.5m, Facts.Filing()) },
+            cancellationToken: Cancellation
+        );
+
+        Assert.NotEqual(true, result.IsError);
+        var entry = (await Calls.HistoryAsync(client, ticker))[0];
+        Assert.Equal((Actor.Claude, ActionName.RecordObservation), (entry.Actor, entry.Action));
     }
 
     [Fact]
@@ -98,6 +136,18 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             JsonNode.DeepEquals(
                 await GetAsync(client, $"/api/companies/{ticker}/history"),
                 await ReadAsync(claude, "company-history", Ticker(ticker))
+            )
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                await GetAsync(client, $"/api/companies/{ticker}/knowledge"),
+                await ReadAsync(claude, "company-knowledge", Ticker(ticker))
+            )
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                await GetAsync(client, $"/api/companies/{ticker}/events"),
+                await ReadAsync(claude, "company-events", Ticker(ticker))
             )
         );
     }

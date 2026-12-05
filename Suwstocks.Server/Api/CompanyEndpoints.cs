@@ -9,14 +9,21 @@ internal static class CompanyEndpoints
 {
     public static readonly IReadOnlyList<ReadTool> Reads =
     [
-        new("list-companies", "Lists every company in the ontology with its ticker, its name and whether the owner follows it.", List),
+        new(
+            "list-companies",
+            "/api/companies/",
+            "Lists every company in the ontology with its ticker, its name and whether the owner follows it.",
+            List
+        ),
         new(
             "find-company",
+            "/api/companies/{ticker}",
             "Reads one company by its ticker: its name and whether the owner follows it; null when no company has it.",
             FindAsync
         ),
         new(
             "company-history",
+            "/api/companies/{ticker}/history",
             "Reads a company's history from the journal, newest first: who ran which action, when, what it changed and why.",
             History
         ),

@@ -6,12 +6,14 @@ namespace Suwstocks.Server.Api;
 
 internal static class ServerApp
 {
+    public static readonly IReadOnlyList<ReadTool> Reads = [.. CompanyEndpoints.Reads, .. KnowledgeEndpoints.Reads];
+
     public static WebApplication Build(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
-        builder.Services.AddMcpDoor(CompanyEndpoints.Reads);
+        builder.Services.AddMcpDoor(Reads);
 
         var app = builder.Build();
         app.MapServerDefaults();

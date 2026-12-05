@@ -95,9 +95,10 @@ To add a part (Thesis, Threads):
    `OntologyServices`. Then its actions, as above.
 4. Its reads at the HTTP door: a `*Endpoints` class in `Suwstocks.Server/Api` with `GET` routes that call the store, mapped from
    `ServerApp`; tests of the part at the HTTP API in `Suwstocks.Server.Tests/<Part>/`.
-5. Its reads at the MCP door: in the same class, a `Reads` list with one `ReadTool` per read (kebab name, an English description
-   of what it reads, and the same handler method the `GET` route maps; a handler that returns an HTTP result gets a plain
-   `…Async` beside it that both call), and its `Reads` added to the reads `ServerApp` passes to `AddMcpDoor`.
+5. Its reads at the MCP door: in the same class, a `Reads` list with one `ReadTool` per read (kebab name, the route of its `GET`,
+   an English description of what it reads, and the same handler method the `GET` route maps; a handler that returns an HTTP
+   result gets a plain `…Async` beside it that both call), and its `Reads` added to the reads `ServerApp` passes to `AddMcpDoor`.
+   A server test walks the app's `GET` routes under `/api` and fails while one has no read tool, or a read tool no route.
 6. Its screen: a folder under `src/` of the web app (in `features` of `eslint.config.js`), its calls in `<feature>/api.ts`, and its
    words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
    feature instead, since a feature does not import another.

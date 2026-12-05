@@ -7,6 +7,10 @@ mod tmux-dev
 default:
     @just --list --unsorted
 
+# The twins of OpenRouter and the SEC on their own (http://127.0.0.1:6770): a scripted model and sample filings, so the local app spends no tokens; the address and the key are in Suwstocks.Twins/appsettings.json; Ctrl+C stops it
+twin:
+    dotnet run --project Suwstocks.Twins
+
 # A video of an interaction with the app running locally, built from blocks, one action on the page each; for a PR proof or a recap, never a test (just record --help explains the blocks and lists them)
 [positional-arguments]
 record *args:

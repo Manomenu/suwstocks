@@ -1,6 +1,7 @@
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
 using Suwstocks.Server.Mcp;
+using Suwstocks.Server.Research;
 
 namespace Suwstocks.Server.Api;
 
@@ -14,6 +15,7 @@ internal static class ServerApp
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         builder.Services.AddMcpDoor(Reads);
+        builder.Services.AddResearch();
 
         var app = builder.Build();
         app.MapServerDefaults();

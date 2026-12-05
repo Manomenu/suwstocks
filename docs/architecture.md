@@ -5,11 +5,13 @@
 One line per top-level path (at most 300 characters each). suwgate's `repository-layout` guard reads these
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
-- `Suwstocks.slnx` — the .NET solution: the ontology, the server, the server's tests and the gate's tests.
+- `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (ASP.NET Core minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door the screens use: the actions from the registry and the reads; `Mcp/`, Claude's door at `/mcp`: the same actions and reads as tools; later the researcher.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`: the same as tools; `Research/`, the researcher's clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
+- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
+- `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
 - `compose.yaml` — the whole stack on a laptop from the same Dockerfiles: db (profile `db`), server, web; everything configured from `.env` (`.env.example`) with ASP.NET names (`Section__Key`); only web publishes a port (8260).
@@ -44,10 +46,58 @@ from code; `appsettings.json` holds the real one, `appsettings.Development.json`
 - One conformance suite, two targets: the tests of the provider's surface the app uses run on the twin in the gate, and on the real
   provider only when its variables are set; run them against the real provider on every change of the twin.
 - The twin never replaces the database; it is for other people's APIs.
+- A client answers with a value, never an exception for an expected failure: `ServiceReply<T, TFailure>` holds the answer
+  or one value of the service's closed set of failures (`ModelFailure`, `SecFailure`).
+- The gate keeps the rule: a test of `Suwstocks.Gate` fails when server code names a host that is not loopback.
 
-No outside service is used yet, so there is no twin project. The first one (OpenRouter or the SEC, ADR 0003) brings it back from
-the template ([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl), its Slack twin is the pattern), with the
-guard of `Suwstocks.Gate` that fails when server code names a host that is not loopback.
+The spec of this mechanism is `docs/visual/spec/2026-12-05-service-twin.html`; the template's Slack twin
+([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl)) was its pattern.
+
+### OpenRouter: the researcher's model
+
+What the researcher uses of OpenRouter's API (openrouter.ai/docs: the API reference, errors and debugging, tool calling):
+
+- `POST {OpenRouter:BaseUrl}chat/completions` (`https://openrouter.ai/api/v1/`), `Authorization: Bearer {OpenRouter:ApiKey}`.
+  The body: `model` (`OpenRouter:Model`, the vendor and the model joined by a slash; the default is DeepSeek V4 Flash, a cheap model that
+  takes `tools`), `messages` (`system`, `user`, `assistant` with its `tool_calls`, and `tool` with the `tool_call_id` it
+  answers) and `tools` (`{type: "function", function: {name, description, parameters}}`, sent with every request).
+- The answer: `choices[0].message` (`content`, `refusal`, `tool_calls`: `{id, type: "function", function: {name, arguments}}`,
+  where `arguments` is a JSON string the caller parses and may find malformed), `choices[0].finish_reason` (`stop`,
+  `tool_calls`, `length`, `content_filter`, `error`) and `usage` (`prompt_tokens`, `completion_tokens`, `total_tokens`, `cost`).
+- Failures: `{error: {code, message, metadata?}}` with the status: 400 a bad request or an unknown model, 401 a missing or
+  wrong key, 402 no credits, 403 a moderation or guardrail block, 408 a timeout, 429 rate limited, 502 the model failed,
+  503 no provider. A failure during generation comes with status 200 and only `error` in the body, or `finish_reason: error`.
+- `OpenRouterClient.CompleteAsync` maps them to `ModelFailure`: `NotConfigured` (no key, 401), `OutOfCredits` (402),
+  `RateLimited` (429), `Rejected` (400, 403, 404, 413, 422), `Unavailable` (the rest, no answer, an error during generation).
+  The model's own refusal is an answer, `FinishReason.ContentFilter` with the message's `Refusal`, not a failure.
+- The twin (`Suwstocks.Twins/OpenRouter/`) answers what a test scripted (`OpenRouterState.Script(ModelTurn...)`, or
+  `POST /openrouter/twin/script` for the local stack), in order, records every request (`Received`,
+  `GET /openrouter/twin/requests`), and refuses as OpenRouter does: the key, an unknown model, a `tool` message that
+  answers no tool call.
+
+### The SEC: the company's filings
+
+What the researcher uses of EDGAR (sec.gov: "EDGAR Application Programming Interfaces", "Accessing EDGAR Data", the
+developer resources); no key, but every request declares who sends it:
+
+- `{Sec:BaseUrl}files/company_tickers.json` (`https://www.sec.gov/`): `{"0": {cik_str, ticker, title}, ...}`, the ticker to
+  the company's number (CIK).
+- `{Sec:DataUrl}submissions/CIK##########.json` (`https://data.sec.gov/`, the CIK padded to ten digits): the company and
+  `filings.recent`, parallel arrays (`accessionNumber`, `filingDate`, `reportDate`, `form`, `primaryDocument`, ...).
+- `{Sec:BaseUrl}Archives/edgar/data/{cik}/{accession without dashes}/{primaryDocument}`: the filing itself (10-K, 10-Q, 8-K, HTML).
+- `{Sec:DataUrl}api/xbrl/companyfacts/CIK##########.json`: every reported figure by taxonomy (`dei`, `us-gaap`), concept
+  (`Revenues`, `CashAndCashEquivalentsAtCarryingValue`, `LongTermDebtNoncurrent`, `EntityCommonStockSharesOutstanding`)
+  and unit, each with `start`, `end`, `val`, `accn`, `fy`, `fp`, `form`, `filed`, `frame`.
+- Fair access: at most 10 requests a second, and a `User-Agent` with a name and a contact e-mail (`Sec:UserAgent`, which
+  has no default: the owner sets it in `.env`, and without it `SecClient` sends nothing and answers `NotConfigured`).
+  The SEC answers an undeclared tool or a caller over the limit with 403 and an HTML page (the limit lasts 10 minutes),
+  an unknown CIK or document with 404.
+- `SecClient` maps them to `SecFailure`: `NotConfigured`, `UnknownTicker`, `NotFound` (404; a company without XBRL figures
+  has no company facts), `Refused` (403, 429), `Unavailable`.
+- The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: two fictional companies, Halvard Instruments
+  (`HLVD`, CIK 9000001: a 10-K, a 10-Q, an 8-K and company facts) and Quarant Bio (`QRNT`, CIK 9000002: an S-1 and an
+  8-K, no facts). It refuses a request without a `User-Agent` as the SEC does, and refuses everything once a test calls
+  `SecState.Throttle()`.
 
 ## Actions
 

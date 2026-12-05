@@ -598,6 +598,9 @@
           "Suwstocks.Ontology": "[1.0.0, )"
         }
       },
+      "suwstocks.twins": {
+        "type": "Project"
+      },
       "Dapper": {
         "type": "CentralTransitive",
         "requested": "[2.1.100, )",

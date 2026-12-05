@@ -79,6 +79,10 @@ function isApi(url: URL): boolean {
     return url.pathname.startsWith("/api/");
 }
 
+function isScreenRead(url: string): boolean {
+    return new URL(url).pathname !== "/api/research";
+}
+
 async function apiCalls(page: Page, handle: (route: Route) => Promise<void>): Promise<string[]> {
     const asked: string[] = [];
     await page.route(isApi, async (route) => {
@@ -146,9 +150,10 @@ for (const screen of SCREEN_NAMES) {
         await page.goto(opened.path);
         if (!opened.readsServer) {
             await expect(opened.ready(page)).toBeVisible();
-            expect(asked, `${screen} now reads the server: set readsServer and let this test prove its loading and error states`).toEqual(
-                [],
-            );
+            expect(
+                asked.filter(isScreenRead),
+                `${screen} now reads the server: set readsServer and let this test prove its loading and error states`,
+            ).toEqual([]);
             return;
         }
         await expect.poll(() => asked.length).toBeGreaterThan(0);

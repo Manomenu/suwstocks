@@ -35,4 +35,6 @@ public enum ActionRefusal
     StateMissing,
     StateUnchanged,
     ReasonMissing,
+    ResearchRunning,
+    ResearchNotRunning,
 }

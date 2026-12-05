@@ -12,6 +12,8 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
         RETURNING {JournalRow.Columns}
         """;
 
+    public event EventHandler<ActionRanEventArgs>? Ran;
+
     public async Task<ActionOutcome<JournalEntry>> RunAsync<TInput>(
         ActionDefinition<TInput> action,
         Actor actor,
@@ -48,7 +50,9 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
                     )
                 );
                 await transaction.CommitAsync(cancellationToken);
-                return ActionOutcome<JournalEntry>.Of(row.ToEntry());
+                var entry = row.ToEntry();
+                Ran?.Invoke(this, new ActionRanEventArgs(entry));
+                return ActionOutcome<JournalEntry>.Of(entry);
             },
             reason => Task.FromResult(ActionOutcome<JournalEntry>.Of(reason))
         );

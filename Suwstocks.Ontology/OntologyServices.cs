@@ -19,6 +19,9 @@ public static class OntologyServices
         services.AddSingleton<CompanyStore>();
         services.AddSingleton<RegisteredAction, AddCompany>();
         services.AddSingleton<RegisteredAction, StopFollowingCompany>();
+        services.AddSingleton<ResearchStore>();
+        services.AddSingleton<RegisteredAction, ResearchCompany>();
+        services.AddSingleton<RegisteredAction, FinishResearch>();
         services.AddSingleton<KnowledgeStore>();
         services.AddSingleton<EventStore>();
         services.AddSingleton<RegisteredAction, RecordObservation>();

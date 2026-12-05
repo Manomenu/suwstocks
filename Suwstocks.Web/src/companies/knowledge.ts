@@ -93,6 +93,11 @@ function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] 
     return [...named, ...[...known.capital, ...known.management].map((slot) => ({ slot, of: null }))];
 }
 
+export function emptyFields(known: CompanyKnowledge, events: CompanyEvent[]): number {
+    if (isEmpty(known, events)) return 0;
+    return allSlots(known).filter(({ slot }) => slot.observations.length === 0).length;
+}
+
 export function subjectWords(known: CompanyKnowledge, events: CompanyEvent[]): Map<string, string> {
     const words = new Map<string, string>();
     for (const { slot, of } of allSlots(known)) {

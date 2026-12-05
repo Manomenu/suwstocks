@@ -18,4 +18,6 @@ public enum ActionName
     ChangeThesis,
     ChangeAssumptionState,
     ReportNoThesis,
+    ResearchCompany,
+    FinishResearch,
 }

@@ -12,6 +12,7 @@ internal static class ServerApp
         .. CompanyEndpoints.Reads,
         .. KnowledgeEndpoints.Reads,
         .. ThesisEndpoints.Reads,
+        .. ResearchEndpoints.Reads,
     ];
 
     public static WebApplication Build(string[] args)
@@ -30,6 +31,7 @@ internal static class ServerApp
         api.MapCompanies();
         api.MapKnowledge();
         api.MapThesis();
+        api.MapResearch();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

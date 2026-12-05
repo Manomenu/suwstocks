@@ -12,6 +12,7 @@ import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
+import { ResearchButton, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
 
@@ -52,6 +53,7 @@ function CompanyView({
     const followed = toggle.isPending ? toggle.variables : company.followed;
     const hasThesis = thesis.sentence != null;
     const words = new Map([...subjectWords(known, events), ...thesisWords(thesisHistory)]);
+    const research = useResearch(company.ticker);
 
     return (
         <Page
@@ -64,18 +66,21 @@ function CompanyView({
                 </span>
             }
             actions={
-                (followed || hasThesis) && (
-                    <Button
-                        type="button"
-                        variant={followed ? "outline" : "default"}
-                        disabled={toggle.isPending}
-                        onClick={() => {
-                            toggle.mutate(!followed);
-                        }}
-                    >
-                        {followed ? text.buttons.stopFollowing : text.buttons.follow}
-                    </Button>
-                )
+                <div className="flex gap-2">
+                    <ResearchButton research={research} />
+                    {(followed || hasThesis) && (
+                        <Button
+                            type="button"
+                            variant={followed ? "outline" : "default"}
+                            disabled={toggle.isPending}
+                            onClick={() => {
+                                toggle.mutate(!followed);
+                            }}
+                        >
+                            {followed ? text.buttons.stopFollowing : text.buttons.follow}
+                        </Button>
+                    )}
+                </div>
             }
         >
             <BackToList />
@@ -84,6 +89,7 @@ function CompanyView({
             </p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
+            <ResearchStatus research={research} known={known} events={events} />
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
                 <JournalHistory entries={history} words={words} />

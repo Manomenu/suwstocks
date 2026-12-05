@@ -2,6 +2,13 @@ import type { components } from "../api/openapi";
 
 type Schemas = components["schemas"];
 
+const PLURAL = new Intl.PluralRules("pl-PL");
+
+function counted(count: number, one: string, few: string, many: string): string {
+    const rule = PLURAL.select(count);
+    return `${count} ${rule === "one" ? one : rule === "few" ? few : many}`;
+}
+
 const pl = {
     locale: "pl-PL",
     app: {
@@ -19,6 +26,8 @@ const pl = {
         showNow: "Pokaż stan obecny",
         accept: "Przyjmij",
         reject: "Odrzuć",
+        research: "Zbadaj spółkę",
+        researchAgain: "Zbadaj ponownie",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -37,6 +46,7 @@ const pl = {
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
+        researching: (tickers: string) => `Badam ${tickers}…`,
     },
     reading: {
         title: "Do przeczytania",
@@ -81,6 +91,8 @@ const pl = {
             "change-thesis": "Zmieniono tezę",
             "change-assumption-state": "Zmieniono stan założenia",
             "report-no-thesis": "Nie widać tezy",
+            "research-company": "Zlecono badanie spółki",
+            "finish-research": "Zakończono badanie spółki",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -114,6 +126,8 @@ const pl = {
         "state-missing": "Brakuje stanu założenia.",
         "state-unchanged": "Założenie już jest w tym stanie.",
         "reason-missing": "Brakuje powodu.",
+        "research-running": "Badanie tej spółki już trwa.",
+        "research-not-running": "Żadne badanie tej spółki nie trwa.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Teza",
@@ -155,6 +169,32 @@ const pl = {
             "under-pressure": "pod presją",
             broken: "złamane",
         } satisfies Record<Schemas["AssumptionState"], string>,
+    },
+    research: {
+        running: (time: string) => `Badanie trwa od ${time}.`,
+        finished: (when: string, facts: number, events: number, documents: number, empty: number) =>
+            [
+                `Zbadano ${when}: ${counted(facts, "fakt", "fakty", "faktów")}`,
+                events > 0 ? ` i ${counted(events, "zdarzenie", "zdarzenia", "zdarzeń")}` : "",
+                ` z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
+                empty > 0 ? `, ${counted(empty, "pole", "pola", "pól")} bez danych.` : ".",
+            ].join(""),
+        failed: (reason: string) => `Badanie przerwane. ${reason}`,
+        failures: {
+            "model-not-configured": "Brakuje klucza OpenRouter: dopisz OpenRouter__ApiKey w pliku .env i uruchom aplikację ponownie.",
+            "model-out-of-credits": "Na koncie OpenRouter skończyły się środki: doładuj je i zbadaj ponownie.",
+            "model-rate-limited": "OpenRouter chwilowo ogranicza liczbę zapytań: zbadaj ponownie za kilka minut.",
+            "model-rejected": "OpenRouter odrzucił zapytanie, na przykład nie zna ustawionego modelu.",
+            "model-unavailable": "Model przez OpenRouter nie odpowiedział: zbadaj ponownie za chwilę.",
+            "model-refused": "Model odmówił pracy nad tą spółką.",
+            "sec-not-configured": "SEC wymaga przedstawienia się: dopisz Sec__UserAgent (nazwa i e-mail) w pliku .env.",
+            "sec-unknown-company": "SEC nie zna spółki o tym tickerze.",
+            "sec-refused": "SEC odmówiła dostępu, zwykle na 10 minut po zbyt wielu zapytaniach: zbadaj ponownie później.",
+            "sec-unavailable": "SEC nie odpowiada: zbadaj ponownie za chwilę.",
+            "turn-limit": "Badacz wykorzystał limit kroków, zanim skończył.",
+            interrupted: "Serwer zatrzymał się w trakcie badania.",
+            unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",
+        } satisfies Record<Schemas["ResearchFailure"], string>,
     },
     knowledge: {
         title: "Wiedza",

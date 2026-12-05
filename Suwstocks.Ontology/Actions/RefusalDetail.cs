@@ -49,6 +49,9 @@ public static class RefusalDetail
             ActionRefusal.StateMissing => "Send the state the assumption is in now: holds, strengthened, under pressure or broken.",
             ActionRefusal.StateUnchanged => "The assumption is already in this state: there is nothing to change.",
             ActionRefusal.ReasonMissing => "Say why: this action needs a reason.",
+            ActionRefusal.ResearchRunning =>
+                "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
+            ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

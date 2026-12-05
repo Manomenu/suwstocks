@@ -9,4 +9,5 @@ public enum JournalSubjectKind
     Event,
     ThesisChange,
     AssumptionState,
+    ResearchRun,
 }

@@ -50,6 +50,10 @@ internal static class OpenRouterEndpoints
             return Error(StatusCodes.Status400BadRequest, problem);
         }
         var (turn, generation) = state.Answer(body);
+        if (turn.DelayMs > 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(turn.DelayMs), clock, context.RequestAborted);
+        }
         return turn.Kind switch
         {
             ModelTurnKind.Fails => Error(turn.Status, turn.Text),

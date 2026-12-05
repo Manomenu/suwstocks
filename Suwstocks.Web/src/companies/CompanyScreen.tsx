@@ -1,7 +1,7 @@
 import { Alert, Anchor, Badge, Button, Field, History, Input, Page, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActionState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
@@ -9,18 +9,33 @@ import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
 import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
+import { Knowledge } from "./Knowledge";
+import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
 
-function HistoryOf({ entries }: { entries: JournalEntry[] }) {
+const AS_OF = "na";
+
+interface Shown {
+    company: Company;
+    history: JournalEntry[];
+    known: CompanyKnowledge;
+    events: CompanyEvent[];
+}
+
+function HistoryOf({ entries, words }: { entries: JournalEntry[]; words: Map<string, string> }) {
     const { journal } = text;
     return (
         <History
-            entries={entries.map((entry) => ({
-                id: String(entry.id),
-                at: entry.at,
-                who: journal.actors[entry.actor],
-                what: entry.change === null ? journal.actions[entry.action] : journal.changed(journal.actions[entry.action], entry.change),
-                ...(entry.reason === null ? {} : { details: entry.reason }),
-            }))}
+            entries={entries.map((entry) => {
+                const action = journal.actions[entry.action];
+                const what = entry.subject === null ? undefined : words.get(`${entry.subject.kind}:${String(entry.subject.id)}`);
+                return {
+                    id: String(entry.id),
+                    at: entry.at,
+                    who: journal.actors[entry.actor],
+                    what: what === undefined ? action : journal.changed(action, what),
+                    ...(entry.reason === null ? {} : { details: entry.reason }),
+                };
+            })}
             locale={text.locale}
             labels={{
                 list: journal.title,
@@ -45,7 +60,15 @@ function BackToList() {
     );
 }
 
-function CompanyView({ company, history }: { company: Company; history: JournalEntry[] }) {
+function CompanyView({
+    shown: { company, history, known, events },
+    asOf,
+    onAsOf,
+}: {
+    shown: Shown;
+    asOf: string | null;
+    onAsOf: (day: string | null) => void;
+}) {
     const client = useQueryClient();
     const toggle = useMutation({
         mutationFn: (follow: boolean) => (follow ? startFollowing(company.ticker, company.name) : stopFollowing(company.ticker)),
@@ -74,8 +97,9 @@ function CompanyView({ company, history }: { company: Company; history: JournalE
             <BackToList />
             <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
+            <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
-                <HistoryOf entries={history} />
+                <HistoryOf entries={history} words={subjectWords(known, events)} />
             </Paper>
         </Page>
     );
@@ -141,7 +165,9 @@ export function CompanyScreen({ ticker }: { ticker: string }) {
             navigate("/");
         },
     });
-    const loaded = useQuery(companyQuery(ticker));
+    const [params, setParams] = useSearchParams();
+    const asOf = params.get(AS_OF);
+    const loaded = useQuery(companyQuery(ticker, asOfMoment(asOf)));
 
     return (
         <ScreenState
@@ -150,7 +176,15 @@ export function CompanyScreen({ ticker }: { ticker: string }) {
             isEmpty={(data) => data === null}
             empty={<UnknownCompany ticker={ticker} />}
         >
-            {(data) => <CompanyView company={data.company} history={data.history} />}
+            {(data) => (
+                <CompanyView
+                    shown={data}
+                    asOf={asOf}
+                    onAsOf={(day) => {
+                        setParams(day === null ? {} : { [AS_OF]: day });
+                    }}
+                />
+            )}
         </ScreenState>
     );
 }

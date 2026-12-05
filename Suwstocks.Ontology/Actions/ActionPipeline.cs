@@ -1,3 +1,4 @@
+using System.Globalization;
 using Dapper;
 using Npgsql;
 
@@ -6,8 +7,8 @@ namespace Suwstocks.Ontology.Actions;
 public sealed class ActionPipeline(NpgsqlDataSource dataSource)
 {
     private const string WriteEntry = $"""
-        INSERT INTO journal (actor, action, company, change, reason)
-        VALUES (@actor, @action, @company, @change, @reason)
+        INSERT INTO journal (actor, action, company, subject_kind, subject_id, reason)
+        VALUES (@actor, @action, @company, @subjectKind, @subjectId, @reason)
         RETURNING {JournalRow.Columns}
         """;
 
@@ -39,7 +40,8 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
                             actor = KebabCase.Of(actor),
                             action = KebabCase.Of(action.Name),
                             company = effect.Company,
-                            change = effect.Change,
+                            subjectKind = effect.Subject is { } subject ? KebabCase.Of(subject.Kind) : null,
+                            subjectId = effect.Subject?.Id.ToString(CultureInfo.InvariantCulture),
                             reason = input.Reason,
                         },
                         cancellationToken

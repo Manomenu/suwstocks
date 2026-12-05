@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
+import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
 
 type Schemas = components["schemas"];
 
@@ -29,13 +30,24 @@ function fetchHistory(ticker: string): Promise<JournalEntry[]> {
     return dataOf(api.GET("/api/companies/{ticker}/history", { params: { path: { ticker } } }));
 }
 
-export function companyQuery(ticker: string) {
+function fetchKnowledge(ticker: string, asOf: string | null): Promise<CompanyKnowledge> {
+    return dataOf(api.GET("/api/companies/{ticker}/knowledge", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
+}
+
+function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
+}
+
+export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
-        queryKey: ["company", ticker],
+        queryKey: ["company", ticker, asOf],
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
-            return company === null ? null : { company, history };
+            if (company === null) return null;
+            const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
+            return { company, history, known, events };
         },
+        placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });
 }
 

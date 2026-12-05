@@ -11,8 +11,8 @@ public abstract class ActionDefinition<TInput> : RegisteredAction
         return door.Open(this);
     }
 
-    private protected static ActionOutcome<ActionEffect> Done(string company) =>
-        ActionOutcome<ActionEffect>.Of(new ActionEffect(company, Change: null));
+    private protected static ActionOutcome<ActionEffect> Done(string company, JournalSubject? subject = null) =>
+        ActionOutcome<ActionEffect>.Of(new ActionEffect(company, subject));
 
     private protected static ActionOutcome<ActionEffect> Refuse(ActionRefusal reason) => ActionOutcome<ActionEffect>.Of(reason);
 }

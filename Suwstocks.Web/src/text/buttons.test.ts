@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { text } from "./text";
 
-const VERBS = new Set(["Zacznij", "Przestań", "Spróbuj", "Zamknij", "Pokaż"]);
+const VERBS = new Set(["Zacznij", "Przestań", "Spróbuj", "Zamknij", "Pokaż", "Podłącz", "Skopiuj"]);
 
 describe("the labels of the buttons", () => {
     it.each(Object.entries(text.buttons))("%s starts with a verb", (_key, label) => {

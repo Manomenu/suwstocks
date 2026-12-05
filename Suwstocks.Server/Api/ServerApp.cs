@@ -6,7 +6,12 @@ namespace Suwstocks.Server.Api;
 
 internal static class ServerApp
 {
-    public static readonly IReadOnlyList<ReadTool> Reads = [.. CompanyEndpoints.Reads, .. KnowledgeEndpoints.Reads];
+    public static readonly IReadOnlyList<ReadTool> Reads =
+    [
+        .. CompanyEndpoints.Reads,
+        .. KnowledgeEndpoints.Reads,
+        .. ConnectionEndpoints.Reads,
+    ];
 
     public static WebApplication Build(string[] args)
     {
@@ -14,6 +19,8 @@ internal static class ServerApp
         builder.AddServerDefaults();
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         builder.Services.AddMcpDoor(Reads);
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddOptions<ConnectionOptions>().BindConfiguration(ConnectionOptions.Section).ValidateOnStart();
 
         var app = builder.Build();
         app.MapServerDefaults();
@@ -22,6 +29,7 @@ internal static class ServerApp
         api.MapHealthStatus();
         api.MapCompanies();
         api.MapKnowledge();
+        api.MapConnection();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

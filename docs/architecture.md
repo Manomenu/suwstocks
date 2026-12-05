@@ -13,7 +13,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
 - `compose.yaml` — the whole stack on a laptop from the same Dockerfiles: db (profile `db`), server, web; everything configured from `.env` (`.env.example`) with ASP.NET names (`Section__Key`); only web publishes a port (8260).
-- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` to the server.
+- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` and the MCP door `/mcp` to the server.
 - `.dockerignore` — keeps `node_modules`, `bin`, `obj` and `.env` out of the build context.
 - `.github/` — `workflows/ci.yml`: one call of suwgate's reusable gate workflow: the gate (the browser tests and the database included) and the images built and smoke-tested (`smoke: true`); nothing is published, the registry is project-specific.
 - `.vscode/` — the editor's glue for reading the repository: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting. No style rules (they live in `.editorconfig` and the formatters' configs).
@@ -77,6 +77,12 @@ true runs it as `owner-via-claude` (the owner asked for it in the conversation),
 A refusal comes back as a tool error with the refusal's code and sentence; nothing changed. The server's MCP instructions hold
 Claude's working agreement. Reads are tools too: each calls the same handler method its `GET` route maps, or the plain `…Async` beside it that both call
 (a handler that returns an HTTP result has one), so both doors read the same thing.
+
+How Claude Desktop reaches the door depends on where the app runs, so the server says it: `GET /api/connection` (a read tool too)
+gives the door's address, from `Connection:PublicAddress` when set (behind a proxy that hides the public name) or else from the host
+the request came to, and the kind of installation: self-hosted when that host is a loopback one, deployed otherwise. The profile in
+the web app's bar shows Claude Desktop's steps for that kind: an entry in its configuration file that bridges to the local address
+(`mcp-remote` through `npx`), or a custom connector added by URL, which Anthropic's cloud reaches over public https.
 
 To add an action:
 

@@ -15,6 +15,10 @@ const pl = {
         retry: "Spróbuj ponownie",
         showKeys: "Pokaż klawisze",
         showNow: "Pokaż stan obecny",
+        showProfile: "Pokaż profil",
+        connectClaude: "Podłącz Claude Desktop",
+        copy: "Skopiuj",
+        close: "Zamknij",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -33,6 +37,37 @@ const pl = {
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
+    },
+    profile: {
+        options: "Profil",
+    },
+    connection: {
+        title: "Podłącz Claude Desktop",
+        loading: "Wczytuję adres aplikacji…",
+        copied: "Skopiowano",
+        guides: {
+            "self-hosted": {
+                intro: "Aplikacja działa na tym komputerze, więc Claude Desktop na nim łączy się z nią przez wpis w swoim pliku konfiguracji, gdy aplikacja jest uruchomiona. Wpis potrzebuje Node.js.",
+                steps: [
+                    "W Claude Desktop wybierz z menu Claude „Settings…”, potem kartę „Developer” i „Edit Config”.",
+                    "Wklej do pliku wpis poniżej; gdy plik ma już „mcpServers”, dopisz do nich tylko „suwstocks”.",
+                    "Zapisz plik, zamknij Claude Desktop całkiem i uruchom go ponownie.",
+                    "W rozmowie kliknij „+”, potem „Connectors” i włącz „suwstocks”.",
+                ],
+                code: "Wpis do pliku konfiguracji",
+            },
+            deployed: {
+                intro: "Aplikacja działa na serwerze, więc dodajesz ją w Claude jako własny łącznik pod jej adresem. Claude łączy się z nią z chmury Anthropic, więc adres musi być osiągalny z internetu przez https.",
+                steps: [
+                    "W Claude otwórz „Customize”, potem „Connectors”.",
+                    "Wybierz „Add”, potem „Add custom connector”.",
+                    "Wklej adres poniżej i kliknij „Continue”.",
+                    "Jako logowanie zostaw albo wybierz „No sign-in” i kliknij „Add”.",
+                    "W rozmowie kliknij „+”, potem „Connectors” i włącz nowy łącznik.",
+                ],
+                code: "Adres łącznika",
+            },
+        } satisfies Record<Schemas["Installation"], { intro: string; steps: string[]; code: string }>,
     },
     reading: {
         title: "Do przeczytania",

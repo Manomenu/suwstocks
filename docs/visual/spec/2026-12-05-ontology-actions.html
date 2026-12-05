@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">3 kryteria</li>
+    <li class="mark">5 kryteriów</li>
     <li class="mark">7 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
@@ -449,6 +449,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><span class="who">Agent</span>wywołuje ją ponownie ze źródłem</li>
     <li class="ok"><span class="who">Dziennik</span>dostaje wpis: agent, kiedy, który slot, jaka wartość, dlaczego</li>
   </ol>
+  <p>Claude Desktop podłączasz z profilu w pasku; to, gdzie działa aplikacja, decyduje, jak. Pokazuje: AC-ontology-actions-14, 15.</p>
+  <table>
+    <tr><th>Gdzie działa aplikacja</th><th>Jak Claude Desktop się z nią łączy</th><th>Co pokazuje „Podłącz Claude Desktop”</th></tr>
+    <tr><td>na Twoim komputerze</td><td>przez wpis w swoim pliku konfiguracji, bo z chmury Anthropic nie widać Twojego komputera</td><td>kroki i wpis z adresem aplikacji</td></tr>
+    <tr><td>na serwerze pod publicznym adresem</td><td>jako własny łącznik, z chmury Anthropic przez https</td><td>kroki dodania łącznika i adres aplikacji</td></tr>
+  </table>
 </section>
 
 <section data-role="acceptance">
@@ -461,6 +467,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
     <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
+    <li><code>AC-ontology-actions-14</code> <b>Aplikacja na Twoim komputerze sama mówi, jak podłączyć do niej Claude Desktop.</b> „Podłącz Claude Desktop” w profilu pokazuje kroki i wpis do pliku konfiguracji Claude Desktop z działającym adresem tej aplikacji dla Claude'a.</li>
+    <li><code>AC-ontology-actions-15</code> <b>Aplikacja na serwerze mówi, jak dodać ją w Claude jako łącznik.</b> Gdy otwierasz aplikację pod adresem innym niż ten komputer, „Podłącz Claude Desktop” pokazuje kroki dodania własnego łącznika w Claude i adres tej aplikacji dla Claude'a.</li>
   </ul>
 </section>
 

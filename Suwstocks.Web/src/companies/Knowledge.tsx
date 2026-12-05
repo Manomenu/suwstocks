@@ -92,7 +92,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-function Named({ fundamental, label }: { fundamental: Fundamental; label?: (slot: Slot) => string }) {
+function Named({ fundamental, label }: { fundamental: Fundamental; label: (slot: Slot) => string }) {
     const competitor = fundamental.competitor;
     const name = competitor?.name ?? fundamental.name ?? "";
     return (
@@ -104,19 +104,15 @@ function Named({ fundamental, label }: { fundamental: Fundamental; label?: (slot
                     <Anchor href={companyPath(competitor.ticker)}>{competitor.name}</Anchor>
                 </h4>
             )}
-            <Facts slots={fundamental.slots} {...(label === undefined ? {} : { label })} />
+            <Facts slots={fundamental.slots} label={label} />
         </section>
     );
 }
 
-function Many({ fundamentals, none, label }: { fundamentals: Fundamental[]; none: string; label?: (slot: Slot) => string }) {
+function Many({ fundamentals, none, label = slotLabel }: { fundamentals: Fundamental[]; none: string; label?: (slot: Slot) => string }) {
     if (fundamentals.length === 0) return <p className="text-sm text-muted-foreground">{none}</p>;
     return fundamentals.map((fundamental) => (
-        <Named
-            key={fundamental.competitor?.ticker ?? fundamental.name ?? ""}
-            fundamental={fundamental}
-            {...(label === undefined ? {} : { label })}
-        />
+        <Named key={fundamental.competitor?.ticker ?? fundamental.name ?? ""} fundamental={fundamental} label={label} />
     ));
 }
 

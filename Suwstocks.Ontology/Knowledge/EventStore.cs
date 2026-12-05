@@ -7,7 +7,7 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed class EventStore(NpgsqlDataSource dataSource)
 {
-    private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn, e.merged_into AS MergedInto";
+    private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn";
 
     public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, CancellationToken cancellationToken)
     {

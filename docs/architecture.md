@@ -132,8 +132,8 @@ Claude's working agreement. Reads are tools too: each calls the same handler met
 (a handler that returns an HTTP result has one), so both doors read the same thing.
 
 How Claude Desktop reaches the door depends on where the app runs, so the server says it: `GET /api/connection` (a read tool too)
-gives the door's address, from `Connection:PublicAddress` when set (behind a proxy that hides the public name) or else from the host
-the request came to, and the kind of installation: self-hosted when that host is a loopback one, deployed otherwise. The profile in
+gives the door's address, from `Connection:PublicAddress` when set (behind a proxy that hides the public name; an invalid value stops the server at start, and compose passes it as `Connection__PublicAddress`) or else from the host
+the request came to (a proxy in front forwards the `Host` header with its port), and the kind of installation: self-hosted when that host is a loopback one, deployed otherwise. The profile in
 the web app's bar shows Claude Desktop's steps for that kind: an entry in its configuration file that bridges to the local address
 (`mcp-remote` through `npx`), or a custom connector added by URL, which Anthropic's cloud reaches over public https.
 

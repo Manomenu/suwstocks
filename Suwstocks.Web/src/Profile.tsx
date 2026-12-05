@@ -9,6 +9,7 @@ export function Profile() {
     const [listed, setListed] = useState(false);
     const [connecting, setConnecting] = useState(false);
     const opener = useRef<HTMLButtonElement>(null);
+    const container = useRef<HTMLDivElement>(null);
     const id = useId();
 
     useEffect(() => {
@@ -19,14 +20,20 @@ export function Profile() {
             setListed(false);
             opener.current?.focus();
         };
+        const onPointerDown = (event: PointerEvent) => {
+            if (event.target instanceof Node && !container.current?.contains(event.target)) setListed(false);
+        };
         window.addEventListener("keydown", onKey, true);
+        window.addEventListener("pointerdown", onPointerDown, true);
         return () => {
             window.removeEventListener("keydown", onKey, true);
+            window.removeEventListener("pointerdown", onPointerDown, true);
         };
     }, [listed]);
 
     return (
         <div
+            ref={container}
             className="relative"
             onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) setListed(false);

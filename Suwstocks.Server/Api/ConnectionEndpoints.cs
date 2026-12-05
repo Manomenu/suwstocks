@@ -23,5 +23,6 @@ internal static class ConnectionEndpoints
     private static Uri OriginOf(HttpRequest? request) =>
         request is null
             ? throw new InvalidOperationException("The connection is read only during a request, which gives the address it came to.")
-            : new Uri($"{request.Scheme}://{request.Host}");
+        : request.Host.HasValue && Uri.TryCreate($"{request.Scheme}://{request.Host}", UriKind.Absolute, out var origin) ? origin
+        : throw new BadHttpRequestException("The request has no usable Host header, so the address of the app is unknown.");
 }

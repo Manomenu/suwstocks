@@ -7,4 +7,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | :- | :- | :- | :- |
 | Praca od first principles | [2026-12-05-first-principles-brief.html](2026-12-05-first-principles-brief.html) | <https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM> | 2026-12-05 |
 | Na później | [2026-12-05-later-ideas.html](2026-12-05-later-ideas.html) | <https://claude.ai/artifact/L5SUgBXCjSTf4PkDzQ7etJ> | 2026-12-05 |
-| Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-05 |
+| Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-06 |

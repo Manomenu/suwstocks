@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 
 import { BLOCKS, GROUPS } from "./blocks/index.ts";
 import { Mistake, parse, type Plan, usage } from "./parse.ts";
@@ -10,6 +10,7 @@ const DEFAULT_URL = "http://127.0.0.1:3370";
 const SIZE = { width: 960, height: 600 };
 const BEAT_MS = 700;
 const STEP_TIMEOUT_MS = 5000;
+const END_TOLERANCE_PX = 8;
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
 const MODES = {
@@ -27,7 +28,8 @@ const MODES = {
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
   never present that video.
   A page longer than the screen? --read <text> with its last line scrolls down at a reading pace,
-  so the viewer reads it all, such as --read "Największy klient nie odchodzi" for the end of a thesis.`,
+  so the viewer reads it all, such as --read "Największy klient nie odchodzi" for the end of a thesis.
+  A recording that ends on a long page without showing its end fails and says so.`,
         twice: "Record the same blocks twice: once on master (before), once on your branch (after), under two names.",
         other: "A still picture is enough? just screenshot takes the same blocks and saves only pictures.",
     },
@@ -113,6 +115,17 @@ async function answers(url: string): Promise<boolean> {
     }
 }
 
+async function endIsOnScreen(page: Page): Promise<boolean> {
+    return page.evaluate((tolerance) => {
+        const scrollers = [document.scrollingElement ?? document.documentElement, ...document.querySelectorAll("*")].filter((element) => {
+            const overflow = getComputedStyle(element).overflowY;
+            const scrolls = element === document.scrollingElement || overflow === "auto" || overflow === "scroll";
+            return scrolls && element.scrollHeight > element.clientHeight + tolerance;
+        });
+        return scrollers.every((element) => element.scrollHeight - element.scrollTop - element.clientHeight <= tolerance);
+    }, END_TOLERANCE_PX);
+}
+
 function made(mode: Mode, name: string, failed: boolean): string {
     const file = !MODES[mode].video ? `${name}.png` : failed ? `${name}-failed.webm` : `${name}.webm`;
     return path.join(MODES[mode].folder, file);
@@ -146,6 +159,10 @@ async function run(mode: Mode, plan: Plan): Promise<string | null> {
             failure = `${[`--${step.block}`, ...step.args].join(" ")} failed: ${reason}`;
             break;
         }
+    }
+    if (video && failure === null && !(await endIsOnScreen(page))) {
+        failure =
+            "the recording ends on a page longer than the screen without showing its end: add --read <its last text> before the end, so the viewer reads it all";
     }
     if (!video && failure === null) {
         await page.waitForLoadState("networkidle");

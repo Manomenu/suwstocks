@@ -1,10 +1,10 @@
 import { Button, Tooltip } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
-import { type DefaultParams, matchRoute, useRouter } from "wouter";
+import { type DefaultParams, useRouter } from "wouter";
 
 import { type Company, companiesQuery } from "./companies/api";
-import { SCREENS, type ScreenName } from "./screen/screens";
+import { openScreen, type ScreenName } from "./screen/screens";
 import { useVisits } from "./screen/visits";
 import { text } from "./text/text";
 
@@ -20,11 +20,8 @@ function usePageName(needed: boolean): (path: string) => string {
     const { parser } = useRouter();
     const companies = useQuery({ ...companiesQuery, enabled: needed }).data ?? [];
     return (path) => {
-        for (const name of Object.keys(SCREENS) as ScreenName[]) {
-            const [matched, params] = matchRoute(parser, SCREENS[name], path);
-            if (matched) return PAGE_NAMES[name](params, companies);
-        }
-        return path;
+        const open = openScreen(parser, path);
+        return open === null ? path : PAGE_NAMES[open.name](open.params, companies);
     };
 }
 

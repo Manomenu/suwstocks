@@ -1,6 +1,19 @@
+import { type DefaultParams, matchRoute, type useRouter } from "wouter";
+
 export const SCREENS = {
     "reading-list": "/",
     company: "/spolki/:ticker",
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;
+
+export function openScreen(
+    parser: ReturnType<typeof useRouter>["parser"],
+    pathname: string,
+): { name: ScreenName; params: DefaultParams } | null {
+    for (const name of Object.keys(SCREENS) as ScreenName[]) {
+        const [matched, params] = matchRoute(parser, SCREENS[name], pathname);
+        if (matched) return { name, params };
+    }
+    return null;
+}

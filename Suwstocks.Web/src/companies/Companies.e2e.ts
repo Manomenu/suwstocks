@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { historyOf } from "../../e2e/history";
 
 function freshTicker(): string {
     return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
@@ -28,10 +29,6 @@ async function followed(page: Page, ticker: string, name: string) {
     expect(thesis.ok()).toBe(true);
 }
 
-function historyOf(page: Page) {
-    return page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem");
-}
-
 test("the reading list names itself in the tab and says that nothing needs attention", async ({ page }) => {
     await page.goto("/");
 
@@ -57,9 +54,9 @@ test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from
         page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
-    await expect(historyOf(page)).toHaveCount(1);
-    await expect(historyOf(page).first()).toContainText("Ty");
-    await expect(historyOf(page).first()).toContainText("Dodano spółkę");
+    await expect(await historyOf(page)).toHaveCount(1);
+    await expect((await historyOf(page)).first()).toContainText("Ty");
+    await expect((await historyOf(page)).first()).toContainText("Dodano spółkę");
 });
 
 test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {
@@ -90,8 +87,8 @@ test("stopping following shows before the server answers and is recorded first i
 
     await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
     answer();
-    await expect(historyOf(page)).toHaveCount(3);
-    await expect(historyOf(page).first()).toContainText("Zakończono śledzenie spółki");
+    await expect(await historyOf(page)).toHaveCount(3);
+    await expect((await historyOf(page)).first()).toContainText("Zakończono śledzenie spółki");
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
 });
 

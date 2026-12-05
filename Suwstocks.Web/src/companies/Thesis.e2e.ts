@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
+import { historyOf } from "../../e2e/history";
 
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
@@ -298,7 +299,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await owns(page, ticker, [added("Moje założenie")], "Moje własne zdanie.");
 
     await expect(region(page).getByText("Moje własne zdanie.", { exact: true })).toBeVisible();
-    const history = page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem");
+    const history = await historyOf(page);
     await expect(history.nth(0)).toContainText("Zmieniono tezę");
     await expect(history.nth(1)).toContainText("Odrzucono propozycję");
     await expect(history.nth(2)).toContainText("Zaproponowano zmianę tezy");

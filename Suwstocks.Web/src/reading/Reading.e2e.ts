@@ -4,6 +4,7 @@ import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
+import { historyOf } from "../../e2e/history";
 
 type Schemas = components["schemas"];
 type Id = number | string;
@@ -142,10 +143,6 @@ function threadsRegion(page: Page): Locator {
 
 function timelineOf(thread: Locator): Locator {
     return thread.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem");
-}
-
-function historyOf(page: Page): Locator {
-    return page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem");
 }
 
 async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -442,7 +439,7 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
 
     await expect(timelineOf(growth)).toContainText(text.threads.verdicts.breaks, LIVE);
     await expect(timelineOf(margin)).toContainText(text.threads.verdicts.pressures);
-    const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
 });
@@ -470,7 +467,7 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
 
     await expect(growth).toContainText(stateOf("under-pressure"), LIVE);
     await expect(mark).toHaveCount(0);
-    const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
     await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
@@ -521,8 +518,8 @@ test("AC-ontology-actions-17: the state change your breaking verdict causes is c
     await expect(growth).toContainText(
         new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
     );
-    const verdict = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
-    const state = historyOf(page).filter({ hasText: text.journal.actions["change-assumption-state"] });
+    const verdict = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const state = (await historyOf(page)).filter({ hasText: text.journal.actions["change-assumption-state"] });
     await expect(verdict).toHaveCount(1);
     await expect(verdict).toContainText(text.journal.actors.owner);
     await expect(state).toHaveCount(1);

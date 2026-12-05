@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
+import { historyOf } from "../../e2e/history";
 
 type Schemas = components["schemas"];
 type Indicator = Schemas["Indicator"];
@@ -437,9 +438,7 @@ test("AC-company-knowledge-8: after the value that holds changes, the company pa
     await page.reload();
 
     await expect(fact).toContainText("36%");
-    await expect(page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem").first()).toContainText(
-        `${SHARE}, Chmura dowodów: 36%`,
-    );
+    await expect((await historyOf(page)).first()).toContainText(`${SHARE}, Chmura dowodów: 36%`);
 });
 
 test("AC-company-knowledge-9: every fact and every event shown links to its source document", async ({ page }) => {

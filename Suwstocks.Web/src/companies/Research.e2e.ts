@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
+import { historyOf } from "../../e2e/history";
 
 const TWIN = process.env["E2E_TWIN_URL"] ?? "";
 const WHILE_RESEARCHING = { timeout: 20_000 };
@@ -48,10 +49,6 @@ function capital(page: Page, indicator: string): Locator {
         .getByRole("row")
         .filter({ has: page.getByRole("rowheader", { name: indicator, exact: true }) })
         .locator("[data-fact]");
-}
-
-function historyOf(page: Page): Locator {
-    return page.getByRole("list", { name: "Historia" }).getByRole("listitem");
 }
 
 function researchButton(page: Page, name: string | RegExp = /^Zbadaj (spółkę|ponownie)$/u): Locator {
@@ -114,12 +111,12 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent on t
     );
     expect(correction.isError).not.toBe(true);
 
-    await expect(historyOf(page).first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect(historyOf(page).first()).toContainText("Zapisano fakt");
-    const research = historyOf(page).filter({ hasText: "Zlecono badanie spółki" }).first();
+    await expect((await historyOf(page)).first()).toContainText("Claude", WHILE_RESEARCHING);
+    await expect((await historyOf(page)).first()).toContainText("Zapisano fakt");
+    const research = (await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first();
     await expect(research).toContainText("Ty");
-    await expect(historyOf(page).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(historyOf(page).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    await expect((await historyOf(page)).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
+    await expect((await historyOf(page)).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
 });
 
 test("AC-interface-29: research Claude starts on the owner's word shows in the bar and on the page", async ({ page }) => {
@@ -132,7 +129,7 @@ test("AC-interface-29: research Claude starts on the owner's word shows in the b
     await expect(page.getByRole("banner").getByText("Badam QRNT…", { exact: true })).toBeVisible();
     await expect(page.getByText(/^Badanie trwa od \d\d:\d\d\.$/u)).toBeVisible();
     await expect(researchButton(page)).toBeDisabled();
-    await expect(historyOf(page).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
+    await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
     await ended(page, "QRNT");
 });
 

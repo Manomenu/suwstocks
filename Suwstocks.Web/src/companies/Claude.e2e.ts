@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
+import { historyOf } from "../../e2e/history";
 
 function freshTicker(): string {
     return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
@@ -57,10 +58,6 @@ function share(ticker: string, number: number, withSource = true) {
     };
 }
 
-function historyOf(page: Page) {
-    return page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem");
-}
-
 test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, the company is followed, and the history says the owner did it through Claude", async ({
     page,
 }) => {
@@ -72,9 +69,9 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    await expect(historyOf(page)).toHaveCount(2);
-    await expect(historyOf(page).first()).toContainText("Ty, przez Claude'a");
-    await expect(historyOf(page).first()).toContainText("Zmieniono tezę");
+    await expect(await historyOf(page)).toHaveCount(2);
+    await expect((await historyOf(page)).first()).toContainText("Ty, przez Claude'a");
+    await expect((await historyOf(page)).first()).toContainText("Zmieniono tezę");
 });
 
 test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company is not followed", async ({
@@ -91,7 +88,7 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
     await expect(
         page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
     ).toBeVisible();
-    await expect(historyOf(page)).toHaveCount(1);
+    await expect(await historyOf(page)).toHaveCount(1);
 });
 
 test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and its history line says Claude", async ({
@@ -106,12 +103,12 @@ test("AC-ontology-actions-11: a fact Claude records is the same action as an age
     await page.goto(`/spolki/${ticker}`);
 
     expect(byClaude.isError).not.toBe(true);
-    await expect(historyOf(page)).toHaveCount(3);
-    await expect(historyOf(page).nth(0)).toContainText("Claude");
-    await expect(historyOf(page).nth(0)).not.toContainText("Ty");
-    await expect(historyOf(page).nth(0)).toContainText("Zapisano fakt");
-    await expect(historyOf(page).nth(1)).toContainText("Agent");
-    await expect(historyOf(page).nth(1)).toContainText("Zapisano fakt");
+    await expect(await historyOf(page)).toHaveCount(3);
+    await expect((await historyOf(page)).nth(0)).toContainText("Claude");
+    await expect((await historyOf(page)).nth(0)).not.toContainText("Ty");
+    await expect((await historyOf(page)).nth(0)).toContainText("Zapisano fakt");
+    await expect((await historyOf(page)).nth(1)).toContainText("Agent");
+    await expect((await historyOf(page)).nth(1)).toContainText("Zapisano fakt");
 });
 
 test("AC-ontology-actions-10: a fact Claude records without a source is refused with the reason source missing and changes nothing", async ({
@@ -125,6 +122,6 @@ test("AC-ontology-actions-10: a fact Claude records without a source is refused 
 
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("source-missing");
-    await expect(historyOf(page)).toHaveCount(1);
+    await expect(await historyOf(page)).toHaveCount(1);
     await expect(page.getByRole("region", { name: "Wiedza", exact: true }).locator("[data-fact]")).toHaveCount(0);
 });

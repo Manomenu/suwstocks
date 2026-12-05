@@ -60,3 +60,8 @@ your word. There is no login: the server listens only on this machine.
 
 The rules are in [AGENTS.md](AGENTS.md), where the code goes in [docs/architecture.md](docs/architecture.md), and how to run
 the gate, the tests and the local stack in [docs/development.md](docs/development.md).
+
+## License
+
+[Functional Source License 1.1, Apache 2.0 future license](LICENSE.md) (FSL-1.1-ALv2): you may use, read and change the code for
+any purpose except a product that competes with this one; each version becomes Apache 2.0 two years after its release.

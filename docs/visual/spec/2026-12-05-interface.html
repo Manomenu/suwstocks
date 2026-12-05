@@ -459,7 +459,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="wire after"><span class="wf-label">Szkic: strona spółki</span>
     <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
     <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Zbadaj spółkę</span><span class="wf-btn">Wykres</span><span class="wf-btn">Przestań śledzić</span></div>
+      <div class="wf-row"><span class="wf-btn">Zbadaj ponownie</span><span class="wf-btn">Wykres</span><span class="wf-btn">Przestań śledzić</span></div>
       <div class="wf-muted">Zbadano 5 gru, 14:20: 18 faktów z 6 dokumentów, 3 pola bez danych.</div>
       <div class="wf-card">
         <div><b>Teza.</b> Axon zamienia sprzęt dla policji w abonament na chmurę dowodów.</div>
@@ -532,7 +532,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy badasz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-interface-29</code> <b>Badanie zaczynasz jednym przyciskiem.</b> „Zbadaj spółkę” na stronie spółki uruchamia badanie, strona pokazuje „Badanie trwa”, a pasek „Badam” z tickerem spółki, także gdy badanie zlecił Claude.</li>
+    <li><code>AC-interface-29</code> <b>Badanie zaczynasz jednym przyciskiem, który mówi, czy spółkę już badano.</b> Spółka jeszcze niebadana ma na swojej stronie główny przycisk „Zbadaj spółkę”, a spółka już zbadana, także gdy badanie się przerwało, przycisk drugorzędny „Zbadaj ponownie”. Przycisk uruchamia badanie, strona pokazuje „Badanie trwa”, a pasek „Badam” z tickerem spółki, także gdy badanie zlecił Claude; dopóki badanie trwa, drugiego nie da się zacząć.</li>
     <li><code>AC-interface-30</code> <b>Badania nie da się zacząć drugi raz w trakcie.</b> Podczas badania przycisk jest niedostępny z dopiskiem „Badanie trwa od” i godziną startu.</li>
     <li><code>AC-interface-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
     <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i przycisk „Zbadaj ponownie”, a wiedza zapisana przed przerwaniem zostaje.</li>

@@ -32,16 +32,17 @@ export function ResearchMark() {
 }
 
 export function ResearchButton({ research: shown }: { research: Research }) {
+    const researched = shown.run !== undefined;
     return (
         <Button
             type="button"
-            variant="outline"
+            variant={researched ? "outline" : "default"}
             disabled={isRunning(shown)}
             onClick={() => {
                 shown.start.mutate();
             }}
         >
-            {shown.run?.state === "failed" ? text.buttons.researchAgain : text.buttons.research}
+            {researched ? text.buttons.researchAgain : text.buttons.research}
         </Button>
     );
 }

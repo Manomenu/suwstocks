@@ -20,7 +20,9 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
 });
 
-test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from the bar, and following it there records who started", async ({ page }) => {
+test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from the bar, and following it there records who started", async ({
+    page,
+}) => {
     const ticker = freshTicker();
     const name = `Spółka ${ticker}`;
     await page.goto("/");

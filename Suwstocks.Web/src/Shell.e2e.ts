@@ -110,7 +110,9 @@ for (const screen of SCREEN_NAMES) {
         await expect(sheet.getByRole("listitem")).toHaveCount(ids.length);
     });
 
-    test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({ page }) => {
+    test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({
+        page,
+    }) => {
         const opened = await WITH_DATA[screen](page);
         const { asked, release } = await holdApi(page);
         await page.goto(opened.path);
@@ -243,7 +245,9 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await expect(page.getByRole("list", { name: text.journal.title }).getByRole("listitem")).toHaveCount(2);
 });
 
-test("AC-interface-3 the company field opens with a click or /, shows the followed companies and narrows them as you type", async ({ page }) => {
+test("AC-interface-3 the company field opens with a click or /, shows the followed companies and narrows them as you type", async ({
+    page,
+}) => {
     const { ticker, name } = await followed(page);
     await page.goto("/");
     const field = page.getByLabel(text.bar.goToCompany, { exact: true });

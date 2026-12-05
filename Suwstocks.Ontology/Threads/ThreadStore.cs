@@ -101,18 +101,15 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         );
 
         var shownThreads = threads.Select(row => row.Id).ToHashSet();
-        long? ThreadOfProposal(ThesisProposal proposal)
-        {
-            return proposal
-                .Edit.Assumptions.SelectMany(one => one.Events)
-                .SelectMany(@event => threadEvents[@event])
-                .Cast<long?>()
-                .FirstOrDefault(thread => thread is { } id && shownThreads.Contains(id));
-        }
         var attached = proposals
-            .Select(one => (one.proposal, thread: ThreadOfProposal(one.proposal)))
-            .Where(one => one.thread is not null)
-            .ToDictionary(one => one.thread ?? 0, one => one.proposal);
+            .SelectMany(one =>
+                one.proposal.Edit.Assumptions.SelectMany(assumption => assumption.Events)
+                    .SelectMany(@event => threadEvents[@event])
+                    .Where(shownThreads.Contains)
+                    .Take(1)
+                    .Select(thread => (thread, one.proposal))
+            )
+            .ToDictionary(one => one.thread, one => one.proposal);
 
         var entries = new List<(bool First, ReadingEntry Entry)>();
         entries.AddRange(
@@ -174,13 +171,14 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         return [.. entries.OrderByDescending(one => one.First).ThenByDescending(one => one.Entry.At).Select(one => one.Entry)];
     }
 
-    internal static Task<string?> CurrentVerdictAsync(
+    internal static async Task<VerdictKind?> CurrentVerdictAsync(
         ActionScope scope,
         long @event,
         long? assumption,
         CancellationToken cancellationToken
-    ) =>
-        scope.Connection.QuerySingleOrDefaultAsync<string?>(
+    )
+    {
+        var verdict = await scope.Connection.QuerySingleOrDefaultAsync<string?>(
             scope.Command(
                 """
                 SELECT verdict FROM verdicts
@@ -191,6 +189,8 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 cancellationToken
             )
         );
+        return verdict is null ? null : KebabCase.Parse<VerdictKind>(verdict);
+    }
 
     internal static async Task<long> ReplaceVerdictAsync(
         ActionScope scope,
@@ -234,8 +234,18 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             )
         );
 
-    internal static Task<bool> FollowedAsync(ActionScope scope, long @event, long? assumption, CancellationToken cancellationToken) =>
-        scope.Connection.ExecuteScalarAsync<bool>(
+    internal static async Task<ActionRefusal?> CannotFollowAsync(
+        ActionScope scope,
+        long @event,
+        long? assumption,
+        CancellationToken cancellationToken
+    )
+    {
+        if (await CurrentVerdictAsync(scope, @event, assumption, cancellationToken) is null or VerdictKind.Noise)
+        {
+            return ActionRefusal.VerdictMissing;
+        }
+        var followed = await scope.Connection.ExecuteScalarAsync<bool>(
             scope.Command(
                 """
                 SELECT EXISTS (SELECT 1 FROM thread_events te JOIN threads t ON t.id = te.thread
@@ -245,6 +255,8 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 cancellationToken
             )
         );
+        return followed ? ActionRefusal.EventInThread : null;
+    }
 
     internal static Task<long> OpenAsync(
         ActionScope scope,

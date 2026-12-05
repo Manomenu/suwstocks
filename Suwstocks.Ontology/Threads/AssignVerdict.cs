@@ -56,8 +56,7 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
                 return Refuse(ActionRefusal.AssumptionUnknown);
             }
         }
-        var current = await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken);
-        if (current is not null && KebabCase.Parse<VerdictKind>(current) == verdict)
+        if (await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken) == verdict)
         {
             return Refuse(ActionRefusal.VerdictUnchanged);
         }

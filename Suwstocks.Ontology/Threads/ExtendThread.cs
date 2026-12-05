@@ -40,14 +40,9 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
         {
             return Refuse(ActionRefusal.ThreadIncomplete);
         }
-        var verdict = await ThreadStore.CurrentVerdictAsync(scope, @event.Id, thread.Assumption, cancellationToken);
-        if (verdict is null || KebabCase.Parse<VerdictKind>(verdict) == VerdictKind.Noise)
+        if (await ThreadStore.CannotFollowAsync(scope, @event.Id, thread.Assumption, cancellationToken) is { } refusal)
         {
-            return Refuse(ActionRefusal.VerdictMissing);
-        }
-        if (await ThreadStore.FollowedAsync(scope, @event.Id, thread.Assumption, cancellationToken))
-        {
-            return Refuse(ActionRefusal.EventInThread);
+            return Refuse(refusal);
         }
         var entry = await ThreadStore.AddEventAsync(scope, thread.Id, @event.Id, summary, cancellationToken);
         return Done(thread.Company, new JournalSubject(JournalSubjectKind.ThreadEntry, entry));

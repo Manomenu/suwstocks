@@ -30,14 +30,9 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
         {
             return Refuse(ActionRefusal.ThreadIncomplete);
         }
-        var verdict = await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken);
-        if (verdict is null || KebabCase.Parse<VerdictKind>(verdict) == VerdictKind.Noise)
+        if (await ThreadStore.CannotFollowAsync(scope, @event.Id, input.Assumption, cancellationToken) is { } refusal)
         {
-            return Refuse(ActionRefusal.VerdictMissing);
-        }
-        if (await ThreadStore.FollowedAsync(scope, @event.Id, input.Assumption, cancellationToken))
-        {
-            return Refuse(ActionRefusal.EventInThread);
+            return Refuse(refusal);
         }
         var thread = await ThreadStore.OpenAsync(scope, @event.Company, input.Assumption, title, cancellationToken);
         var entry = await ThreadStore.AddEventAsync(scope, thread, @event.Id, summary, cancellationToken);

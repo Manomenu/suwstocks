@@ -55,6 +55,9 @@ same change. A change that leaves the map out of date is not finished.
   nothing to check here today. A repository modelled on this one follows the same rule.
 - A closed set of string values in a record the API sends (`contract/openapi.json`) (a kind, a reason, the name of an event) is an enum in the contract,
   never a plain string, so a consumer generates it with the types and learns of a new value from the contract, not from a copy.
+- An agent that makes something temporary outside its worktree (a database for a recording, a container, a stack on another
+  port) removes it before its task ends, and says so in one line; what the gate and the dev stack make and clean up themselves
+  is theirs.
 - An external service's address comes only from configuration, and tests talk to its twin, never the network: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
 - The local environment is as close to the deployed one as it can be: the same server and doors, the same way in, every address from
   configuration. Where they must differ because of a fixed point outside this repository (Claude reaches a connector from Anthropic's

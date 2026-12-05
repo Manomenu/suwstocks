@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Trzy pomysły czekają na później, a pierwsza wersja ich nie potrzebuje</h1>
+  <h1>Cztery pomysły czekają na później, a pierwsza wersja ich nie potrzebuje</h1>
   <div class="doc-meta"><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">3 pomysły</li>
+    <li class="mark">4 pomysły</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -452,6 +452,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
             <div class="wf-row"><b>NVDA</b><span class="wf-grow">masz pozycję</span><span class="wf-muted">bez tezy, nieśledzona</span></div>
           </div>
         </div><figcaption>Szkic, nie wygląd: pozycje przy stanie tezy (przykłady są ilustracją)</figcaption></figure>
+      </div>
+    </li>
+    <li><b>Testy jakości na prawdziwym modelu, które nie wydadzą więcej, niż pozwolisz.</b> Sprawdzają, czy propozycje tezy, badanie i werdykty prawdziwego modelu mają sens: czy propozycja wynika z faktów, czy werdykt pasuje do założenia, czy nie ma rad kup albo sprzedaj.<span class="note">Po co: bramka i bliźniaki dowodzą, że aplikacja działa, ale nie mówią nic o tym, co pisze prawdziwy model. Ostrożnie, bo każdy przebieg kosztuje: agent nigdy nie dostaje surowego klucza i nie puszcza testu bez Twojej zgody. Do rozstrzygnięcia, jak to zabezpieczyć: pytanie o zgodę przed każdym przebiegiem z podaną szacowaną ceną, albo pośrednik trzymający klucz z twardym limitem wydatków, którego agent nie może przekroczyć, albo osobny klucz z limitem po stronie OpenRoutera (trzeba sprawdzić, czy to wystarcza).</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Agent</span>ma surowy klucz do modelu</li>
+          <li class="bad"><span class="who">Agent</span>puszcza testy, ile chce, a rachunek rośnie</li>
+        </ol><figcaption>Bez zabezpieczenia: koszt bez kontroli</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Agent</span>pyta o zgodę i podaje szacowany koszt</li>
+          <li><span class="who">Pośrednik</span>trzyma klucz i odcina po limicie</li>
+          <li class="ok"><span class="who">Ty</span>dostajesz wynik jakości i wiesz, ile kosztował</li>
+        </ol><figcaption>Z zabezpieczeniem: wydatek pod Twoją kontrolą</figcaption></figure>
       </div>
     </li>
   </ol>

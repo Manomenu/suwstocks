@@ -139,6 +139,7 @@ const pl = {
             regulator: "urząd",
             court: "sąd",
             press: "prasa",
+            other: "inne",
         } satisfies Record<Schemas["SourceKind"], string>,
         eventKinds: {
             results: "Wyniki",

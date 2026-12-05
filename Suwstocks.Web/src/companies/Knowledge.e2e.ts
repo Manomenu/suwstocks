@@ -124,6 +124,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
         regulator: "urząd",
         court: "sąd",
         press: "prasa",
+        other: "inne",
     };
     const ticker = await company(page);
     for (const kind of Object.keys(kinds) as Schemas["SourceKind"][]) {
@@ -135,7 +136,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
             source: source(kind),
         });
     }
-    const forum = { ...source("press", "Wpis na forum"), url: `https://www.reddit.com/r/stocks/comments/${fresh(8)}` };
+    const forum = { ...source("other", "Wpis na forum"), url: `https://www.reddit.com/r/stocks/comments/${fresh(8)}` };
     await share(page, ticker, 34.5, source("filing"));
     await share(page, ticker, 40, forum);
 
@@ -150,6 +151,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
     const fromForum = shared.filter({ hasText: "40%" });
     await expect(fromForum).toContainText("sporna");
     await expect(fromForum.getByRole("link")).toHaveAttribute("href", forum.url);
+    await expect(fromForum.getByRole("link")).toHaveText(`inne, ${DAY}`);
 });
 
 test("AC-company-knowledge-14: a value from a primary source holds even when the press reports another", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { CopyButton, dataOf, Dialog } from "@maniumek/suwfrontkit";
+import { CodeBlock, dataOf, Dialog } from "@maniumek/suwfrontkit";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { api } from "./api/client";
@@ -45,13 +45,8 @@ function Guide({ installation, address }: { installation: Installation; address:
                 ))}
             </ol>
             <figure className="flex flex-col gap-2">
-                <figcaption className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>{guide.code}</span>
-                    <CopyButton value={code} label={text.buttons.copy} copiedLabel={text.connection.copied} />
-                </figcaption>
-                <pre className="overflow-x-auto rounded-md border border-border bg-secondary p-3 font-mono text-sm select-all">
-                    <code>{code}</code>
-                </pre>
+                <figcaption className="text-sm text-muted-foreground">{guide.code}</figcaption>
+                <CodeBlock code={code} copyLabel={text.buttons.copy} copiedLabel={text.connection.copied} />
             </figure>
         </>
     );

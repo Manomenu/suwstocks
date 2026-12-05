@@ -55,6 +55,9 @@ same change. A change that leaves the map out of date is not finished.
 - A closed set of string values in a record the API sends (`contract/openapi.json`) (a kind, a reason, the name of an event) is an enum in the contract,
   never a plain string, so a consumer generates it with the types and learns of a new value from the contract, not from a copy.
 - An external service's address comes only from configuration, and tests talk to its twin, never the network: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
+- The local environment is as close to the deployed one as it can be: the same server and doors, the same way in, every address from
+  configuration. Where they must differ because of a fixed point outside this repository (Claude reaches a connector from Anthropic's
+  cloud, so an app on localhost needs a bridge), the difference is the smallest one possible and the spec names it and its reason.
 - Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
   owner reads in the interface is Polish and comes from the web app's one typed dictionary, never from a literal in a component
   (a lint rule refuses one), so English can be added later as a second dictionary without touching the screens.

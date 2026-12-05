@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-05-interface.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-interface.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">27 kryteriów, 25 w pierwszej wersji</li>
+    <li class="mark">8 kryteriów z testem, 20 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -423,14 +423,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Pokazuje: AC-interface-1, 2, 3, 15.</p>
+  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Pokazuje: AC-interface-1, 3.</p>
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
     <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">teza, wątki, wiedza, historia</p><ul><li>„Wykres” → wykres</li></ul></div>
     <div class="alt"><span class="tag note">druga wersja</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
   </div>
 
-  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie. Pokazuje: AC-interface-2, 3, 4, 5, 6, 7, 8, 12.</p>
+  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie. Pokazuje: AC-interface-3.</p>
   <div class="wire after"><span class="wf-label">Szkic: pasek i lista do przeczytania</span>
     <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-grow"></span><span class="wf-muted">Badam MSFT…</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span></div>
     <div class="wf-body">
@@ -455,7 +455,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Szkic strony spółki: zawsze ten sam porządek od góry, a pusta część mówi jednym zdaniem, czego brakuje. Pokazuje: AC-interface-9, 10, 12, 13, 14, 17.</p>
+  <p>Szkic strony spółki: zawsze ten sam porządek od góry, a pusta część mówi jednym zdaniem, czego brakuje.</p>
   <div class="wire after"><span class="wf-label">Szkic: strona spółki</span>
     <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
     <div class="wf-body">
@@ -483,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Szkic wykresu, druga wersja. Pokazuje: AC-interface-18, 19.</p>
+  <p>Szkic wykresu, druga wersja.</p>
   <div class="wire after"><span class="wf-label">Szkic: AXON, wykres</span>
     <div class="wf-bar"><b>AXON · kurs, 12 miesięcy</b></div>
     <div class="wf-body">
@@ -496,7 +496,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Na ekranie są tylko akcje, które robisz codziennie w sekundy; resztę mówisz Claude'owi, który wykonuje te same akcje. Pokazuje: AC-interface-6, 10, 12.</p>
+  <p>Na ekranie są tylko akcje, które robisz codziennie w sekundy; resztę mówisz Claude'owi, który wykonuje te same akcje.</p>
   <table>
     <tr><th>Akcja</th><th>Na ekranie</th><th>Przez Claude'a</th></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>lista, strona spółki</td><td>tak</td></tr>
@@ -513,60 +513,53 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy otwierasz aplikację</h3>
   <ul class="checks">
     <li><code>AC-interface-1</code> <b>Aplikacja otwiera się na liście „Do przeczytania”.</b> Adres główny pokazuje listę, a adres, którego aplikacja nie zna, prowadzi na nią.</li>
-    <li><code>AC-interface-2</code> <b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów i pole „Przejdź do spółki”, a nic więcej poza znakiem trwającego badania.</li>
     <li><code>AC-interface-3</code> <b>Do spółki dochodzisz po tickerze.</b> Pole „Przejdź do spółki”, otwierane kliknięciem albo klawiszem „/”, pokazuje śledzone spółki, zawęża je w miarę pisania, a Enter otwiera stronę spółki, także takiej, której nie śledzisz.</li>
-  </ul>
-  <h3>Gdy czytasz listę</h3>
-  <ul class="checks">
-    <li><code>AC-interface-4</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania.</li>
-    <li><code>AC-interface-5</code> <b>Otwarty wpis jest przeczytany.</b> Po powrocie na listę otwartego wpisu już na niej nie ma, a liczba w pasku jest o jeden mniejsza.</li>
-    <li><code>AC-interface-6</code> <b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania.</li>
-    <li><code>AC-interface-20</code> <b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce.</li>
-    <li><code>AC-interface-7</code> <b>Zamknięcie jako szum cofasz w tym samym miejscu.</b> W miejscu zamkniętego wpisu stoi „Cofnij”, które do opuszczenia listy przywraca wpis i otwiera wątek z powrotem.</li>
-    <li><code>AC-interface-8</code> <b>Listę przejdziesz samą klawiaturą.</b> Klawisze j i k przenoszą zaznaczenie między wpisami, Enter otwiera zaznaczony wpis, a Esc na stronie spółki wraca na listę.</li>
   </ul>
   <h3>Gdy jesteś na stronie spółki</h3>
   <ul class="checks">
-    <li><code>AC-interface-9</code> <b>Strona spółki ma zawsze ten sam porządek.</b> Od góry: nazwa z tickerem i stanem śledzenia, teza z założeniami i ich stanami, otwarte wątki, wiedza, historia, a pusta część mówi jednym zdaniem, czego brakuje.</li>
-    <li><code>AC-interface-10</code> <b>Propozycję przyjmujesz tam, gdzie ją czytasz.</b> Propozycja zmiany tezy ma przy sobie „Przyjmij” i „Odrzuć”, na liście i na stronie spółki.</li>
     <li><code>AC-interface-11</code> <b>Ekran nie pokazuje wnętrza ontologii.</b> Na żadnym ekranie nie ma identyfikatorów, nazw akcji, slotów ani innych nazw technicznych, a historia mówi „Ty”, „Claude”, „Agent” albo „Ty, przez Claude'a” i zdanie po polsku.</li>
-  </ul>
-  <h3>Gdy badasz spółkę</h3>
-  <ul class="checks">
-    <li><code>AC-interface-12</code> <b>Badanie zaczynasz jednym przyciskiem.</b> „Zbadaj spółkę” na stronie spółki uruchamia badanie, a strona i pasek pokazują „Badanie trwa”, także gdy badanie zlecił Claude.</li>
-    <li><code>AC-interface-13</code> <b>Badania nie da się zacząć drugi raz w trakcie.</b> Podczas badania przycisk jest niedostępny z dopiskiem „Badanie trwa od” i godziną startu.</li>
-    <li><code>AC-interface-14</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
-    <li><code>AC-interface-15</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>
-    <li><code>AC-interface-16</code> <b>Przerwane badanie mówi dlaczego i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i przycisk „Zbadaj ponownie”, a wiedza zapisana przed przerwaniem zostaje.</li>
-  </ul>
-  <h3>Gdy coś zmienia Claude albo badacz</h3>
-  <ul class="checks">
-    <li><code>AC-interface-17</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
-  </ul>
-  <h3>Gdy klikasz akcję</h3>
-  <ul class="checks">
-    <li><code>AC-interface-21</code> <b>Wynik akcji widać od razu.</b> Po „Przyjmij”, „Odrzuć” albo „Zamknij jako szum” wpis znika, zanim serwer odpowie.</li>
-    <li><code>AC-interface-22</code> <b>Odrzucona albo nieudana akcja nic nie gubi.</b> Gdy serwer akcję odrzuci albo nie odpowie, wpis wraca na swoje miejsce z powodem po polsku, a liczba w pasku jest taka jak przed kliknięciem.</li>
   </ul>
   <h3>Na każdym ekranie</h3>
   <ul class="checks">
     <li><code>AC-interface-23</code> <b>Każdy ekran ma stan wczytywania, pusty i błędu.</b> Wczytywanie pokazuje kształt ekranu bez kręcącego się wskaźnika, pusty stan mówi jednym zdaniem, czego brak, a błąd mówi, co się stało, i ma „Spróbuj ponownie”.</li>
-    <li><code>AC-interface-24</code> <b>Ostatni znany stan zostaje na ekranie.</b> Po powrocie na ekran widać od razu ostatnio pokazaną treść, a gdy serwer nie odpowiada, zostaje ona z dopiskiem „Brak połączenia, stan z” i godziną.</li>
     <li><code>AC-interface-25</code> <b>Wczytywane dane nie przesuwają tego, co już widać.</b> Na każdym ekranie wynik przesunięć układu (CLS) mierzony w przeglądarce od otwarcia do wczytania jest poniżej 0,1.</li>
     <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
     <li><code>AC-interface-27</code> <b>Liczby mają cyfry równej szerokości.</b> Każda liczba w wiedzy, w historii i na liście jest pisana cyframi tabelarycznymi.</li>
+    <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a „?” albo ikona klawiatury w pasku rozwija ściągę tylko dla otwartego ekranu: ikona, klawisz i najwyżej dwa słowa na pozycję.</li>
   </ul>
-  <h3>Gdy patrzysz na wykres (druga wersja)</h3>
-  <ul class="checks">
-    <li><code>AC-interface-18</code> <b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”.</li>
-    <li><code>AC-interface-19</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
+</section>
+
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
+  <ul class="leads">
+    <li><b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów i pole „Przejdź do spółki”, a nic więcej poza znakiem trwającego badania. <i>Zbuduje i przypilnuje: wątki (liczba nieprzeczytanych wpisów) i badacz (znak trwającego badania).</i></li>
+    <li><b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Otwarty wpis jest przeczytany.</b> Po powrocie na listę otwartego wpisu już na niej nie ma, a liczba w pasku jest o jeden mniejsza. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania. <i>Zbuduje i przypilnuje: wątki i teza (propozycje).</i></li>
+    <li><b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Zamknięcie jako szum cofasz w tym samym miejscu.</b> W miejscu zamkniętego wpisu stoi „Cofnij”, które do opuszczenia listy przywraca wpis i otwiera wątek z powrotem. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Listę przejdziesz samą klawiaturą.</b> Klawisze j i k przenoszą zaznaczenie między wpisami, Enter otwiera zaznaczony wpis, a Esc na stronie spółki wraca na listę. <i>Zbuduje i przypilnuje: wątki (j i k po wpisach listy; Esc na stronie spółki już działa).</i></li>
+    <li><b>Strona spółki ma zawsze ten sam porządek.</b> Od góry: nazwa z tickerem i stanem śledzenia, teza z założeniami i ich stanami, otwarte wątki, wiedza, historia, a pusta część mówi jednym zdaniem, czego brakuje. <i>Zbuduje i przypilnuje: teza, wątki i wiedza (dziś strona ma nazwę, stan śledzenia i historię).</i></li>
+    <li><b>Propozycję przyjmujesz tam, gdzie ją czytasz.</b> Propozycja zmiany tezy ma przy sobie „Przyjmij” i „Odrzuć”, na liście i na stronie spółki. <i>Zbuduje i przypilnuje: teza.</i></li>
+    <li><b>Badanie zaczynasz jednym przyciskiem.</b> „Zbadaj spółkę” na stronie spółki uruchamia badanie, a strona i pasek pokazują „Badanie trwa”, także gdy badanie zlecił Claude. <i>Zbuduje i przypilnuje: badacz.</i></li>
+    <li><b>Badania nie da się zacząć drugi raz w trakcie.</b> Podczas badania przycisk jest niedostępny z dopiskiem „Badanie trwa od” i godziną startu. <i>Zbuduje i przypilnuje: badacz.</i></li>
+    <li><b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”. <i>Zbuduje i przypilnuje: badacz i wiedza.</i></li>
+    <li><b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania. <i>Zbuduje i przypilnuje: badacz i wątki.</i></li>
+    <li><b>Przerwane badanie mówi dlaczego i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i przycisk „Zbadaj ponownie”, a wiedza zapisana przed przerwaniem zostaje. <i>Zbuduje i przypilnuje: badacz i wiedza.</i></li>
+    <li><b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania. <i>Zbuduje i przypilnuje: wątki i badacz (lista i liczba w pasku; strona spółki już się odświeża sama).</i></li>
+    <li><b>Wynik akcji widać od razu.</b> Po „Przyjmij”, „Odrzuć” albo „Zamknij jako szum” wpis znika, zanim serwer odpowie. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Odrzucona albo nieudana akcja nic nie gubi.</b> Gdy serwer akcję odrzuci albo nie odpowie, wpis wraca na swoje miejsce z powodem po polsku, a liczba w pasku jest taka jak przed kliknięciem. <i>Zbuduje i przypilnuje: wątki.</i></li>
+    <li><b>Ostatni znany stan zostaje na ekranie.</b> Po powrocie na ekran widać od razu ostatnio pokazaną treść, a gdy serwer nie odpowiada, zostaje ona z dopiskiem „Brak połączenia, stan z” i godziną. <i>Zbuduje i przypilnuje: wątki (lista dostanie treść z serwera; strona spółki już to robi).</i></li>
+    <li><b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”. <i>Zbuduje i przypilnuje: druga wersja.</i></li>
+    <li><b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty. <i>Zbuduje i przypilnuje: druga wersja.</i></li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Pierwsza wersja buduje wszystko poza wykresem.</b> Wykres potrzebuje danych o kursie, które przychodzą w drugiej wersji, więc AC-interface-18 i 19 czekają na nią.</li>
+    <li><b>Pierwsza wersja buduje wszystko poza wykresem.</b> Wykres potrzebuje danych o kursie, które przychodzą w drugiej wersji, więc wykres i jego znaczniki czekają na nią.</li>
     <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
     <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
     <li><b>Co jest na liście i w jakiej kolejności, mówi specyfikacja wątków.</b> Pusta lista, „sprawdzone” i język tekstów to jej kryteria; ta specyfikacja mówi tylko, jak się po nich poruszasz.</li>
@@ -579,26 +572,21 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają 21, 23 i 24</td></tr>
     <tr><td>Ruch</td><td>kryterium</td><td>reduced motion (26)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>frequency-gated motion, ease-out vs ease-in, interruptible animation, spatial continuity, rubber-banding, hitstop / juice: jedyny ruch to znikanie wpisu</td></tr>
-    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (4), information scent (AC-thesis-threads-8), recognition over recall (3), Hick's law (2), empty state (9), keyboard-first / command palette (3, 8)</td></tr>
-    <tr><td></td><td>strażnik</td><td>affordance / signifier: do dodania, klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
+    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (4), information scent (specyfikacja wątków: na liście jest wątek, nigdy news), recognition over recall (3, 28), Hick's law (2), empty state (9), keyboard-first / command palette (3, 8, 28)</td></tr>
+    <tr><td></td><td>strażnik</td><td>affordance / signifier: klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
     <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (10), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
     <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (7, 20), poka-yoke i idempotency (13), error prevention / recovery i autosave / no lost work (22), complete state coverage (23), graceful degradation (24)</td></tr>
-    <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (AC-thesis-threads-18)</td></tr>
+    <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
     <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (9), tabular numerals (27)</td></tr>
     <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
     <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
-    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: do dodania, test słownika, etykieta przycisku od czasownika; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
+    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
     <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
-    <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (AC-thesis-threads-10, lista kończy się „Nic nie wymaga uwagi”)</td></tr>
+    <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
     <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę i wiedza gotowa (12–15); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
     <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (22), cold start (23), eventual consistency (17)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
   </table>
-  <p>Czeka na strażnika, bez identyfikatora:</p>
-  <ul class="leads">
-    <li><b>Etykieta przycisku zaczyna się od czasownika.</b> Czeka na test słownika, który sprawdza każdą etykietę przycisku.</li>
-    <li><b>Klikalny jest tylko przycisk albo odnośnik.</b> Czeka na regułę jsx-a11y, która odrzuca kliknięcie na zwykłym elemencie.</li>
-  </ul>
   <div class="cols">
     <div class="rejected"><h4>Aplikacja z menu bocznym i pulpitem</h4><p>Pulpit z 20 kafelkami spółek pokazuje to, co się nie zmieniło, i każe szukać tego, co się zmieniło.</p></div>
     <div class="rejected"><h4>Tabele z filtrami</h4><p>Filtr „tylko pod presją” to decyzja, którą lista już podjęła za Ciebie; tabela się nie kończy.</p></div>

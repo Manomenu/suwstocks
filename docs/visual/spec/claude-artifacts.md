@@ -1,0 +1,8 @@
+# Claude artifacts: spec
+
+Published claude.ai artifact of each spec document in this folder. The local `.html` file is the
+source; the artifact is its published copy. Maintained by `vdoc.py register`, so edit with care.
+
+| Document | File | Artifact | Updated |
+| :- | :- | :- | :- |
+| Interfejs | [2026-12-05-interface.html](2026-12-05-interface.html) | <https://claude.ai/artifact/V3zDU6o5FTJDDUPckKeWMq> | 2026-12-05 |

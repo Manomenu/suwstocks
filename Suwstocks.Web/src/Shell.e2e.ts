@@ -79,7 +79,7 @@ function contractWords(): string[] {
     return Object.values(contract.components.schemas).flatMap((schema) => schema.enum ?? []);
 }
 
-test("an address the app does not know leads to the reading list", async ({ page }) => {
+test("AC-interface-1 an address the app does not know leads to the reading list", async ({ page }) => {
     await page.goto("/nie-ma-takiego-ekranu");
 
     await expect(page).toHaveURL("/");
@@ -96,7 +96,7 @@ for (const screen of SCREEN_NAMES) {
         await expect(bar.getByRole("button")).toHaveAccessibleName(text.buttons.showKeys);
     });
 
-    test(`every key of ${screen} is shown beside its action and on the cheat sheet`, async ({ page }) => {
+    test(`AC-interface-28 every key of ${screen} is shown beside its action and on the cheat sheet`, async ({ page }) => {
         await open(page, screen);
         const ids = shortcutsOnScreen(screen);
 
@@ -110,7 +110,7 @@ for (const screen of SCREEN_NAMES) {
         await expect(sheet.getByRole("listitem")).toHaveCount(ids.length);
     });
 
-    test(`${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({ page }) => {
+    test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({ page }) => {
         const opened = await WITH_DATA[screen](page);
         const { asked, release } = await holdApi(page);
         await page.goto(opened.path);
@@ -137,14 +137,14 @@ for (const screen of SCREEN_NAMES) {
         }
     });
 
-    test(`${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
+    test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
         const empty = EMPTY[screen]();
         await page.goto(empty.path);
 
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
     });
 
-    test(`data arriving on ${screen} does not move what is already shown`, async ({ page }) => {
+    test(`AC-interface-25 data arriving on ${screen} does not move what is already shown`, async ({ page }) => {
         const opened = await WITH_DATA[screen](page);
         await page.addInitScript(() => {
             const shifts: number[] = [];
@@ -170,7 +170,7 @@ for (const screen of SCREEN_NAMES) {
         expect(shift).toBeLessThan(0.1);
     });
 
-    test(`nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {
+    test(`AC-interface-26 nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await open(page, screen);
         await page.keyboard.press("/");
@@ -190,7 +190,7 @@ for (const screen of SCREEN_NAMES) {
         expect(moving).toBe(0);
     });
 
-    test(`every number on ${screen} is written with figures of one width`, async ({ page }) => {
+    test(`AC-interface-27 every number on ${screen} is written with figures of one width`, async ({ page }) => {
         await open(page, screen);
 
         const proportional = await page.evaluate(() => {
@@ -206,7 +206,7 @@ for (const screen of SCREEN_NAMES) {
         expect(proportional).toEqual([]);
     });
 
-    test(`${screen} shows no word of the ontology's inside`, async ({ page }) => {
+    test(`AC-interface-11 ${screen} shows no word of the ontology's inside`, async ({ page }) => {
         await open(page, screen);
         const shown = await page.locator("body").innerText();
 
@@ -243,14 +243,18 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await expect(page.getByRole("list", { name: text.journal.title }).getByRole("listitem")).toHaveCount(2);
 });
 
-test("the company field opens with / and narrows the followed companies as you type", async ({ page }) => {
+test("AC-interface-3 the company field opens with a click or /, shows the followed companies and narrows them as you type", async ({ page }) => {
     const { ticker, name } = await followed(page);
     await page.goto("/");
-
-    await page.keyboard.press("/");
-    await expect(page.getByLabel(text.bar.goToCompany, { exact: true })).toBeFocused();
-    await page.keyboard.type(name);
+    const field = page.getByLabel(text.bar.goToCompany, { exact: true });
     const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");
+
+    await field.click();
+    await expect(offered.filter({ hasText: ticker })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("/");
+    await expect(field).toBeFocused();
+    await page.keyboard.type(name);
     await expect(offered).toHaveText([`${ticker}${name}`]);
     await page.keyboard.press("Enter");
 

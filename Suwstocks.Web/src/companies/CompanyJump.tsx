@@ -18,6 +18,7 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
     const [highlighted, setHighlighted] = useState(0);
     const companies = useQuery({ ...companiesQuery, enabled: open });
     const targets = open ? jumpTargets(typed, companies.data ?? []) : [];
+    const current = Math.min(highlighted, targets.length - 1);
 
     const close = () => {
         setOpen(false);
@@ -29,9 +30,9 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
         const move = MOVES[event.key];
         if (move !== undefined && targets.length > 0) {
             event.preventDefault();
-            setHighlighted((highlighted + move + targets.length) % targets.length);
+            setHighlighted((current + move + targets.length) % targets.length);
         } else if (event.key === "Enter") {
-            const target = targets[highlighted];
+            const target = targets[current];
             if (target === undefined) return;
             event.preventDefault();
             close();
@@ -82,7 +83,7 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
                                 onClick={close}
                                 className={cn(
                                     "flex items-baseline gap-3 rounded-sm px-2 py-1 text-foreground no-underline hover:bg-accent hover:no-underline",
-                                    index === highlighted && "bg-accent",
+                                    index === current && "bg-accent",
                                 )}
                             >
                                 <span className="w-14 shrink-0 font-mono text-sm">{target.ticker}</span>

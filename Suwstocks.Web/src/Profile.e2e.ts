@@ -1,9 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, SERVER, textOf } from "../e2e/claude-desktop";
 import { text } from "./text/text";
 
-const PUBLIC_HOST = "suwstocks.example.com";
+const PUBLIC_HOST = "suwstocks.example.com:8443";
 
 function profile(page: Page) {
     return page.getByRole("banner").getByRole("button", { name: text.buttons.showProfile });
@@ -21,6 +21,16 @@ async function openGuide(page: Page) {
     await profile(page).click();
     await page.getByRole("menuitem", { name: text.buttons.connectClaude }).click();
     return page.getByRole("dialog", { name: text.connection.title });
+}
+
+interface ConfigEntry {
+    mcpServers: Record<string, { command: string; args: string[] }>;
+}
+
+async function shownEntry(guide: Locator) {
+    const entry = JSON.parse(await guide.locator("pre").innerText()) as ConfigEntry;
+    const server = entry.mcpServers[text.app.name];
+    return { command: server?.command, address: server?.args.at(-1) ?? "" };
 }
 
 interface ShownConnection {
@@ -48,7 +58,7 @@ function background(page: Page) {
     return profile(page).evaluate((button) => getComputedStyle(button).backgroundColor);
 }
 
-test("AC-interface-47 the profile in the bar lists only what works today under its highlighted icon, and Esc closes the list and gives focus back", async ({
+test("AC-interface-47 the profile in the bar lists only what works today under its highlighted icon, and Esc closes the list and gives focus back, a click beside it closes it and leaves focus where it landed", async ({
     page,
 }) => {
     await page.goto("/");
@@ -71,6 +81,7 @@ test("AC-interface-47 the profile in the bar lists only what works today under i
     await profile(page).click();
     await page.mouse.click(10, 500);
     await expect(options).toBeHidden();
+    await expect(profile(page)).not.toBeFocused();
 });
 
 test("AC-ontology-actions-14: an app on this machine shows the entry for Claude Desktop's configuration file with its working MCP address", async ({
@@ -81,10 +92,8 @@ test("AC-ontology-actions-14: an app on this machine shows the entry for Claude 
 
     await expect(guide.getByRole("listitem")).toHaveText(guideText.steps);
     await expect(guide.getByRole("button", { name: text.buttons.copy })).toHaveText("");
-    const entry = JSON.parse(await guide.locator("pre").innerText()) as { mcpServers: Record<string, { command: string; args: string[] }> };
-    const server = entry.mcpServers[text.app.name];
-    expect(server?.command).toBe("npx");
-    const address = server?.args.at(-1) ?? "";
+    const { command, address } = await shownEntry(guide);
+    expect(command).toBe("npx");
     expect(address).toBe(`${SERVER}/mcp`);
 
     await page.keyboard.press("Escape");
@@ -104,8 +113,7 @@ test("AC-ontology-actions-15: an app reached under a public name shows the custo
 
 test("AC-ontology-actions-16: Claude connects to the address shown on this machine and sees its actions and reads", async ({ page }) => {
     const guide = await openGuide(page);
-    const entry = JSON.parse(await guide.locator("pre").innerText()) as { mcpServers: Record<string, { args: string[] }> };
-    const address = entry.mcpServers[text.app.name]?.args.at(-1) ?? "";
+    const { address } = await shownEntry(guide);
 
     const seen = await seenByClaude(address);
 
@@ -113,12 +121,13 @@ test("AC-ontology-actions-16: Claude connects to the address shown on this machi
     expect(seen.connection.mcpAddress).toBe(address);
 });
 
-test("AC-ontology-actions-16: the door answers Claude under the public name the app shows and sees its actions and reads", async ({
+test("AC-ontology-actions-16: the address shown under a public name keeps the scheme and port the request came with, and Claude, sent to that address, sees the actions and reads", async ({
     page,
 }) => {
     await serveAsPublicName(page);
     const guide = await openGuide(page);
     const shown = new URL(await guide.locator("pre").innerText());
+    expect(shown.protocol).toBe(new URL(SERVER).protocol);
     expect(shown.host).toBe(PUBLIC_HOST);
 
     const seen = await seenByClaude(shown.href, SERVER);

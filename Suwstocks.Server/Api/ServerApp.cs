@@ -21,7 +21,11 @@ internal static class ServerApp
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         builder.Services.AddMcpDoor(Reads);
         builder.Services.AddHttpContextAccessor();
-        builder.Services.AddOptions<ConnectionOptions>().BindConfiguration(ConnectionOptions.Section).ValidateOnStart();
+        builder
+            .Services.AddOptions<ConnectionOptions>()
+            .BindConfiguration(ConnectionOptions.Section)
+            .Validate(ConnectionOptions.IsValid, ConnectionOptions.Invalid)
+            .ValidateOnStart();
         builder.Services.AddResearch();
 
         var app = builder.Build();

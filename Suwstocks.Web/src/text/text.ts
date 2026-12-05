@@ -2,10 +2,12 @@ import type { components } from "../api/openapi";
 
 type Schemas = components["schemas"];
 
+const appName = "suwstocks";
+
 const pl = {
     locale: "pl-PL",
     app: {
-        name: "suwstocks",
+        name: appName,
         failed: "Coś poszło nie tak",
         saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
     },
@@ -47,9 +49,9 @@ const pl = {
                 intro: "Aplikacja działa na tym komputerze, więc Claude Desktop na nim łączy się z nią przez wpis w swoim pliku konfiguracji, gdy aplikacja jest uruchomiona. Wpis potrzebuje Node.js.",
                 steps: [
                     "W Claude Desktop wybierz z menu Claude „Settings…”, potem kartę „Developer” i „Edit Config”.",
-                    "Wklej do pliku wpis poniżej; gdy plik ma już „mcpServers”, dopisz do nich tylko „suwstocks”.",
+                    `Wklej do pliku wpis poniżej; gdy plik ma już „mcpServers”, dopisz do nich tylko „${appName}”.`,
                     "Zapisz plik, zamknij Claude Desktop całkiem i uruchom go ponownie.",
-                    "W rozmowie kliknij „+”, potem „Connectors” i włącz „suwstocks”.",
+                    `W rozmowie kliknij „+”, potem „Connectors” i włącz „${appName}”.`,
                 ],
                 code: "Wpis do pliku konfiguracji",
             },

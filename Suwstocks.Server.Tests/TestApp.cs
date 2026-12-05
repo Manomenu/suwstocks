@@ -1,19 +1,52 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Suwstocks.Twins.Api;
+using Suwstocks.Twins.OpenRouter;
 
 namespace Suwstocks.Server.Tests;
 
 internal sealed class TestApp : WebApplicationFactory<Program>
 {
+    public const string OpenRouterKey = "test-openrouter-key";
+    public const string Model = "test/model";
+
+    public RunningTwin Twin { get; } = RunningTwin.Start(new OpenRouterState(OpenRouterKey, [Model]));
+
+    public static Dictionary<string, string?> PointedAt(RunningTwin twin) =>
+        new()
+        {
+            ["OpenRouter:BaseUrl"] = twin.OpenRouterBaseAddress.AbsoluteUri,
+            ["Sec:BaseUrl"] = twin.SecBaseAddress.AbsoluteUri,
+            ["Sec:DataUrl"] = twin.SecDataAddress.AbsoluteUri,
+        };
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Test");
         builder.ConfigureAppConfiguration(
             (_, configuration) =>
-                configuration.AddInMemoryCollection(
-                    new Dictionary<string, string?> { ["ConnectionStrings:Default"] = TestDatabase.ConnectionString }
-                )
+                configuration
+                    .AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["ConnectionStrings:Default"] = TestDatabase.ConnectionString,
+                            ["OpenRouter:ApiKey"] = OpenRouterKey,
+                            ["OpenRouter:Model"] = Model,
+                            ["Sec:UserAgent"] = "Suwstocks tests",
+                        }
+                    )
+                    .AddInMemoryCollection(PointedAt(Twin))
         );
+        builder.ConfigureServices(services =>
+            services.ConfigureHttpClientDefaults(client => client.AddHttpMessageHandler(() => new LoopbackOnlyHandler()))
+        );
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await Twin.DisposeAsync();
     }
 }

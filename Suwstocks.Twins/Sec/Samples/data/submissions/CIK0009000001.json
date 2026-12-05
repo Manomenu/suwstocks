@@ -1,0 +1,32 @@
+{
+  "cik": "9000001",
+  "entityType": "operating",
+  "sic": "3825",
+  "sicDescription": "Instruments For Meas & Testing of Electricity & Elec Signals",
+  "name": "Halvard Instruments Inc.",
+  "tickers": ["HLVD"],
+  "exchanges": ["Nasdaq"],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0009000001-26-000014", "0009000001-26-000011", "0009000001-26-000002"],
+      "filingDate": ["2026-11-18", "2026-11-05", "2026-02-24"],
+      "reportDate": ["2026-11-17", "2026-09-30", "2025-12-31"],
+      "acceptanceDateTime": ["2026-11-18T16:05:12.000Z", "2026-11-05T16:31:40.000Z", "2026-02-24T17:02:09.000Z"],
+      "act": ["34", "34", "34"],
+      "form": ["8-K", "10-Q", "10-K"],
+      "fileNumber": ["001-49001", "001-49001", "001-49001"],
+      "filmNumber": ["261100114", "261100011", "26100002"],
+      "items": ["8.01,9.01", "", ""],
+      "core_type": ["8-K", "10-Q", "10-K"],
+      "size": [9412, 24860, 31274],
+      "isXBRL": [1, 1, 1],
+      "isInlineXBRL": [1, 1, 1],
+      "primaryDocument": ["hlvd-20261117.htm", "hlvd-20260930.htm", "hlvd-20251231.htm"],
+      "primaryDocDescription": ["8-K", "10-Q", "10-K"]
+    },
+    "files": []
+  }
+}

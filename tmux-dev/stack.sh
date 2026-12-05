@@ -4,6 +4,12 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 suwgate="$root/Suwstocks.Web/node_modules/.bin/suwgate"
 session="suwstocks-dev"
+env_file="$root/.env"
+real_services=(
+    "OpenRouter__BaseUrl=https://openrouter.ai/api/v1/"
+    "Sec__BaseUrl=https://www.sec.gov/"
+    "Sec__DataUrl=https://data.sec.gov/"
+)
 
 usage() {
     cat <<'TEXT'
@@ -12,7 +18,12 @@ usage: just tmux-dev start | just tmux-dev stop
 start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev:
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
-         the web app (bottom right).
+         the web app (bottom right),
+         the twins of OpenRouter and the SEC (bottom left), unless you choose the real services.
+       First it asks whether the researcher uses the twins (free, the default) or the real
+       model through OpenRouter and the real SEC filings, which needs OpenRouter__ApiKey and
+       Sec__UserAgent in .env; it writes the addresses of the real services into .env or
+       removes them. Without a terminal it takes the twins.
        The first run installs the web app's packages. When the server and the web app
        answer, the shell on the left prints the address to open in the browser.
        Run again while the session is up, it only opens the session.
@@ -33,6 +44,60 @@ require() {
     }
 }
 
+has_value() {
+    grep -Eq "^$1=[\"']?[^\"' ]" "$env_file" 2>/dev/null
+}
+
+forget_real_services() {
+    if [ -f "$env_file" ]; then
+        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl)=' "$env_file" >"$env_file.tmp" || true
+        mv "$env_file.tmp" "$env_file"
+    fi
+}
+
+use_real_services() {
+    forget_real_services
+    if [ -s "$env_file" ] && [ -n "$(tail -c 1 "$env_file")" ]; then
+        echo >>"$env_file"
+    fi
+    printf '%s\n' "${real_services[@]}" >>"$env_file"
+}
+
+choose_researcher() {
+    local answer=1 missing=()
+    if [ -t 0 ]; then
+        echo
+        echo "Skąd badacz ma brać model i dokumenty spółek?"
+        echo "  1) z bliźniaka: udawany model i przykładowe spółki, nic nie kosztuje (domyślnie)"
+        echo "  2) z prawdziwego modelu przez OpenRouter i prawdziwych dokumentów z SEC: każde badanie kosztuje tokeny"
+        read -r -p "Wpisz 1 albo 2 i naciśnij Enter [1]: " answer || answer=1
+    fi
+    if [ "${answer:-1}" = 2 ]; then
+        has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
+        has_value Sec__UserAgent || missing+=("Sec__UserAgent=\"<nazwa i e-mail kontaktowy, np. Jan Kowalski jan@example.com>\"")
+        if [ ${#missing[@]} -eq 0 ]; then
+            use_real_services
+            echo "Badacz użyje prawdziwego modelu przez OpenRouter i dokumentów z SEC."
+            twins=0
+            return
+        fi
+        echo "Do prawdziwego modelu brakuje w pliku $env_file tych linii:"
+        printf '  %s\n' "${missing[@]}"
+        echo "Dopisz je i uruchom ponownie. Tym razem badacz użyje bliźniaka."
+    else
+        echo "Badacz użyje bliźniaka: nic nie kosztuje."
+    fi
+    forget_real_services
+    twins=1
+}
+
+start_twins() {
+    local pane
+    pane="$(tmux split-window -v -d -t "$session:" -c "$root" -P -F '#{pane_id}')"
+    tmux select-pane -t "$pane" -T "twins: (6770)"
+    tmux send-keys -t "$pane" "just twin" Enter
+}
+
 start() {
     require tmux "tmux (on Fedora: sudo dnf install tmux)"
     require docker "Docker, or Podman with its docker command (on Fedora: sudo dnf install podman-docker)"
@@ -41,12 +106,16 @@ start() {
     if tmux has-session -t "=$session" 2>/dev/null; then
         echo "Suwstocks is already running: opening its session. The address: http://localhost:$(port web)"
     else
+        choose_researcher
         echo "Starting Suwstocks: the database, the server and the web app, each in a pane of the tmux session $session."
         if [ ! -x "$suwgate" ]; then
             echo "First run: installing the web app's packages."
             (cd "$root/Suwstocks.Web" && pnpm install --frozen-lockfile)
         fi
         TMUX_DEV_NO_ATTACH=1 "$suwgate" dev tmux start
+        if [ "$twins" = 1 ]; then
+            start_twins
+        fi
         tmux send-keys -t "$session:" "tmux-dev/stack.sh ready" Enter
     fi
     "$suwgate" dev tmux start

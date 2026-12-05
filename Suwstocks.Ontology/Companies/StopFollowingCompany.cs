@@ -6,6 +6,9 @@ public sealed class StopFollowingCompany : ActionDefinition<StopFollowingCompany
 {
     public override ActionName Name => ActionName.StopFollowingCompany;
 
+    public override string Description =>
+        "Stops following a company by its ticker: it is no longer monitored, but it stays in the ontology with its history.";
+
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(

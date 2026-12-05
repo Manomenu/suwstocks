@@ -25,7 +25,9 @@ const MODES = {
   A click and a typed field get an orange ring, so the viewer sees where it happened.
   A block that fails (a text that never shows, a button that is not there) stops the recording
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
-  never present that video.`,
+  never present that video.
+  A page longer than the screen? --read <text> with its last line scrolls down at a reading pace,
+  so the viewer reads it all, such as --read "Największy klient nie odchodzi" for the end of a thesis.`,
         twice: "Record the same blocks twice: once on master (before), once on your branch (after), under two names.",
         other: "A still picture is enough? just screenshot takes the same blocks and saves only pictures.",
     },

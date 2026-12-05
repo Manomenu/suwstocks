@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Server.Api;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Tests.Knowledge;
@@ -15,6 +17,8 @@ namespace Suwstocks.Server.Tests.Mcp;
 public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
 {
     private const string OwnerAsked = "ownerAsked";
+
+    private const string AsOf = "asOf";
 
     private TestApp App => server.App;
 
@@ -113,7 +117,27 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     }
 
     [Fact]
-    public async Task A_read_tool_returns_what_its_get_endpoint_returns()
+    public async Task Every_action_claude_may_not_run_is_refused_without_the_owners_word()
+    {
+        await using var transport = Transport();
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: Cancellation);
+        var ownerOnly = App.Services.GetRequiredService<ActionRegistry>().Actions.Where(action => !action.Actors.Contains(Actor.Claude));
+
+        foreach (var action in ownerOnly)
+        {
+            var result = await claude.CallToolAsync(
+                KebabCase.Of(action.Name),
+                new Dictionary<string, object?> { [OwnerAsked] = false, ["input"] = new { } },
+                cancellationToken: Cancellation
+            );
+
+            Assert.True(result.IsError, KebabCase.Of(action.Name));
+            Assert.Contains(KebabCase.Of(ActionRefusal.ActorNotAllowed), TextOf(result), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Every_read_tool_returns_what_its_get_route_returns_with_and_without_as_of()
     {
         database.SkipWhenUnavailable();
         await using var transport = Transport();
@@ -121,35 +145,53 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
         await Calls.FollowAsync(client, ticker);
-        await Calls.RunAsync(client, "stop-following-company", new { ticker, reason = "teza nie działa" });
+        var observed = await Facts.EntryOf(await Facts.ObserveAsync(client, Facts.Share(ticker, 34.5m, Facts.Filing())));
+        var happened = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind = "legal",
+                title = "Pozew",
+                occurredOn = "2025-10-01",
+                source = Facts.Filing(),
+            },
+            "agent"
+        );
+        Assert.True(happened.IsSuccessStatusCode);
+        var asOfWithoutOffset = observed
+            .At.UtcDateTime.AddMinutes(30)
+            .ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture);
+        var tools = (await claude.ListToolsAsync(cancellationToken: Cancellation)).ToDictionary(tool => tool.Name);
 
-        Assert.True(
-            JsonNode.DeepEquals(
-                Listed(await GetAsync(client, "/api/companies"), ticker),
-                Listed(await ReadAsync(claude, "list-companies", []), ticker)
-            )
+        foreach (var read in ServerApp.Reads)
+        {
+            var path = read.Route.Replace("{ticker}", ticker, StringComparison.Ordinal);
+            var arguments = read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker) : [];
+            Assert.True(
+                JsonNode.DeepEquals(
+                    Mine(await GetAsync(client, path), ticker),
+                    Mine(await ReadAsync(claude, read.Name, arguments), ticker)
+                ),
+                read.Name
+            );
+            if (!tools[read.Name].ProtocolTool.InputSchema.GetProperty("properties").TryGetProperty(AsOf, out _))
+            {
+                continue;
+            }
+            var byGet = await GetAsync(client, $"{path}?{AsOf}={Uri.EscapeDataString(asOfWithoutOffset)}");
+            Assert.NotEqual("[]", byGet?.ToJsonString());
+            Assert.True(
+                JsonNode.DeepEquals(byGet, await ReadAsync(claude, read.Name, new(arguments) { [AsOf] = asOfWithoutOffset })),
+                $"{read.Name} with an asOf without an offset"
+            );
+        }
+        var knownByGet = await client.GetFromJsonAsync<CompanyKnowledge>(
+            $"/api/companies/{ticker}/knowledge?{AsOf}={Uri.EscapeDataString(asOfWithoutOffset)}",
+            Cancellation
         );
-        Assert.True(
-            JsonNode.DeepEquals(await GetAsync(client, $"/api/companies/{ticker}"), await ReadAsync(claude, "find-company", Ticker(ticker)))
-        );
-        Assert.True(
-            JsonNode.DeepEquals(
-                await GetAsync(client, $"/api/companies/{ticker}/history"),
-                await ReadAsync(claude, "company-history", Ticker(ticker))
-            )
-        );
-        Assert.True(
-            JsonNode.DeepEquals(
-                await GetAsync(client, $"/api/companies/{ticker}/knowledge"),
-                await ReadAsync(claude, "company-knowledge", Ticker(ticker))
-            )
-        );
-        Assert.True(
-            JsonNode.DeepEquals(
-                await GetAsync(client, $"/api/companies/{ticker}/events"),
-                await ReadAsync(claude, "company-events", Ticker(ticker))
-            )
-        );
+        Assert.NotEmpty(Facts.ShareSlot(knownByGet ?? throw new InvalidOperationException("No knowledge.")).Observations);
     }
 
     private HttpClientTransport Transport() =>
@@ -182,8 +224,10 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private static async Task<JsonNode?> GetAsync(HttpClient client, string path) =>
         await client.GetFromJsonAsync<JsonNode>(path, Cancellation);
 
-    private static JsonNode? Listed(JsonNode? companies, string ticker) =>
-        Assert.Single(companies?.AsArray() ?? [], company => company?["ticker"]?.GetValue<string>() == ticker);
+    private static JsonNode? Mine(JsonNode? read, string ticker) =>
+        read is JsonArray items && items.All(item => item is JsonObject company && company.ContainsKey("ticker"))
+            ? new JsonArray([.. items.Where(item => item?["ticker"]?.GetValue<string>() == ticker).Select(item => item?.DeepClone())])
+            : read;
 
     private static string TextOf(CallToolResult result) =>
         string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
@@ -12,14 +13,14 @@ internal static class KnowledgeEndpoints
         new(
             "company-knowledge",
             "/api/companies/{ticker}/knowledge",
-            "Reads what is known about a company's fundamentals, grouped by part (revenue engines, competitors, initiatives, capital, management): every expected fact with its observations, sources and which one holds; as known at asOf when given. Null for a ticker that is not a US ticker.",
-            KnowledgeAsync
+            "Reads what is known about a company's fundamentals, grouped by part (revenue engines, competitors, initiatives, capital, management): every expected fact with its observations, sources and which one holds; as known at asOf when given (an ISO 8601 moment; without an offset it is UTC). Null for a ticker that is not a US ticker.",
+            KnowledgeReadAsync
         ),
         new(
             "company-events",
             "/api/companies/{ticker}/events",
-            "Reads the events of a company, newest first, each with its sources and whether a primary source confirms it; as known at asOf when given. Null for a ticker that is not a US ticker.",
-            EventsAsync
+            "Reads the events of a company, newest first, each with its sources and whether a primary source confirms it; as known at asOf when given (an ISO 8601 moment; without an offset it is UTC). Null for a ticker that is not a US ticker.",
+            EventsReadAsync
         ),
     ];
 
@@ -47,6 +48,13 @@ internal static class KnowledgeEndpoints
         DateTimeOffset? asOf = null
     ) => Ticker.Parse(ticker) is { } known ? await store.KnowledgeAsync(known, asOf, cancellationToken) : null;
 
+    private static Task<CompanyKnowledge?> KnowledgeReadAsync(
+        string ticker,
+        KnowledgeStore store,
+        CancellationToken cancellationToken,
+        string? asOf = null
+    ) => KnowledgeAsync(ticker, store, cancellationToken, MomentOf(asOf));
+
     private static async Task<Results<Ok<IReadOnlyList<CompanyEvent>>, NotFound>> Events(
         string ticker,
         DateTimeOffset? asOf,
@@ -60,4 +68,16 @@ internal static class KnowledgeEndpoints
         CancellationToken cancellationToken,
         DateTimeOffset? asOf = null
     ) => Ticker.Parse(ticker) is { } known ? await store.EventsAsync(known, asOf, cancellationToken) : null;
+
+    private static Task<IReadOnlyList<CompanyEvent>?> EventsReadAsync(
+        string ticker,
+        EventStore store,
+        CancellationToken cancellationToken,
+        string? asOf = null
+    ) => EventsAsync(ticker, store, cancellationToken, MomentOf(asOf));
+
+    private static DateTimeOffset? MomentOf(string? asOf) =>
+        asOf is null ? null
+        : DateTimeOffset.TryParse(asOf, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment) ? moment
+        : throw new ArgumentException($"asOf \"{asOf}\" is not an ISO 8601 moment, such as 2025-10-28T12:00:00Z.", nameof(asOf));
 }

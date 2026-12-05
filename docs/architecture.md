@@ -75,7 +75,8 @@ built from the same registry: every action becomes a tool named by its kebab nam
 input as the tool's `input` argument, run as `claude`. An action `claude` may not run gets a required `ownerAsked` argument:
 true runs it as `owner-via-claude` (the owner asked for it in the conversation), false as `claude`, which the pipeline refuses.
 A refusal comes back as a tool error with the refusal's code and sentence; nothing changed. The server's MCP instructions hold
-Claude's working agreement. Reads are tools too, and each calls the very handler its `GET` route calls.
+Claude's working agreement. Reads are tools too: each calls the same handler method its `GET` route maps, or the plain `…Async` beside it that both call
+(a handler that returns an HTTP result has one), so both doors read the same thing.
 
 To add an action:
 

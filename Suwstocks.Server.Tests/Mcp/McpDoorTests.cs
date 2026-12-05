@@ -224,9 +224,12 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private static async Task<JsonNode?> GetAsync(HttpClient client, string path) =>
         await client.GetFromJsonAsync<JsonNode>(path, Cancellation);
 
+    private static readonly string[] CompanyKeys = ["ticker", "company"];
+
     private static JsonNode? Mine(JsonNode? read, string ticker) =>
-        read is JsonArray items && items.All(item => item is JsonObject company && company.ContainsKey("ticker"))
-            ? new JsonArray([.. items.Where(item => item?["ticker"]?.GetValue<string>() == ticker).Select(item => item?.DeepClone())])
+        read is JsonArray items
+        && CompanyKeys.FirstOrDefault(key => items.All(item => item is JsonObject one && one.ContainsKey(key))) is { } key
+            ? new JsonArray([.. items.Where(item => item?[key]?.GetValue<string>() == ticker).Select(item => item?.DeepClone())])
             : read;
 
     private static string TextOf(CallToolResult result) =>

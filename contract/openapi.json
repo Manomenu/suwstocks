@@ -538,6 +538,7 @@
           "source-invalid",
           "source-not-accepted",
           "subject-invalid",
+          "indicator-missing",
           "period-invalid",
           "value-invalid",
           "event-incomplete",
@@ -1032,7 +1033,14 @@
             "type": "string"
           },
           "indicator": {
-            "$ref": "#/components/schemas/Indicator"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Indicator"
+              }
+            ]
           },
           "value": {
             "$ref": "#/components/schemas/ObservationValue"
@@ -1271,7 +1279,14 @@
             }
           },
           "kind": {
-            "$ref": "#/components/schemas/EventKind"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EventKind"
+              }
+            ]
           },
           "title": {
             "type": "string"

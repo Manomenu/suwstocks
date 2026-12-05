@@ -68,6 +68,7 @@ const pl = {
         "source-not-accepted": "Fora i anonimowe konta nie są źródłem.",
         "subject-invalid": "Ten fakt dotyczy czegoś innego.",
         "period-invalid": "Okres nie pasuje do tego faktu.",
+        "indicator-missing": "Brakuje wskaźnika, którego dotyczy fakt.",
         "value-invalid": "Wartość nie pasuje do tego faktu.",
         "event-incomplete": "Zdarzenie potrzebuje rodzaju, tytułu i dnia.",
         "event-unknown": "Nie ma takiego zdarzenia.",
@@ -76,7 +77,6 @@ const pl = {
     } satisfies Record<Schemas["ActionRefusal"], string>,
     knowledge: {
         title: "Wiedza",
-        loading: "Wczytuję wiedzę…",
         asOf: "Stan na dzień",
         now: "Pokaż stan obecny",
         empty: "O tej spółce nie ma jeszcze wiedzy.",

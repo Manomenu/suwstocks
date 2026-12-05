@@ -21,6 +21,7 @@ public static class RefusalDetail
                 "Forums and anonymous accounts are not sources: cite the company's own document, an authority, a court or a recognised press outlet.",
             ActionRefusal.SubjectInvalid =>
                 "Name the revenue engine or the initiative, give a competitor's ticker (another company's), and send no subject for capital and management.",
+            ActionRefusal.IndicatorMissing => "Every fact names its indicator: send one of the indicators the contract lists.",
             ActionRefusal.PeriodInvalid =>
                 "Send the period the value is about as 2025 or 2025-Q3 (a year for an initiative's stage), and none for a fact without a period.",
             ActionRefusal.ValueInvalid =>

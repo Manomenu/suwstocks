@@ -4,7 +4,7 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed record RecordObservationInput(
     string Company,
-    Indicator Indicator,
+    Indicator? Indicator,
     ObservationValue Value,
     SourceInput? Source,
     SlotSubject? Subject = null,

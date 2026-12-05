@@ -220,6 +220,54 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     }
 
     [Fact]
+    public async Task A_leader_change_first_reported_by_the_press_is_confirmed_by_a_later_filing()
+    {
+        var (client, ticker) = await CompanyAsync();
+        foreach (
+            var (leader, source) in new[]
+            {
+                ("Rick Smith", Facts.Filing("2024")),
+                ("Jane Doe", Facts.Press()),
+                ("Jane Doe", Facts.Filing("2025")),
+            }
+        )
+        {
+            await Facts.ObserveAsync(
+                client,
+                new
+                {
+                    company = ticker,
+                    indicator = "leader",
+                    value = new { text = leader },
+                    source,
+                }
+            );
+        }
+
+        var change = Assert.Single(await Facts.EventsAsync(client, ticker));
+
+        Assert.Equal(("Jane Doe", true, 2), (change.Title, change.Confirmed, change.Sources.Count));
+    }
+
+    [Fact]
+    public async Task An_observation_without_its_indicator_is_refused()
+    {
+        var (client, ticker) = await CompanyAsync();
+
+        var response = await Facts.ObserveAsync(
+            client,
+            new
+            {
+                company = ticker,
+                value = new { text = "Rick Smith" },
+                source = Facts.Filing(),
+            }
+        );
+
+        Assert.Equal("indicator-missing", await Calls.RefusalOf(response));
+    }
+
+    [Fact]
     public async Task A_competitor_named_by_two_companies_exists_once_and_knows_both()
     {
         var (client, ticker) = await CompanyAsync();

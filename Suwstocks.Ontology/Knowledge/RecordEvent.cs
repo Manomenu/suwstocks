@@ -32,7 +32,7 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
             return Refuse(refusal);
         }
         var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
-        var known = await EventStore.BackedByAsync(scope, company.Value, source, cancellationToken);
+        var known = await EventStore.BackedByAsync(scope, company.Value, source, input.Kind, input.OccurredOn, cancellationToken);
         if (input.Event is { } id)
         {
             if (await EventStore.FindForChangeAsync(scope, id, cancellationToken) is not { } named || named.Company != company.Value)

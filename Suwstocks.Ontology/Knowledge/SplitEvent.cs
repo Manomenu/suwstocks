@@ -18,7 +18,7 @@ public sealed class SplitEvent : ActionDefinition<SplitEventInput>
         {
             return Refuse(ActionRefusal.EventUnknown);
         }
-        if (string.IsNullOrWhiteSpace(input.Title) || input.OccurredOn == default)
+        if (input.Kind is not { } kind || string.IsNullOrWhiteSpace(input.Title) || input.OccurredOn == default)
         {
             return Refuse(ActionRefusal.EventIncomplete);
         }
@@ -28,7 +28,7 @@ public sealed class SplitEvent : ActionDefinition<SplitEventInput>
         {
             return Refuse(ActionRefusal.SplitInvalid);
         }
-        var added = await EventStore.AddAsync(scope, split.Company, input.Kind, input.Title.Trim(), input.OccurredOn, cancellationToken);
+        var added = await EventStore.AddAsync(scope, split.Company, kind, input.Title.Trim(), input.OccurredOn, cancellationToken);
         await EventStore.MoveSourcesAsync(scope, split.Id, added, moving, cancellationToken);
         return Done(split.Company, new JournalSubject(JournalSubjectKind.Event, added));
     }

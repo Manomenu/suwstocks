@@ -32,7 +32,11 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         {
             return Refuse(refusal);
         }
-        var rule = IndicatorRule.Of(input.Indicator);
+        if (input.Indicator is not { } indicator)
+        {
+            return Refuse(ActionRefusal.IndicatorMissing);
+        }
+        var rule = IndicatorRule.Of(indicator);
         if (!rule.TryPeriod(input.Period, out var period))
         {
             return Refuse(ActionRefusal.PeriodInvalid);
@@ -56,7 +60,7 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
             await CompanyStore.AddAsync(scope, new Company(competitor.Value, competitorName, Followed: false), cancellationToken);
         }
         var named = rule.Part is FundamentalPart.RevenueEngine or FundamentalPart.Initiative ? input.Subject?.Name.Trim() : null;
-        var address = new SlotAddress(company.Value, input.Indicator, named, rival?.Value, period);
+        var address = new SlotAddress(company.Value, indicator, named, rival?.Value, period);
 
         var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
         var slot = await KnowledgeStore.SlotForChangeAsync(scope, address, cancellationToken);
@@ -70,17 +74,23 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
             .FirstOrDefault();
         var observation = same ?? await KnowledgeStore.AddObservationAsync(scope, slot, value, cancellationToken);
         await KnowledgeStore.BackObservationAsync(scope, observation, source, cancellationToken);
-        if (same is null && input.Indicator == Indicator.Leader && current is not null)
+        if (indicator == Indicator.Leader && current is not null)
         {
-            var change = await EventStore.AddAsync(
-                scope,
-                company.Value,
-                EventKind.ManagementChange,
-                value.Text ?? "",
-                sourceInput.PublishedOn,
-                cancellationToken
-            );
-            await EventStore.BackAsync(scope, change, source, cancellationToken);
+            var leader = value.Text ?? "";
+            var change = same is null
+                ? await EventStore.AddAsync(
+                    scope,
+                    company.Value,
+                    EventKind.ManagementChange,
+                    leader,
+                    sourceInput.PublishedOn,
+                    cancellationToken
+                )
+                : await EventStore.LeaderChangeAsync(scope, company.Value, leader, cancellationToken);
+            if (change is { } changeEvent)
+            {
+                await EventStore.BackAsync(scope, changeEvent, source, cancellationToken);
+            }
         }
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Observation, observation));
     }

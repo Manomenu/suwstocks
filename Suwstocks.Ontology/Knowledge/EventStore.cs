@@ -87,15 +87,47 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
             )
         );
 
-    internal static Task<long?> BackedByAsync(ActionScope scope, string company, long source, CancellationToken cancellationToken) =>
+    internal static Task<long?> BackedByAsync(
+        ActionScope scope,
+        string company,
+        long source,
+        EventKind? kind,
+        DateOnly? occurredOn,
+        CancellationToken cancellationToken
+    ) =>
         scope.Connection.QueryFirstOrDefaultAsync<long?>(
             scope.Command(
                 """
                 SELECT e.id FROM events e JOIN event_sources es ON es.event = e.id
                 WHERE e.company = @company AND e.merged_into IS NULL AND es.source = @source
+                  AND (@kind::text IS NULL OR e.kind = @kind) AND (@occurredOn::date IS NULL OR e.occurred_on = @occurredOn)
                 ORDER BY e.id
                 """,
-                new { company, source },
+                new
+                {
+                    company,
+                    source,
+                    kind = kind is { } known ? KebabCase.Of(known) : null,
+                    occurredOn,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task<long?> LeaderChangeAsync(ActionScope scope, string company, string leader, CancellationToken cancellationToken) =>
+        scope.Connection.QueryFirstOrDefaultAsync<long?>(
+            scope.Command(
+                """
+                SELECT e.id FROM events e
+                WHERE e.company = @company AND e.merged_into IS NULL AND e.kind = @kind AND e.title = @leader
+                ORDER BY e.id DESC
+                """,
+                new
+                {
+                    company,
+                    kind = KebabCase.Of(EventKind.ManagementChange),
+                    leader,
+                },
                 cancellationToken
             )
         );

@@ -15,6 +15,7 @@ public enum ActionRefusal
     SourceInvalid,
     SourceNotAccepted,
     SubjectInvalid,
+    IndicatorMissing,
     PeriodInvalid,
     ValueInvalid,
     EventIncomplete,

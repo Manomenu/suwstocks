@@ -82,6 +82,60 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
     }
 
     [Fact]
+    public async Task Two_events_cited_from_one_filing_stay_two()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var filing = Facts.Filing();
+
+        var lawsuit = await RecordAsync(client, ticker, filing, "Pozew o kamery");
+        var response = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind = "acquisition",
+                title = "Przejęcie Fusus",
+                occurredOn = "2025-10-01",
+                source = filing,
+            },
+            "agent"
+        );
+        var acquisition = (await Facts.EntryOf(response)).Subject?.Id;
+
+        Assert.NotEqual(lawsuit, acquisition);
+        Assert.Equal(
+            ["Pozew o kamery", "Przejęcie Fusus"],
+            (await Facts.EventsAsync(client, ticker)).Select(@event => @event.Title).Order()
+        );
+    }
+
+    [Fact]
+    public async Task A_split_without_the_kind_of_the_new_event_is_refused()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var kept = await RecordAsync(client, ticker, Facts.Press("one"), "Pozew");
+        var merged = await RecordAsync(client, ticker, Facts.Press("two"), "Pozew zbiorowy");
+        await Calls.RunAsync(client, "merge-events", new { @event = kept, merged });
+        var moving = Assert.Single(await Facts.EventsAsync(client, ticker)).Sources.Single(source => source.Title == "two").Id;
+
+        var response = await Calls.RunAsync(
+            client,
+            "split-event",
+            new
+            {
+                @event = kept,
+                sources = new[] { moving },
+                title = "Dochodzenie",
+                occurredOn = "2025-11-02",
+            }
+        );
+
+        Assert.Equal("event-incomplete", await Calls.RefusalOf(response));
+        Assert.Single(await Facts.EventsAsync(client, ticker));
+    }
+
+    [Fact]
     public async Task A_new_event_needs_its_kind_title_and_day()
     {
         var (client, ticker) = await CompanyAsync();

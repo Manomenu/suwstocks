@@ -513,19 +513,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy otwierasz aplikację</h3>
   <ul class="checks">
     <li><code>AC-interface-1</code> <b>Aplikacja otwiera się na liście „Do przeczytania”.</b> Adres główny pokazuje listę, a adres, którego aplikacja nie zna, prowadzi na nią.</li>
-    <li><code>AC-interface-3</code> <b>Do spółki dochodzisz po tickerze.</b> Pole „Przejdź do spółki”, otwierane kliknięciem albo klawiszem „/”, pokazuje śledzone spółki, zawęża je w miarę pisania, a Enter otwiera stronę spółki, także takiej, której nie śledzisz.</li>
+    <li><code>AC-interface-3</code> <b>Do spółki dochodzisz w kilka liter, nawet gdy nie pamiętasz dokładnie tickera ani nazwy.</b> Pole „Przejdź do spółki”, otwierane kliknięciem albo klawiszem „/”, znajduje śledzoną spółkę także po literach z lukami albo z pominiętą literą, dokładny ticker jest zawsze pierwszy, a Enter otwiera stronę spółki, także takiej, której nie śledzisz.</li>
   </ul>
   <h3>Gdy jesteś na stronie spółki</h3>
   <ul class="checks">
-    <li><code>AC-interface-11</code> <b>Ekran nie pokazuje wnętrza ontologii.</b> Na żadnym ekranie nie ma identyfikatorów, nazw akcji, slotów ani innych nazw technicznych, a historia mówi „Ty”, „Claude”, „Agent” albo „Ty, przez Claude'a” i zdanie po polsku.</li>
+    <li><code>AC-interface-11</code> <b>Ekran nie pokazuje surowych nazw z ontologii.</b> Na żadnym ekranie nie widać wartości wyliczeń z kontraktu API, takich jak nazwa akcji, wykonawcy albo powodu odmowy, a wpis historii po Twojej akcji mówi „Ty” i zdanie po polsku.</li>
   </ul>
   <h3>Na każdym ekranie</h3>
   <ul class="checks">
     <li><code>AC-interface-23</code> <b>Każdy ekran ma stan wczytywania, pusty i błędu.</b> Wczytywanie pokazuje kształt ekranu bez kręcącego się wskaźnika, pusty stan mówi jednym zdaniem, czego brak, a błąd mówi, co się stało, i ma „Spróbuj ponownie”.</li>
-    <li><code>AC-interface-25</code> <b>Wczytywane dane nie przesuwają tego, co już widać.</b> Na każdym ekranie wynik przesunięć układu (CLS) mierzony w przeglądarce od otwarcia do wczytania jest poniżej 0,1.</li>
+    <li><code>AC-interface-25</code> <b>Pasek nie skacze, gdy ekran się wczytuje.</b> Na każdym ekranie wynik przesunięć układu (CLS) mierzony w przeglądarce od otwarcia do wczytania jest poniżej 0,1, więc pasek stoi w miejscu, gdy w miejsce kształtu ekranu wchodzi treść.</li>
     <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
     <li><code>AC-interface-27</code> <b>Liczby mają cyfry równej szerokości.</b> Każda liczba w wiedzy, w historii i na liście jest pisana cyframi tabelarycznymi.</li>
-    <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a „?” albo ikona klawiatury w pasku rozwija ściągę tylko dla otwartego ekranu: ikona, klawisz i najwyżej dwa słowa na pozycję.</li>
+    <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a ikona klawiatury w pasku pokazuje ściągę tylko dla otwartego ekranu, gdy wskaźnik jest nad nią albo ma ona fokus z klawiatury; „?” i kliknięcie ikony pokazują ją i chowają, a Esc zamyka. Pozycja ściągi to ikona, klawisz i najwyżej dwa słowa.</li>
   </ul>
 </section>
 
@@ -533,7 +533,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
-    <li><b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów i pole „Przejdź do spółki”, a nic więcej poza znakiem trwającego badania. <i>Zbuduje i przypilnuje: wątki (liczba nieprzeczytanych wpisów) i badacz (znak trwającego badania).</i></li>
+    <li><b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, pole „Przejdź do spółki” i ikonę klawiatury, a nic więcej poza znakiem trwającego badania. <i>Zbuduje i przypilnuje: wątki (liczba nieprzeczytanych wpisów) i badacz (znak trwającego badania).</i></li>
     <li><b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania. <i>Zbuduje i przypilnuje: wątki.</i></li>
     <li><b>Otwarty wpis jest przeczytany.</b> Po powrocie na listę otwartego wpisu już na niej nie ma, a liczba w pasku jest o jeden mniejsza. <i>Zbuduje i przypilnuje: wątki.</i></li>
     <li><b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania. <i>Zbuduje i przypilnuje: wątki i teza (propozycje).</i></li>

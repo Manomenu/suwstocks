@@ -7,4 +7,8 @@ public enum ActionName
 {
     StartFollowingCompany,
     StopFollowingCompany,
+    RecordObservation,
+    RecordEvent,
+    MergeEvents,
+    SplitEvent,
 }

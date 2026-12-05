@@ -74,5 +74,18 @@ belongs to the spec's "why", not to its promises. Unit tests are welcome for log
 
 ## Review
 
+How a change reaches `master` here (this wins over the shared rule that an agent may merge on a green CI):
+
+1. Every change of the product is built on its own branch and shipped with `/suwgate:ship`: the gate, the pull request,
+   CI watched until green and a red run fixed, the review by a separate agent, and the PR proof with screenshots or a
+   recording.
+2. A pull request that has a PR proof waits for the owner: the agent posts the link to the proof and merges only after
+   the owner said he agrees with it. The owner never has to click the merge himself. Nothing is merged unseen.
+3. A change that has nothing to show (the ship flow's kinds without a proof: a refactor, documentation, configuration,
+   "behaviour unchanged") the agent merges itself once CI is green, and says so in one line.
+4. A change that stands on an unmerged one is built on that change's branch, so work does not wait for the owner's
+   reading; its pull request follows in order.
+5. What the owner settles in conversation about the specs, the map and the notes goes in directly, without a proof.
+
 The always-careful list: login and permissions, payments, data migrations, code without characterization tests.
 

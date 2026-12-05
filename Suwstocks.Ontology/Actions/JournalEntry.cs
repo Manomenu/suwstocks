@@ -6,6 +6,6 @@ public sealed record JournalEntry(
     Actor Actor,
     ActionName Action,
     string Company,
-    string? Change,
+    JournalSubject? Subject,
     string? Reason
 );

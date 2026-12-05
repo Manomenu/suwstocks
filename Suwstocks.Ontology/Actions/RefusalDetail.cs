@@ -34,8 +34,9 @@ public static class RefusalDetail
                 "The company has no accepted thesis yet: following starts when the owner accepts its first thesis.",
             ActionRefusal.ThesisAccepted => "The company already has an accepted thesis: propose a change to it instead.",
             ActionRefusal.ThesisIncomplete =>
-                "A thesis is one sentence and at least one assumption: send the sentence of a company's first thesis and keep at least one assumption.",
-            ActionRefusal.ChangeEmpty => "Send what changes: the sentence, the market line or at least one assumption.",
+                "A thesis is a short text and at least one assumption: send the text (the sentence field) of a company's first thesis and keep at least one assumption.",
+            ActionRefusal.ThesisTooLong => "A thesis is a few sentences, at most 500 characters: shorten the text in the sentence field.",
+            ActionRefusal.ChangeEmpty => "Send what changes: the thesis text, the market line or at least one assumption.",
             ActionRefusal.AssumptionIncomplete =>
                 "Every assumption needs its kind, a claim, what it looks at, a breaking threshold and a time horizon, none of them blank; a removal names only the assumption.",
             ActionRefusal.WatchInvalid =>

@@ -1502,6 +1502,7 @@
           "thesis-missing",
           "thesis-accepted",
           "thesis-incomplete",
+          "thesis-too-long",
           "change-empty",
           "assumption-incomplete",
           "watch-invalid",

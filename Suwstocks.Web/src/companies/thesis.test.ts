@@ -32,7 +32,7 @@ describe("editText", () => {
                 ],
             }),
         ).toBe(
-            "zdanie tezy „Axon sprzedaje chmurę”; bez zdania, czego rynek nie widzi; nowe założenie „Chmura rośnie”; bez założenia „Drony”",
+            "tekst tezy „Axon sprzedaje chmurę”; bez zdania, czego rynek nie widzi; nowe założenie „Chmura rośnie”; bez założenia „Drony”",
         );
     });
 });

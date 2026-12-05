@@ -6,6 +6,8 @@ namespace Suwstocks.Ontology.Thesis;
 
 internal static class ThesisEditor
 {
+    internal const int MaxThesisLength = 500;
+
     public static ThesisChangeInput InputOf(string company, ThesisEdit edit) =>
         new(
             company,
@@ -50,6 +52,10 @@ internal static class ThesisEditor
             planned.Add(one);
         }
         var sentence = AssumptionRules.Trimmed(input.Sentence);
+        if (sentence?.Length > MaxThesisLength)
+        {
+            return Refused(ActionRefusal.ThesisTooLong);
+        }
         var marketBlind = input.MarketBlind?.Trim();
         if (sentence is null && marketBlind is null && planned.Count == 0)
         {

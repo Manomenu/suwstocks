@@ -210,7 +210,7 @@ merged into another keeps its id and points at the one that replaced it (`merged
 
 The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in four tables:
 
-- `theses`: one row per company: the sentence and the optional line on what the market does not see, or, before a thesis is
+- `theses`: one row per company: the text (column `sentence`: a few sentences, at most 500 characters) and the optional line on what the market does not see, or, before a thesis is
   accepted, the reason no thesis could be built ("no thesis" is a result, not an empty row).
 - `assumptions`: one row per assumption: its kind, claim, breaking threshold, time horizon, its place in the thesis, and what it
   looks at in Knowledge: an indicator with the subject its part needs and optionally a period (no period: every period of that
@@ -218,7 +218,7 @@ The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in
   id is its identity: rewording updates the row and keeps the id; replacing ends the row (`removed_at`) and adds a new one.
 - `assumption_states`: one row per change of an assumption's state, with the event that caused it when there is one; the state
   that holds is the newest row (none: "holds"), so the state is stored once.
-- `thesis_changes`: one row per change of the content, as the edit it makes (`ThesisEdit`: the sentence, the market line, and per
+- `thesis_changes`: one row per change of the content, as the edit it makes (`ThesisEdit`: the text, the market line, and per
   assumption add, reword, replace or remove with its draft and the facts it follows from); status waiting (a proposal),
   accepted or rejected. A direct change by the owner is a row accepted at once; accepting a proposal checks its edit again
   against the thesis as it is now and applies it, so a proposal the thesis has outgrown is refused, not half applied.

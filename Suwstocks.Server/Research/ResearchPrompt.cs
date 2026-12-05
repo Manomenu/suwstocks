@@ -36,7 +36,7 @@ internal static class ResearchPrompt
         This company has an accepted thesis, listed in the task with its assumptions and open threads. After recording:
         5. Give each event you recorded in this run a verdict with assign_verdict and a reason: supports, pressures or breaks
            the assumption it bears on (its id), outside-thesis when no assumption covers it but it changes the company's
-           fundamentals or undermines the thesis sentence (send the proposal: the draft of the assumption it calls for), or
+           fundamentals or undermines the thesis (send the proposal: the draft of the assumption it calls for), or
            noise. Judge only from what the documents say; when in doubt between noise and a verdict, give the verdict.
         6. For every verdict other than noise, extend the open thread of the same story with extend_thread, or open a new
            one with open_thread: a short title of the story and one sentence on what happened, in Polish.

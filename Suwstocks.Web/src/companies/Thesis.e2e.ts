@@ -105,23 +105,29 @@ async function open(page: Page, ticker: string) {
     await expect(page.getByRole("heading", { level: 1, name: `Spółka ${ticker}` })).toBeVisible();
 }
 
-test("AC-living-thesis-1: a thesis is one sentence and at least one assumption, with no upper limit on assumptions", async ({ page }) => {
+test("AC-living-thesis-1: a thesis is a short text of at most 500 characters and at least one assumption, with no upper limit on assumptions", async ({
+    page,
+}) => {
     const ticker = await company(page);
+    const text = "Axon sprzedaje chmurę. Policja kupuje kamery w pakiecie z abonamentem. Abonament rośnie szybciej niż sprzęt.";
     const claims = ["Pierwsze", "Drugie", "Trzecie", "Czwarte", "Piąte", "Szóste"].map((word) => `${word} założenie`);
 
     expect(await refused(page, "change-thesis", { company: ticker, sentence: "Axon sprzedaje chmurę.", assumptions: [] }, OWNER)).toBe(
         "thesis-incomplete",
     );
     expect(await refused(page, "change-thesis", { company: ticker, assumptions: [added("Bez zdania")] }, OWNER)).toBe("thesis-incomplete");
+    expect(
+        await refused(page, "change-thesis", { company: ticker, sentence: "a".repeat(501), assumptions: [added("Za długa teza")] }, OWNER),
+    ).toBe("thesis-too-long");
     await owns(
         page,
         ticker,
         claims.map((claim) => added(claim)),
-        "Axon sprzedaje chmurę.",
+        text,
     );
     await open(page, ticker);
 
-    await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
+    await expect(region(page).getByText(text, { exact: true })).toBeVisible();
     for (const claim of claims) await expect(assumption(page, claim)).toBeVisible();
 });
 
@@ -256,7 +262,7 @@ test("AC-living-thesis-6: the thesis holds from your acceptance, you can change 
 
     await expect(page.getByText(KNOWN, { exact: true })).toBeVisible();
     await expect(region(page).getByText(text.thesis.empty, { exact: true })).toBeVisible();
-    await expect(proposals(page)).toContainText("zdanie tezy „Axon sprzedaje chmurę.”; nowe założenie „Chmura rośnie szybciej niż sprzęt”");
+    await expect(proposals(page)).toContainText("tekst tezy „Axon sprzedaje chmurę.”; nowe założenie „Chmura rośnie szybciej niż sprzęt”");
     await proposals(page).getByRole("button", { name: "Przyjmij", exact: true }).click();
 
     await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
@@ -406,7 +412,7 @@ test("AC-living-thesis-11: every change of the thesis and of a state shows what 
     await expect(history.nth(0)).toContainText(/\d\d:\d\d/u);
     await expect(history.nth(1)).toContainText("Ty");
     await expect(history.nth(1)).toContainText(
-        "Zmieniono tezę: zdanie tezy „Axon sprzedaje chmurę.”; nowe założenie „Pakiet kamera i chmura nie zostanie zakazany”",
+        "Zmieniono tezę: tekst tezy „Axon sprzedaje chmurę.”; nowe założenie „Pakiet kamera i chmura nie zostanie zakazany”",
     );
 });
 

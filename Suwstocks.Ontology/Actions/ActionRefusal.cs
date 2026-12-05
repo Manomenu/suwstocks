@@ -25,6 +25,7 @@ public enum ActionRefusal
     ThesisMissing,
     ThesisAccepted,
     ThesisIncomplete,
+    ThesisTooLong,
     ChangeEmpty,
     AssumptionIncomplete,
     WatchInvalid,

@@ -474,10 +474,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo to, co pisze model, sprawdzi dopiero test jakości. Przy każdej stoi, na co czeka.</p>
   <ul class="leads">
     <li><b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki. <i>Czeka na: poranny przebieg, który przyniesie newsy, i test jakości, który sprawdzi, że model nie robi z nich wpisów.</i></li>
-    <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa zdanie tezy, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
+    <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa tezę, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
     <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: kurs i wykres (ruch kursu) i poranny przebieg (raport i komunikat).</i></li>
     <li><b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma. <i>Czeka na: kurs i wykres.</i></li>
-    <li><b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ten sam ruch o 5% jest wyzwalaczem dla spółki spokojnej i nie jest dla takiej, która rusza się tak co tydzień, a ruch całego rynku jest odejmowany. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ruch dnia jest nietypowy, gdy ruch spółki minus ruch rynku (S&amp;P 500) tego dnia jest większy niż trzykrotność jej typowego dziennego ruchu, czyli odchylenia standardowego tej samej różnicy z ostatnich 60 dni sesyjnych. <i>Czeka na: kurs i wykres (druga wersja).</i></li>
     <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
     <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
     <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
@@ -510,7 +510,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Nic.</p>
 </section>
 
-<p class="muted">Szczegóły na pytanie: jak liczymy nietypowy ruch kursu, życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>
+<p class="muted">Szczegóły na pytanie: życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>
 <!-- CONTENT END -->
 </main>
 </div>

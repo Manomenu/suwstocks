@@ -8,7 +8,7 @@ public sealed class ProposeThesisChange : ActionDefinition<ThesisChangeInput>
 
     public override string Description =>
         "Proposes a company's first thesis or a change to it, which waits for the owner to accept or reject it; nothing in the thesis changes until then. "
-        + "A thesis is one sentence (the sentence field; leave it out to keep the current one), an optional line on what the market does not see "
+        + "A thesis is a short text of a few sentences, at most 500 characters (the sentence field; leave it out to keep the current one), an optional line on what the market does not see "
         + "(marketBlind; an empty string removes it) and at least one assumption. Each item of assumptions is a change: add (a draft), reword "
         + "(the assumption's id and its new draft: it keeps its identity and history), replace (the id and the draft of the one that replaces "
         + "it: a new history starts) or remove (only the id). A draft has a kind, a claim, what it looks at in the company's knowledge "

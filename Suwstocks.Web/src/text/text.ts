@@ -193,7 +193,8 @@ const pl = {
         "company-already-known": "Ta spółka już tu jest.",
         "thesis-missing": "Śledzenie zaczyna się po przyjęciu pierwszej tezy.",
         "thesis-accepted": "Ta spółka ma już przyjętą tezę.",
-        "thesis-incomplete": "Teza to jedno zdanie i co najmniej jedno założenie.",
+        "thesis-incomplete": "Teza to krótki tekst i co najmniej jedno założenie.",
+        "thesis-too-long": "Teza to kilka zdań, najwyżej 500 znaków: skróć ją.",
         "change-empty": "Ta zmiana niczego nie zmienia.",
         "assumption-incomplete": "Założenie potrzebuje rodzaju, twierdzenia, tego, na co patrzy, progu złamania i horyzontu.",
         "watch-invalid": "Założenie musi patrzeć na fakt albo rodzaj zdarzenia z wiedzy o spółce.",
@@ -233,7 +234,7 @@ const pl = {
         history: "Historia tezy",
         assumptionHistory: "Historia założenia",
         quoted: (claim: string) => `„${claim}”`,
-        sentence: (sentence: string) => `zdanie tezy „${sentence}”`,
+        sentence: (sentence: string) => `tekst tezy „${sentence}”`,
         marketBlindIs: (line: string) => `rynek nie widzi, że ${line}`,
         marketBlindRemoved: "bez zdania, czego rynek nie widzi",
         edits: {

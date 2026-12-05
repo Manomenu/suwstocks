@@ -1,0 +1,267 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { expect, type Locator, type Page, type Route, test } from "@playwright/test";
+
+import { SCREENS, type ScreenName } from "./screen/screens";
+import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
+import { text } from "./text/text";
+
+const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
+
+function freshTicker(): string {
+    return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
+}
+
+async function followed(page: Page): Promise<{ ticker: string; name: string }> {
+    const ticker = freshTicker();
+    const name = `Spółka ${ticker}`;
+    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
+    expect(response.ok()).toBe(true);
+    return { ticker, name };
+}
+
+interface Opened {
+    path: string;
+    ready: (page: Page) => Locator;
+}
+
+const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
+    "reading-list": () =>
+        Promise.resolve({ path: "/", ready: (page) => page.getByRole("heading", { level: 1, name: text.reading.title }) }),
+    company: async (page) => {
+        const { ticker, name } = await followed(page);
+        return { path: `/spolki/${ticker}`, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
+    },
+};
+
+const EMPTY: Record<ScreenName, () => { path: string; sentence: string }> = {
+    "reading-list": () => ({ path: "/", sentence: text.reading.empty }),
+    company: () => ({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
+};
+
+async function open(page: Page, screen: ScreenName): Promise<Opened> {
+    const opened = await WITH_DATA[screen](page);
+    await page.goto(opened.path);
+    await expect(opened.ready(page)).toBeVisible();
+    return opened;
+}
+
+function isApi(url: URL): boolean {
+    return url.pathname.startsWith("/api/");
+}
+
+async function apiCalls(page: Page, handle: (route: Route) => Promise<void>): Promise<string[]> {
+    const asked: string[] = [];
+    await page.route(isApi, async (route) => {
+        asked.push(route.request().url());
+        await handle(route);
+    });
+    return asked;
+}
+
+async function holdApi(page: Page): Promise<{ asked: string[]; release: () => void }> {
+    let release: () => void = () => undefined;
+    const released = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    const asked = await apiCalls(page, async (route) => {
+        await released;
+        await route.continue();
+    });
+    return { asked, release };
+}
+
+function contractWords(): string[] {
+    const contract = JSON.parse(readFileSync(path.join(import.meta.dirname, "../../contract/openapi.json"), "utf8")) as {
+        components: { schemas: Record<string, { enum?: string[] }> };
+    };
+    return Object.values(contract.components.schemas).flatMap((schema) => schema.enum ?? []);
+}
+
+test("an address the app does not know leads to the reading list", async ({ page }) => {
+    await page.goto("/nie-ma-takiego-ekranu");
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
+});
+
+for (const screen of SCREEN_NAMES) {
+    test(`the bar on ${screen} holds only the reading list, the company field and the keys`, async ({ page }) => {
+        await open(page, screen);
+
+        const bar = page.getByRole("banner");
+        await expect(bar.getByRole("link")).toHaveText([text.bar.readingList]);
+        await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
+        await expect(bar.getByRole("button")).toHaveAccessibleName(text.buttons.showKeys);
+    });
+
+    test(`every key of ${screen} is shown beside its action and on the cheat sheet`, async ({ page }) => {
+        await open(page, screen);
+        const ids = shortcutsOnScreen(screen);
+
+        for (const id of ids) await expect(page.locator("kbd").getByText(capOf(id), { exact: true })).toBeVisible();
+        await page.keyboard.press("?");
+        const sheet = page.getByRole("dialog", { name: text.keys.title });
+        await expect(sheet.getByRole("listitem")).toHaveText(ids.map((id) => `${capOf(id)}${SHORTCUTS[id].label}`));
+        await page.keyboard.press("Escape");
+        await expect(sheet).toBeHidden();
+        await page.getByRole("button", { name: text.buttons.showKeys }).click();
+        await expect(sheet.getByRole("listitem")).toHaveCount(ids.length);
+    });
+
+    test(`${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({ page }) => {
+        const opened = await WITH_DATA[screen](page);
+        const { asked, release } = await holdApi(page);
+        await page.goto(opened.path);
+        await expect(opened.ready(page).or(page.locator("main [aria-busy=true]"))).toBeVisible();
+        if (asked.length > 0) {
+            await expect(page.locator("main [aria-busy=true]")).toBeVisible();
+            await expect(page.getByRole("status")).toHaveCount(0);
+        }
+        release();
+        await expect(opened.ready(page)).toBeVisible();
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        let failing = true;
+        const askedWhileFailing = await apiCalls(page, async (route) => {
+            await (failing ? route.fulfill({ status: 500 }) : route.continue());
+        });
+        await page.reload();
+        await expect(opened.ready(page).or(page.getByText(text.screen.failed))).toBeVisible({ timeout: 15_000 });
+        if (askedWhileFailing.length > 0) {
+            await expect(page.getByRole("alert")).toContainText(text.screen.failedReason);
+            failing = false;
+            await page.getByRole("button", { name: text.buttons.retry }).click();
+            await expect(opened.ready(page)).toBeVisible();
+        }
+    });
+
+    test(`${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
+        const empty = EMPTY[screen]();
+        await page.goto(empty.path);
+
+        await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
+    });
+
+    test(`data arriving on ${screen} does not move what is already shown`, async ({ page }) => {
+        const opened = await WITH_DATA[screen](page);
+        await page.addInitScript(() => {
+            const shifts: number[] = [];
+            Object.assign(window, { shifts });
+            new PerformanceObserver((list) => {
+                for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+                    if (!entry.hadRecentInput) shifts.push(entry.value);
+                }
+            }).observe({ type: "layout-shift", buffered: true });
+        });
+        const { release } = await holdApi(page);
+        await page.goto(opened.path);
+        await expect(opened.ready(page).or(page.locator("main [aria-busy=true]"))).toBeVisible();
+        release();
+        await expect(opened.ready(page)).toBeVisible();
+
+        const shift = await page.evaluate(async () => {
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            return (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0);
+        });
+        expect(await page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes("layout-shift"))).toBe(true);
+        expect(shift).toBeLessThan(0.1);
+    });
+
+    test(`nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await open(page, screen);
+        await page.keyboard.press("/");
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("?");
+
+        const moving = await page.evaluate(
+            () =>
+                [...document.querySelectorAll("*")]
+                    .map((element) => getComputedStyle(element))
+                    .filter(
+                        (style) =>
+                            style.animationName !== "none" ||
+                            style.transitionDuration.split(",").some((duration) => Number.parseFloat(duration) > 0),
+                    ).length,
+        );
+        expect(moving).toBe(0);
+    });
+
+    test(`every number on ${screen} is written with figures of one width`, async ({ page }) => {
+        await open(page, screen);
+
+        const proportional = await page.evaluate(() => {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const found: string[] = [];
+            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+                const parent = node.parentElement;
+                if (parent === null || !/\d/u.test(node.textContent ?? "")) continue;
+                if (!getComputedStyle(parent).fontVariantNumeric.includes("tabular-nums")) found.push(node.textContent ?? "");
+            }
+            return found;
+        });
+        expect(proportional).toEqual([]);
+    });
+
+    test(`${screen} shows no word of the ontology's inside`, async ({ page }) => {
+        await open(page, screen);
+        const shown = await page.locator("body").innerText();
+
+        for (const word of contractWords()) expect(shown).not.toMatch(new RegExp(`(^|[^\\p{L}-])${word}([^\\p{L}-]|$)`, "u"));
+    });
+}
+
+test("the last shown company stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
+    const { name } = await followed(page);
+    await page.goto("/");
+    await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(name);
+    await page.getByRole("list", { name: text.bar.targets }).getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await page.getByRole("link", { name: text.bar.readingList }).click();
+    await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
+    await page.route(isApi, (route) => route.abort());
+
+    await page.goBack();
+
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.getByText(/^Brak połączenia, stan z \d\d:\d\d\.$/u)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+});
+
+test("a change made elsewhere shows on the open company page without a reload", async ({ page }) => {
+    const { ticker } = await followed(page);
+    await page.goto(`/spolki/${ticker}`);
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+
+    const response = await page.request.post("/api/actions/stop-following-company", { data: { ticker } });
+    expect(response.ok()).toBe(true);
+
+    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole("list", { name: text.journal.title }).getByRole("listitem")).toHaveCount(2);
+});
+
+test("the company field opens with / and narrows the followed companies as you type", async ({ page }) => {
+    const { ticker, name } = await followed(page);
+    await page.goto("/");
+
+    await page.keyboard.press("/");
+    await expect(page.getByLabel(text.bar.goToCompany, { exact: true })).toBeFocused();
+    await page.keyboard.type(name);
+    const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");
+    await expect(offered).toHaveText([`${ticker}${name}`]);
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+});
+
+test("Esc on a company page goes back to the reading list", async ({ page }) => {
+    await open(page, "company");
+
+    await page.keyboard.press("Escape");
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
+});

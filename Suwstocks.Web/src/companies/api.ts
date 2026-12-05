@@ -1,4 +1,5 @@
 import { ApiError, dataOf, refusalReader } from "@maniumek/suwfrontkit";
+import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
@@ -10,11 +11,12 @@ export type JournalEntry = Schemas["JournalEntry"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
-export function fetchCompanies(): Promise<Company[]> {
-    return dataOf(api.GET("/api/companies"));
-}
+export const companiesQuery = queryOptions({
+    queryKey: ["companies"],
+    queryFn: () => dataOf(api.GET("/api/companies")),
+});
 
-export async function fetchCompany(ticker: string): Promise<Company | null> {
+async function fetchCompany(ticker: string): Promise<Company | null> {
     try {
         return await dataOf(api.GET("/api/companies/{ticker}", { params: { path: { ticker } } }));
     } catch (error) {
@@ -23,8 +25,18 @@ export async function fetchCompany(ticker: string): Promise<Company | null> {
     }
 }
 
-export function fetchHistory(ticker: string): Promise<JournalEntry[]> {
+function fetchHistory(ticker: string): Promise<JournalEntry[]> {
     return dataOf(api.GET("/api/companies/{ticker}/history", { params: { path: { ticker } } }));
+}
+
+export function companyQuery(ticker: string) {
+    return queryOptions({
+        queryKey: ["company", ticker],
+        queryFn: async () => {
+            const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
+            return company === null ? null : { company, history };
+        },
+    });
 }
 
 export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {

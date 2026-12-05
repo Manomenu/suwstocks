@@ -9,6 +9,10 @@ async function follow(page: Page, ticker: string, name: string) {
     expect(response.ok()).toBe(true);
 }
 
+function historyOf(page: Page) {
+    return page.getByRole("list", { name: "Historia" }).getByRole("listitem");
+}
+
 test("the reading list names itself in the tab and says that nothing needs attention", async ({ page }) => {
     await page.goto("/");
 
@@ -16,59 +20,66 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
 });
 
-test("a company added on the reading list is followed, linked from the list, and its page shows who started following it", async ({
-    page,
-}) => {
+test("a ticker nobody follows opens its page from the bar, and following it there records who started", async ({ page }) => {
     const ticker = freshTicker();
     const name = `Spółka ${ticker}`;
     await page.goto("/");
 
-    await page.getByLabel("Ticker", { exact: true }).fill(ticker.toLowerCase());
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill(ticker.toLowerCase());
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
     await page.getByLabel("Nazwa", { exact: true }).fill(name);
     await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
-    await page.getByRole("link", { name, exact: true }).click();
 
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    const history = page.getByRole("list", { name: "Historia" }).getByRole("listitem");
-    await expect(history).toHaveCount(1);
-    await expect(history.first()).toContainText("Ty");
-    await expect(history.first()).toContainText("Rozpoczęto śledzenie spółki");
+    await expect(historyOf(page)).toHaveCount(1);
+    await expect(historyOf(page).first()).toContainText("Ty");
+    await expect(historyOf(page).first()).toContainText("Rozpoczęto śledzenie spółki");
 });
 
-test("a ticker that is not a US ticker is refused under its field and nothing is added", async ({ page }) => {
-    await page.goto("/");
+test("a refused follow says why in Polish and keeps the typed name", async ({ page }) => {
+    await page.goto("/spolki/TOOLONG");
 
-    await page.getByLabel("Ticker", { exact: true }).fill("TOOLONG");
     await page.getByLabel("Nazwa", { exact: true }).fill("Za długi ticker");
     await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
 
-    await expect(page.getByLabel("Ticker", { exact: true })).toHaveAccessibleDescription(
-        /Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np\. AAPL albo BRK\.B\./,
-    );
-    await expect(page.getByRole("link", { name: "Za długi ticker", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
+    await expect(page.getByLabel("Nazwa", { exact: true })).toHaveValue("Za długi ticker");
 });
 
-test("stopping following on the company page is recorded first in its history and takes it off the reading list", async ({ page }) => {
+test("stopping following shows before the server answers and is recorded first in the history", async ({ page }) => {
     const ticker = freshTicker();
-    const name = `Spółka ${ticker}`;
-    await follow(page, ticker, name);
+    await follow(page, ticker, `Spółka ${ticker}`);
     await page.goto(`/spolki/${ticker}`);
+    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+        answer = resolve;
+    });
+    await page.route("**/api/actions/stop-following-company", async (route) => {
+        await answered;
+        await route.continue();
+    });
 
     await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
 
     await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
-    const history = page.getByRole("list", { name: "Historia" }).getByRole("listitem");
-    await expect(history).toHaveCount(2);
-    await expect(history.first()).toContainText("Zakończono śledzenie spółki");
-    await expect(history.last()).toContainText("Rozpoczęto śledzenie spółki");
-    await page.getByRole("link", { name: "Wróć do listy", exact: true }).click();
-    await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
+    answer();
+    await expect(historyOf(page)).toHaveCount(2);
+    await expect(historyOf(page).first()).toContainText("Zakończono śledzenie spółki");
+    await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
 });
 
-test("a company page for a ticker nobody follows says there is no such company", async ({ page }) => {
-    await page.goto(`/spolki/${freshTicker()}`);
+test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {
+    const ticker = freshTicker();
+    await follow(page, ticker, `Spółka ${ticker}`);
+    await page.goto(`/spolki/${ticker}`);
+    await page.route("**/api/actions/stop-following-company", (route) => route.abort());
 
-    await expect(page.getByRole("heading", { level: 1, name: "Nie ma takiej spółki" })).toBeVisible();
+    await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
+
+    await expect(page.getByRole("alert")).toHaveText("Nie udało się zapisać. Spróbuj ponownie.");
+    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Przestań śledzić", exact: true })).toBeVisible();
 });

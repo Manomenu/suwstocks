@@ -6,3 +6,6 @@ onlyBuiltDependencies:
 minimumReleaseAgeExclude:
   - "@maniumek/suwgate"
   - "@maniumek/suwfrontkit"
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-jsx-a11y>eslint: "10"

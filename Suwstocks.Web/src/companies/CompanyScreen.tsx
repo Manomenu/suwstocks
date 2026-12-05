@@ -1,19 +1,14 @@
-import { Alert, Anchor, Badge, Button, History, Page, Paper, Spinner } from "@maniumek/suwfrontkit";
-import { startTransition, Suspense, use, useActionState, useState } from "react";
+import { Alert, Anchor, Badge, Button, Field, History, Input, Page, Paper } from "@maniumek/suwfrontkit";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useActionState } from "react";
+import { useLocation } from "wouter";
 
+import { KeyCap } from "../screen/KeyCap";
+import { Bone, ScreenState } from "../screen/ScreenState";
+import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
-import { type Company, fetchCompany, fetchHistory, type JournalEntry, startFollowing, stopFollowing } from "./api";
-import { refusalText } from "./follow";
-
-interface Loaded {
-    company: Company | null;
-    history: JournalEntry[];
-}
-
-async function load(ticker: string): Promise<Loaded> {
-    const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
-    return { company, history };
-}
+import { type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
+import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 
 function HistoryOf({ entries }: { entries: JournalEntry[] }) {
     const { journal } = text;
@@ -41,45 +36,44 @@ function HistoryOf({ entries }: { entries: JournalEntry[] }) {
     );
 }
 
-function CompanyView({ ticker, loaded, onChange }: { ticker: string; loaded: Promise<Loaded>; onChange: () => void }) {
-    const { company, history } = use(loaded);
-    const [failure, toggle, toggling] = useActionState(async () => {
-        if (company === null) return null;
-        try {
-            await (company.followed ? stopFollowing(company.ticker) : startFollowing(company.ticker, company.name));
-            onChange();
-            return null;
-        } catch (error) {
-            return refusalText(error);
-        }
-    }, null);
+function BackToList() {
+    return (
+        <span className="flex items-center gap-2 self-start text-sm">
+            <Anchor href="/">{text.companies.back}</Anchor>
+            <KeyCap of="back-to-list" />
+        </span>
+    );
+}
 
-    if (company === null) {
-        return (
-            <Page title={text.companies.notFoundTitle} width="reading">
-                <p className="text-muted-foreground">{text.companies.notFound(ticker)}</p>
-                <Anchor href="/">{text.companies.back}</Anchor>
-            </Page>
-        );
-    }
+function CompanyView({ company, history }: { company: Company; history: JournalEntry[] }) {
+    const client = useQueryClient();
+    const toggle = useMutation({
+        mutationFn: (follow: boolean) => (follow ? startFollowing(company.ticker, company.name) : stopFollowing(company.ticker)),
+        onSettled: () => client.invalidateQueries(),
+    });
+    const followed = toggle.isPending ? toggle.variables : company.followed;
+
     return (
         <Page
             title={company.name}
             width="reading"
             titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
             actions={
-                <form action={toggle}>
-                    <Button type="submit" variant={company.followed ? "outline" : "default"} disabled={toggling}>
-                        {company.followed ? text.companies.stopFollowing : text.companies.follow}
-                    </Button>
-                </form>
+                <Button
+                    type="button"
+                    variant={followed ? "outline" : "default"}
+                    disabled={toggle.isPending}
+                    onClick={() => {
+                        toggle.mutate(!followed);
+                    }}
+                >
+                    {followed ? text.buttons.stopFollowing : text.buttons.follow}
+                </Button>
             }
         >
-            <Anchor href="/" className="self-start text-sm">
-                {text.companies.back}
-            </Anchor>
-            <p className="text-muted-foreground">{company.followed ? text.companies.followed : text.companies.notFollowed}</p>
-            {failure !== null && <Alert variant="destructive">{failure}</Alert>}
+            <BackToList />
+            <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
+            {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             <Paper title={text.journal.title}>
                 <HistoryOf entries={history} />
             </Paper>
@@ -87,17 +81,76 @@ function CompanyView({ ticker, loaded, onChange }: { ticker: string; loaded: Pro
     );
 }
 
-export function CompanyScreen({ ticker }: { ticker: string }) {
-    const [loaded, setLoaded] = useState(() => load(ticker));
-    const reload = () => {
-        startTransition(() => {
-            setLoaded(load(ticker));
-        });
-    };
+function valueOf(data: FormData, name: string): string {
+    const value = data.get(name);
+    return typeof value === "string" ? value : "";
+}
+
+function UnknownCompany({ ticker }: { ticker: string }) {
+    const client = useQueryClient();
+    const [form, follow, following] = useActionState(
+        (_previous: unknown, data: FormData) =>
+            submitNewCompany(valueOf(data, "name"), async (name) => {
+                await startFollowing(ticker, name);
+                await client.invalidateQueries();
+            }),
+        EMPTY_NEW_COMPANY,
+    );
 
     return (
-        <Suspense fallback={<Spinner label={text.companies.loadingCompany} size="sm" />}>
-            <CompanyView ticker={ticker} loaded={loaded} onChange={reload} />
-        </Suspense>
+        <Page title={ticker} width="reading">
+            <BackToList />
+            <p className="text-muted-foreground">{text.companies.unknown}</p>
+            <form action={follow} className="flex items-end gap-3">
+                <Field
+                    prefix="follow"
+                    name="name"
+                    label={text.companies.name}
+                    hint={text.companies.nameHint}
+                    errors={form.nameMistake === null ? [] : [form.nameMistake]}
+                >
+                    {(field) => <Input {...field} name="name" defaultValue={form.name} autoComplete="off" />}
+                </Field>
+                <Button type="submit" disabled={following}>
+                    {text.buttons.follow}
+                </Button>
+            </form>
+            {form.failure !== null && <Alert variant="destructive">{form.failure}</Alert>}
+        </Page>
+    );
+}
+
+function CompanySkeleton() {
+    return (
+        <div className="flex max-w-reading flex-col gap-4">
+            <div className="flex items-center justify-between gap-4">
+                <Bone className="h-[35px] w-72" />
+                <Bone className="h-9 w-36" />
+            </div>
+            <Bone className="h-5 w-32" />
+            <Bone className="h-6 w-48" />
+            <Bone className="h-40 w-full" />
+        </div>
+    );
+}
+
+export function CompanyScreen({ ticker }: { ticker: string }) {
+    const [, navigate] = useLocation();
+    useShortcuts("company", {
+        "back-to-list": () => {
+            navigate("/");
+        },
+    });
+    const loaded = useQuery(companyQuery(ticker));
+
+    return (
+        <ScreenState
+            query={loaded}
+            skeleton={<CompanySkeleton />}
+            isEmpty={(data) => data === null}
+            empty={<UnknownCompany ticker={ticker} />}
+        >
+            {(data) => <CompanyView company={data.company} history={data.history} />}
+        </ScreenState>
     );
 }

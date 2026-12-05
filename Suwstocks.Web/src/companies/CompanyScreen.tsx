@@ -1,31 +1,56 @@
 import { Alert, Anchor, Badge, Button, History, Page, Paper, Spinner } from "@maniumek/suwfrontkit";
 import { startTransition, Suspense, use, useActionState, useState } from "react";
+import { useSearchParams } from "wouter";
 
 import { text } from "../text/text";
-import { type Company, fetchCompany, fetchHistory, type JournalEntry, startFollowing, stopFollowing } from "./api";
+import {
+    type Company,
+    fetchCompany,
+    fetchEvents,
+    fetchHistory,
+    fetchKnowledge,
+    type JournalEntry,
+    startFollowing,
+    stopFollowing,
+} from "./api";
 import { refusalText } from "./follow";
+import { Knowledge } from "./Knowledge";
+import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
+
+const AS_OF = "na";
 
 interface Loaded {
     company: Company | null;
     history: JournalEntry[];
+    known: CompanyKnowledge;
+    events: CompanyEvent[];
 }
 
-async function load(ticker: string): Promise<Loaded> {
-    const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
-    return { company, history };
+async function load(ticker: string, asOf: string | null): Promise<Loaded> {
+    const [company, history, known, events] = await Promise.all([
+        fetchCompany(ticker),
+        fetchHistory(ticker),
+        fetchKnowledge(ticker, asOfMoment(asOf)),
+        fetchEvents(ticker),
+    ]);
+    return { company, history, known, events };
 }
 
-function HistoryOf({ entries }: { entries: JournalEntry[] }) {
+function HistoryOf({ entries, words }: { entries: JournalEntry[]; words: Map<string, string> }) {
     const { journal } = text;
     return (
         <History
-            entries={entries.map((entry) => ({
-                id: String(entry.id),
-                at: entry.at,
-                who: journal.actors[entry.actor],
-                what: entry.change === null ? journal.actions[entry.action] : journal.changed(journal.actions[entry.action], entry.change),
-                ...(entry.reason === null ? {} : { details: entry.reason }),
-            }))}
+            entries={entries.map((entry) => {
+                const action = journal.actions[entry.action];
+                const what = entry.subject === null ? undefined : words.get(`${entry.subject.kind}:${String(entry.subject.id)}`);
+                return {
+                    id: String(entry.id),
+                    at: entry.at,
+                    who: journal.actors[entry.actor],
+                    what: what === undefined ? action : journal.changed(action, what),
+                    ...(entry.reason === null ? {} : { details: entry.reason }),
+                };
+            })}
             locale={text.locale}
             labels={{
                 list: journal.title,
@@ -41,8 +66,20 @@ function HistoryOf({ entries }: { entries: JournalEntry[] }) {
     );
 }
 
-function CompanyView({ ticker, loaded, onChange }: { ticker: string; loaded: Promise<Loaded>; onChange: () => void }) {
-    const { company, history } = use(loaded);
+function CompanyView({
+    ticker,
+    loaded,
+    asOf,
+    onAsOf,
+    onChange,
+}: {
+    ticker: string;
+    loaded: Promise<Loaded>;
+    asOf: string | null;
+    onAsOf: (day: string | null) => void;
+    onChange: () => void;
+}) {
+    const { company, history, known, events } = use(loaded);
     const [failure, toggle, toggling] = useActionState(async () => {
         if (company === null) return null;
         try {
@@ -80,24 +117,41 @@ function CompanyView({ ticker, loaded, onChange }: { ticker: string; loaded: Pro
             </Anchor>
             <p className="text-muted-foreground">{company.followed ? text.companies.followed : text.companies.notFollowed}</p>
             {failure !== null && <Alert variant="destructive">{failure}</Alert>}
+            <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
-                <HistoryOf entries={history} />
+                <HistoryOf entries={history} words={subjectWords(known, events)} />
             </Paper>
         </Page>
     );
 }
 
 export function CompanyScreen({ ticker }: { ticker: string }) {
-    const [loaded, setLoaded] = useState(() => load(ticker));
-    const reload = () => {
+    const [params, setParams] = useSearchParams();
+    const [loaded, setLoaded] = useState(() => {
+        const asOf = params.get(AS_OF);
+        return { asOf, promise: load(ticker, asOf) };
+    });
+    const show = (asOf: string | null) => {
         startTransition(() => {
-            setLoaded(load(ticker));
+            setLoaded({ asOf, promise: load(ticker, asOf) });
         });
+    };
+    const choose = (day: string | null) => {
+        setParams(day === null ? {} : { [AS_OF]: day });
+        show(day);
     };
 
     return (
         <Suspense fallback={<Spinner label={text.companies.loadingCompany} size="sm" />}>
-            <CompanyView ticker={ticker} loaded={loaded} onChange={reload} />
+            <CompanyView
+                ticker={ticker}
+                loaded={loaded.promise}
+                asOf={loaded.asOf}
+                onAsOf={choose}
+                onChange={() => {
+                    show(loaded.asOf);
+                }}
+            />
         </Suspense>
     );
 }

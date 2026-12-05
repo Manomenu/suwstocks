@@ -1,0 +1,174 @@
+using Dapper;
+using Npgsql;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
+
+namespace Suwstocks.Ontology.Knowledge;
+
+public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
+{
+    private static string KnownBy(string moment) => $"(CAST(@asOf AS timestamptz) IS NULL OR {moment} <= @asOf)";
+
+    private const string SelectSlots = """
+        SELECT s.id, s.indicator, s.subject, s.competitor, c.name AS CompetitorName, c.followed AS CompetitorFollowed, s.period
+        FROM slots s LEFT JOIN companies c ON c.ticker = s.competitor
+        WHERE s.company = @company
+        ORDER BY s.id
+        """;
+
+    private static readonly string SelectObservations = $"""
+        SELECT {ObservationRow.Columns}
+        FROM observations o JOIN slots s ON s.id = o.slot
+        WHERE s.company = @company AND {KnownBy("o.recorded_at")}
+        ORDER BY o.id
+        """;
+
+    private static readonly string SelectSources = $"""
+        SELECT os.observation AS Backs, {SourceRow.Columns}
+        FROM observation_sources os
+        JOIN sources src ON src.id = os.source
+        JOIN observations o ON o.id = os.observation
+        JOIN slots s ON s.id = o.slot
+        WHERE s.company = @company AND {KnownBy("os.added_at")}
+        ORDER BY src.published_on, src.id
+        """;
+
+    private static readonly string SelectCompetitorOf = $"""
+        SELECT DISTINCT c.ticker, c.name, c.followed
+        FROM slots s
+        JOIN companies c ON c.ticker = s.company
+        JOIN observations o ON o.slot = s.id
+        WHERE s.competitor = @company AND {KnownBy("o.recorded_at")}
+        ORDER BY c.ticker
+        """;
+
+    public async Task<CompanyKnowledge> KnowledgeAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
+        CommandDefinition Command(string sql)
+        {
+            return new(sql, parameters, cancellationToken: cancellationToken);
+        }
+        var slots = await connection.QueryAsync<SlotRow>(Command(SelectSlots));
+        var observations = await connection.QueryAsync<ObservationRow>(Command(SelectObservations));
+        var sources = await connection.QueryAsync<SourceRow>(Command(SelectSources));
+        var competitorOf = await connection.QueryAsync<Company>(Command(SelectCompetitorOf));
+        return KnowledgeShape.Of([.. slots], [.. observations], [.. sources], [.. competitorOf]);
+    }
+
+    internal static Task<long> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteScalarAsync<long>(
+            scope.Command(
+                """
+                INSERT INTO sources (url, kind, title, published_on) VALUES (@url, @kind, @title, @publishedOn)
+                ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
+                RETURNING id
+                """,
+                new
+                {
+                    url = source.Url.AbsoluteUri,
+                    kind = KebabCase.Of(source.Kind),
+                    title = source.Title.Trim(),
+                    publishedOn = source.PublishedOn,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static async Task<long> SlotForChangeAsync(ActionScope scope, SlotAddress address, CancellationToken cancellationToken)
+    {
+        var parameters = new
+        {
+            company = address.Company,
+            indicator = KebabCase.Of(address.Indicator),
+            subject = address.Subject,
+            competitor = address.Competitor,
+            period = address.Period,
+        };
+        await scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO slots (company, indicator, subject, competitor, period)
+                VALUES (@company, @indicator, @subject, @competitor, @period)
+                ON CONFLICT DO NOTHING
+                """,
+                parameters,
+                cancellationToken
+            )
+        );
+        return await scope.Connection.QuerySingleAsync<long>(
+            scope.Command(
+                """
+                SELECT id FROM slots
+                WHERE company = @company AND indicator = @indicator
+                    AND lower(subject) IS NOT DISTINCT FROM lower(@subject)
+                    AND competitor IS NOT DISTINCT FROM @competitor
+                    AND period IS NOT DISTINCT FROM @period
+                FOR UPDATE
+                """,
+                parameters,
+                cancellationToken
+            )
+        );
+    }
+
+    internal static async Task<IReadOnlyList<(ObservationRow Row, bool Primary)>> ClaimsAsync(
+        ActionScope scope,
+        long slot,
+        CancellationToken cancellationToken
+    )
+    {
+        var rows = await scope.Connection.QueryAsync<ObservationRow>(
+            scope.Command(
+                $"SELECT {ObservationRow.Columns} FROM observations o WHERE o.slot = @slot ORDER BY o.id",
+                new { slot },
+                cancellationToken
+            )
+        );
+        var primary = (
+            await scope.Connection.QueryAsync<long>(
+                scope.Command(
+                    """
+                    SELECT DISTINCT os.observation
+                    FROM observation_sources os JOIN sources src ON src.id = os.source JOIN observations o ON o.id = os.observation
+                    WHERE o.slot = @slot AND src.kind <> @press
+                    """,
+                    new { slot, press = KebabCase.Of(SourceKind.Press) },
+                    cancellationToken
+                )
+            )
+        ).ToHashSet();
+        return [.. rows.Select(row => (row, primary.Contains(row.Id)))];
+    }
+
+    internal static Task<long> AddObservationAsync(
+        ActionScope scope,
+        long slot,
+        ObservationValue value,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteScalarAsync<long>(
+            scope.Command(
+                "INSERT INTO observations (slot, text, number, flag, stage) VALUES (@slot, @text, @number, @flag, @stage) RETURNING id",
+                new
+                {
+                    slot,
+                    text = value.Text,
+                    number = value.Number,
+                    flag = value.Flag,
+                    stage = value.Stage is { } stage ? KebabCase.Of(stage) : null,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task BackObservationAsync(ActionScope scope, long observation, long source, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                "INSERT INTO observation_sources (observation, source) VALUES (@observation, @source) ON CONFLICT DO NOTHING",
+                new { observation, source },
+                cancellationToken
+            )
+        );
+}

@@ -17,6 +17,7 @@ internal static class ServerApp
         var api = app.MapGroup("/api");
         api.MapHealthStatus();
         api.MapCompanies();
+        api.MapKnowledge();
         ActionEndpoints.Map(api);
         return app;
     }

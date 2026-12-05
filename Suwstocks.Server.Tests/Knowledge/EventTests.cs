@@ -1,0 +1,167 @@
+namespace Suwstocks.Server.Tests.Knowledge;
+
+public sealed class EventTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
+{
+    private TestApp App => server.App;
+
+    private async Task<(HttpClient Client, string Ticker)> CompanyAsync()
+    {
+        database.SkipWhenUnavailable();
+        var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.FollowAsync(client, ticker);
+        return (client, ticker);
+    }
+
+    private static async Task<long> RecordAsync(HttpClient client, string ticker, object source, string title = "Pozew o rynek kamer")
+    {
+        var response = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind = "legal",
+                title,
+                occurredOn = "2025-10-01",
+                source,
+            },
+            "agent"
+        );
+        return (await Facts.EntryOf(response)).Subject?.Id ?? 0;
+    }
+
+    [Fact]
+    public async Task An_event_without_a_source_is_refused()
+    {
+        var (client, ticker) = await CompanyAsync();
+
+        var response = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind = "legal",
+                title = "Pozew",
+                occurredOn = "2025-10-01",
+            },
+            "agent"
+        );
+
+        Assert.Equal("source-missing", await Calls.RefusalOf(response));
+        Assert.Empty(await Facts.EventsAsync(client, ticker));
+    }
+
+    [Fact]
+    public async Task A_second_report_of_an_event_joins_it_and_a_primary_one_confirms_it()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var press = Facts.Press();
+
+        var first = await RecordAsync(client, ticker, press);
+        var again = await RecordAsync(client, ticker, press);
+        var unconfirmed = Assert.Single(await Facts.EventsAsync(client, ticker));
+        await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                @event = first,
+                source = Facts.Source("court", "ruling"),
+            },
+            "agent"
+        );
+        var confirmed = Assert.Single(await Facts.EventsAsync(client, ticker));
+
+        Assert.Equal(first, again);
+        Assert.False(unconfirmed.Confirmed);
+        Assert.True(confirmed.Confirmed);
+        Assert.Equal(2, confirmed.Sources.Count);
+    }
+
+    [Fact]
+    public async Task A_new_event_needs_its_kind_title_and_day()
+    {
+        var (client, ticker) = await CompanyAsync();
+
+        var response = await Calls.RunAsync(client, "record-event", new { company = ticker, source = Facts.Press() }, "agent");
+
+        Assert.Equal("event-incomplete", await Calls.RefusalOf(response));
+    }
+
+    [Fact]
+    public async Task Merging_moves_the_sources_and_splitting_moves_them_back()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var kept = await RecordAsync(client, ticker, Facts.Press("one"), "Pozew");
+        var merged = await RecordAsync(client, ticker, Facts.Press("two"), "Pozew zbiorowy");
+
+        await Calls.RunAsync(client, "merge-events", new { @event = kept, merged });
+        var one = Assert.Single(await Facts.EventsAsync(client, ticker));
+        var moving = one.Sources.Single(source => source.Title == "two").Id;
+        await Calls.RunAsync(
+            client,
+            "split-event",
+            new
+            {
+                @event = kept,
+                sources = new[] { moving },
+                kind = "regulatory",
+                title = "Dochodzenie",
+                occurredOn = "2025-11-02",
+            }
+        );
+        var two = await Facts.EventsAsync(client, ticker);
+
+        Assert.Equal(2, one.Sources.Count);
+        Assert.Equal([("Dochodzenie", "two"), ("Pozew", "one")], two.Select(@event => (@event.Title, Assert.Single(@event.Sources).Title)));
+    }
+
+    [Fact]
+    public async Task Splitting_off_every_source_or_one_the_event_lacks_is_refused()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var only = await RecordAsync(client, ticker, Facts.Press());
+        var source = Assert.Single(Assert.Single(await Facts.EventsAsync(client, ticker)).Sources).Id;
+
+        async Task<string?> SplitAsync(long[] sources)
+        {
+            return await Calls.RefusalOf(
+                await Calls.RunAsync(
+                    client,
+                    "split-event",
+                    new
+                    {
+                        @event = only,
+                        sources,
+                        kind = "legal",
+                        title = "Inne",
+                        occurredOn = "2025-10-01",
+                    }
+                )
+            );
+        }
+
+        Assert.Equal("split-invalid", await SplitAsync([source]));
+        Assert.Equal("split-invalid", await SplitAsync([source + 1_000_000]));
+        Assert.Equal("split-invalid", await SplitAsync([]));
+    }
+
+    [Fact]
+    public async Task Events_of_two_companies_or_one_event_twice_cannot_be_merged()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var other = Calls.FreshTicker();
+        await Calls.FollowAsync(client, other);
+        var mine = await RecordAsync(client, ticker, Facts.Press());
+        var theirs = await RecordAsync(client, other, Facts.Press());
+
+        var across = await Calls.RunAsync(client, "merge-events", new { @event = mine, merged = theirs });
+        var itself = await Calls.RunAsync(client, "merge-events", new { @event = mine, merged = mine });
+
+        Assert.Equal("merge-invalid", await Calls.RefusalOf(across));
+        Assert.Equal("merge-invalid", await Calls.RefusalOf(itself));
+    }
+}

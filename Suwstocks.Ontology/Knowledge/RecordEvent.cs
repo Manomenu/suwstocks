@@ -1,0 +1,57 @@
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
+
+namespace Suwstocks.Ontology.Knowledge;
+
+public sealed class RecordEvent : ActionDefinition<RecordEventInput>
+{
+    public override ActionName Name => ActionName.RecordEvent;
+
+    public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
+
+    internal override async Task<ActionOutcome<ActionEffect>> RunAsync(
+        RecordEventInput input,
+        ActionScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (Ticker.Parse(input.Company) is not { } company)
+        {
+            return Refuse(ActionRefusal.TickerInvalid);
+        }
+        if (await CompanyStore.FindForChangeAsync(scope, company, cancellationToken) is null)
+        {
+            return Refuse(ActionRefusal.CompanyUnknown);
+        }
+        if (input.Source is not { } sourceInput)
+        {
+            return Refuse(ActionRefusal.SourceMissing);
+        }
+        if (SourceCheck.RefusalOf(sourceInput) is { } refusal)
+        {
+            return Refuse(refusal);
+        }
+        var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
+        var known = await EventStore.BackedByAsync(scope, company.Value, source, cancellationToken);
+        if (input.Event is { } id)
+        {
+            if (await EventStore.FindForChangeAsync(scope, id, cancellationToken) is not { } named || named.Company != company.Value)
+            {
+                return Refuse(ActionRefusal.EventUnknown);
+            }
+            known = named.Id;
+        }
+        if (known is { } same)
+        {
+            await EventStore.BackAsync(scope, same, source, cancellationToken);
+            return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, same));
+        }
+        if (input is not { Kind: { } kind, OccurredOn: { } occurredOn, Title: { } title } || string.IsNullOrWhiteSpace(title))
+        {
+            return Refuse(ActionRefusal.EventIncomplete);
+        }
+        var added = await EventStore.AddAsync(scope, company.Value, kind, title.Trim(), occurredOn, cancellationToken);
+        await EventStore.BackAsync(scope, added, source, cancellationToken);
+        return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, added));
+    }
+}

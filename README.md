@@ -19,10 +19,11 @@ The system does not say what to do. It filters, so that reading it is calm and t
 ## Status
 
 The repository is set up from the solid .NET app template. The foundation of the first version is built: companies the owner
-follows, and the one pipeline every change of the ontology goes through, with its journal as the history. Knowledge, the thesis
-and the threads are not built yet. The owner is the first user.
+follows, and the one pipeline every change of the ontology goes through, with its journal as the history. The knowledge about a
+company is built: sources, facts and events, shown on the company page. The thesis and the threads are not built yet. The owner is
+the first user.
 
-- [Published pages](docs/notes/artifacts.md): the brief, the ontology map and the four draft specs, in reading order
+- [Published pages](docs/notes/artifacts.md): the brief, the ontology map and the four specs, in reading order
 - [Product brief](docs/notes/product-brief.md): the owner's description of the product
 - [Interface vocabulary](docs/notes/ui-vocabulary.md): the qualities the interface must have
 

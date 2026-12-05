@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
+import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { useShortcuts } from "../screen/useShortcuts";
@@ -110,7 +111,7 @@ function EntryItem({
                                     onDecide(true);
                                 }}
                             >
-                                {text.buttons.accept}
+                                <ActionLabel action="accept" />
                             </Button>
                             <Button
                                 type="button"
@@ -119,13 +120,13 @@ function EntryItem({
                                     onDecide(false);
                                 }}
                             >
-                                {text.buttons.reject}
+                                <ActionLabel action="reject" />
                             </Button>
                         </>
                     )}
                     {entry.kind === "thread" && (
                         <Button type="button" variant="ghost" onClick={onNoise}>
-                            {text.buttons.closeAsNoise}
+                            <ActionLabel action="closeAsNoise" />
                         </Button>
                     )}
                 </div>
@@ -141,7 +142,7 @@ function GoneItem({ gone, onUndo }: { gone: Gone; onUndo: () => void }) {
                 {gone.entry.company} · {titleOf(gone.entry)} · {gone.note}
             </span>
             <Button type="button" variant="outline" size="sm" onClick={onUndo}>
-                {text.buttons.undo}
+                <ActionLabel action="undo" />
             </Button>
         </li>
     );

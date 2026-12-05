@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, formatDate, Paper } from "@maniumek/suwfrontkit"
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
 import { text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
@@ -40,7 +41,7 @@ function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; a
                     </span>
                 </h3>
                 <Button type="button" variant="ghost" size="sm" onClick={onNoise}>
-                    {text.buttons.closeAsNoise}
+                    <ActionLabel action="closeAsNoise" />
                 </Button>
             </div>
             <ol aria-label={words.timeline} className="flex flex-col gap-2 text-sm">
@@ -93,7 +94,7 @@ export function Threads({ shown, assumptions }: { shown: CompanyThreads; assumpt
                             reopen.mutate(closed.id);
                         }}
                     >
-                        {text.buttons.undo}
+                        <ActionLabel action="undo" />
                     </Button>
                 </p>
             )}

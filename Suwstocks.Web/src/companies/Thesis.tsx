@@ -2,6 +2,7 @@ import { Alert, Anchor, Badge, Button, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
+import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
 import { editText, text } from "../text/text";
 import { decide } from "./api";
@@ -109,7 +110,7 @@ function ProposalItem({
                         onDecide(true);
                     }}
                 >
-                    {text.buttons.accept}
+                    <ActionLabel action="accept" />
                 </Button>
                 <Button
                     type="button"
@@ -119,7 +120,7 @@ function ProposalItem({
                         onDecide(false);
                     }}
                 >
-                    {text.buttons.reject}
+                    <ActionLabel action="reject" />
                 </Button>
             </div>
         </article>

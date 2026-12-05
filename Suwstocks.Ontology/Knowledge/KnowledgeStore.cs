@@ -130,9 +130,9 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                     """
                     SELECT DISTINCT os.observation
                     FROM observation_sources os JOIN sources src ON src.id = os.source JOIN observations o ON o.id = os.observation
-                    WHERE o.slot = @slot AND src.kind <> @press
+                    WHERE o.slot = @slot AND src.kind <> ALL(@secondary)
                     """,
-                    new { slot, press = KebabCase.Of(SourceKind.Press) },
+                    new { slot, secondary = Source.Secondary.Select(KebabCase.Of).ToArray() },
                     cancellationToken
                 )
             )

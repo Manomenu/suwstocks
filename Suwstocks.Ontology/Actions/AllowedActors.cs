@@ -3,4 +3,8 @@ namespace Suwstocks.Ontology.Actions;
 internal static class AllowedActors
 {
     public static readonly IReadOnlySet<Actor> Owner = new HashSet<Actor> { Actor.Owner, Actor.OwnerViaClaude };
+
+    public static readonly IReadOnlySet<Actor> Agents = new HashSet<Actor> { Actor.Agent, Actor.Claude };
+
+    public static readonly IReadOnlySet<Actor> OwnerAndAgents = new HashSet<Actor> { Actor.Owner, Actor.Agent, Actor.Claude };
 }

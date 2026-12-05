@@ -6,7 +6,7 @@ One line per top-level path (at most 300 characters each). suwgate's `repository
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the server's tests and the gate's tests.
-- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
+- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
 - `Suwstocks.Server/` — what stands on the ontology (ASP.NET Core minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door the screens use: the actions from the registry and the reads; `Mcp/`, Claude's door at `/mcp`: the same actions and reads as tools; later the researcher.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
@@ -86,7 +86,7 @@ To add an action:
 3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
    of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
 
-To add a part (Knowledge, Thesis, Threads):
+To add a part (Thesis, Threads):
 
 1. A folder and namespace under `Suwstocks.Ontology/`, and its layer in `layers.json` in the order of ADR 0003, below `.` and
    above the parts it reads.
@@ -99,7 +99,43 @@ To add a part (Knowledge, Thesis, Threads):
    of what it reads, and the same handler method the `GET` route maps; a handler that returns an HTTP result gets a plain
    `…Async` beside it that both call), and its `Reads` added to the reads `ServerApp` passes to `AddMcpDoor`.
 6. Its screen: a folder under `src/` of the web app (in `features` of `eslint.config.js`), its calls in `<feature>/api.ts`, and its
-   words in the dictionary (`src/text/`).
+   words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
+   feature instead, since a feature does not import another.
+
+An action names what it concerned in its journal entry (`JournalSubject`: an observation or an event today; a later part adds its
+own kind, such as an assumption or a thread). The screen words a history line from that subject and the knowledge it already shows,
+so the journal stores no copy of a value or a sentence.
+
+## Knowledge
+
+The facts about a company, stored once (ADR 0001, decisions 4, 5 and 8), in six tables:
+
+- `sources`: one row per source document (url, unique; kind: a company's filing or announcement, a transcript, a regulator, a court,
+  or the press; title; publication day). No address is refused: a forum post is one more source that is not primary, so it never
+  outweighs a primary one and its link is shown like any other.
+- `slots`: one row per company, indicator, subject and period: the identity of a fact. The subject is a revenue engine's or an
+  initiative's name, or a competitor, which is another row of `companies`, created unfollowed when first named.
+- `observations`: a value one or more sources claim for a slot (text, number, flag or an initiative's stage), with the moment it
+  was recorded; `observation_sources` says which sources back it and since when.
+- `events`: something that happened (kind, title, day), recorded at a moment; a merged event keeps its row with `merged_into` and
+  the moment of the merge. `event_sources` says which sources back it, since when and until when: a merge or a split ends a link
+  and starts another instead of moving it, so the events of any past moment can be read back. Links and merges stored before
+  that history existed count from the moment their event was recorded.
+
+`Indicator` is the closed list of what a slot can hold, and `IndicatorRule` gives each its part of the fundamentals (revenue engine,
+competitor, initiative, capital, management), the kind of its value and its period (none, a year or a quarter, a year): one table,
+so a new indicator is one line there, its words in the dictionary (a missing one fails `tsc`) and nothing else. Status is never
+stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; an older one is
+superseded, a newer one that lost to a primary source is disputed. A value equal to the one that holds (or a disputed one) adds its
+source to it instead of a second observation. A new leader recorded over a known one is also a `management-change` event.
+
+Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
+every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
+(the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
+
+What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, period), which is stable, and
+reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event
+merged into another keeps its id and points at the one that replaced it (`merged_into`), so a verdict on it follows the merge.
 
 ## The gate
 

@@ -5,4 +5,5 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
+| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-05 |
 | Akcje ontologii | [2026-12-05-ontology-actions.html](2026-12-05-ontology-actions.html) | <https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq> | 2026-12-05 |

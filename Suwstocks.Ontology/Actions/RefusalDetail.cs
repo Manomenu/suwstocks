@@ -15,6 +15,20 @@ public static class RefusalDetail
             ActionRefusal.CompanyUnknown => "No company has this ticker: start following it first, with its name.",
             ActionRefusal.CompanyAlreadyFollowed => "The company is already followed: there is nothing to change.",
             ActionRefusal.CompanyNotFollowed => "The company is not followed: there is nothing to change.",
+            ActionRefusal.SourceMissing => "Every fact needs its source: send the document's url, kind, title and publication date.",
+            ActionRefusal.SourceInvalid => "Send the source as an absolute http(s) url with the document's title and its publication date.",
+            ActionRefusal.SubjectInvalid =>
+                "Name the revenue engine or the initiative, give a competitor's ticker (another company's), and send no subject for capital and management.",
+            ActionRefusal.IndicatorMissing => "Every fact names its indicator: send one of the indicators the contract lists.",
+            ActionRefusal.PeriodInvalid =>
+                "Send the period the value is about as 2025 or 2025-Q3 (a year for an initiative's stage), and none for a fact without a period.",
+            ActionRefusal.ValueInvalid =>
+                "Send exactly the value the indicator takes: text, number (a whole one for counts and years), flag or stage.",
+            ActionRefusal.EventIncomplete => "A new event needs its kind, a title and the day it happened.",
+            ActionRefusal.EventUnknown => "No current event of this company has this id: read the company's events for the ids.",
+            ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",
+            ActionRefusal.SplitInvalid =>
+                "Move some, not all, of the event's own sources to the new event: name at least one of them and leave at least one.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

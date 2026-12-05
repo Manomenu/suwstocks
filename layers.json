@@ -1,6 +1,6 @@
 {
   "projects": {
-    "Suwstocks.Ontology": { "layers": [".", "Companies", "Actions"] },
+    "Suwstocks.Ontology": { "layers": [".", "Knowledge", "Companies", "Actions"] },
     "Suwstocks.Server": {
       "layers": ["Api", "Mcp"],
       "references": ["Suwstocks.Ontology"],

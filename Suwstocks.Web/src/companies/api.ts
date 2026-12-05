@@ -9,6 +9,7 @@ type Schemas = components["schemas"];
 
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
+export type ResearchRun = Schemas["ResearchRun"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
@@ -57,4 +58,13 @@ export function startFollowing(ticker: string, name: string): Promise<JournalEnt
 
 export function stopFollowing(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/stop-following-company", { body: { ticker } }));
+}
+
+export const researchQuery = queryOptions({
+    queryKey: ["research"],
+    queryFn: () => dataOf(api.GET("/api/research")),
+});
+
+export function startResearch(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/research-company", { body: { ticker } }));
 }

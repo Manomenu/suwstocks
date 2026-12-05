@@ -46,7 +46,10 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         lock (gate)
         {
             received.Add(new ReceivedCompletion(body.Clone()));
-            var turn = script.TryDequeue(out var next) ? next : ModelTurn.Says(NothingScripted);
+            var turn =
+                script.TryDequeue(out var next) ? next
+                : DefaultResearch.Asks(body) ? DefaultResearch.Next(body)
+                : ModelTurn.Says(NothingScripted);
             return (turn, ++generation);
         }
     }

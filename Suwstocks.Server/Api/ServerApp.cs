@@ -7,7 +7,12 @@ namespace Suwstocks.Server.Api;
 
 internal static class ServerApp
 {
-    public static readonly IReadOnlyList<ReadTool> Reads = [.. CompanyEndpoints.Reads, .. KnowledgeEndpoints.Reads];
+    public static readonly IReadOnlyList<ReadTool> Reads =
+    [
+        .. CompanyEndpoints.Reads,
+        .. KnowledgeEndpoints.Reads,
+        .. ResearchEndpoints.Reads,
+    ];
 
     public static WebApplication Build(string[] args)
     {
@@ -24,6 +29,7 @@ internal static class ServerApp
         api.MapHealthStatus();
         api.MapCompanies();
         api.MapKnowledge();
+        api.MapResearch();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

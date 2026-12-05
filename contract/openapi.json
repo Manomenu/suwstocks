@@ -193,6 +193,28 @@
         }
       }
     },
+    "/api/research": {
+      "get": {
+        "tags": [
+          "ResearchEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResearchRun"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -502,6 +524,102 @@
           }
         }
       }
+    },
+    "/api/actions/research-company": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchCompanyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/finish-research": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishResearchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -531,7 +649,9 @@
           "record-observation",
           "record-event",
           "merge-events",
-          "split-event"
+          "split-event",
+          "research-company",
+          "finish-research"
         ]
       },
       "ActionRefusal": {
@@ -551,7 +671,9 @@
           "event-incomplete",
           "event-unknown",
           "merge-invalid",
-          "split-invalid"
+          "split-invalid",
+          "research-running",
+          "research-not-running"
         ]
       },
       "Actor": {
@@ -684,6 +806,65 @@
           "capital",
           "other"
         ]
+      },
+      "FinishResearchInput": {
+        "required": [
+          "run"
+        ],
+        "type": "object",
+        "properties": {
+          "run": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "failure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchFailure"
+              }
+            ]
+          },
+          "facts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "events": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "documents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "Fundamental": {
         "required": [
@@ -829,7 +1010,8 @@
       "JournalSubjectKind": {
         "enum": [
           "observation",
-          "event"
+          "event",
+          "research-run"
         ]
       },
       "MergeEventsInput": {
@@ -1131,6 +1313,126 @@
           }
         }
       },
+      "ResearchCompanyInput": {
+        "required": [
+          "ticker"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ResearchFailure": {
+        "enum": [
+          "model-not-configured",
+          "model-out-of-credits",
+          "model-rate-limited",
+          "model-rejected",
+          "model-unavailable",
+          "model-refused",
+          "sec-not-configured",
+          "sec-unknown-company",
+          "sec-refused",
+          "sec-unavailable",
+          "turn-limit",
+          "interrupted",
+          "unexpected"
+        ]
+      },
+      "ResearchRun": {
+        "required": [
+          "id",
+          "ticker",
+          "state",
+          "startedAt",
+          "startedBy",
+          "endedAt",
+          "failure",
+          "facts",
+          "events",
+          "documents"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ResearchState"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedBy": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchFailure"
+              }
+            ]
+          },
+          "facts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "events": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "documents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ResearchState": {
+        "enum": [
+          "running",
+          "finished",
+          "failed"
+        ]
+      },
       "Slot": {
         "required": [
           "id",
@@ -1373,6 +1675,9 @@
     },
     {
       "name": "KnowledgeEndpoints"
+    },
+    {
+      "name": "ResearchEndpoints"
     },
     {
       "name": "Suwstocks.Server"

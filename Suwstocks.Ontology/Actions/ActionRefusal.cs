@@ -21,4 +21,6 @@ public enum ActionRefusal
     EventUnknown,
     MergeInvalid,
     SplitInvalid,
+    ResearchRunning,
+    ResearchNotRunning,
 }

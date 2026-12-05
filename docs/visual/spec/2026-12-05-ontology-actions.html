@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">3 kryteria</li>
-    <li class="mark">7 obietnic czeka na zbudowanie</li>
+    <li class="mark">4 kryteria</li>
+    <li class="mark">6 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -428,6 +428,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <table>
     <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
     <tr><td>Zbadaj spółkę</td><td>Ty, także przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę</td></tr>
+    <tr><td>Zakończ badanie</td><td>tylko badacz</td><td>wynik badania: ile faktów, zdarzeń i dokumentów zapisał albo dlaczego je przerwał</td></tr>
     <tr><td>Zapisz obserwację</td><td>agent, Claude, Ty</td><td>wartość slotu ze źródłem</td></tr>
     <tr><td>Zapisz zdarzenie</td><td>agent, Claude</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
     <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Claude, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
@@ -457,6 +458,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-ontology-actions-10</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
   </ul>
+  <h3>Gdy działa badacz</h3>
+  <ul class="checks">
+    <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
+  </ul>
   <h3>Gdy działa Claude</h3>
   <ul class="checks">
     <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
@@ -470,9 +475,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>
-    <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: badacza, pierwszego agenta.</i></li>
+    <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: tezę (przyjęcie propozycji i zmiana tezy).</i></li>
     <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: tezę i wątki; dziś Claude czyta spółki, ich historię, wiedzę i zdarzenia.</i></li>
-    <li><b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”. <i>Czeka na: badacza.</i></li>
     <li><b>Claude mówi, że prosisz, tylko gdy prosisz.</b> Testy pilnują, że bez Twojego wyraźnego polecenia Twoja akcja jest odrzucana, a z nim ma wpis „Ty, przez Claude'a”; że Claude zgłasza takie polecenie tylko wtedy, gdy naprawdę padło w rozmowie, zależy od modelu. <i>Czeka na: test jakości na prawdziwym modelu, uruchamiany na żądanie.</i></li>
     <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: tezę i wątki.</i></li>
   </ul>

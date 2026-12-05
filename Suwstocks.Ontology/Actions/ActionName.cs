@@ -11,4 +11,6 @@ public enum ActionName
     RecordEvent,
     MergeEvents,
     SplitEvent,
+    ResearchCompany,
+    FinishResearch,
 }

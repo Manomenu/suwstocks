@@ -1,0 +1,80 @@
+import { Alert, Button, formatTime } from "@maniumek/suwfrontkit";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { text } from "../text/text";
+import { researchQuery, type ResearchRun, startResearch } from "./api";
+import { refusalText } from "./follow";
+import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
+
+const { research } = text;
+const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
+
+export function useResearch(ticker: string) {
+    const client = useQueryClient();
+    const run = useQuery(researchQuery).data?.find((one) => one.ticker === ticker);
+    const start = useMutation({
+        mutationFn: () => startResearch(ticker),
+        onSettled: () => client.invalidateQueries(),
+    });
+    return { run, start };
+}
+
+type Research = ReturnType<typeof useResearch>;
+
+function isRunning({ run, start }: Research): boolean {
+    return start.isPending || run?.state === "running";
+}
+
+export function ResearchMark() {
+    const running = (useQuery(researchQuery).data ?? []).filter((run) => run.state === "running");
+    if (running.length === 0) return null;
+    return <output className="text-sm text-muted-foreground">{text.bar.researching(running.map((run) => run.ticker).join(", "))}</output>;
+}
+
+export function ResearchButton({ research: shown }: { research: Research }) {
+    return (
+        <Button
+            type="button"
+            variant="outline"
+            disabled={isRunning(shown)}
+            onClick={() => {
+                shown.start.mutate();
+            }}
+        >
+            {shown.run?.state === "failed" ? text.buttons.researchAgain : text.buttons.research}
+        </Button>
+    );
+}
+
+function Ended({ run, known, events }: { run: ResearchRun; known: CompanyKnowledge; events: CompanyEvent[] }) {
+    if (run.failure !== null) return <Alert variant="destructive">{research.failed(research.failures[run.failure])}</Alert>;
+    return (
+        <p className="text-muted-foreground tabular-nums">
+            {research.finished(
+                ENDED.format(new Date(run.endedAt ?? run.startedAt)),
+                Number(run.facts),
+                Number(run.events),
+                Number(run.documents),
+                emptyFields(known, events),
+            )}
+        </p>
+    );
+}
+
+export function ResearchStatus({
+    research: shown,
+    known,
+    events,
+}: {
+    research: Research;
+    known: CompanyKnowledge;
+    events: CompanyEvent[];
+}) {
+    const { run, start } = shown;
+    if (start.isError) return <Alert variant="destructive">{refusalText(start.error)}</Alert>;
+    if (isRunning(shown)) {
+        const since = start.isPending || run === undefined ? new Date() : run.startedAt;
+        return <p className="text-muted-foreground tabular-nums">{research.running(formatTime(since))}</p>;
+    }
+    return run === undefined ? null : <Ended run={run} known={known} events={events} />;
+}

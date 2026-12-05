@@ -11,6 +11,7 @@ import { type Company, companyQuery, type JournalEntry, startFollowing, stopFoll
 import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
+import { ResearchButton, ResearchStatus, useResearch } from "./Research";
 
 const AS_OF = "na";
 
@@ -75,6 +76,7 @@ function CompanyView({
         onSettled: () => client.invalidateQueries(),
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
+    const research = useResearch(company.ticker);
 
     return (
         <Page
@@ -82,21 +84,25 @@ function CompanyView({
             width="reading"
             titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
             actions={
-                <Button
-                    type="button"
-                    variant={followed ? "outline" : "default"}
-                    disabled={toggle.isPending}
-                    onClick={() => {
-                        toggle.mutate(!followed);
-                    }}
-                >
-                    {followed ? text.buttons.stopFollowing : text.buttons.follow}
-                </Button>
+                <div className="flex gap-2">
+                    <ResearchButton research={research} />
+                    <Button
+                        type="button"
+                        variant={followed ? "outline" : "default"}
+                        disabled={toggle.isPending}
+                        onClick={() => {
+                            toggle.mutate(!followed);
+                        }}
+                    >
+                        {followed ? text.buttons.stopFollowing : text.buttons.follow}
+                    </Button>
+                </div>
             }
         >
             <BackToList />
             <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
+            <ResearchStatus research={research} known={known} events={events} />
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
                 <HistoryOf entries={history} words={subjectWords(known, events)} />

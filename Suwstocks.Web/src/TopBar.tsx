@@ -4,6 +4,7 @@ import { Keyboard } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { CompanyJump } from "./companies/CompanyJump";
+import { ResearchMark } from "./companies/Research";
 import { readingListQuery } from "./reading/readingList";
 import { CheatSheet } from "./screen/CheatSheet";
 import { KeyCap } from "./screen/KeyCap";
@@ -29,6 +30,7 @@ export function TopBar({ screen }: { screen: ScreenName }) {
                 {unread > 0 && text.bar.count(unread)}
             </Anchor>
             <div className="flex items-center gap-2">
+                <ResearchMark />
                 <CompanyJump inputRef={jump} />
                 <Button
                     type="button"

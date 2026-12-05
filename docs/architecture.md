@@ -8,7 +8,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`: the same as tools; `Research/`, the researcher's clients of OpenRouter and the SEC.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`: the same as tools; `Research/`, the researcher and its clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
 - `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
@@ -73,7 +73,9 @@ What the researcher uses of OpenRouter's API (openrouter.ai/docs: the API refere
 - The twin (`Suwstocks.Twins/OpenRouter/`) answers what a test scripted (`OpenRouterState.Script(ModelTurn...)`, or
   `POST /openrouter/twin/script` for the local stack), in order, records every request (`Received`,
   `GET /openrouter/twin/requests`), and refuses as OpenRouter does: the key, an unknown model, a `tool` message that
-  answers no tool call.
+  answers no tool call. A turn may wait before it answers (`DelayMs`), as a real model takes seconds. With nothing scripted,
+  a request that carries the researcher's tools gets the twin's default research (`DefaultResearch`): Halvard's filings are
+  listed and read, three facts and one event recorded from them, a turn a second; any other company is finished at once.
 
 ### The SEC: the company's filings
 
@@ -188,6 +190,39 @@ every expected slot present and an empty one with no observations, as known at `
 What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event
 merged into another keeps its id and points at the one that replaced it (`merged_into`), so a verdict on it follows the merge.
+
+## Research
+
+The researcher (ADR 0003) is one agent in the server's process: `ResearchWorker`, a background service, and `Researcher`,
+the loop of one run. A run starts with the owner's action `research-company` (the screen's button, or Claude over MCP on
+the owner's word), allowed for any company in the ontology, followed or not. The worker hears it from `ActionPipeline.Ran`
+and starts the run in the background; it ends with `finish-research`, which names the run by its id and only the actor
+`agent` may run, so a run left over can never end a newer one.
+
+- The run (`research_runs`, read with `ResearchStore.LatestAsync`, `GET /api/research` and the read tool `list-research`):
+  the company, when it ended, the failure if any, and how many facts, events and distinct documents it recorded. Who
+  started it and when come from the journal entry of `research-company`, whose subject is the run. State is derived:
+  running until it ends, failed with a reason, or finished. A unique index lets one run per company go at a time, so a
+  second request is refused with `research-running`.
+- The loop: the SEC's number of the company (`SecClient.FindCompanyAsync`), then turns of the model (`OpenRouterClient`)
+  with six tools: `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
+  `read_company_facts` (the concepts, or the latest values of the ones named), `record_observation` and `record_event`
+  (the action's input as the tool's parameters, derived from its record, the company filled in by the loop, run through
+  the pipeline as `agent`), and `finish` (a summary, kept as the reason of `finish-research`). A refusal goes back to the
+  model as the tool's answer, with the refusal's code and sentence, so it can correct the call. A reply without a tool call
+  also finishes the run.
+- The prompt (`ResearchPrompt`) asks for facts only from documents read in the run, a source on each, no opinions and no
+  advice to buy or sell, titles and texts in Polish. What a model writes is checked by a quality test outside the gate.
+- Limits, in `appsettings.json` under `Research` (`ResearchOptions`): `MaxTurns` (20), the requests to the model in one
+  run; `MaxCharactersPerRead` (12000), the characters one read of a filing or of the facts returns.
+- Failures end the run as failed, with a value of `ResearchFailure` the screen words in Polish: each `ModelFailure` and the
+  model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
+  answer to the model instead); the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
+  run the last process left going.
+- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need two
+  lines in `.env`, `OpenRouter__ApiKey=<key>` and `Sec__UserAgent="<name> <contact e-mail>"`, and the start writes the real
+  addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
+  own and point their server at it.
 
 ## The gate
 

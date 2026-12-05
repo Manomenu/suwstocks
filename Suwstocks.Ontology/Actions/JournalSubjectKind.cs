@@ -7,4 +7,5 @@ public enum JournalSubjectKind
 {
     Observation,
     Event,
+    ResearchRun,
 }

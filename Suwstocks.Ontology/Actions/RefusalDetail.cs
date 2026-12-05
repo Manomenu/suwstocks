@@ -29,6 +29,9 @@ public static class RefusalDetail
             ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",
             ActionRefusal.SplitInvalid =>
                 "Move some, not all, of the event's own sources to the new event: name at least one of them and leave at least one.",
+            ActionRefusal.ResearchRunning =>
+                "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
+            ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

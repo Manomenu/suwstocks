@@ -2,11 +2,12 @@ import { Alert, Anchor, Button, formatDate, Paper } from "@maniumek/suwfrontkit"
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { COMPANY_ANCHORS } from "../screen/screens";
 import { text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
 import { refusalText } from "./follow";
 import type { Assumption } from "./thesis";
-import { type CompanyThread, type CompanyThreads, openThreads, threadAnchor } from "./threads";
+import { type CompanyThread, type CompanyThreads, openThreads } from "./threads";
 
 const { threads: words } = text;
 
@@ -19,7 +20,7 @@ function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; a
     const newest = thread.timeline[0];
     return (
         <article
-            id={threadAnchor(thread)}
+            id={COMPANY_ANCHORS.thread(thread.id)}
             aria-label={thread.title}
             className="flex scroll-mt-4 flex-col gap-2 border-l-2 border-border pl-3"
         >

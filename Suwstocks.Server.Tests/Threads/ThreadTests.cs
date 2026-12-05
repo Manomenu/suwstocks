@@ -262,4 +262,23 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         Assert.Equal("Policja zostaje", Assert.Single(entries[0].Proposal?.Edit.Assumptions ?? []).Claim);
         Assert.DoesNotContain(entries, entry => entry.Kind == ReadingEntryKind.Proposal);
     }
+
+    [Fact]
+    public async Task Two_proposals_from_one_thread_keep_the_reading_list_readable_and_both_are_shown()
+    {
+        var (client, ticker, _) = await FollowedAsync();
+        var first = await EventAsync(client, ticker, "Konkurent");
+        await VerdictAsync(client, first, "outside-thesis", proposal: Calls.Assumption("Policja zostaje"));
+        var thread = await ThreadOf(await OpenAsync(client, first, null, "Konkurent"), client, ticker);
+        var second = await EventAsync(client, ticker, "Konkurent obniża ceny");
+        await VerdictAsync(client, second, "outside-thesis", proposal: Calls.Assumption("Marża się utrzymuje"));
+        await ExtendAsync(client, thread, second, "Konkurent obniżył ceny.");
+
+        var entries = await ListOf(client, ticker);
+
+        Assert.Equal(
+            [(ReadingEntryKind.Thread, "Policja zostaje"), (ReadingEntryKind.Proposal, "Marża się utrzymuje")],
+            [.. entries.Select(entry => (entry.Kind, Assert.Single(entry.Proposal?.Edit.Assumptions ?? []).Claim))]
+        );
+    }
 }

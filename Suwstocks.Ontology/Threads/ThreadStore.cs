@@ -10,14 +10,14 @@ namespace Suwstocks.Ontology.Threads;
 
 public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore research)
 {
-    private const string SelectThreads = $"SELECT {ThreadRow.Columns} WHERE t.company = @company ORDER BY t.id DESC";
+    private static readonly string SelectThreads = $"SELECT {ThreadRow.Columns} WHERE t.company = @company ORDER BY t.id DESC";
 
-    private const string SelectTimeline = """
+    private static readonly string SelectTimeline = $"""
         SELECT te.id, te.thread, e.id AS Event, e.title, e.kind, e.occurred_on AS OccurredOn, v.verdict, te.summary, j.actor AS By, te.added_at AS At
         FROM thread_events te
         JOIN threads t ON t.id = te.thread
         JOIN events e ON e.id = te.event
-        JOIN journal j ON j.subject_kind = 'thread-entry' AND j.subject_id = te.id::text
+        JOIN journal j ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThreadEntry)}' AND j.subject_id = te.id::text
         LEFT JOIN verdicts v ON v.event = te.event AND v.assumption IS NOT DISTINCT FROM t.assumption AND v.replaced_at IS NULL
         WHERE t.company = @company
         ORDER BY e.occurred_on DESC, te.id DESC
@@ -30,10 +30,10 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         ORDER BY src.published_on, src.id
         """;
 
-    private const string SelectVerdicts =
+    private static readonly string SelectVerdicts =
         $"SELECT {VerdictRow.Columns} WHERE e.company = @company AND v.replaced_at IS NULL ORDER BY e.occurred_on DESC, v.id DESC";
 
-    private const string SelectUnreadThreads = """
+    private static readonly string SelectUnreadThreads = $"""
         SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, a.claim, st.state, latest.summary, latest.added_at AS At,
             v.verdict, (SELECT count(*)::int FROM event_sources es WHERE es.event = latest.event AND es.removed_at IS NULL) AS Sources
         FROM threads t
@@ -42,20 +42,23 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         LEFT JOIN LATERAL (SELECT s.state FROM assumption_states s WHERE s.assumption = t.assumption ORDER BY s.id DESC LIMIT 1) st ON true
         JOIN LATERAL (SELECT te.id, te.event, te.summary, te.added_at FROM thread_events te WHERE te.thread = t.id ORDER BY te.id DESC LIMIT 1) latest ON true
         LEFT JOIN verdicts v ON v.event = latest.event AND v.assumption IS NOT DISTINCT FROM t.assumption AND v.replaced_at IS NULL
-        LEFT JOIN read_marks m ON m.kind = 'thread' AND m.subject = t.id
-        WHERE t.closed_as IS NULL AND a.removed_at IS NULL AND latest.id > coalesce(m.up_to, 0)
+        {ThreadRow.ReadMarkJoin}
+        WHERE t.closed_as IS NULL AND a.removed_at IS NULL AND {ThreadRow.IsUnread}
         """;
 
     private const string SelectThreadEvents = """
-        SELECT te.thread, te.event FROM thread_events te JOIN threads t ON t.id = te.thread WHERE t.closed_as IS NULL
+        SELECT te.thread, te.event FROM thread_events te JOIN threads t ON t.id = te.thread
+        WHERE t.closed_as IS NULL AND t.assumption IS NULL
+        ORDER BY te.thread
         """;
 
-    private const string SelectUnreadProposals = """
+    private static readonly string SelectUnreadProposals = $"""
         SELECT tc.id, tc.company, c.name AS CompanyName, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit
         FROM thesis_changes tc
         JOIN companies c ON c.ticker = tc.company
-        LEFT JOIN read_marks m ON m.kind = 'proposal' AND m.subject = tc.id
-        WHERE tc.status = 'waiting' AND m.subject IS NULL
+        LEFT JOIN read_marks m ON m.kind = '{KebabCase.Of(ReadingEntryKind.Proposal)}' AND m.subject = tc.id
+        WHERE tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}' AND m.subject IS NULL
+        ORDER BY tc.id
         """;
 
     private static readonly VerdictKind[] Weighty = [VerdictKind.Pressures, VerdictKind.Breaks, VerdictKind.OutsideThesis];
@@ -94,7 +97,11 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         var proposals = (await connection.QueryAsync<UnreadProposalRow>(Command(SelectUnreadProposals)))
             .Select(row => (row, proposal: new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), ThesisStore.EditOf(row.Edit))))
             .ToList();
-        var readRuns = (await connection.QueryAsync<long>(Command("SELECT subject FROM read_marks WHERE kind = 'research'"))).ToHashSet();
+        var readRuns = (
+            await connection.QueryAsync<long>(
+                Command($"SELECT subject FROM read_marks WHERE kind = '{KebabCase.Of(ReadingEntryKind.Research)}'")
+            )
+        ).ToHashSet();
         var names = (await connection.QueryAsync<Company>(Command("SELECT ticker, name, followed FROM companies"))).ToDictionary(
             one => one.Ticker,
             one => one.Name
@@ -109,7 +116,8 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                     .Take(1)
                     .Select(thread => (thread, one.proposal))
             )
-            .ToDictionary(one => one.thread, one => one.proposal);
+            .GroupBy(one => one.thread, one => one.proposal)
+            .ToDictionary(group => group.Key, group => group.First());
 
         var entries = new List<(bool First, ReadingEntry Entry)>();
         entries.AddRange(
@@ -117,7 +125,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             {
                 var thread = row.ToThread();
                 return (
-                    thread.Verdict is { } verdict && Weighty.Contains(verdict),
+                    attached.ContainsKey(row.Id) || (thread.Verdict is { } verdict && Weighty.Contains(verdict)),
                     new ReadingEntry(
                         ReadingEntryKind.Thread,
                         row.Id,

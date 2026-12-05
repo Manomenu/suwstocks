@@ -13,11 +13,11 @@ public sealed record VerdictRow(
     DateTime At
 )
 {
-    internal const string Columns = """
+    internal static readonly string Columns = $"""
         v.id, v.event, e.title AS EventTitle, v.assumption, v.verdict, j.reason, j.actor AS By, v.at
         FROM verdicts v
         JOIN events e ON e.id = v.event
-        JOIN journal j ON j.subject_kind = 'verdict' AND j.subject_id = v.id::text
+        JOIN journal j ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.Verdict)}' AND j.subject_id = v.id::text
         """;
 
     internal Verdict ToVerdict() =>

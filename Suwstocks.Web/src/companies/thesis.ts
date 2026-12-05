@@ -64,7 +64,3 @@ export function thesisWords(history: ThesisHistoryEntry[]): Map<string, string> 
 export function historyOfAssumption(history: ThesisHistoryEntry[], assumption: Assumption): ThesisHistoryEntry[] {
     return history.filter((one) => one.concerns.some((id) => String(id) === String(assumption.id)));
 }
-
-export function proposalAnchor(proposal: Pick<CompanyThesis["proposals"][number], "id">): string {
-    return `propozycja-${String(proposal.id)}`;
-}

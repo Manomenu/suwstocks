@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { COMPANY_ANCHORS } from "../screen/screens";
 import { text } from "../text/text";
 import { codeOf, type ReadingEntry, readingListQuery } from "./api";
 
@@ -24,9 +25,8 @@ export function goneKey(gone: Gone): string {
 }
 
 function anchorOf(entry: ReadingEntry): string {
-    if (entry.kind === "thread") return `watek-${String(entry.id)}`;
-    if (entry.kind === "proposal") return `propozycja-${String(entry.id)}`;
-    return "badanie";
+    if (entry.kind === "research") return COMPANY_ANCHORS.research;
+    return COMPANY_ANCHORS[entry.kind](entry.id);
 }
 
 export function addressOf(entry: ReadingEntry): string {

@@ -8,10 +8,6 @@ export type CompanyThread = Schemas["CompanyThread"];
 
 const { threads } = text;
 
-export function threadAnchor(thread: Pick<CompanyThread, "id">): string {
-    return `watek-${String(thread.id)}`;
-}
-
 export function openThreads(shown: CompanyThreads): CompanyThread[] {
     return shown.threads.filter((thread) => thread.closedAs === null && !thread.assumptionRemoved);
 }

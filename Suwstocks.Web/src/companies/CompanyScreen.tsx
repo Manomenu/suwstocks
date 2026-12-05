@@ -5,6 +5,7 @@ import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
+import { COMPANY_ANCHORS } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { addCompany, type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
@@ -95,7 +96,7 @@ function CompanyView({
                 {followed ? text.companies.followed : hasThesis ? text.companies.notFollowed : text.companies.known}
             </p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
-            <div id="badanie" className="scroll-mt-4">
+            <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
                 <ResearchStatus research={research} known={known} events={events} />
             </div>
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />

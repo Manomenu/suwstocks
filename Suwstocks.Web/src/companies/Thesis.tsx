@@ -2,20 +2,13 @@ import { Alert, Anchor, Badge, Button, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
+import { COMPANY_ANCHORS } from "../screen/screens";
 import { editText, text } from "../text/text";
 import { decide } from "./api";
 import { refusalText } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import type { CompanyKnowledge } from "./knowledge";
-import {
-    type Assumption,
-    type CompanyThesis,
-    historyOfAssumption,
-    proposalAnchor,
-    type ThesisHistoryEntry,
-    watchHref,
-    watchText,
-} from "./thesis";
+import { type Assumption, type CompanyThesis, historyOfAssumption, type ThesisHistoryEntry, watchHref, watchText } from "./thesis";
 
 const { thesis: words } = text;
 
@@ -95,7 +88,7 @@ function ProposalItem({
     ].filter((one) => one !== undefined);
     return (
         <article
-            id={proposalAnchor(proposal)}
+            id={COMPANY_ANCHORS.proposal(proposal.id)}
             aria-label={words.proposal}
             className="flex scroll-mt-4 flex-col gap-2 rounded-md border border-border p-3"
         >

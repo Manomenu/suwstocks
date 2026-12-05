@@ -69,7 +69,7 @@ test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts
 
     await expect(page.getByRole("banner").getByText("Badam HLVD…", { exact: true })).toBeVisible();
     await expect(page.getByText(/^Badanie trwa od \d\d:\d\d\.$/u)).toBeVisible();
-    await expect(researchButton(page)).toBeDisabled();
+    await expect(researchButton(page, "Zbadaj spółkę")).toBeDisabled();
     const second = await page.request.post("/api/actions/research-company", { data: { ticker: "HLVD" } });
     expect(second.status()).toBe(422);
     expect(((await second.json()) as { code: string }).code).toBe("research-running");

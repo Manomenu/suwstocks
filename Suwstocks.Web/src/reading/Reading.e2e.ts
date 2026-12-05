@@ -182,7 +182,9 @@ test("AC-interface-33 AC-interface-34 AC-thesis-threads-10: an entry opens its t
     await expect(barLink(page)).toHaveText(counted(0));
 });
 
-test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one", async ({ page }) => {
+test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one, at the top of a timeline under „teraz”", async ({
+    page,
+}) => {
     const told = await story(page, "Proces o patent");
     const next = await happened(page, told.ticker, "Sąd oddalił pozew");
     await judged(page, next, "supports", first(told));
@@ -200,6 +202,10 @@ test("AC-thesis-threads-1: an event of an open thread grows that thread instead 
     await expect(timelineOf(threads)).toHaveCount(2);
     await expect(timelineOf(threads).first()).toContainText("Sąd oddalił pozew");
     await expect(timelineOf(threads).last()).toContainText(told.title);
+    const now = threads.getByText(text.threads.now, { exact: true });
+    const top = await now.boundingBox();
+    const newest = await timelineOf(threads).first().boundingBox();
+    expect(top !== null && newest !== null && top.y < newest.y).toBe(true);
 });
 
 test("AC-thesis-threads-9: what changes an assumption's state comes before the rest, even when the rest is newer", async ({ page }) => {

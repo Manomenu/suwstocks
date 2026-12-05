@@ -1,4 +1,5 @@
 import { ApiError, dataOf, refusalReader } from "@maniumek/suwfrontkit";
+import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
@@ -11,11 +12,12 @@ export type JournalEntry = Schemas["JournalEntry"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
-export function fetchCompanies(): Promise<Company[]> {
-    return dataOf(api.GET("/api/companies"));
-}
+export const companiesQuery = queryOptions({
+    queryKey: ["companies"],
+    queryFn: () => dataOf(api.GET("/api/companies")),
+});
 
-export async function fetchCompany(ticker: string): Promise<Company | null> {
+async function fetchCompany(ticker: string): Promise<Company | null> {
     try {
         return await dataOf(api.GET("/api/companies/{ticker}", { params: { path: { ticker } } }));
     } catch (error) {
@@ -24,16 +26,29 @@ export async function fetchCompany(ticker: string): Promise<Company | null> {
     }
 }
 
-export function fetchHistory(ticker: string): Promise<JournalEntry[]> {
+function fetchHistory(ticker: string): Promise<JournalEntry[]> {
     return dataOf(api.GET("/api/companies/{ticker}/history", { params: { path: { ticker } } }));
 }
 
-export function fetchKnowledge(ticker: string, asOf: string | null): Promise<CompanyKnowledge> {
+function fetchKnowledge(ticker: string, asOf: string | null): Promise<CompanyKnowledge> {
     return dataOf(api.GET("/api/companies/{ticker}/knowledge", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
-export function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[]> {
+function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[]> {
     return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
+}
+
+export function companyQuery(ticker: string, asOf: string | null) {
+    return queryOptions({
+        queryKey: ["company", ticker, asOf],
+        queryFn: async () => {
+            const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
+            if (company === null) return null;
+            const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
+            return { company, history, known, events };
+        },
+        placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
+    });
 }
 
 export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {

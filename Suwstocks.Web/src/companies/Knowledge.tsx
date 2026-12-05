@@ -194,7 +194,7 @@ function AsOf({ chosen, onChoose }: { chosen: string | null; onChoose: (day: str
                         onChoose(null);
                     }}
                 >
-                    {knowledge.now}
+                    {text.buttons.showNow}
                 </Button>
             )}
         </div>

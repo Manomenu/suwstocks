@@ -1,0 +1,33 @@
+import { Anchor } from "@maniumek/suwfrontkit";
+import { useQuery } from "@tanstack/react-query";
+import { useRef } from "react";
+
+import { CompanyJump } from "./companies/CompanyJump";
+import { readingListQuery } from "./reading/readingList";
+import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
+import type { ScreenName } from "./screen/screens";
+import { useShortcuts } from "./screen/useShortcuts";
+import { text } from "./text/text";
+
+export function TopBar({ screen }: { screen: ScreenName }) {
+    const jump = useRef<HTMLInputElement>(null);
+    const sheet = useCheatSheet();
+    const unread = useQuery(readingListQuery).data?.length ?? 0;
+    useShortcuts("everywhere", {
+        "go-to-company": () => jump.current?.focus(),
+        "show-keys": sheet.toggle,
+    });
+
+    return (
+        <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
+            <Anchor href="/" className="font-semibold">
+                {text.bar.readingList}
+                {unread > 0 && text.bar.count(unread)}
+            </Anchor>
+            <div className="flex items-center gap-2">
+                <CompanyJump inputRef={jump} />
+                <CheatSheet screen={screen} sheet={sheet} />
+            </div>
+        </header>
+    );
+}

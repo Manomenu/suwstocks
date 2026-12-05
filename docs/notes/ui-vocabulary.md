@@ -1,6 +1,6 @@
 # Interface vocabulary
 
-57 words that can make the product better, supplied by the owner on 2026-12-05. This is the checklist the interface is designed and reviewed against. The interface spec (`docs/draft/spec/2026-12-05-interface.html`) gives every word one place: a criterion, a guard, "nie dotyczy" or its "po co". The interface must be good enough that the
+57 words that can make the product better, supplied by the owner on 2026-12-05. This is the checklist the interface is designed and reviewed against. The interface spec (`docs/visual/spec/2026-12-05-interface.html`) gives every word one place: a criterion, a guard, "nie dotyczy" or its "po co". The interface must be good enough that the
 owner wants to use it.
 
 ## Responsiveness and perceived speed

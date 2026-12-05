@@ -86,6 +86,7 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
                     EventKind.ManagementChange,
                     leader,
                     sourceInput.PublishedOn,
+                    null,
                     cancellationToken
                 )
                 : await EventStore.LeaderChangeAsync(scope, company.Value, leader, cancellationToken);

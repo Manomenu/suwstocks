@@ -1,3 +1,6 @@
+using System.Net;
+using Suwstocks.Ontology.Knowledge;
+
 namespace Suwstocks.Server.Tests.Knowledge;
 
 public sealed class EventTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
@@ -267,5 +270,42 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
 
         Assert.Equal("merge-invalid", await Calls.RefusalOf(across));
         Assert.Equal("merge-invalid", await Calls.RefusalOf(itself));
+    }
+
+    private static Task<HttpResponseMessage> MoveAsync(HttpClient client, string ticker, string kind, long? cause) =>
+        Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind,
+                title = "Kurs -9,0% w jeden dzień",
+                occurredOn = "2025-10-02",
+                source = Facts.Source("prices", "Tiingo"),
+                cause,
+            },
+            "agent"
+        );
+
+    [Fact]
+    public async Task A_price_move_names_the_event_that_explains_it_and_only_a_price_move_of_the_same_company_names_a_cause()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var (other, otherTicker) = await CompanyAsync();
+        var lawsuit = await RecordAsync(client, ticker, Facts.Filing());
+        var foreign = await RecordAsync(other, otherTicker, Facts.Filing("8-K"));
+
+        var explained = await MoveAsync(client, ticker, "price-move", lawsuit);
+        var notAMove = await MoveAsync(client, ticker, "legal", lawsuit);
+        var foreignCause = await MoveAsync(client, ticker, "price-move", foreign);
+        var unexplained = await MoveAsync(client, ticker, "price-move", null);
+
+        Assert.Equal(HttpStatusCode.OK, explained.StatusCode);
+        Assert.Equal("cause-invalid", await Calls.RefusalOf(notAMove));
+        Assert.Equal("cause-invalid", await Calls.RefusalOf(foreignCause));
+        Assert.Equal(HttpStatusCode.OK, unexplained.StatusCode);
+        var moves = (await Facts.EventsAsync(client, ticker)).Where(@event => @event.Kind == EventKind.PriceMove).ToList();
+        Assert.Equal([null, lawsuit], moves.Select(move => move.Cause).Order());
     }
 }

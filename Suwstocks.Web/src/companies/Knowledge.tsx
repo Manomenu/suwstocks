@@ -164,6 +164,10 @@ function Capital({ slots }: { slots: Slot[] }) {
     );
 }
 
+function Cause({ cause }: { cause: CompanyEvent | undefined }) {
+    return <span className="text-sm">{cause === undefined ? knowledge.noCause : knowledge.cause(cause.title)}</span>;
+}
+
 function Events({ events }: { events: CompanyEvent[] }) {
     if (events.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.events}</p>;
     return (
@@ -177,6 +181,9 @@ function Events({ events }: { events: CompanyEvent[] }) {
                             <span>{event.title}</span>
                             {!event.confirmed && <Badge variant="warning">{knowledge.unconfirmed}</Badge>}
                         </div>
+                        {event.kind === "price-move" && (
+                            <Cause cause={events.find((one) => event.cause != null && String(one.id) === String(event.cause))} />
+                        )}
                         <Sources sources={event.sources} />
                     </div>
                 </li>

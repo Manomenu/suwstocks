@@ -7,7 +7,8 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed class EventStore(NpgsqlDataSource dataSource)
 {
-    private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn";
+    private const string Columns =
+        "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn, (SELECT COALESCE(c.merged_into, c.id) FROM events c WHERE c.id = e.cause) AS Cause";
 
     private static readonly string SelectEvents = $"""
         SELECT {Columns} FROM events e
@@ -40,6 +41,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 row.Title,
                 row.OccurredOn,
                 Confirmed: sources[row.Id].Any(source => source.Primary),
+                row.Cause,
                 [.. sources[row.Id]]
             )),
         ];
@@ -51,17 +53,19 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         EventKind kind,
         string title,
         DateOnly occurredOn,
+        long? cause,
         CancellationToken cancellationToken
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO events (company, kind, title, occurred_on) VALUES (@company, @kind, @title, @occurredOn) RETURNING id",
+                "INSERT INTO events (company, kind, title, occurred_on, cause) VALUES (@company, @kind, @title, @occurredOn, @cause) RETURNING id",
                 new
                 {
                     company,
                     kind = KebabCase.Of(kind),
                     title,
                     occurredOn,
+                    cause,
                 },
                 cancellationToken
             )

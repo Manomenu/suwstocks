@@ -9,6 +9,7 @@ real_services=(
     "OpenRouter__BaseUrl=https://openrouter.ai/api/v1/"
     "Sec__BaseUrl=https://www.sec.gov/"
     "Sec__DataUrl=https://data.sec.gov/"
+    "Tiingo__BaseUrl=https://api.tiingo.com/"
 )
 
 usage() {
@@ -19,11 +20,11 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter and the SEC (bottom left), unless you choose the real services;
+         the twins of OpenRouter, the SEC and Tiingo (bottom left), unless you choose the real services;
          they read .env as the server does, so they accept the OpenRouter key the server sends.
        First it asks whether the researcher uses the twins (free, the default) or the real
-       model through OpenRouter and the real SEC filings, which needs OpenRouter__ApiKey and
-       Sec__UserAgent in .env; it writes the addresses of the real services into .env or
+       model through OpenRouter, the real SEC filings and Tiingo's prices, which needs
+       OpenRouter__ApiKey, Sec__UserAgent and Tiingo__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        The first run installs the web app's packages. When the server and the web app
        answer, the shell on the left prints the address to open in the browser.
@@ -52,7 +53,7 @@ has_value() {
 forget_real_services() {
     if [ -f "$env_file" ]; then
         cp -p "$env_file" "$env_file.tmp"
-        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl)=' "$env_file" >"$env_file.tmp" || true
+        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl)=' "$env_file" >"$env_file.tmp" || true
         mv "$env_file.tmp" "$env_file"
     fi
 }
@@ -71,15 +72,16 @@ choose_researcher() {
         echo
         echo "Skąd badacz ma brać model i dokumenty spółek?"
         echo "  1) z bliźniaka: udawany model i przykładowe spółki, nic nie kosztuje (domyślnie)"
-        echo "  2) z prawdziwego modelu przez OpenRouter i prawdziwych dokumentów z SEC: każde badanie kosztuje tokeny"
+        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC i kursów z Tiingo: każde badanie kosztuje tokeny"
         read -r -p "Wpisz 1 albo 2 i naciśnij Enter [1]: " answer || answer=1
     fi
     if [ "${answer:-1}" = 2 ]; then
         has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
         has_value Sec__UserAgent || missing+=("Sec__UserAgent=\"<nazwa i e-mail kontaktowy, np. Jan Kowalski jan@example.com>\"")
+        has_value Tiingo__ApiKey || missing+=("Tiingo__ApiKey=<twój klucz z https://www.tiingo.com/account/api/token, darmowe konto>")
         if [ ${#missing[@]} -eq 0 ]; then
             use_real_services
-            echo "Badacz użyje prawdziwego modelu przez OpenRouter i dokumentów z SEC."
+            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC i kursów z Tiingo."
             twins=0
             return
         fi

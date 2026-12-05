@@ -31,7 +31,7 @@ public sealed class SplitEvent : ActionDefinition<SplitEventInput>
         {
             return Refuse(ActionRefusal.SplitInvalid);
         }
-        var added = await EventStore.AddAsync(scope, split.Company, kind, input.Title.Trim(), input.OccurredOn, cancellationToken);
+        var added = await EventStore.AddAsync(scope, split.Company, kind, input.Title.Trim(), input.OccurredOn, null, cancellationToken);
         await EventStore.MoveSourcesAsync(scope, split.Id, added, moving, cancellationToken);
         return Done(split.Company, new JournalSubject(JournalSubjectKind.Event, added));
     }

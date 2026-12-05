@@ -124,6 +124,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
         regulator: "urząd",
         court: "sąd",
         press: "prasa",
+        prices: "notowania",
         other: "inne",
     };
     const ticker = await company(page);

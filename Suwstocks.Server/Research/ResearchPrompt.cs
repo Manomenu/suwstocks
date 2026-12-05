@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
 
@@ -40,6 +42,12 @@ internal static class ResearchPrompt
            noise. Judge only from what the documents say; when in doubt between noise and a verdict, give the verdict.
         6. For every verdict other than noise, extend the open thread of the same story with extend_thread, or open a new
            one with open_thread: a short title of the story and one sentence on what happened, in Polish.
+        7. When the task lists unusual price moves, look for the cause of each among the events you recorded in this run,
+           the company's known events the task lists and its filings filed that day or just before. Record each move with
+           record_event: kind price-move, a Polish title with the move (such as "Kurs -12,1% w jeden dzień"), its day, the
+           source the move names and cause: the id of the event that explains it, or no cause when nothing does. A move
+           that names its event is recorded already: skip recording it. Then give every move a verdict as in step 5 and,
+           unless it is noise, a thread as in step 6, whose sentence names the cause or says that none was found.
         """;
 
     public static string Thesis(CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
@@ -64,6 +72,37 @@ internal static class ResearchPrompt
                             $"- thread {thread.Id} ({(thread.Assumption is { } id ? $"assumption {id}" : "outside the thesis")}): {thread.Title}"
                         )
                     ),
+            ]
+        );
+
+    public static string Moves(IReadOnlyList<MoveToJudge> moves, IReadOnlyList<CompanyEvent> known) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                $"Unusual price moves to judge: the company's change on the day minus the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical difference, the standard deviation of that difference over the {PriceMoves.Sessions} sessions before. Changes are in percent:",
+                .. moves.Select(one =>
+                    "- "
+                    + JsonSerializer.Serialize(
+                        new
+                        {
+                            day = one.Move.Day,
+                            change = Math.Round(one.Move.Change, 2),
+                            sp500 = Math.Round(one.Move.MarketChange, 2),
+                            typical = Math.Round(one.Move.Typical, 2),
+                            @event = one.Event,
+                            source = new SourceInput(one.Source, SourceKind.Prices, one.SourceTitle, one.Move.Day),
+                        },
+                        JsonSerializerOptions.Web
+                    )
+                ),
+                "The company's known events around these days:",
+                .. known.Select(one =>
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"- event {one.Id} ({one.OccurredOn:yyyy-MM-dd}, {KebabCase.Of(one.Kind)}): {one.Title}"
+                    )
+                ),
             ]
         );
 

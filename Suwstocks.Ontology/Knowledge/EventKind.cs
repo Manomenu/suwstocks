@@ -16,5 +16,6 @@ public enum EventKind
     Regulatory,
     Competition,
     Capital,
+    PriceMove,
     Other,
 }

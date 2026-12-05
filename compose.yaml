@@ -27,6 +27,7 @@ services:
       ConnectionStrings__Default: ${ConnectionStrings__Default:-Host=db;Port=5432;Database=suwstocks;Username=suwstocks;Password=suwstocks}
       OpenRouter__ApiKey: ${OpenRouter__ApiKey:-}
       Sec__UserAgent: ${Sec__UserAgent:-}
+      Tiingo__ApiKey: ${Tiingo__ApiKey:-}
       Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:
       db:

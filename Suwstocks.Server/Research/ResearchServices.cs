@@ -18,6 +18,8 @@ internal static class ResearchServices
             }
         );
         services.AddHttpClient<SecClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddOptions<TiingoOptions>().BindConfiguration("Tiingo").ValidateDataAnnotations().ValidateOnStart();
+        services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddTransient<Researcher>();

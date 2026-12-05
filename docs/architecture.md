@@ -8,9 +8,9 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its clients of OpenRouter and the SEC.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its clients (OpenRouter, the SEC, Tiingo).
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
-- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
+- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo): one ASP.NET process that never ships, a folder per service, run in-process by the tests and on its own by `just twin`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
@@ -99,10 +99,38 @@ developer resources); no key, but every request declares who sends it:
   an unknown CIK or document with 404.
 - `SecClient` maps them to `SecFailure`: `NotConfigured`, `UnknownTicker`, `NotFound` (404; a company without XBRL figures
   has no company facts), `Refused` (403, 429), `Unavailable`.
-- The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: two fictional companies, Halvard Instruments
-  (`HLVD`, CIK 9000001: a 10-K, a 10-Q, an 8-K and company facts) and Quarant Bio (`QRNT`, CIK 9000002: an S-1 and an
-  8-K, no facts). It refuses a request without a `User-Agent` as the SEC does, and refuses everything once a test calls
+- The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: four fictional companies, Halvard Instruments
+  (`HLVD`, CIK 9000001: a 10-K, a 10-Q, an 8-K and company facts), Quarant Bio (`QRNT`, CIK 9000002: an S-1 and an
+  8-K, no facts), and Merrow Tools (`MRRW`, 9000003) and Kestrel Labs (`KSTL`, 9000004), with no filings, whose price moves
+  the browser tests check. It refuses a request without a `User-Agent` as the SEC does, and refuses everything once a test calls
   `SecState.Throttle()`.
+
+### Tiingo: the daily prices
+
+What the researcher uses of Tiingo's end-of-day API (tiingo.com/documentation: "End-of-Day", "Connecting", the pricing page):
+
+- `GET {Tiingo:BaseUrl}tiingo/daily/{ticker}/prices?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` (`https://api.tiingo.com/`),
+  `Authorization: Token {Tiingo:ApiKey}`. The answer is an array of days, oldest first: `date`, `open`, `high`, `low`, `close`,
+  `volume`, their adjusted twins `adjOpen` ... `adjClose`, `adjVolume`, and `divCash`, `splitFactor`. The researcher reads
+  `date` and `adjClose`, adjusted for splits and dividends, so a split never looks like a fall.
+- Tiingo serves stocks and funds, not indices: the S&P 500 is measured by `SPY`, the fund that follows it.
+- The free plan: 50 requests an hour, 1000 a day, 500 tickers a month, for personal use. One research asks twice.
+- The docs name no error bodies. The client maps 401 and 403 and a missing key to `NotConfigured`, 404 to
+  `UnknownTicker`, 429 to `RateLimited`, the rest to `Unavailable` (`PriceFailure`); the conformance suite checks the
+  statuses against the real service once there is a key.
+- The twin (`Suwstocks.Twins/Tiingo/`) answers a calm series, every weekday moving at most 1%, for the sample tickers and
+  `SPY`, a series a test seeded (`TiingoState.Seed`, or `POST /tiingo/twin/prices` with `{ticker, closes: [{date, adjClose}]}`;
+  `DELETE` forgets them), 404 for another ticker and 401 without a token.
+
+### The unusual price move
+
+With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days
+ago (`PriceMoves`): a day is unusual when the company's change minus `SPY`'s is larger, either way, than three times the
+standard deviation of that difference over the 60 sessions before; only the last month is judged. The moves no
+`price-move` event with a verdict covers yet go into the model's task, each with the source to cite and the company's
+known events around them; the model records each as an event of kind `price-move` whose `cause` is the event that
+explains it or none, and judges it. A run that ends with a listed move unjudged fails as `move-not-judged`, so the next
+run lists it again; a failure of Tiingo ends the run failed with its reason after the model's work, which stays.
 
 ## Actions
 
@@ -299,10 +327,10 @@ and starts the run in the background; it ends with `finish-research`, which name
   run; `MaxCharactersPerRead` (12000), the characters one read of a filing or of the facts returns.
 - Failures end the run as failed, with a value of `ResearchFailure` the screen words in Polish: each `ModelFailure` and the
   model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
-  answer to the model instead); the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
+  answer to the model instead); each `PriceFailure`; an unusual price move left unjudged; the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
   run the last process left going.
-- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need two
-  lines in `.env`, `OpenRouter__ApiKey=<key>` and `Sec__UserAgent="<name> <contact e-mail>"`, and the start writes the real
+- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need three
+  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"` and `Tiingo__ApiKey=<key>`, and the start writes the real
   addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
   own and point their server at it.
 

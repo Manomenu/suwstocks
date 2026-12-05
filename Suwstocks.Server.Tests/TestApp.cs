@@ -20,6 +20,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["OpenRouter:BaseUrl"] = twin.OpenRouterBaseAddress.AbsoluteUri,
             ["Sec:BaseUrl"] = twin.SecBaseAddress.AbsoluteUri,
             ["Sec:DataUrl"] = twin.SecDataAddress.AbsoluteUri,
+            ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
         };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -35,6 +36,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["OpenRouter:ApiKey"] = OpenRouterKey,
                             ["OpenRouter:Model"] = Model,
                             ["Sec:UserAgent"] = "Suwstocks tests",
+                            ["Tiingo:ApiKey"] = "test-tiingo-key",
                         }
                     )
                     .AddInMemoryCollection(PointedAt(Twin))

@@ -8,7 +8,7 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
     public override ActionName Name => ActionName.RecordEvent;
 
     public override string Description =>
-        "Records something that happened to a followed company, backed by a source document: a new event needs its kind, title and day; a source of an event already known (or of the event named by its id) is added to that event. Refused without a source.";
+        "Records something that happened to a followed company, backed by a source document: a new event needs its kind, title and day; a source of an event already known (or of the event named by its id) is added to that event. A new price move (kind price-move) names the event that explains it as its cause, or no cause when none was found. Refused without a source.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
 
@@ -46,6 +46,10 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         }
         if (known is { } same)
         {
+            if (input.Cause is not null)
+            {
+                return Refuse(ActionRefusal.CauseInvalid);
+            }
             await EventStore.BackAsync(scope, same, source, cancellationToken);
             return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, same));
         }
@@ -53,8 +57,15 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.EventIncomplete);
         }
-        var added = await EventStore.AddAsync(scope, company.Value, kind, title.Trim(), occurredOn, cancellationToken);
+        if (input.Cause is { } cause && (kind != EventKind.PriceMove || !await CausesAsync(scope, cause, company, cancellationToken)))
+        {
+            return Refuse(ActionRefusal.CauseInvalid);
+        }
+        var added = await EventStore.AddAsync(scope, company.Value, kind, title.Trim(), occurredOn, input.Cause, cancellationToken);
         await EventStore.BackAsync(scope, added, source, cancellationToken);
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, added));
     }
+
+    private static async Task<bool> CausesAsync(ActionScope scope, long cause, Ticker company, CancellationToken cancellationToken) =>
+        await EventStore.FindForChangeAsync(scope, cause, cancellationToken) is { } found && found.Company == company.Value;
 }

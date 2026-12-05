@@ -29,8 +29,17 @@ internal static partial class DefaultResearch
         );
         var filings = Filings(messages);
         var judged = Judged(body, messages);
+        var moves = Judges(body) ? Moves(messages) : [];
+        var movesFrom = researched ? 4 : 1;
         var turn = (answered, researched, filings) switch
         {
+            _ when moves.Count > 0 && answered == movesFrom => RecordMoves(moves, KnownEvents(messages)),
+            _ when moves.Count > 0 && answered == movesFrom + 1 && Assumption(messages) is { } judgedAgainst => JudgeMoves(
+                moves,
+                MoveEvents(moves, messages),
+                judgedAgainst,
+                KnownEvents(messages)
+            ),
             (0, _, _) => ModelTurn.CallsTool("list_filings", "{}"),
             (1, true, { Annual: { } annual, Current: { } current }) => ModelTurn.CallsTools(Read(annual), Read(current)),
             (2, true, { Annual: { } annual, Current: { } current }) => ModelTurn.CallsTools(
@@ -46,6 +55,7 @@ internal static partial class DefaultResearch
             (_, true, _) => Finish(
                 "Z raportu rocznego 10-K zapisano liczbę akcji, dług netto i udział kalibracji i subskrypcji w przychodach za 2025, a z raportu 8-K program skupu akcji."
             ),
+            _ when moves.Count > 0 => Finish("Oceniono nietypowe ruchy kursu."),
             _ => Finish("Bliźniak nie ma przykładowych faktów tej spółki: nic nie zapisano."),
         };
         return turn with { DelayMs = TurnDelayMs };
@@ -119,11 +129,125 @@ internal static partial class DefaultResearch
             )
         );
 
-    private static (long Event, long Assumption)? Judged(JsonElement body, List<JsonElement> messages)
-    {
-        var judges = body.GetProperty("tools")
+    private static bool Judges(JsonElement body) =>
+        body.GetProperty("tools")
             .EnumerateArray()
             .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "assign_verdict");
+
+    private static long? Assumption(List<JsonElement> messages) =>
+        messages
+            .Where(message => Role(message) == "user")
+            .Select(message => AssumptionId().Match(Text(message)))
+            .FirstOrDefault(found => found.Success)
+            is { } found
+            ? long.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture)
+            : null;
+
+    private static List<JsonObject> Moves(List<JsonElement> messages) =>
+        [
+            .. messages
+                .Where(message => Role(message) == "user")
+                .SelectMany(message => Text(message).Split('\n'))
+                .Where(line => line.StartsWith("- {", StringComparison.Ordinal))
+                .Select(line => JsonNode.Parse(line[2..]) as JsonObject)
+                .OfType<JsonObject>(),
+        ];
+
+    private static Dictionary<string, (long Id, string Title)> KnownEvents(List<JsonElement> messages) =>
+        messages
+            .Where(message => Role(message) == "user")
+            .SelectMany(message => KnownEvent().Matches(Text(message)))
+            .GroupBy(found => found.Groups[2].Value)
+            .ToDictionary(
+                day => day.Key,
+                day => (long.Parse(day.First().Groups[1].Value, CultureInfo.InvariantCulture), day.First().Groups[3].Value.Trim())
+            );
+
+    private static ModelTurn RecordMoves(List<JsonObject> moves, Dictionary<string, (long Id, string Title)> known) =>
+        ModelTurn.CallsTools([
+            .. moves
+                .Where(move => move["event"] is null)
+                .Select(move =>
+                {
+                    var day = move["day"]?.GetValue<string>() ?? "";
+                    var change = move["change"]?.GetValue<decimal>() ?? 0;
+                    return new ScriptedCall(
+                        "record_event",
+                        Json(
+                            new
+                            {
+                                kind = "price-move",
+                                title = $"Kurs {change.ToString("+0.0;-0.0", CultureInfo.InvariantCulture).Replace('.', ',')}% w jeden dzień",
+                                occurredOn = day,
+                                source = move["source"],
+                                cause = known.TryGetValue(day, out var cause) ? cause.Id : (long?)null,
+                            }
+                        )
+                    );
+                }),
+        ]);
+
+    private static List<long> MoveEvents(List<JsonObject> moves, List<JsonElement> messages)
+    {
+        var recorded = messages
+            .Where(message => Role(message) == "tool")
+            .Select(message => EventId().Match(Text(message)))
+            .Where(found => found.Success)
+            .Select(found => long.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture))
+            .TakeLast(moves.Count(move => move["event"] is null))
+            .GetEnumerator();
+        return [.. moves.Select(move => move["event"]?.GetValue<long>() ?? (recorded.MoveNext() ? recorded.Current : 0))];
+    }
+
+    private static ModelTurn JudgeMoves(
+        List<JsonObject> moves,
+        List<long> events,
+        long assumption,
+        Dictionary<string, (long Id, string Title)> known
+    ) =>
+        ModelTurn.CallsTools([
+            .. moves.SelectMany(
+                (move, index) =>
+                {
+                    var day = move["day"]?.GetValue<string>() ?? "";
+                    var falls = (move["change"]?.GetValue<decimal>() ?? 0) < 0;
+                    var why = known.TryGetValue(day, out var cause)
+                        ? $"Przyczyna: {cause.Title}."
+                        : "Nie znalazłem przyczyny w zdarzeniach ani w dokumentach spółki.";
+                    return new[]
+                    {
+                        new ScriptedCall(
+                            "assign_verdict",
+                            Json(
+                                new
+                                {
+                                    @event = events[index],
+                                    verdict = falls ? "pressures" : "supports",
+                                    assumption,
+                                    reason = why,
+                                }
+                            )
+                        ),
+                        new ScriptedCall(
+                            "open_thread",
+                            Json(
+                                new
+                                {
+                                    @event = events[index],
+                                    assumption,
+                                    title = $"Ruch kursu {day}",
+                                    summary = why,
+                                }
+                            )
+                        ),
+                    };
+                }
+            ),
+        ]);
+
+    private static (long Event, long Assumption)? Judged(JsonElement body, List<JsonElement> messages)
+    {
+        var judges = Judges(body);
         var assumption = messages
             .Where(message => Role(message) == "user")
             .Select(message => AssumptionId().Match(Text(message)))
@@ -170,6 +294,9 @@ internal static partial class DefaultResearch
 
     [GeneratedRegex(@"assumption (\d+)")]
     private static partial Regex AssumptionId();
+
+    [GeneratedRegex(@"- event (\d+) \((\d{4}-\d{2}-\d{2}), [a-z-]+\): (.+)")]
+    private static partial Regex KnownEvent();
 
     [GeneratedRegex(@"Done: event (\d+)")]
     private static partial Regex EventId();

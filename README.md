@@ -35,12 +35,13 @@ just tmux-dev start
 
 First it asks where the researcher takes its model and the companies' filings from: the twin (press Enter; a pretend model
 and two sample companies, free) or the real model through OpenRouter and the real filings of the SEC, which cost tokens.
-The real ones need two lines in the `.env` file at the root of the repository, and the question says which one is
+The real ones need three lines in the `.env` file at the root of the repository, and the question says which one is
 missing:
 
 ```sh
 OpenRouter__ApiKey=<your key from https://openrouter.ai/keys>
 Sec__UserAgent="<your name> <your contact e-mail>"
+Tiingo__ApiKey=<your key from https://www.tiingo.com/account/api/token, a free account>
 ```
 
 Then it starts the database, the server, the web app and, unless you chose the real ones, the twin, in one tmux session,

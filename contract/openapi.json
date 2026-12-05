@@ -1496,6 +1496,7 @@
           "value-invalid",
           "event-incomplete",
           "event-unknown",
+          "cause-invalid",
           "merge-invalid",
           "split-invalid",
           "company-already-known",
@@ -2002,6 +2003,7 @@
           "title",
           "occurredOn",
           "confirmed",
+          "cause",
           "sources"
         ],
         "type": "object",
@@ -2026,6 +2028,15 @@
           },
           "confirmed": {
             "type": "boolean"
+          },
+          "cause": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           },
           "sources": {
             "type": "array",
@@ -2240,6 +2251,7 @@
           "regulatory",
           "competition",
           "capital",
+          "price-move",
           "other"
         ]
       },
@@ -2927,6 +2939,15 @@
               "null",
               "string"
             ]
+          },
+          "cause": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -3081,6 +3102,11 @@
           "sec-unknown-company",
           "sec-refused",
           "sec-unavailable",
+          "prices-not-configured",
+          "prices-unknown-company",
+          "prices-rate-limited",
+          "prices-unavailable",
+          "move-not-judged",
           "turn-limit",
           "interrupted",
           "unexpected"
@@ -3295,6 +3321,7 @@
           "regulator",
           "court",
           "press",
+          "prices",
           "other"
         ]
       },

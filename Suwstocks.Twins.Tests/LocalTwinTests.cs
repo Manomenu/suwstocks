@@ -64,6 +64,27 @@ public sealed class LocalTwinTests
         var stack = File.ReadAllText(Path.Combine(RepositoryRoot.Path, "tmux-dev", "stack.sh"));
 
         Assert.Contains("\ntwin:\n    dotnet run --project Suwstocks.Twins\n", justfile, StringComparison.Ordinal);
-        Assert.Contains("just twin", stack, StringComparison.Ordinal);
+        Assert.Contains("source .env; fi; set +a; exec just twin", stack, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-8")]
+    public async Task The_twin_accepts_the_real_key_the_server_takes_from_env_so_the_twin_choice_still_answers()
+    {
+        var model = Settings("Suwstocks.Server", "appsettings.json").GetProperty("OpenRouter").GetProperty("Model").GetString() ?? "";
+        const string realKey = "sk-or-from-env";
+        await using var twin = RunningTwin.Start([
+            $"--contentRoot={Path.Combine(RepositoryRoot.Path, "Suwstocks.Twins")}",
+            $"--OpenRouter:ApiKey={realKey}",
+        ]);
+        var openRouter = new OpenRouterTarget(twin.OpenRouterBaseAddress, realKey, model, _ => { });
+
+        var answer = await OpenRouterWire.CompleteAsync(
+            openRouter,
+            realKey,
+            new { model, messages = new[] { new { role = "user", content = "with the owner's real key in .env" } } }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
     }
 }

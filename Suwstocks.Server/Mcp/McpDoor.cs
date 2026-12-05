@@ -16,10 +16,6 @@ internal static class McpDoor
 
     public static IServiceCollection AddMcpDoor(this IServiceCollection services, IEnumerable<ReadTool> reads)
     {
-        foreach (var read in reads)
-        {
-            services.AddSingleton(read);
-        }
         services
             .AddMcpServer(options => options.ServerInstructions = Instructions)
             .WithHttpTransport(transport => transport.Stateless = true);
@@ -35,7 +31,7 @@ internal static class McpDoor
                     {
                         tools.Add(action.OpenAt(door));
                     }
-                    foreach (var read in provider.GetServices<ReadTool>())
+                    foreach (var read in reads)
                     {
                         tools.Add(
                             McpServerTool.Create(

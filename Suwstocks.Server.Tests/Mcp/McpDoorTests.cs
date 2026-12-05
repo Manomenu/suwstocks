@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Server.Api;
 using Suwstocks.Server.Mcp;
 
 namespace Suwstocks.Server.Tests.Mcp;
@@ -27,7 +28,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         var tools = (await claude.ListToolsAsync(cancellationToken: Cancellation)).ToDictionary(tool => tool.Name);
 
         Assert.Equivalent(
-            actions.Select(action => KebabCase.Of(action.Name)).Concat(App.Services.GetServices<ReadTool>().Select(read => read.Name)),
+            actions.Select(action => KebabCase.Of(action.Name)).Concat(CompanyEndpoints.Reads.Select(read => read.Name)),
             tools.Keys,
             strict: true
         );

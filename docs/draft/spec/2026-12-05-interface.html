@@ -587,7 +587,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (9), tabular numerals (27)</td></tr>
     <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
     <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
-    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: do dodania, tekst tylko ze słownika (reguła lint); verb-first labels: do dodania, test słownika, etykieta przycisku od czasownika; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
+    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: do dodania, test słownika, etykieta przycisku od czasownika; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
     <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
     <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (AC-thesis-threads-10, lista kończy się „Nic nie wymaga uwagi”)</td></tr>
     <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę i wiedza gotowa (12–15); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
@@ -596,7 +596,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </table>
   <p>Czeka na strażnika, bez identyfikatora:</p>
   <ul class="leads">
-    <li><b>Tekst na ekranie tylko ze słownika.</b> Czeka na regułę lint, która odrzuca tekst wpisany wprost w komponent.</li>
     <li><b>Etykieta przycisku zaczyna się od czasownika.</b> Czeka na test słownika, który sprawdza każdą etykietę przycisku.</li>
     <li><b>Klikalny jest tylko przycisk albo odnośnik.</b> Czeka na regułę jsx-a11y, która odrzuca kliknięcie na zwykłym elemencie.</li>
   </ul>

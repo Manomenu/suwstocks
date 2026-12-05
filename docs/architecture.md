@@ -203,7 +203,7 @@ the hooks, the workflows and the lint, type and build configs (suwgate's default
 Each line is a build rule, a test or a guard; its message says the fix. Rules live as low as they can: types and analyzers first.
 suwgate's guards and steps are listed with their reasons in its README; the ones this app relies on:
 
-- Web: tsc strict, eslint (typescript-eslint strict, feature boundaries, no browser storage, no comments), vitest, prettier (with Tailwind class order), knip, `openapi.d.ts` and `contract/openapi.json` equal to what the server generates, the contract's version right for what changed (oasdiff).
+- Web: tsc strict, eslint (typescript-eslint strict, feature boundaries, no browser storage, no comments, jsx-a11y: only a button or a link is clickable, a button's label only from `text.buttons`, whose test wants a verb first), vitest, prettier (with Tailwind class order), knip, `openapi.d.ts` and `contract/openapi.json` equal to what the server generates, the contract's version right for what changed (oasdiff).
 - Logs: an error response carries the `traceId` that its log lines carry (`Suwbackkit.Server`, tested there); `suwgate dev logs --trace` reads them back.
 - Repository (suwgate guards): required files, AGENTS.md short and `CLAUDE.md` exactly `@AGENTS.md`, every path the docs name exists, every top-level folder in the map above, no vague folder or project names (Common, Utils, Services, Components…), every script called and answering `--help`, just modules, pinned images, compose ports on 127.0.0.1, no style keys in `.vscode/settings.json`, the hooks wired.
 - Build (`Suwgate.Architecture`, and architecture/build-settings checks no project turns it off): analyzers `latest-all`, warnings are errors, unused private members (IDE0051, IDE0052, CA1823); no `#pragma warning disable`, `@ts-ignore` or `eslint-disable` (`no-in-place-switches`).
@@ -299,11 +299,17 @@ Web:
   double sends), and a refusal (the screen's own check or the server's `detail`) comes back as the action's state, never thrown, so it
   shows in the form. React empties a form after its action, so the fields are uncontrolled with the state's text as `defaultValue`: a
   refused text stays, a saved one clears. What an action throws reaches the error boundary.
-- A screen loads its data as a promise kept in state (`useState(fetch…)`, created once when the screen mounts) that a child reads with
-  `use` under `Suspense`; after a change it sets a new promise inside a transition, so the old list stays until the new one arrives.
-  A failed load is the error boundary's, and Try again mounts the screen anew, which loads again. No effect, so no race to abort; under
-  StrictMode development sends the first request twice and uses one. A data library (TanStack Query, through the kit's
-  `createQueryClient`) comes when a screen needs caching or refetching.
+- A screen reads through TanStack Query (the kit's `createQueryClient`) and draws its reads with `ScreenState` of `src/screen/`:
+  the shape of the screen while nothing is known (no spinner), one sentence when it is empty, what failed with "Spróbuj ponownie",
+  and the last known state with the time it is from when the server stops answering. The cache keeps a screen's last state, so
+  going back to it shows it at once. A new screen gets these by using it; the browser tests walk every screen of `SCREENS`.
+- An open screen shows what changed elsewhere (Claude over MCP, the researcher) by reading its queries again every 3 seconds
+  (`refetchInterval` of the one query client). One user on one machine: polling needs no server change and no connection to
+  keep; server-sent events from the journal would win a few seconds for a change feed in the ontology. After an action the app
+  invalidates every query, since an action may change any read.
+- Every keyboard shortcut is one row of `SHORTCUTS` (`src/screen/shortcuts.ts`) for one screen or for every screen: a screen
+  binds its rows with `useShortcuts`, whose type asks for a handler for each, the action shows its key with `KeyCap`, and the
+  cheat sheet ("?") lists the rows of the open screen, so a key cannot work without being on the sheet.
 - React Compiler memoizes the components at build time (`babel-plugin-react-compiler`, pinned exactly as its docs advise, in the Vite
   React plugin's Babel options; with `@vitejs/plugin-react` 6 it moves to `@rolldown/plugin-babel`). New code needs no `useMemo` or
   `useCallback`; existing ones stay, as React advises.

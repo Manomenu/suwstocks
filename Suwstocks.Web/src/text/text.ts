@@ -7,28 +7,43 @@ const pl = {
     app: {
         name: "suwstocks",
         failed: "Coś poszło nie tak",
-        retry: "Spróbuj ponownie",
         saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
+    },
+    buttons: {
+        follow: "Zacznij śledzić",
+        stopFollowing: "Przestań śledzić",
+        retry: "Spróbuj ponownie",
+        showKeys: "Pokaż klawisze",
+        showNow: "Pokaż stan obecny",
+    },
+    screen: {
+        failed: "Nie udało się wczytać",
+        failedReason: "Serwer nie odpowiada.",
+        offline: (time: string) => `Brak połączenia, stan z ${time}.`,
+    },
+    keys: {
+        title: "Klawisze",
+        goToCompany: "Znajdź spółkę",
+        showKeys: "Pokaż klawisze",
+        backToList: "Do listy",
+    },
+    bar: {
+        readingList: "Do przeczytania",
+        count: (count: number) => ` · ${count}`,
+        goToCompany: "Przejdź do spółki",
+        targets: "Pasujące spółki",
+        notFollowed: "nie śledzisz",
     },
     reading: {
         title: "Do przeczytania",
         empty: "Nic nie wymaga uwagi.",
     },
     companies: {
-        followedTitle: "Śledzone spółki",
-        noneFollowed: "Nie śledzisz jeszcze żadnej spółki.",
-        loading: "Wczytuję spółki…",
-        ticker: "Ticker",
-        tickerHint: "Spółka notowana w USA, np. AAPL albo BRK.B.",
         name: "Nazwa",
-        nameHint: "Potrzebna, gdy spółki jeszcze nie ma, np. Apple Inc.",
-        follow: "Zacznij śledzić",
-        stopFollowing: "Przestań śledzić",
+        nameHint: "Np. Apple Inc.",
+        unknown: "Tej spółki jeszcze tu nie ma.",
         followed: "Śledzisz tę spółkę.",
         notFollowed: "Nie śledzisz tej spółki.",
-        loadingCompany: "Wczytuję spółkę…",
-        notFoundTitle: "Nie ma takiej spółki",
-        notFound: (ticker: string) => `Żadna spółka nie ma tickera ${ticker}.`,
         back: "Wróć do listy",
     },
     journal: {
@@ -77,7 +92,6 @@ const pl = {
     knowledge: {
         title: "Wiedza",
         asOf: "Stan na dzień",
-        now: "Pokaż stan obecny",
         empty: "O tej spółce nie ma jeszcze wiedzy.",
         noData: "brak danych",
         parts: {

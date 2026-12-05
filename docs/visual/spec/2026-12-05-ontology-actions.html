@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">7 kryteriów</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark">8 kryteriów</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -430,15 +430,15 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Zapisz zdarzenie</td><td>agent</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
     <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
     <tr><td>Otwórz albo rozwiń wątek</td><td>agent</td><td>wątek i jego oś czasu</td></tr>
-    <tr><td>Przypisz werdykt</td><td>agent, Ty</td><td>werdykt zdarzenia wobec założenia</td></tr>
+    <tr><td>Przypisz werdykt</td><td>agent, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
     <tr><td>Przejrzyj raport kwartalny</td><td>agent</td><td>stany wszystkich założeń naraz</td></tr>
     <tr><td>Zmień stan założenia</td><td>agent</td><td>stan jednego założenia, z powodem</td></tr>
     <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude</td><td>propozycja, która czeka na Ciebie</td></tr>
-    <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty</td><td>treść tezy</td></tr>
-    <tr><td>Zmień tezę</td><td>tylko Ty</td><td>zdanie tezy i założenia</td></tr>
+    <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
+    <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>zdanie tezy i założenia</td></tr>
     <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent tylko jako rozstrzygnięty</td><td>wątek</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
-    <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty</td><td>to, które spółki są monitorowane</td></tr>
+    <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane</td></tr>
   </table>
   <p>Jedna zmiana krok po kroku. Pokazuje: AC-ontology-actions-2, 3.</p>
   <ol class="seq">
@@ -462,6 +462,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-ontology-actions-4</code> <b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona.</li>
     <li><code>AC-ontology-actions-5</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
     <li><code>AC-ontology-actions-6</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
+    <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
   </ul>
   <h3>Gdy patrzysz wstecz</h3>
   <ul class="checks">
@@ -484,14 +485,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy Claude w rozmowie może wykonać akcję zastrzeżoną dla Ciebie?</legend>
-      <p class="why">Chodzi o przyjęcie propozycji, zmianę tezy i śledzenie spółki.</p>
-      <label data-recommended><input type="radio" value="on-command"><span><b>Tak, na Twoje wyraźne polecenie</b><small>wpis mówi „Ty, przez Claude'a”</small></span></label>
-      <label><input type="radio" value="never"><span><b>Nie, te akcje tylko z ekranu</b></span></label>
-    </fieldset>
-  </form>
+  <p>Nic.</p>
 </section>
 
 <p class="muted">Szczegóły na pytanie: warunki każdej akcji, co dokładnie zawiera wpis dziennika, jak cofa się akcję, skąd wzięła się ta zasada.</p>

@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">12 kryteriów</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark">18 kryteriów</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -426,7 +426,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Wartość ze źródła jest obserwacją, a obserwacje jednego wskaźnika i okresu trafiają do jednego slotu. Pokazuje: AC-company-knowledge-1, 2, 3.</p>
   <div class="links">
     <div class="row">
-      <div class="node"><b>Źródło</b><span>raport, artykuł, komunikat; zapisane raz</span></div>
+      <div class="node"><b>Źródło</b><span>pierwotne albo prasa; zapisane raz</span></div>
       <span class="edge">dowodzi</span>
       <div class="node"><b>Obserwacja albo zdarzenie</b><span>wartość, źródło, kiedy zapisano</span></div>
     </div>
@@ -441,12 +441,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="node"><b>Teza i wątki</b><span>interpretacja, bez kopii faktów</span></div>
     </div>
   </div>
-  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 7.</p>
+  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 7, 16, 17.</p>
   <table>
     <tr><th>Część</th><th>Sloty</th><th>Przykład</th></tr>
     <tr><td>Silnik przychodu</td><td>kto płaci, za co, udział w przychodach, tempo wzrostu</td><td>policja, abonament na chmurę dowodów</td></tr>
     <tr><td>Konkurent (powiązanie z inną spółką)</td><td>czym wygrywa, czym przegrywa</td><td>Motorola: szersza oferta radiowa, słabsza chmura</td></tr>
     <tr><td>Inicjatywa poza pierwotnym biznesem</td><td>co, stan, rok każdej zmiany stanu</td><td>kamery nasobne: osobna linia przychodów; drony: otwarta opcja</td></tr>
+    <tr><td>Kapitał i ludzie</td><td>liczba akcji, dług netto, gotówka oddana akcjonariuszom, wydatki na przejęcia; kto kieruje, od kiedy, udział zarządu w akcjach</td><td>kieruje założyciel; liczba akcji rośnie co roku</td></tr>
   </table>
 </section>
 
@@ -456,6 +457,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-company-knowledge-1</code> <b>Slot ma jeden wpis.</b> Ta sama spółka, ten sam wskaźnik i ten sam okres dają jeden slot, niezależnie od tego, ile razy i z ilu źródeł zebrano wartość.</li>
     <li><code>AC-company-knowledge-2</code> <b>Obserwacja bez źródła nie istnieje.</b> Każda obserwacja i każde zdarzenie wskazuje co najmniej jeden dokument źródłowy z datą.</li>
+    <li><code>AC-company-knowledge-13</code> <b>Źródło jest pierwotne albo prasowe.</b> Pierwotne to raport spółki, jej komunikat, transkrypt, urząd i sąd, prasa to uznane serwisy i agencje, a anonimowych kont i forów produkt nie zbiera.</li>
+    <li><code>AC-company-knowledge-14</code> <b>Źródło pierwotne wygrywa.</b> Gdy fakt ma źródło pierwotne, obowiązuje obserwacja z niego, także wtedy, gdy prasa podaje inną wartość.</li>
+    <li><code>AC-company-knowledge-15</code> <b>Zdarzenie znane tylko z prasy jest niepotwierdzone.</b> Ma oznaczenie „niepotwierdzone”, dopóki nie dojdzie do niego źródło pierwotne.</li>
     <li><code>AC-company-knowledge-3</code> <b>Nowa obserwacja zastępuje starą i zostawia historię.</b> Slot pokazuje obserwację obowiązującą, a poprzednie zostają z oznaczeniem „zastąpiona”.</li>
     <li><code>AC-company-knowledge-10</code> <b>Sprzeczne źródła widać obok siebie.</b> Gdy dwa źródła podają różne wartości tego samego slotu, widać obie obserwacje i to, która obowiązuje.</li>
     <li><code>AC-company-knowledge-11</code> <b>Wiedzę da się zobaczyć taką, jaka była znana danego dnia.</b> Obserwacja ma okres, którego dotyczy, i chwilę zapisania, a dla wybranej daty slot pokazuje obserwację obowiązującą tamtego dnia.</li>
@@ -467,6 +471,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu ma cztery sloty.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach i jak szybko rośnie, a pusty slot jest oznaczony „brak danych”.</li>
     <li><code>AC-company-knowledge-6</code> <b>Konkurent to inna spółka, nie opis.</b> Konkurent jest powiązaniem z inną spółką w wiedzy, które mówi, czym ona wygrywa i czym przegrywa, a spółka będąca konkurentem dwóch śledzonych istnieje raz.</li>
     <li><code>AC-company-knowledge-7</code> <b>Inicjatywa ma jeden wpis przez całe życie.</b> Inicjatywa poza pierwotnym biznesem przechodzi stany: otwarta opcja, w toku, osobna linia przychodów, porzucona, z rokiem każdej zmiany.</li>
+    <li><code>AC-company-knowledge-16</code> <b>Kapitał ma cztery sloty.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom i wydatki na przejęcia są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem.</li>
+    <li><code>AC-company-knowledge-18</code> <b>Zarząd jest opisany faktami, nie oceną.</b> Strona spółki pokazuje, kto kieruje, obok historii inicjatyw i kapitału, bez noty i bez przymiotników.</li>
   </ul>
   <h3>Gdy wiedza jest pokazywana</h3>
   <ul class="checks">
@@ -479,7 +486,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
-    <li><b>Skąd przychodzą dokumenty, nie jest obietnicą.</b> Obietnicą jest źródło przy każdym fakcie.</li>
+    <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
     <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">
@@ -490,14 +497,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy fundamenty mają czwartą część: zarząd i alokacja kapitału?</legend>
-      <p class="why">Każda część to sloty do utrzymania przy 20 spółkach.</p>
-      <label data-recommended><input type="radio" value="no"><span><b>Na razie nie</b><small>historia zakładów już pokazuje, jak zarząd wydaje pieniądze</small></span></label>
-      <label><input type="radio" value="yes"><span><b>Tak, od początku</b></span></label>
-    </fieldset>
-  </form>
+  <p>Nic.</p>
 </section>
 
 <p class="muted">Szczegóły na pytanie: pełna lista slotów, jak rozpoznajemy to samo zdarzenie, co z faktami opisowymi, jak zapisany jest kurs.</p>

@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">18 kryteriów</li>
-    <li class="mark waits">3 pytania czekają na Ciebie</li>
+    <li class="mark">21 kryteriów</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -423,9 +423,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-3, 4, 8, 9, 10, 11.</p>
-  <div class="wire"><span class="wf-label">Szkic: do przeczytania 3</span>
+  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-3, 4, 8, 9, 10, 11, 19.</p>
+  <div class="wire"><span class="wf-label">Szkic: do przeczytania 4</span>
     <div class="wf-body">
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
+      <div class="wf-muted">Żadne założenie tego nie obejmuje. Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
       <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span></div>
       <div class="wf-muted">Od ostatniego czytania: sąd dopuścił pozew zbiorowy. Osłabia · 3 źródła</div>
       <div class="wf-row"><b>AXON</b><span class="wf-grow">Kurs −9% w jeden dzień</span><span class="wf-muted">szum dla tezy</span></div>
@@ -441,11 +443,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
   <p>Szkic wykresu spółki. Pokazuje: AC-thesis-threads-14, 15.</p>
   <div class="wire"><span class="wf-label">Szkic: AXON, kurs i teza</span>
-    <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Pokaż też ruchy bez znaczenia dla tezy</span></div>
+    <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
     <div class="wf-body">
       <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy: dodano założenie o zakazie pakietu</span></div>
       <div class="wf-row"><span class="wf-muted">czerwiec</span><span class="wf-grow">● sygnał: sąd dopuścił pozew zbiorowy</span></div>
-      <div class="wf-row"><span class="wf-muted">wrzesień</span><span class="wf-grow">○ ruch −9%: wyprzedaż sektora, szum dla tezy</span></div>
+      <div class="wf-row"><span class="wf-muted">wrzesień</span><span class="wf-grow">○ ruch −9%: wyprzedaż sektora, szum dla tezy</span><span class="wf-muted">widać po włączeniu</span></div>
     </div>
   </div>
 </section>
@@ -455,12 +457,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy coś się dzieje</h3>
   <ul class="checks">
     <li><code>AC-thesis-threads-1</code> <b>Rozwój historii aktualizuje wątek.</b> Zdarzenie należące do otwartego wątku nie tworzy nowego: opis wątku mówi o stanie bieżącym, a na jego osi czasu przybywa wpis.</li>
-    <li><code>AC-thesis-threads-2</code> <b>Wątek bez założenia nie istnieje.</b> News, który nie dotyczy żadnego założenia i nie jest wyzwalaczem, nie zostawia śladu na liście ani na stronie spółki.</li>
-    <li><code>AC-thesis-threads-3</code> <b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy albo „szum dla tezy”.</li>
+    <li><code>AC-thesis-threads-2</code> <b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki.</li>
+    <li><code>AC-thesis-threads-3</code> <b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”.</li>
+    <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa zdanie tezy, dostaje werdykt „ważne, poza tezą” i staje się propozycją zmiany tezy.</li>
     <li><code>AC-thesis-threads-4</code> <b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma.</li>
     <li><code>AC-thesis-threads-5</code> <b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ten sam ruch o 5% jest wyzwalaczem dla spółki spokojnej i nie jest dla takiej, która rusza się tak co tydzień, a ruch całego rynku jest odejmowany.</li>
     <li><code>AC-thesis-threads-6</code> <b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan.</li>
-    <li><code>AC-thesis-threads-7</code> <b>Wątpliwość co do zagrożenia działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie, pojawia się z oznaczeniem „niepewne”.</li>
+    <li><code>AC-thesis-threads-7</code> <b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”.</li>
     <li><code>AC-thesis-threads-16</code> <b>Werdykt łączy zdarzenie z założeniem.</b> Jedno zdarzenie może mieć osobne werdykty dla kilku założeń, każdy z kierunkiem, uzasadnieniem i autorem.</li>
     <li><code>AC-thesis-threads-17</code> <b>Werdykt możesz zmienić.</b> Po Twojej zmianie obowiązuje Twój werdykt, a poprzedni zostaje w historii.</li>
   </ul>
@@ -469,15 +472,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-thesis-threads-8</code> <b>Na liście jest wątek, nigdy news.</b> Każdy wpis pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła.</li>
     <li><code>AC-thesis-threads-9</code> <b>Kolejność wyznacza waga dla tezy.</b> Najpierw zmiany stanu założeń i propozycje zmiany tezy, potem reszta, nigdy według czasu ani spółek.</li>
     <li><code>AC-thesis-threads-10</code> <b>Lista się kończy.</b> Przeczytany wpis znika i wraca dopiero, gdy wątek się rozwinie, a pusta lista mówi „Nic nie wymaga uwagi”.</li>
+    <li><code>AC-thesis-threads-20</code> <b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie.</li>
+    <li><code>AC-thesis-threads-21</code> <b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale.</li>
     <li><code>AC-thesis-threads-11</code> <b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”.</li>
     <li><code>AC-thesis-threads-18</code> <b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude.</li>
     <li><code>AC-thesis-threads-12</code> <b>Szum wyrzucasz jednym ruchem.</b> Zamknięcie wątku jako szum da się cofnąć, a kolejne newsy o tej historii nie otwierają go ponownie.</li>
-    <li><code>AC-thesis-threads-13</code> <b>Wątek bez znaczenia znika.</b> Wątek, którego historia się rozstrzygnęła albo którego założenie usunięto, znika ze strony spółki i zostawia jeden wpis w historii założenia.</li>
+    <li><code>AC-thesis-threads-13</code> <b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu.</li>
   </ul>
   <h3>Gdy patrzysz na wykres</h3>
   <ul class="checks">
-    <li><code>AC-thesis-threads-14</code> <b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, a każdy znacznik prowadzi do swojego wątku.</li>
-    <li><code>AC-thesis-threads-15</code> <b>Ruchy bez znaczenia dla tezy włącza przełącznik.</b> Zdarzenia, które ruszyły kursem, ale dostały werdykt „szum dla tezy”, są domyślnie ukryte i pojawiają się po włączeniu przełącznika.</li>
+    <li><code>AC-thesis-threads-14</code> <b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku.</li>
+    <li><code>AC-thesis-threads-15</code> <b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika.</li>
   </ul>
 </section>
 
@@ -486,6 +491,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Nie ma alertów cenowych ani oglądania kursu.</b> Kurs służy tylko do tego, żeby nic głośnego nie przeszło bez oceny.</li>
     <li><b>Wygląd i szybkość interfejsu mają własną specyfikację.</b> Miarą jest tam lista 57 pojęć z notatek.</li>
+    <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
     <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>
   <div class="cols">
@@ -496,28 +502,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>W jakim rytmie przychodzi lista?</legend>
-      <p class="why">Jedno wydanie ma koniec, strumień go nie ma.</p>
-      <label data-recommended><input type="radio" value="daily-critical"><span><b>Jedno wydanie rano, a natychmiast tylko złamane założenie</b></span></label>
-      <label><input type="radio" value="daily"><span><b>Tylko jedno wydanie rano</b></span></label>
-      <label><input type="radio" value="continuous"><span><b>Na bieżąco w ciągu dnia</b></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>W jakim języku produkt pisze?</legend>
-      <p class="why">Źródła są głównie po angielsku, a czytasz codziennie.</p>
-      <label data-recommended><input type="radio" value="pl"><span><b>Po polsku</b><small>nazwy własne i terminy w oryginale</small></span></label>
-      <label><input type="radio" value="en"><span><b>Po angielsku</b></span></label>
-    </fieldset>
-    <fieldset data-id="q3">
-      <legend>Jakie spółki na start?</legend>
-      <p class="why">Od rynku zależy, jak pełne jest pokrycie raportów i newsów.</p>
-      <label data-recommended><input type="radio" value="us"><span><b>Notowane w USA</b></span></label>
-      <label><input type="radio" value="us-eu"><span><b>USA i Europa</b></span></label>
-      <label><input type="radio" value="all"><span><b>USA, Europa i GPW</b></span></label>
-    </fieldset>
-  </form>
+  <p>Nic.</p>
 </section>
 
 <p class="muted">Szczegóły na pytanie: jak liczymy nietypowy ruch kursu, życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>

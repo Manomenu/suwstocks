@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Teza to jedno zdanie i założenia, które da się obalić</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">13 kryteriów</li>
-    <li class="mark waits">2 pytania czekają na Ciebie</li>
+    <li class="mark">16 kryteriów</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -435,6 +435,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="wire"><span class="wf-label">Szkic: AXON</span>
     <div class="wf-bar"><b>Teza:</b><span class="wf-grow">Axon zamienia relację z policją w kolejne linie przychodu.</span></div>
     <div class="wf-body">
+      <div class="wf-muted">Rynek nie widzi, że: chmura dowodów wiąże klienta na lata. (pole nieobowiązkowe)</div>
       <div class="wf-row"><span class="wf-grow">1. Chmura rośnie szybciej niż sprzęt</span><span class="wf-muted">wzmocnione</span></div>
       <div class="wf-row"><span class="wf-grow">2. Policja nie ma równej alternatywy dla pakietu</span><span class="wf-muted">trzyma się</span></div>
       <div class="wf-row"><span class="wf-grow">3. Zakaz sprzedaży kamer razem z chmurą nie nastąpi</span><span class="wf-muted">pod presją</span></div>
@@ -447,11 +448,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy teza powstaje</h3>
   <ul class="checks">
-    <li><code>AC-living-thesis-1</code> <b>Teza to jedno zdanie i 3 do 7 założeń.</b> Produkt proponuje ją po zbudowaniu fundamentów spółki.</li>
+    <li><code>AC-living-thesis-1</code> <b>Teza to jedno zdanie i co najmniej jedno założenie.</b> Liczba założeń nie ma górnego limitu, a pierwszą wersję produkt proponuje krótką, z najważniejszymi założeniami, po zbudowaniu fundamentów spółki.</li>
     <li><code>AC-living-thesis-2</code> <b>Założenie jest jednego z czterech rodzajów.</b> Rodzaje to: musi się wydarzyć, musi pozostać prawdą, nie może się wydarzyć, może się wydarzyć.</li>
     <li><code>AC-living-thesis-3</code> <b>Każde założenie da się obalić.</b> Ma twierdzenie, to, na co patrzymy, próg złamania i horyzont czasu, i żadne z tych pól nie jest puste.</li>
     <li><code>AC-living-thesis-4</code> <b>Założenie patrzy na wiedzę, nie na własny opis.</b> „To, na co patrzymy” wskazuje fakt albo rodzaj zdarzenia z wiedzy o spółce.</li>
-    <li><code>AC-living-thesis-5</code> <b>Brak tezy jest wynikiem.</b> Gdy nie da się ułożyć 3 obalalnych założeń, produkt mówi „Nie widzę tezy” i podaje powód.</li>
+    <li><code>AC-living-thesis-5</code> <b>Brak tezy jest wynikiem.</b> Gdy nie da się ułożyć ani jednego obalalnego założenia, produkt mówi „Nie widzę tezy” i podaje powód.</li>
+    <li><code>AC-living-thesis-14</code> <b>Tezę wypracowujecie razem.</b> Produkt proponuje pierwszą wersję, a Ty ją poprawiasz albo zaczynasz od własnego zdania.</li>
+    <li><code>AC-living-thesis-15</code> <b>Propozycja tezy wynika z fundamentów, nie z cudzych opinii.</b> Każde proponowane założenie podaje fakty z wiedzy o spółce, z których wynika, a nie rekomendację analityka ani porównanie do innej spółki.</li>
+    <li><code>AC-living-thesis-16</code> <b>Pod tezą może stać zdanie, czego rynek nie widzi.</b> Pole „rynek nie widzi, że…” jest nieobowiązkowe i teza jest pełna także bez niego.</li>
     <li><code>AC-living-thesis-6</code> <b>Teza obowiązuje od Twojej akceptacji.</b> Możesz zmienić zdanie tezy i każde założenie, a spółka jest śledzona dopiero po przyjęciu tezy.</li>
   </ul>
   <h3>Gdy teza żyje</h3>
@@ -459,7 +463,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-living-thesis-7</code> <b>Każde założenie ma stan.</b> Stan jest jednym z czterech: trzyma się, wzmocnione, pod presją, złamane.</li>
     <li><code>AC-living-thesis-13</code> <b>Założenie zachowuje tożsamość przy przeformułowaniu.</b> Poprawienie treści założenia zostawia jego historię i wątki, a zastąpienie go innym zaczyna nową historię.</li>
     <li><code>AC-living-thesis-8</code> <b>Treść tezy zmieniasz tylko Ty.</b> Produkt sam zmienia wyłącznie stan założeń, a zmianę treści pokazuje jako propozycję do przyjęcia albo odrzucenia.</li>
-    <li><code>AC-living-thesis-9</code> <b>Krytyczne zagrożenie staje się propozycją założenia.</b> Zdarzenie, które mogłoby unieważnić zdanie tezy, a nie obejmuje go żadne założenie, pojawia się jako „Dodać założenie: … nie nastąpi”.</li>
+    <li><code>AC-living-thesis-9</code> <b>Ważne zdarzenie spoza tezy staje się propozycją założenia.</b> Zagrożenie albo szansa, której nie obejmuje żadne założenie, a która zmienia fundamenty spółki albo podważa zdanie tezy, pojawia się jako propozycja nowego założenia, np. „Dodać założenie: … nie nastąpi”.</li>
     <li><code>AC-living-thesis-10</code> <b>Złamane założenie jest powiedziane wprost.</b> Spółka z założeniem w stanie „złamane” jest oznaczona „teza do przemyślenia”, dopóki nie zmienisz tezy albo nie przestaniesz jej śledzić.</li>
     <li><code>AC-living-thesis-11</code> <b>Teza ma historię.</b> Przy każdej zmianie tezy i stanu założenia widać, co się zmieniło, kiedy, kto to zrobił i które zdarzenie było powodem.</li>
     <li><code>AC-living-thesis-12</code> <b>Produkt nie mówi, co zrobić z akcjami.</b> Żaden tekst nie zawiera zalecenia kupna, sprzedaży ani trzymania, ceny docelowej ani wielkości pozycji.</li>
@@ -481,21 +485,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy teza zawiera pogląd, czego rynek nie widzi?</legend>
-      <p class="why">Od tego zależy, czy wycena w ogóle należy do tezy.</p>
-      <label data-recommended><input type="radio" value="optional"><span><b>Jako pole, które możesz zostawić puste</b><small>jedno zdanie pod tezą: „rynek nie widzi, że…”</small></span></label>
-      <label><input type="radio" value="required"><span><b>Zawsze</b><small>bez niego nie ma tezy</small></span></label>
-      <label><input type="radio" value="none"><span><b>Wcale</b><small>teza mówi tylko o biznesie</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Kto pisze pierwszą wersję tezy?</legend>
-      <p class="why">Decyduje, czy poznawanie spółki to czytanie, czy pisanie.</p>
-      <label data-recommended><input type="radio" value="product"><span><b>Produkt proponuje, Ty poprawiasz</b><small>możesz też zacząć od własnego zdania</small></span></label>
-      <label><input type="radio" value="owner"><span><b>Zawsze piszesz sam</b></span></label>
-    </fieldset>
-  </form>
+  <p>Nic.</p>
 </section>
 
 <p class="muted">Szczegóły na pytanie: wyprowadzenie czterech rodzajów założeń, przykłady progów złamania, jak wygląda propozycja zmiany tezy.</p>

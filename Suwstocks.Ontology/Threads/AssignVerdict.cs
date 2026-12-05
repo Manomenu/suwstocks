@@ -39,7 +39,7 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
             return Refuse(ActionRefusal.ThesisMissing);
         }
         var proposes = verdict == VerdictKind.OutsideThesis;
-        if (TowardAssumption.Contains(verdict) != input.Assumption.HasValue || proposes != input.Proposal is not null)
+        if (TowardAssumption.Contains(verdict) != input.Assumption.HasValue || proposes != (input.Proposal is not null))
         {
             return Refuse(ActionRefusal.VerdictInvalid);
         }

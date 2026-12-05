@@ -40,9 +40,6 @@ const pl = {
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
     },
-    profile: {
-        options: "Profil",
-    },
     connection: {
         title: "Podłącz Claude Desktop",
         loading: "Wczytuję adres aplikacji…",

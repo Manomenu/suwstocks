@@ -19,7 +19,8 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter and the SEC (bottom left), unless you choose the real services.
+         the twins of OpenRouter and the SEC (bottom left), unless you choose the real services;
+         they read .env as the server does, so they accept the OpenRouter key the server sends.
        First it asks whether the researcher uses the twins (free, the default) or the real
        model through OpenRouter and the real SEC filings, which needs OpenRouter__ApiKey and
        Sec__UserAgent in .env; it writes the addresses of the real services into .env or
@@ -50,6 +51,7 @@ has_value() {
 
 forget_real_services() {
     if [ -f "$env_file" ]; then
+        cp -p "$env_file" "$env_file.tmp"
         grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl)=' "$env_file" >"$env_file.tmp" || true
         mv "$env_file.tmp" "$env_file"
     fi
@@ -95,7 +97,7 @@ start_twins() {
     local pane
     pane="$(tmux split-window -v -d -t "$session:" -c "$root" -P -F '#{pane_id}')"
     tmux select-pane -t "$pane" -T "twins: (6770)"
-    tmux send-keys -t "$pane" "just twin" Enter
+    tmux send-keys -t "$pane" "bash -c 'set -a; if [ -f .env ]; then source .env; fi; set +a; exec just twin'" Enter
 }
 
 start() {

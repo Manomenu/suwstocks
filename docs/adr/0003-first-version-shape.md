@@ -24,16 +24,27 @@ morning without anyone asking, the price data with its chart and the unusual-mov
 source on each. More agents come when one run is measurably too slow or too weak, each as another caller of the same
 actions. Every outside service (OpenRouter, the SEC) has its address in configuration and a twin for the tests.
 
-**Layers of the server**, top to bottom, guarded by `layers.json`:
-`Api` → `Mcp` → `Research` → `Threads` → `Thesis` → `Knowledge` → `Companies` → `Actions`.
-A part reads the parts below it and never the ones above. The web app stands outside: it reads through `GET` endpoints
-and changes through actions only.
+**Two projects, so the compiler holds the boundary.** `Suwstocks.Ontology` is the ontology: the layers
+`Threads` → `Thesis` → `Knowledge` → `Companies` → `Actions`, the database schema and its migrations. A part reads the
+parts below it and never the ones above (`layers.json`). `Suwstocks.Server` is everything that stands on it: `Api` (the
+HTTP door the screens use), `Mcp` (Claude's door) and `Research` (the researcher). The server references the ontology
+and sees only what the ontology makes public: the actions, the registry and the queries. The stores and everything that
+writes are internal to the ontology, so no door and no agent can change a table except by running an action; that is a
+compile error, not a rule someone has to remember. The web app stands outside both and talks to the `Api` only.
+
+**When code becomes a project of its own.** A project gives three things a folder does not: the compiler holds who
+sees what and who depends on whom; the code runs or ships separately; the code has dependencies the rest must not get.
+Where none of the three is needed, a folder with its layer in `layers.json` is enough. By that measure: the ontology is
+a project (the first reason); the twins of outside services become one with the researcher (the second: a process of
+their own that never ships); the researcher and the MCP door stay layers of the server, because they run in its process
+and can change the ontology only through actions anyway. The researcher becomes a project when the morning run is a
+process of its own.
 
 **An action is one class** in the part it changes: a name (English, kebab case, such as `record-observation`), a typed
 input, the actors allowed to run it, its conditions, and what it changes. The `Actions` layer owns what they share: the
 actor, the refusal, the journal and the one pipeline that runs an action in a single database transaction together with
 its journal entry. A refused action changes nothing, writes no entry and returns its reason as a value of an enum.
-Nothing else writes to the ontology's tables: the stores expose their writing methods only to the actions of their part.
+Nothing else writes to the ontology's tables.
 
 **One registry, three doors.** Every action is registered once. From that registry come the HTTP endpoints
 (`POST /api/actions/<name>`, typed in the contract), the tools Claude gets over MCP (`/mcp` of the same server), and the
@@ -42,8 +53,8 @@ Reading works the same way: an MCP read tool calls the query the screen's `GET` 
 
 **Actors.** `owner` (the screens), `agent`, `claude`, `owner-via-claude`. The first version runs on the owner's machine
 without a login: the HTTP API acts as the owner unless the caller names itself an agent, and the MCP door acts as Claude.
-The researcher inside the server acts as `agent`. Claude has the agent's actions on knowledge too, as the layer that
-corrects it in conversation; an owner-only action it runs only with the
+The researcher inside the server acts as `agent`. Claude has the agent's actions too, as the layer that
+corrects knowledge and verdicts in conversation; an owner-only action it runs only with the
 explicit flag that the owner asked for it, and the journal then says `owner-via-claude`. Before the app is reachable
 from outside the machine, actors get credentials; that is a decision for then.
 
@@ -62,6 +73,8 @@ own features and the twins of its own outside services.
 
 - An endpoint per screen that writes what the screen needs: three doors drift apart and the journal has holes (0001, mistake 1).
 - MCP as a separate process with its own data access: a second way into the tables.
+- The ontology as folders of the server project: the boundary would be a guard's rule; as a project it is the compiler's.
+- The ontology as a separate repository or package: nothing else uses it yet (0002); a project is one move away from that.
 - A translation library now: one language and one user do not need it; the typed dictionary keeps the door open.
 
 ## Consequences

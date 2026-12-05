@@ -6,14 +6,12 @@
 
   <ItemGroup>
     <PackageReference Include="Suwbackkit.Server" />
-    <PackageReference Include="Suwbackkit.Postgres" />
-    <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Database/Migrations/**" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../Suwstocks.Ontology/Suwstocks.Ontology.csproj" />
   </ItemGroup>
 
   <ItemGroup>

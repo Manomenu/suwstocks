@@ -24,90 +24,10 @@
         }
       }
     },
-    "/api/notes/{id}/share": {
-      "post": {
-        "tags": [
-          "SharingEndpoints"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ShareRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ShareReceipt"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefusalOfShareRefusalAndMistakeOfShareRefusal"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefusalOfShareRefusalAndMistakeOfShareRefusal"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Bad Gateway",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefusalOfShareRefusalAndMistakeOfShareRefusal"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefusalOfShareRefusalAndMistakeOfShareRefusal"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/notes": {
+    "/api/companies": {
       "get": {
         "tags": [
-          "NoteEndpoints"
+          "CompanyEndpoints"
         ],
         "responses": {
           "200": {
@@ -117,35 +37,132 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Note"
+                    "$ref": "#/components/schemas/Company"
                   }
                 }
               }
             }
           }
         }
-      },
+      }
+    },
+    "/api/companies/{ticker}": {
+      "get": {
+        "tags": [
+          "CompanyEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Company"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/history": {
+      "get": {
+        "tags": [
+          "CompanyEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JournalEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions": {
+      "get": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActionListing"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/start-following-company": {
       "post": {
         "tags": [
-          "NoteEndpoints"
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewNote"
+                "$ref": "#/components/schemas/StartFollowingCompanyInput"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Note"
+                  "$ref": "#/components/schemas/JournalEntry"
                 }
               }
             }
@@ -155,7 +172,55 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RefusalOfNoteRefusalAndMistakeOfNoteRefusal"
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/stop-following-company": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopFollowingCompanyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
                 }
               }
             }
@@ -166,6 +231,67 @@
   },
   "components": {
     "schemas": {
+      "ActionListing": {
+        "required": [
+          "name",
+          "actors"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ActionName"
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Actor"
+            }
+          }
+        }
+      },
+      "ActionName": {
+        "enum": [
+          "start-following-company",
+          "stop-following-company"
+        ]
+      },
+      "ActionRefusal": {
+        "enum": [
+          "actor-not-allowed",
+          "ticker-invalid",
+          "company-name-missing",
+          "company-unknown",
+          "company-already-followed",
+          "company-not-followed"
+        ]
+      },
+      "Actor": {
+        "enum": [
+          "owner",
+          "agent",
+          "claude",
+          "owner-via-claude"
+        ]
+      },
+      "Company": {
+        "required": [
+          "ticker",
+          "name",
+          "followed"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "followed": {
+            "type": "boolean"
+          }
+        }
+      },
       "HealthStatus": {
         "required": [
           "status"
@@ -177,97 +303,79 @@
           }
         }
       },
-      "MistakeOfNoteRefusal": {
-        "required": [
-          "code",
-          "message",
-          "fix"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "$ref": "#/components/schemas/NoteRefusal"
-          },
-          "message": {
-            "type": "string"
-          },
-          "fix": {
-            "type": "string"
-          },
-          "at": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "MistakeOfShareRefusal": {
-        "required": [
-          "code",
-          "message",
-          "fix"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "$ref": "#/components/schemas/ShareRefusal"
-          },
-          "message": {
-            "type": "string"
-          },
-          "fix": {
-            "type": "string"
-          },
-          "at": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "NewNote": {
-        "required": [
-          "text"
-        ],
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "Note": {
+      "JournalEntry": {
         "required": [
           "id",
-          "text",
-          "createdAt"
+          "at",
+          "actor",
+          "action",
+          "company",
+          "change",
+          "reason"
         ],
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           },
-          "text": {
-            "type": "string"
-          },
-          "createdAt": {
+          "at": {
             "type": "string",
             "format": "date-time"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ActionName"
+          },
+          "company": {
+            "type": "string"
+          },
+          "change": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
-      "NoteRefusal": {
-        "enum": [
-          "note.textInvalid"
-        ]
+      "MistakeOfActionRefusal": {
+        "required": [
+          "code",
+          "message",
+          "fix"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ActionRefusal"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
-      "RefusalOfNoteRefusalAndMistakeOfNoteRefusal": {
+      "RefusalOfActionRefusalAndMistakeOfActionRefusal": {
         "required": [
           "type",
           "title",
@@ -299,7 +407,7 @@
             "type": "string"
           },
           "code": {
-            "$ref": "#/components/schemas/NoteRefusal"
+            "$ref": "#/components/schemas/ActionRefusal"
           },
           "mistakes": {
             "type": [
@@ -307,86 +415,44 @@
               "array"
             ],
             "items": {
-              "$ref": "#/components/schemas/MistakeOfNoteRefusal"
+              "$ref": "#/components/schemas/MistakeOfActionRefusal"
             }
           }
         }
       },
-      "RefusalOfShareRefusalAndMistakeOfShareRefusal": {
+      "StartFollowingCompanyInput": {
         "required": [
-          "type",
-          "title",
-          "status",
-          "detail",
-          "traceId",
-          "code"
+          "ticker"
         ],
         "type": "object",
         "properties": {
-          "type": {
+          "ticker": {
             "type": "string"
           },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "name": {
             "type": [
-              "integer",
+              "null",
               "string"
-            ],
-            "format": "int32"
+            ]
           },
-          "detail": {
-            "type": "string"
-          },
-          "traceId": {
-            "type": "string"
-          },
-          "code": {
-            "$ref": "#/components/schemas/ShareRefusal"
-          },
-          "mistakes": {
+          "reason": {
             "type": [
               "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/MistakeOfShareRefusal"
-            }
+              "string"
+            ]
           }
         }
       },
-      "ShareReceipt": {
+      "StopFollowingCompanyInput": {
         "required": [
-          "channelId",
-          "messageTs"
+          "ticker"
         ],
         "type": "object",
         "properties": {
-          "channelId": {
+          "ticker": {
             "type": "string"
           },
-          "messageTs": {
-            "type": "string"
-          }
-        }
-      },
-      "ShareRefusal": {
-        "enum": [
-          "share.noteNotFound",
-          "share.channelNotFound",
-          "share.integrationNotConfigured",
-          "share.serviceUnavailable"
-        ]
-      },
-      "ShareRequest": {
-        "required": [
-          "channelId"
-        ],
-        "type": "object",
-        "properties": {
-          "channelId": {
+          "reason": {
             "type": [
               "null",
               "string"
@@ -401,10 +467,10 @@
       "name": "HealthEndpoints"
     },
     {
-      "name": "SharingEndpoints"
+      "name": "CompanyEndpoints"
     },
     {
-      "name": "NoteEndpoints"
+      "name": "Suwstocks.Server"
     }
   ]
 }

@@ -5,28 +5,27 @@
 One line per top-level path (at most 300 characters each). suwgate's `repository-layout` guard reads these
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
-- `Suwstocks.slnx` — the .NET solution: the server, the twins and their tests.
-- `Suwstocks.Server/` — the HTTP API (ASP.NET Core minimal APIs, Dapper with hand-written SQL) on NuGet `Suwbackkit.Server` and `Suwbackkit.Postgres`. One folder and namespace per feature: `Api/` wires the routes, `Notes/` is the example feature.
-- `Suwstocks.Server/Database/Migrations/up/` — numbered SQL migrations, applied at start-up by `Suwbackkit.Postgres` (grate) and never edited afterwards.
-- `Suwstocks.Twins/` — the digital twins of external services, an ASP.NET minimal API run on its own (`just twin`) and hosted in-process by the tests; one folder per service (`Slack/` is the example), `Api/` wires it.
-- `Suwstocks.Twins.Tests/` — the conformance suite of the Slack twin (one set of tests, run against the twin always and against the real Slack on request) and the tests of the twin itself; no database.
-- `Suwstocks.Server.Tests/` — xUnit v3 tests against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`). Mirrors the server's folders; `Characterization/` holds behaviour recorded before changing legacy code.
-- `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`), and the template's own `TemplateTests`; `suwgate check --quick` runs it.
-- `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, TypeScript strict, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/` (`notes/` is the example); `src/api/` the HTTP client and the generated `openapi.d.ts`. Its packages include the gate, `@maniumek/suwgate`.
+- `Suwstocks.slnx` — the .NET solution: the ontology, the server, the server's tests and the gate's tests.
+- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
+- `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
+- `Suwstocks.Server/` — what stands on the ontology (ASP.NET Core minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door the screens use, maps the action endpoints from the registry and the reads; later the MCP door and the researcher.
+- `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
+- `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
+- `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
 - `compose.yaml` — the whole stack on a laptop from the same Dockerfiles: db (profile `db`), server, web; everything configured from `.env` (`.env.example`) with ASP.NET names (`Section__Key`); only web publishes a port (8260).
-- `Suwstocks.Server/Dockerfile`, `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` to the server.
+- `Suwstocks.Server/Dockerfile` (the server with the ontology), `Suwstocks.Web/Dockerfile` — the two images (pinned bases, locked restore, build context is the repo root); the web image is nginx serving the build and proxying `/api` to the server.
 - `.dockerignore` — keeps `node_modules`, `bin`, `obj` and `.env` out of the build context.
 - `.github/` — `workflows/ci.yml`: one call of suwgate's reusable gate workflow: the gate (the browser tests and the database included) and the images built and smoke-tested (`smoke: true`); nothing is published, the registry is project-specific.
-- `.vscode/` — the editor's glue, shared: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting, debug launch, tasks that run the gate. No style rules (they live in `.editorconfig` and the formatters' configs, so Rider agrees).
-- `.githooks/` — `pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, then the quick gate; `just sync` enables it.
-- `docs/` — documentation for people working on the repo: this map, `development.md`, the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
-- A tool of this app that `just` runs is a script in a folder of its own, added with the first such tool; the local stack, the contract types (`api-types`) and the slow-test report (`slow-tests`) are `suwgate dev`. The gate refuses a script that nothing calls.
+- `.vscode/` — the editor's glue for reading the repository: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting. No style rules (they live in `.editorconfig` and the formatters' configs).
+- `.githooks/` — `pre-commit` runs `suwgate hook pre-commit` (gitleaks on what is being committed, then the quick gate), `pre-push` `suwgate hook pre-push`; `git config core.hooksPath .githooks` enables them.
+- `docs/` — this map, `development.md` (how an agent runs the gate and the stack), the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
+- A tool of this app that `just` runs is a script in a folder of its own with its `mod.just`; the contract types (`api-types`), the logs and the slow-test report are `suwgate dev`. The gate refuses a script that nothing calls.
 - `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations, generated files, and the gate with the lint configs (`ALLOW_GATE_EDIT=1 claude` lifts the last).
 - `.config/` — `dotnet-tools.json`: the pinned CSharpier.
 - `contract/` — the API contract (`openapi.json`) and its version (`package.json`), generated and committed for consumers.
-- `tmux-dev.just` — the `justfile` module of the local stack; a tool's own module is `<folder>/mod.just`.
+- `tmux-dev/` — how the owner starts and stops the app (`just tmux-dev start|stop`): checks the tools, installs packages on the first run, opens the tmux session of `suwgate dev tmux`, prints the address once it answers. A start-up question goes into `start`, before the session.
 
-Files at the root: `suwgate.yml` (the gate), `layers.json` (the server's layers and which project may reference which),
+Files at the root: `suwgate.yml` (the gate), `layers.json` (the layers of the ontology and the server, and which project may reference which and see whose internals),
 `Directory.Build.props` (the target framework, the settings NuGet reads before any package, and `Suwgate.Architecture`, which brings
 the strict compiler, the analyzers and the banned APIs), `Directory.Build.rsp` (no idle MSBuild workers), `Directory.Packages.props`
 (every package version, once), `.editorconfig` (whitespace and this app's own rule overrides), `global.json`, `nuget.config`,
@@ -34,38 +33,62 @@ the strict compiler, the analyzers and the banned APIs), `Directory.Build.rsp` (
 
 ## External services and their twins
 
-The rule: the address of an external service comes only from configuration (`Slack:BaseUrl`, bound to an options class), never from code;
-`appsettings.json` holds the real one, `appsettings.Development.json` the twin's. The gate keeps it: a test of `Suwstocks.Gate` fails when
-server code names a host that is not loopback.
+The rule: the address of an external service comes only from configuration (`<Service>:BaseUrl`, bound to an options class), never
+from code; `appsettings.json` holds the real one, `appsettings.Development.json` the twin's.
 
-- Every external service gets a twin: a small ASP.NET minimal API in `Suwstocks.Twins` that speaks the provider's routes and error strings for
-  the operations the app uses (the shapes come from the provider's official documentation, not from memory), keeps state (a posted message is
-  in the history afterwards), is seeded by the test through its state object (`SlackState`) and can be made to fail on demand.
-- Tests never leave the machine. The test host runs the twin in-process on a loopback port and points the base address at it; its outgoing
-  HTTP handler refuses any other host, and the message says to point the address at the twin.
-- One conformance suite, two targets: the tests of the provider's surface the app uses are written against a target, run on the twin in the
-  gate, and on the real provider only when its variables are set (for Slack `SLACK_CONFORMANCE_TOKEN` and `SLACK_CONFORMANCE_CHANNEL`;
-  without them that run is skipped with the reason). Run it against the real provider on every change of the twin and now and then,
-  otherwise the twin drifts unnoticed.
-- The same twin can back a deployed environment (a preview, a demo): run it there and set the base address to it.
+- Every external service gets a twin: a small ASP.NET minimal API that speaks the provider's routes and error strings for the
+  operations the app uses (the shapes come from the provider's official documentation, not from memory), keeps state, is seeded by
+  the test and can be made to fail on demand.
+- Tests never leave the machine. The test host runs the twin in-process on a loopback port and points the base address at it; its
+  outgoing HTTP handler refuses any other host, and the message says to point the address at the twin.
+- One conformance suite, two targets: the tests of the provider's surface the app uses run on the twin in the gate, and on the real
+  provider only when its variables are set; run them against the real provider on every change of the twin.
 - The twin never replaces the database; it is for other people's APIs.
 
-To add a twin for another service:
+No outside service is used yet, so there is no twin project. The first one (OpenRouter or the SEC, ADR 0003) brings it back from
+the template ([solid-dotnet-app-tpl](https://github.com/Manomenu/solid-dotnet-app-tpl), its Slack twin is the pattern), with the
+guard of `Suwstocks.Gate` that fails when server code names a host that is not loopback.
 
-1. Read the provider's documentation of the operations the app uses; write the contract tests for them against a target (the Slack ones in
-   `Suwstocks.Twins.Tests/Slack/` are the pattern), with a variable pair for the real run.
-2. Add a folder `Suwstocks.Twins/<Service>/` with the state, the routes at the provider's paths and shapes, and a `MapGroup` call in `TwinApp`; seed and
-   listening address in `appsettings.json`.
-3. In the app, a feature folder with an options class (`<Service>:BaseUrl`, token), a typed `HttpClient` whose `BaseAddress` comes only from it, and a
-   closed set of refusals as an enum in the contract; the real address in `appsettings.json`, the twin's in `appsettings.Development.json`.
-4. In `Suwstocks.Server.Tests/TestApp.cs` start the twin and set the base address; the tests then seed it.
-5. Add the project's layers and references to `layers.json`, and its assembly to the guards in `Suwstocks.Gate/GuardTests.cs`.
+## Actions
 
-A project that does not use Slack deletes: `Suwstocks.Server/Slack/`, `Suwstocks.Server/Sharing/` and their two lines in `ServerApp`, `FindAsync` of
-`NoteStore` if nothing else uses it, the `Slack` section of both `appsettings` files, `Suwstocks.Twins/Slack/` (or the whole of `Suwstocks.Twins/`
-and `Suwstocks.Twins.Tests/` with their lines in `Suwstocks.slnx`, `layers.json`, the `Suwstocks.Server.Tests` reference, the `twin` recipe of `justfile` and the map above), `Suwstocks.Server.Tests/Sharing/`,
-`Suwstocks.Server.Tests/EgressBlockTests.cs` and `LoopbackOnlyHandler.cs` (keep them for the next service),
-`Suwstocks.Gate/ExternalAddressTests.cs` (keep it: it guards every external address), the share endpoint in `contract/openapi.json` (`just api-types`, then raise the contract's version), the spec of the twin, and this section.
+Only an action changes the ontology (ADR 0003), and the compiler holds it. `Suwstocks.Ontology` makes public what a door or an
+agent may use: the actions, `ActionRegistry` and `ActionPipeline`, the queries (`CompanyStore`'s reads, `Journal`) and the records
+they return. Everything that writes is internal: the stores' writing methods, the journal's insert inside the pipeline,
+`ActionScope` (the transaction) and `ActionDefinition.RunAsync`, so no code outside the ontology can call them or derive an
+action of its own. The ontology shows its internals to no project; `architecture/project-references` fails when one is added
+without a line in `layers.json`, and `layers.json` never gives `Suwstocks.Server` the ontology's internals.
+
+An action is one class in the part it changes, derived from `ActionDefinition<TInput>`: its name (a value of `ActionName`, kebab
+case in the contract), its input (a record that implements `IActionInput`, so every action can say why), the actors allowed to run
+it, its conditions (each failure `Refuse(<a value of ActionRefusal>)`) and what it changes, through the internal writing methods
+of its part's store, which take the `ActionScope` only the pipeline makes. `ActionPipeline` checks the actor, runs the action in
+one transaction and writes its journal entry in the same one; a refused action rolls back and writes nothing. `ActionRegistry`
+holds every registered action and refuses to start when a name of `ActionName` has no action or two.
+
+A door reaches an action through `ActionDoor<T>`: every registered action opens itself at a door with its typed input
+(`action.OpenAt(door)`), so a door maps every action without knowing their classes. The HTTP door (`ActionEndpoints` in `Api`)
+maps `POST /api/actions/<name>`, typed in the contract, lists them at `GET /api/actions`, and acts as the owner unless the request
+says `Actor: agent`; a door without HTTP (MCP, the researcher) calls the pipeline with its own actor.
+
+To add an action:
+
+1. Add its name to `ActionName` and any new reason to `ActionRefusal`, with its sentence in `RefusalDetail`.
+2. Write the input record and the action class in its part, and register it in `OntologyServices` with
+   `AddSingleton<RegisteredAction, TheAction>()`. The HTTP endpoint appears by itself.
+3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
+   of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
+
+To add a part (Knowledge, Thesis, Threads):
+
+1. A folder and namespace under `Suwstocks.Ontology/`, and its layer in `layers.json` in the order of ADR 0003, below `.` and
+   above the parts it reads.
+2. Its tables in a new migration (`NNNN_snake_case.sql`, the next number); an existing one is never changed.
+3. Its store: public reads that return public records, internal writing methods that take the `ActionScope`; register it in
+   `OntologyServices`. Then its actions, as above.
+4. Its reads at the HTTP door: a `*Endpoints` class in `Suwstocks.Server/Api` with `GET` routes that call the store, mapped from
+   `ServerApp`; tests of the part at the HTTP API in `Suwstocks.Server.Tests/<Part>/`.
+5. Its screen: a folder under `src/` of the web app (in `features` of `eslint.config.js`), its calls in `<feature>/api.ts`, and its
+   words in the dictionary (`src/text/`).
 
 ## The gate
 
@@ -75,9 +98,9 @@ is its own:
 
 - `suwgate.yml`: the profiles, where the web app lives, the steps it skips and the exceptions, each with its reason, the edit hook's
   extra files, and the names and ports of the local stack (`suwgate dev`). The ports are written out because the template shifts them.
-- `layers.json`: the order of the server's layers and which project may reference which; the app's own design.
+- `layers.json`: the order of the layers of the ontology and the server, which project may reference which and see whose internals; the app's own design.
 - `Suwstocks.Gate/`: one test that runs every .NET guard of `Suwgate.Architecture` and `Suwgate.Database` (`SuwgateGuards.VerifyAll`), given
-  only what suwgate cannot find itself: the server's assembly, the gate's own and the type that maps the endpoints; `dotnet-test` fails when
+  only what suwgate cannot find itself: the assemblies of the server and the ontology, the gate's own and the type that maps the endpoints; `dotnet-test` fails when
   a guard did not run. It stays a project of its own, apart from
   `Suwstocks.Server.Tests`, because `suwgate check --quick` runs every test of a project that uses those packages: here that is a few
   seconds without a database, while the server tests need PostgreSQL and start the server.
@@ -95,8 +118,7 @@ Each line is a build rule, a test or a guard; its message says the fix. Rules li
 suwgate's guards and steps are listed with their reasons in its README; the ones this app relies on:
 
 - Web: tsc strict, eslint (typescript-eslint strict, feature boundaries, no browser storage, no comments), vitest, prettier (with Tailwind class order), knip, `openapi.d.ts` and `contract/openapi.json` equal to what the server generates, the contract's version right for what changed (oasdiff).
-- Template (`TemplateTests` in `Suwstocks.Gate`, template repo only): the placeholder is spelled `Suwstocks` or `suwstocks` only, base ports are whole numbers, port symbols are consistent, nothing that must not be copied is missing from the exclusions.
-- Logs: an error response carries the `traceId` that its log lines carry (`Suwbackkit.Server`, tested there); `just logs --trace` reads them back.
+- Logs: an error response carries the `traceId` that its log lines carry (`Suwbackkit.Server`, tested there); `suwgate dev logs --trace` reads them back.
 - Repository (suwgate guards): required files, AGENTS.md short and `CLAUDE.md` exactly `@AGENTS.md`, every path the docs name exists, every top-level folder in the map above, no vague folder or project names (Common, Utils, Services, Components…), every script called and answering `--help`, just modules, pinned images, compose ports on 127.0.0.1, no style keys in `.vscode/settings.json`, the hooks wired.
 - Build (`Suwgate.Architecture`, and architecture/build-settings checks no project turns it off): analyzers `latest-all`, warnings are errors, unused private members (IDE0051, IDE0052, CA1823); no `#pragma warning disable`, `@ts-ignore` or `eslint-disable` (`no-in-place-switches`).
 - Server tests (architecture/no-fixture-in-field): a test class takes the server from its class fixture, never starts one in a field.
@@ -199,7 +221,6 @@ Web:
 - React Compiler memoizes the components at build time (`babel-plugin-react-compiler`, pinned exactly as its docs advise, in the Vite
   React plugin's Babel options; with `@vitejs/plugin-react` 6 it moves to `@rolldown/plugin-babel`). New code needs no `useMemo` or
   `useCallback`; existing ones stay, as React advises.
-- The Notes screen is the template's example feature: delete it when it is in the way.
 - Browser tests start their own server and web app on their own ports and an empty database (the gate's `e2e` step), so what runs by hand and its
   data stay untouched.
 
@@ -218,23 +239,23 @@ terms, not by technical kind. Wiring is explicit, so grep finds every route.
 
 ## Areas (when a second product area appears)
 
-Not used today: every feature sits directly under `Suwstocks.Server/` in one flat order. Do not
+Not used today: every part sits directly under `Suwstocks.Ontology/` in one flat order. Do not
 introduce an area for the first product area — only when a second one arrives.
 
 An area groups the features of one product area (orders beside billing). It is one entry
 in the top order and has an order of its own inside. Steps, each with the test that proves it:
 
-1. Move the feature folders of the existing area under `Suwstocks.Server/<Area>/` (a move only, in a
+1. Move the feature folders of the existing area under `Suwstocks.Ontology/<Area>/` (a move only, in a
    change of its own); namespaces follow the folders (IDE0130 fails the build otherwise).
-2. In `layers.json` put the areas on one level of the layers of `Suwstocks.Server` (`"Orders | Billing"`).
+2. In `layers.json` put the areas on one level of the layers of `Suwstocks.Ontology` (`"Orders | Billing"`).
    Proof: architecture/layers fails for an area missing from the layers.
 3. Areas never use each other: siblings on one level are forbidden edges.
    Proof: make `Billing` call `Orders` and see architecture/layers fail.
 4. What both areas need moves down into a shared feature below the areas, and shared features never use an area (the same edges).
-   The order of the features inside an area goes into `areas` of the `Suwstocks.Server` entry in `layers.json`
+   The order of the features inside an area goes into `areas` of the `Suwstocks.Ontology` entry in `layers.json`
    (`"areas": { "Orders": ["Checkout", "Cart | Payment"] }`, optionally `"subFeatures": true` to keep a feature's sub-namespaces
    out of the feature and its siblings). Proof: make a feature of the area use one above it and see architecture/layers fail.
-5. `Api/` stays above all areas and maps each area's routes in a method of its own, so grep finds them.
+5. The server's `Api/` maps each area's routes in a method of its own, so grep finds them.
 6. Web (phase 2): `src/<area>/<feature>/`, an `areaFeature` pattern in the `boundaries` rules of
    `eslint.config.js`, and an explicit policy for any edge between features of one area.
 7. Add the area's folder to the map above in the same change.

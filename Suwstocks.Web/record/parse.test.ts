@@ -13,14 +13,14 @@ const BLOCKS: Blocks = {
 const URL = "http://127.0.0.1:3370";
 
 test("blocks come out in the order given, each with its own arguments", () => {
-    const plan = parse(["add-note", "--open", "/notes", "--fill", "New note", "buy milk", "--reload"], BLOCKS, URL);
+    const plan = parse(["follow-aapl", "--open", "/", "--fill", "Ticker", "AAPL", "--reload"], BLOCKS, URL);
 
     expect(plan).toEqual({
-        name: "add-note",
+        name: "follow-aapl",
         url: URL,
         steps: [
-            { block: "open", args: ["/notes"] },
-            { block: "fill", args: ["New note", "buy milk"] },
+            { block: "open", args: ["/"] },
+            { block: "fill", args: ["Ticker", "AAPL"] },
             { block: "reload", args: [] },
         ],
     });
@@ -34,11 +34,11 @@ test("--url replaces the address and is not a block", () => {
 });
 
 test.each([
-    [["--open", "/notes"], "names the recording"],
+    [["--open", "/"], "names the recording"],
     [["demo"], "at least one block"],
     [["demo", "--dance"], "no block --dance"],
-    [["demo", "--fill", "New note"], "--fill <label> <text> takes 2 argument(s), got 1"],
-    [["demo", "/notes"], "belongs to no block"],
+    [["demo", "--fill", "Ticker"], "--fill <label> <text> takes 2 argument(s), got 1"],
+    [["demo", "/spolki"], "belongs to no block"],
     [["demo", "--url", "--reload"], "--url takes one address"],
 ])("%j is refused with a sentence that says the fix", (argv, sentence) => {
     expect(() => parse(argv, BLOCKS, URL)).toThrow(Mistake);

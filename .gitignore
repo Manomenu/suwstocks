@@ -20,7 +20,6 @@ CLAUDE.local.md
 **/node_modules/
 **/dist/
 **/*.tsbuildinfo
-**/StrykerOutput/
 .idea/
 *.DotSettings.user
 .vscode/*.log

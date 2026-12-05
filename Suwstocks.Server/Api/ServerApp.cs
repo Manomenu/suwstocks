@@ -1,8 +1,5 @@
-using Suwbackkit.Postgres;
 using Suwbackkit.Server;
-using Suwstocks.Server.Notes;
-using Suwstocks.Server.Sharing;
-using Suwstocks.Server.Slack;
+using Suwstocks.Ontology;
 
 namespace Suwstocks.Server.Api;
 
@@ -12,17 +9,15 @@ internal static class ServerApp
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServerDefaults();
-        builder.Services.AddDatabase(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
-        builder.Services.AddSingleton<NoteStore>();
-        builder.Services.AddSlack();
+        builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
 
         var app = builder.Build();
         app.MapServerDefaults();
 
         var api = app.MapGroup("/api");
         api.MapHealthStatus();
-        api.MapNotes();
-        api.MapSharing();
+        api.MapCompanies();
+        ActionEndpoints.Map(api);
         return app;
     }
 }

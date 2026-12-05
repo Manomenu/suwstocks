@@ -4,7 +4,7 @@ A system that keeps a living investment-thesis ontology per company: find the th
 over noise. The owner is the first user. The repository is set up from the solid .NET app template; the four specs are drafts until their features are built.
 
 Rules for anyone — human or AI agent — changing this repository. `CLAUDE.md` only points here;
-this file is the one to edit. Setup: [docs/development.md](docs/development.md). Not built yet: [TODO.md](TODO.md).
+this file is the one to edit. Commands, hooks and worktrees: [docs/development.md](docs/development.md). Not built yet: [TODO.md](TODO.md).
 
 Read @AGENTS.shared.md first: the rules every repository of the stack shares. This file adds this repository's own and wins where it says otherwise.
 
@@ -36,9 +36,9 @@ same change. A change that leaves the map out of date is not finished.
 
 ## Commands
 
-- For people: recipes also live in a module of the whole repository beside `justfile` (`tmux-dev.just`) or in a tool's folder as `<folder>/mod.just`. `just tmux-dev start` is the one way to run the stack.
-- For agents: the gate is
-  `suwgate` (`Suwstocks.Web/node_modules/.bin/suwgate`), configured in `suwgate.yml`; `suwgate dev` runs the local stack.
+- For the owner: `just tmux-dev start` starts the app and `just tmux-dev stop` stops it (`tmux-dev/`). He builds, edits and verifies
+  nothing by hand, so the `justfile` holds only his start and the recipes the gate or an agent needs; agents call
+  `suwgate` (`Suwstocks.Web/node_modules/.bin/suwgate`) directly, configured in `suwgate.yml`: [docs/development.md](docs/development.md).
 - `suwgate step e2e -- --headed` after changing anything a user clicks; the full gate in CI also runs them, against a fresh database of their own.
 - A video or a picture for a page the owner reads (a PR proof, a recap): `just record` and `just screenshot`, the project's own tools for the app
   running locally. Both are built from blocks, one action on the page each; their `--help` explains the idea, lists the blocks and says how to
@@ -55,10 +55,9 @@ same change. A change that leaves the map out of date is not finished.
 - A closed set of string values in a record the API sends (`contract/openapi.json`) (a kind, a reason, the name of an event) is an enum in the contract,
   never a plain string, so a consumer generates it with the types and learns of a new value from the contract, not from a copy.
 - An external service's address comes only from configuration, and tests talk to its twin, never the network: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
-- Mutation tests run with `just mutate`.
 - Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
-  owner reads in the interface is Polish and comes from the translation files, never from a literal in a component, so
-  English can be added later without touching the screens.
+  owner reads in the interface is Polish and comes from the web app's one typed dictionary, never from a literal in a component
+  (a lint rule refuses one), so English can be added later as a second dictionary without touching the screens.
 
 ## Specs
 

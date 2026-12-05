@@ -1,5 +1,6 @@
 using Suwgate.Architecture.Profiles;
 using Suwgate.Database.Profiles;
+using Suwstocks.Ontology;
 using Suwstocks.Server.Api;
 
 namespace Suwstocks.Gate;
@@ -11,7 +12,7 @@ public sealed class GuardTests
         SuwgateGuards.VerifyAll(
             new GuardInputs
             {
-                Production = [typeof(ServerApp).Assembly, typeof(Suwstocks.Twins.Api.TwinApp).Assembly],
+                Production = [typeof(ServerApp).Assembly, typeof(OntologyServices).Assembly],
                 Tests = [typeof(GuardTests).Assembly],
                 Server = typeof(ServerApp),
             },

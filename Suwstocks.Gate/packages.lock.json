@@ -550,17 +550,20 @@
         "resolved": "18.1.0",
         "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
       },
-      "suwstocks.server": {
+      "suwstocks.ontology": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.1.100, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
-          "Suwbackkit.Postgres": "[0.5.2, )",
-          "Suwbackkit.Server": "[0.5.2, )"
+          "Suwbackkit.Postgres": "[0.5.2, )"
         }
       },
-      "suwstocks.twins": {
-        "type": "Project"
+      "suwstocks.server": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
+          "Suwbackkit.Server": "[0.5.2, )",
+          "Suwstocks.Ontology": "[1.0.0, )"
+        }
       },
       "Dapper": {
         "type": "CentralTransitive",

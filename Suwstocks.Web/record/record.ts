@@ -18,7 +18,8 @@ const MODES = {
         video: true,
         makes: "Records an interaction with the app running locally as a video, for a page the owner reads (a PR proof, a recap).",
         thing: "recording",
-        example: 'just record add-note --open /notes --fill "New note" "buy milk" --press Enter --see "buy milk" --shot after',
+        example:
+            'just record follow-aapl --open / --fill Ticker AAPL --fill Nazwa "Apple Inc." --click "Zacznij śledzić" --see "Apple Inc." --shot after',
         files: `  .artifacts/record/<name>.webm           the video, ${SIZE.width}x${SIZE.height}, one short beat between blocks
   .artifacts/record/<name>-<label>.png    one screenshot per --shot
   A click and a typed field get an orange ring, so the viewer sees where it happened.
@@ -33,7 +34,7 @@ const MODES = {
         video: false,
         makes: "Takes a picture of a state of the app running locally, for a page the owner reads (a PR proof, a recap).",
         thing: "screenshot",
-        example: 'just screenshot two-notes --open /notes --add-note "buy milk" --add-note "call the plumber"',
+        example: 'just screenshot two-companies --open / --follow-company AAPL "Apple Inc." --follow-company MSFT "Microsoft Corp."',
         files: `  .artifacts/screenshot/<name>.png           the screen after the last block, ${SIZE.width}x${SIZE.height}
   .artifacts/screenshot/<name>-<label>.png   one more per --shot, for the states on the way
   A block that fails (a text that never shows, a button that is not there) stops the walk and the
@@ -94,7 +95,7 @@ Into the page
 
 A new block
   just record and just screenshot share their blocks. A block that any page can use goes to
-  record/blocks/page.ts; a block that knows one feature (add-note) goes to that feature's file in
+  record/blocks/page.ts; a block that knows one feature (follow-company) goes to that feature's file in
   record/blocks/, built from the page blocks, and a new file is listed in record/blocks/index.ts.
   A block has its arguments' names, one line of what it does (this help prints it) and what it
   does to the page. Add a block when two runs would repeat the same row of blocks, or when no

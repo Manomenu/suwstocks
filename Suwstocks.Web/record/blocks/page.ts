@@ -43,7 +43,7 @@ async function mark(page: Page, target: Locator): Promise<void> {
 export const page = {
     open: {
         args: ["path"],
-        does: "go to a path of the app, such as /notes",
+        does: "go to a path of the app, such as / or /spolki/AAPL",
         run: async (stage, args) => {
             await stage.page.goto(arg(args, 0));
         },

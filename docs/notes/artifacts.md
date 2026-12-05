@@ -4,7 +4,7 @@ Every visual page of this project that is published as a claude.ai artifact, wit
 to learn the content; update the same artifact when a page changes, never publish a second one. The artifacts are
 private to the owner.
 
-Read in this order: the brief, the map, then the four specs (each stands on the previous one). "Na później" is not
+Read in this order: the brief, the map, then the five specs (each stands on the previous ones; the interface spec last). "Na później" is not
 part of the first version.
 
 | Page | What it is | Artifact | Local source |
@@ -15,9 +15,10 @@ part of the first version.
 | Żywa teza spółki (spec) | one sentence and falsifiable assumptions of four kinds | https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17 | `docs/draft/spec/2026-12-05-living-thesis.html` |
 | Wątki tezy (spec) | threads instead of news, verdicts, triggers, the price chart | https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP | `docs/draft/spec/2026-12-05-thesis-threads.html` |
 | Akcje ontologii (spec) | named actions as the only way to change the ontology | https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq | `docs/draft/spec/2026-12-05-ontology-actions.html` |
+| Interfejs (spec) | the shell and the three screens as sketches: reading list, company page, chart | https://claude.ai/artifact/V3zDU6o5FTJDDUPckKeWMq | `docs/draft/spec/2026-12-05-interface.html` |
 | Na później | ideas kept for after the first version: history backfill, the market's view against the thesis, the XTB portfolio view | https://claude.ai/artifact/L5SUgBXCjSTf4PkDzQ7etJ | `docs/visual/plan/2026-12-05-later-ideas.html` |
 
-All four specs are drafts waiting for the owner's approval; no open question is left. No code exists yet.
+All five specs are drafts waiting for the owner's approval; no open question is left. The first version is being built (ADR 0003).
 
 Related, not artifacts: the accepted design decisions in `docs/adr/0001-operational-ontology.md` and
 `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`, the owner's brief in

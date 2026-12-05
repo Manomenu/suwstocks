@@ -1,8 +1,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0.401-alpine3.23 AS build
 WORKDIR /src
 COPY .editorconfig global.json nuget.config Directory.Build.props Directory.Build.rsp Directory.Packages.props ./
+COPY Suwstocks.Ontology/Suwstocks.Ontology.csproj Suwstocks.Ontology/packages.lock.json Suwstocks.Ontology/
 COPY Suwstocks.Server/Suwstocks.Server.csproj Suwstocks.Server/packages.lock.json Suwstocks.Server/
 RUN dotnet restore Suwstocks.Server/Suwstocks.Server.csproj --locked-mode
+COPY Suwstocks.Ontology/ Suwstocks.Ontology/
 COPY Suwstocks.Server/ Suwstocks.Server/
 RUN dotnet publish Suwstocks.Server/Suwstocks.Server.csproj -c Release --no-restore -o /out
 

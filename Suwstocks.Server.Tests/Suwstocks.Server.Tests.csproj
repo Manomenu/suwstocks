@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../Suwstocks.Server/Suwstocks.Server.csproj" />
-    <ProjectReference Include="../Suwstocks.Twins/Suwstocks.Twins.csproj" />
   </ItemGroup>
 
   <ItemGroup>

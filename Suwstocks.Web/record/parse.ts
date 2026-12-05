@@ -23,7 +23,7 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
     const [name, ...rest] = argv;
     if (name === undefined || !NAME.test(name)) {
         throw new Mistake(
-            "The first argument names the recording in lower-case letters, digits and hyphens: just record add-note --open /notes",
+            "The first argument names the recording in lower-case letters, digits and hyphens: just record follow-aapl --open /",
         );
     }
     let url = defaultUrl;
@@ -35,7 +35,7 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
         const args = rest.slice(index + 1, end === -1 ? rest.length : end);
         index += 1 + args.length;
         if (!flag.startsWith("--")) {
-            throw new Mistake(`"${flag}" belongs to no block: every block starts with its name, such as --open /notes`);
+            throw new Mistake(`"${flag}" belongs to no block: every block starts with its name, such as --open /`);
         }
         const id = flag.slice(2);
         if (id === "url") {
@@ -58,6 +58,6 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
         steps.push({ block: id, args });
     }
     if (steps.length === 0)
-        throw new Mistake('A recording needs at least one block: just record add-note --open /notes --add-note "buy milk"');
+        throw new Mistake('A recording needs at least one block: just record follow-aapl --open / --follow-company AAPL "Apple Inc."');
     return { name, url, steps };
 }

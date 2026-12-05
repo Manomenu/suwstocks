@@ -410,14 +410,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">8 kryteriów</li>
+    <li class="mark">9 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Wiedzę, tezę i wątki zmieniają trzy strony: Ty, agenci i Claude. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
+  <p>Wiedzę, tezę i wątki zmieniają trzy strony. Ty, na ekranach albo przez Claude'a. Badacz, czyli agent wewnątrz aplikacji na tanim modelu, który wypełnia wiedzę o spółce. Claude w rozmowie, który buduje z Tobą tezę i poprawia wiedzę. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
   <p>Przykład: „zamknij wątek jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie z Claude'em.</p>
 </section>
 
@@ -426,13 +426,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Lista akcji na start; przybywa ich tyle, ile potrzeba. Pokazuje: AC-ontology-actions-1, 4.</p>
   <table>
     <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
-    <tr><td>Zapisz obserwację</td><td>agent, Ty</td><td>wartość slotu ze źródłem</td></tr>
-    <tr><td>Zapisz zdarzenie</td><td>agent</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
-    <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
-    <tr><td>Otwórz albo rozwiń wątek</td><td>agent</td><td>wątek i jego oś czasu</td></tr>
-    <tr><td>Przypisz werdykt</td><td>agent, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
-    <tr><td>Przejrzyj raport kwartalny</td><td>agent</td><td>stany wszystkich założeń naraz</td></tr>
-    <tr><td>Zmień stan założenia</td><td>agent</td><td>stan jednego założenia, z powodem</td></tr>
+    <tr><td>Zbadaj spółkę</td><td>Ty, także przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę</td></tr>
+    <tr><td>Zapisz obserwację</td><td>agent, Claude, Ty</td><td>wartość slotu ze źródłem</td></tr>
+    <tr><td>Zapisz zdarzenie</td><td>agent, Claude</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
+    <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Claude, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
+    <tr><td>Otwórz albo rozwiń wątek</td><td>agent, Claude</td><td>wątek i jego oś czasu</td></tr>
+    <tr><td>Przypisz werdykt</td><td>agent, Claude, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
+    <tr><td>Przejrzyj raport kwartalny</td><td>agent, Claude</td><td>stany wszystkich założeń naraz</td></tr>
+    <tr><td>Zmień stan założenia</td><td>agent, Claude</td><td>stan jednego założenia, z powodem</td></tr>
     <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude</td><td>propozycja, która czeka na Ciebie</td></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
     <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>zdanie tezy i założenia</td></tr>
@@ -463,6 +464,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-ontology-actions-5</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
     <li><code>AC-ontology-actions-6</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
     <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
+    <li><code>AC-ontology-actions-9</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
   </ul>
   <h3>Gdy patrzysz wstecz</h3>
   <ul class="checks">

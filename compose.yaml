@@ -26,13 +26,34 @@ services:
     environment:
       ConnectionStrings__Default: ${ConnectionStrings__Default:-Host=db;Port=5432;Database=suwstocks;Username=suwstocks;Password=suwstocks}
       OpenRouter__ApiKey: ${OpenRouter__ApiKey:-}
+      OpenRouter__BaseUrl:
       Sec__UserAgent: ${Sec__UserAgent:-}
+      Sec__BaseUrl:
+      Sec__DataUrl:
     depends_on:
       db:
         condition: service_healthy
         required: false
+      twins:
+        condition: service_healthy
+        required: false
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6370/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  twins:
+    profiles: ["twins"]
+    image: suwstocks-twins:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Suwstocks.Twins/Dockerfile
+    ports:
+      - "127.0.0.1:6770:6770"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6770/openrouter/twin/requests"]
       interval: 5s
       timeout: 3s
       retries: 20

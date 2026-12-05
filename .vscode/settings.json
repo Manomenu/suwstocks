@@ -1,0 +1,38 @@
+{
+    "editor.formatOnSave": true,
+    "[csharp]": { "editor.defaultFormatter": "csharpier.csharpier-vscode" },
+    "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "eslint.workingDirectories": ["Suwstocks.Web"],
+    "prettier.prettierPath": "Suwstocks.Web/node_modules/prettier",
+    "tailwindCSS.classFunctions": ["cn"],
+    "yaml.schemas": { "./Suwstocks.Web/node_modules/@maniumek/suwgate/schema/suwgate.schema.json": "suwgate.yml" },
+    "dotnet.defaultSolution": "Suwstocks.slnx",
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution",
+    "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
+    "dotnet.testWindow.useTestingPlatformProtocol": true,
+    "files.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        "**/TestResults": true,
+        "**/StrykerOutput": true,
+        "**/node_modules": true,
+        "**/dist": true,
+        "**/*.tsbuildinfo": true,
+        ".artifacts": true
+    },
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        "README.md": "AGENTS.md, CLAUDE.md, TODO.md, suwgate.yml, layers.json, justfile, tmux-dev.just, .editorconfig, .gitignore, .gitattributes, .dockerignore, compose.yaml, .env.example",
+        "Suwstocks.slnx": "global.json, nuget.config, Directory.Build.props, Directory.Build.rsp, Directory.Packages.props",
+        "*.csproj": "packages.lock.json, stryker-config.json",
+        "appsettings.json": "appsettings.*.json",
+        "package.json": "pnpm*, .npm*, eslint*, .eslint*, prettier*, .prettier*, knip.config.ts, tsconfig*.json, vite.config.ts, index.html",
+        "*.ts": "${capture}.js, ${capture}.*.ts",
+        "*.tsx": "${capture}.ts, ${capture}.*.ts, ${capture}.*.tsx"
+    }
+}

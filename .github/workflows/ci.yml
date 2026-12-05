@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  gate:
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    uses: Manomenu/suwgate/.github/workflows/gate.yml@d9166fe486e4de1867b73f9ed9870ebe729321e9
+    with:
+      working-directory: Suwstocks.Web
+      browser: chromium
+      smoke: true

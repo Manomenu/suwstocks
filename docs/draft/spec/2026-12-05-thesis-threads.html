@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-company-knowledge.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-05-thesis-threads.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiedza o spółce</title>
+<title>Wątki tezy</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -407,91 +407,96 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
+  <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">18 kryteriów</li>
+    <li class="mark">21 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Wiedza o spółce ma jedno miejsce, bo zebrana dwa razy rozjeżdża się i przestaje być wiarygodna. Teza, wątki i wszystkie ekrany wskazują te same fakty, zamiast pisać je od nowa.</p>
-  <p>Przykład: przychód Axona z chmury za III kwartał to jeden wpis. Widzą go strona spółki, założenie tezy i sprawdzenie po raporcie.</p>
+  <p>Na 20 spółek masz kilka minut dziennie, więc dostajesz tylko to, co dotyczy Twojej tezy, zebrane w historie zamiast w nagłówki. Dzień bez sygnału to pusta lista.</p>
+  <p>Przykład: pozew o kamery Axona to jeden wątek przez pół roku, a nie trzydzieści newsów.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Wartość ze źródła jest obserwacją, a obserwacje jednego wskaźnika i okresu trafiają do jednego slotu. Pokazuje: AC-company-knowledge-1, 2, 3.</p>
-  <div class="links">
-    <div class="row">
-      <div class="node"><b>Źródło</b><span>pierwotne albo prasa; zapisane raz</span></div>
-      <span class="edge">dowodzi</span>
-      <div class="node"><b>Obserwacja albo zdarzenie</b><span>wartość, źródło, kiedy zapisano</span></div>
-    </div>
-    <div class="row">
-      <div class="node"><b>Obserwacja</b><span>obowiązująca, zastąpiona albo sporna</span></div>
-      <span class="edge">wypełnia</span>
-      <div class="node"><b>Slot</b><span>jeden na spółkę, wskaźnik i okres</span></div>
-    </div>
-    <div class="row">
-      <div class="node"><b>Slot albo zdarzenie</b><span>jedyne miejsce, gdzie jest fakt</span></div>
-      <span class="edge">wskazuje go</span>
-      <div class="node"><b>Teza i wątki</b><span>interpretacja, bez kopii faktów</span></div>
+  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-3, 4, 8, 9, 10, 11, 19.</p>
+  <div class="wire"><span class="wf-label">Szkic: do przeczytania 4</span>
+    <div class="wf-body">
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
+      <div class="wf-muted">Żadne założenie tego nie obejmuje. Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span></div>
+      <div class="wf-muted">Od ostatniego czytania: sąd dopuścił pozew zbiorowy. Osłabia · 3 źródła</div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Kurs −9% w jeden dzień</span><span class="wf-muted">szum dla tezy</span></div>
+      <div class="wf-muted">Przyczyna: wyprzedaż całego sektora po danych o budżetach miast. Żadne założenie nie jest dotknięte.</div>
+      <div class="wf-row"><b>ASML</b><span class="wf-grow">Raport za III kwartał</span><span class="wf-muted">4 z 5 założeń trzymają się</span></div>
     </div>
   </div>
-  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 7, 16, 17.</p>
-  <table>
-    <tr><th>Część</th><th>Sloty</th><th>Przykład</th></tr>
-    <tr><td>Silnik przychodu</td><td>kto płaci, za co, udział w przychodach, tempo wzrostu</td><td>policja, abonament na chmurę dowodów</td></tr>
-    <tr><td>Konkurent (powiązanie z inną spółką)</td><td>czym wygrywa, czym przegrywa</td><td>Motorola: szersza oferta radiowa, słabsza chmura</td></tr>
-    <tr><td>Inicjatywa poza pierwotnym biznesem</td><td>co, stan, rok każdej zmiany stanu</td><td>kamery nasobne: osobna linia przychodów; drony: otwarta opcja</td></tr>
-    <tr><td>Kapitał i ludzie</td><td>liczba akcji, dług netto, gotówka oddana akcjonariuszom, wydatki na przejęcia; kto kieruje, od kiedy, udział zarządu w akcjach</td><td>kieruje założyciel; liczba akcji rośnie co roku</td></tr>
-  </table>
+  <div class="wire"><span class="wf-label">Szkic: po przeczytaniu</span>
+    <div class="wf-body">
+      <div><b>Nic nie wymaga uwagi.</b></div>
+      <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
+    </div>
+  </div>
+  <p>Szkic wykresu spółki. Pokazuje: AC-thesis-threads-14, 15.</p>
+  <div class="wire"><span class="wf-label">Szkic: AXON, kurs i teza</span>
+    <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
+    <div class="wf-body">
+      <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy: dodano założenie o zakazie pakietu</span></div>
+      <div class="wf-row"><span class="wf-muted">czerwiec</span><span class="wf-grow">● sygnał: sąd dopuścił pozew zbiorowy</span></div>
+      <div class="wf-row"><span class="wf-muted">wrzesień</span><span class="wf-grow">○ ruch −9%: wyprzedaż sektora, szum dla tezy</span><span class="wf-muted">widać po włączeniu</span></div>
+    </div>
+  </div>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy wiedza powstaje</h3>
+  <h3>Gdy coś się dzieje</h3>
   <ul class="checks">
-    <li><code>AC-company-knowledge-1</code> <b>Slot ma jeden wpis.</b> Ta sama spółka, ten sam wskaźnik i ten sam okres dają jeden slot, niezależnie od tego, ile razy i z ilu źródeł zebrano wartość.</li>
-    <li><code>AC-company-knowledge-2</code> <b>Obserwacja bez źródła nie istnieje.</b> Każda obserwacja i każde zdarzenie wskazuje co najmniej jeden dokument źródłowy z datą.</li>
-    <li><code>AC-company-knowledge-13</code> <b>Źródło jest pierwotne albo prasowe.</b> Pierwotne to raport spółki, jej komunikat, transkrypt, urząd i sąd, prasa to uznane serwisy i agencje, a anonimowych kont i forów produkt nie zbiera.</li>
-    <li><code>AC-company-knowledge-14</code> <b>Źródło pierwotne wygrywa.</b> Gdy fakt ma źródło pierwotne, obowiązuje obserwacja z niego, także wtedy, gdy prasa podaje inną wartość.</li>
-    <li><code>AC-company-knowledge-15</code> <b>Zdarzenie znane tylko z prasy jest niepotwierdzone.</b> Ma oznaczenie „niepotwierdzone”, dopóki nie dojdzie do niego źródło pierwotne.</li>
-    <li><code>AC-company-knowledge-3</code> <b>Nowa obserwacja zastępuje starą i zostawia historię.</b> Slot pokazuje obserwację obowiązującą, a poprzednie zostają z oznaczeniem „zastąpiona”.</li>
-    <li><code>AC-company-knowledge-10</code> <b>Sprzeczne źródła widać obok siebie.</b> Gdy dwa źródła podają różne wartości tego samego slotu, widać obie obserwacje i to, która obowiązuje.</li>
-    <li><code>AC-company-knowledge-11</code> <b>Wiedzę da się zobaczyć taką, jaka była znana danego dnia.</b> Obserwacja ma okres, którego dotyczy, i chwilę zapisania, a dla wybranej daty slot pokazuje obserwację obowiązującą tamtego dnia.</li>
-    <li><code>AC-company-knowledge-4</code> <b>Dwa doniesienia o tym samym to jedno zdarzenie.</b> Kolejny dokument o zapisanym już zdarzeniu dopisuje się do niego jako źródło i nie tworzy drugiego zdarzenia.</li>
-    <li><code>AC-company-knowledge-12</code> <b>Pomyłkę w rozpoznaniu zdarzenia da się naprawić.</b> Dwa zdarzenia można scalić, a jedno rozdzielić, i ich źródła idą za nimi.</li>
+    <li><code>AC-thesis-threads-1</code> <b>Rozwój historii aktualizuje wątek.</b> Zdarzenie należące do otwartego wątku nie tworzy nowego: opis wątku mówi o stanie bieżącym, a na jego osi czasu przybywa wpis.</li>
+    <li><code>AC-thesis-threads-2</code> <b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki.</li>
+    <li><code>AC-thesis-threads-3</code> <b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”.</li>
+    <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa zdanie tezy, dostaje werdykt „ważne, poza tezą” i staje się propozycją zmiany tezy.</li>
+    <li><code>AC-thesis-threads-4</code> <b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma.</li>
+    <li><code>AC-thesis-threads-5</code> <b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ten sam ruch o 5% jest wyzwalaczem dla spółki spokojnej i nie jest dla takiej, która rusza się tak co tydzień, a ruch całego rynku jest odejmowany.</li>
+    <li><code>AC-thesis-threads-6</code> <b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan.</li>
+    <li><code>AC-thesis-threads-7</code> <b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”.</li>
+    <li><code>AC-thesis-threads-16</code> <b>Werdykt łączy zdarzenie z założeniem.</b> Jedno zdarzenie może mieć osobne werdykty dla kilku założeń, każdy z kierunkiem, uzasadnieniem i autorem.</li>
+    <li><code>AC-thesis-threads-17</code> <b>Werdykt możesz zmienić.</b> Po Twojej zmianie obowiązuje Twój werdykt, a poprzedni zostaje w historii.</li>
   </ul>
-  <h3>Gdy poznajesz spółkę</h3>
+  <h3>Gdy czytasz</h3>
   <ul class="checks">
-    <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu ma cztery sloty.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach i jak szybko rośnie, a pusty slot jest oznaczony „brak danych”.</li>
-    <li><code>AC-company-knowledge-6</code> <b>Konkurent to inna spółka, nie opis.</b> Konkurent jest powiązaniem z inną spółką w wiedzy, które mówi, czym ona wygrywa i czym przegrywa, a spółka będąca konkurentem dwóch śledzonych istnieje raz.</li>
-    <li><code>AC-company-knowledge-7</code> <b>Inicjatywa ma jeden wpis przez całe życie.</b> Inicjatywa poza pierwotnym biznesem przechodzi stany: otwarta opcja, w toku, osobna linia przychodów, porzucona, z rokiem każdej zmiany.</li>
-    <li><code>AC-company-knowledge-16</code> <b>Kapitał ma cztery sloty.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom i wydatki na przejęcia są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
-    <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem.</li>
-    <li><code>AC-company-knowledge-18</code> <b>Zarząd jest opisany faktami, nie oceną.</b> Strona spółki pokazuje, kto kieruje, obok historii inicjatyw i kapitału, bez noty i bez przymiotników.</li>
+    <li><code>AC-thesis-threads-8</code> <b>Na liście jest wątek, nigdy news.</b> Każdy wpis pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła.</li>
+    <li><code>AC-thesis-threads-9</code> <b>Kolejność wyznacza waga dla tezy.</b> Najpierw zmiany stanu założeń i propozycje zmiany tezy, potem reszta, nigdy według czasu ani spółek.</li>
+    <li><code>AC-thesis-threads-10</code> <b>Lista się kończy.</b> Przeczytany wpis znika i wraca dopiero, gdy wątek się rozwinie, a pusta lista mówi „Nic nie wymaga uwagi”.</li>
+    <li><code>AC-thesis-threads-20</code> <b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie.</li>
+    <li><code>AC-thesis-threads-21</code> <b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale.</li>
+    <li><code>AC-thesis-threads-11</code> <b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”.</li>
+    <li><code>AC-thesis-threads-18</code> <b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude.</li>
+    <li><code>AC-thesis-threads-12</code> <b>Szum wyrzucasz jednym ruchem.</b> Zamknięcie wątku jako szum da się cofnąć, a kolejne newsy o tej historii nie otwierają go ponownie.</li>
+    <li><code>AC-thesis-threads-13</code> <b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu.</li>
   </ul>
-  <h3>Gdy wiedza jest pokazywana</h3>
+  <h3>Gdy patrzysz na wykres</h3>
   <ul class="checks">
-    <li><code>AC-company-knowledge-8</code> <b>Ekran pokazuje fakt, nie jego kopię.</b> Po zmianie obowiązującej obserwacji każda lista, strona i wykres, które pokazują ten slot, pokazują nową wartość.</li>
-    <li><code>AC-company-knowledge-9</code> <b>Z każdej liczby dochodzi się do źródła.</b> Każdy pokazany fakt i każde zdarzenie ma odnośnik do dokumentu źródłowego.</li>
+    <li><code>AC-thesis-threads-14</code> <b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku.</li>
+    <li><code>AC-thesis-threads-15</code> <b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
-    <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
-    <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
+    <li><b>Nie ma alertów cenowych ani oglądania kursu.</b> Kurs służy tylko do tego, żeby nic głośnego nie przeszło bez oceny.</li>
+    <li><b>Wygląd i szybkość interfejsu mają własną specyfikację.</b> Miarą jest tam lista 57 pojęć z notatek.</li>
+    <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
+    <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>
   <div class="cols">
-    <div class="rejected"><h4>Research pisany za każdym razem od nowa</h4><p>Dwa ekrany pokazują dwie różne wartości tego samego przychodu i nie wiadomo, która jest prawdziwa.</p></div>
-    <div class="rejected"><h4>Opis spółki jako wolny tekst</h4><p>Nie da się wskazać z założenia tezy zdania w środku akapitu, więc założenie przepisuje je po swojemu.</p></div>
+    <div class="rejected"><h4>Feed newsów z filtrem ważności</h4><p>Zmiana prezesa jest „ważna” dla każdej spółki i nieistotna dla tezy o chmurze; kończy się na 40 nagłówkach dziennie.</p></div>
+    <div class="rejected"><h4>Codzienne podsumowanie każdej spółki</h4><p>20 akapitów, z których 18 mówi „nic istotnego”, uczy pomijania, i ten jeden ważny ginie.</p></div>
   </div>
 </section>
 
@@ -500,7 +505,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Nic.</p>
 </section>
 
-<p class="muted">Szczegóły na pytanie: pełna lista slotów, jak rozpoznajemy to samo zdarzenie, co z faktami opisowymi, jak zapisany jest kurs.</p>
+<p class="muted">Szczegóły na pytanie: jak liczymy nietypowy ruch kursu, życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>
 <!-- CONTENT END -->
 </main>
 </div>

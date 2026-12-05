@@ -1,0 +1,5 @@
+{
+    "extends": "@maniumek/suwgate/tsconfig/browser",
+    "include": ["src"],
+    "exclude": ["src/**/*.e2e.ts"]
+}

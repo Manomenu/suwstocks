@@ -1,7 +1,12 @@
 # suwstocks
 
 A system that keeps a living investment-thesis ontology per company: find the thesis, then monitor it as threads, signal
-over noise. Concept stage: specs are drafts, no code yet. The owner is the first user.
+over noise. The owner is the first user. The repository is set up from the solid .NET app template; the four specs are drafts until their features are built.
+
+Rules for anyone — human or AI agent — changing this repository. `CLAUDE.md` only points here;
+this file is the one to edit. Setup: [docs/development.md](docs/development.md). Not built yet: [TODO.md](TODO.md).
+
+Read @AGENTS.shared.md first: the rules every repository of the stack shares. This file adds this repository's own and wins where it says otherwise.
 
 ## Start here
 
@@ -9,6 +14,7 @@ over noise. Concept stage: specs are drafts, no code yet. The owner is the first
   source, in reading order.
 - `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid.
 - `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.
+- `docs/adr/0003-first-version-shape.md`: what the first version builds, the layers, the action registry and its three doors.
 - `docs/notes/product-brief.md`: the owner's description of the product.
 - `docs/notes/ui-vocabulary.md`: the qualities the interface must have.
 - `docs/visual/plan/2026-12-05-later-ideas.html` ("Na później"): ideas kept for after the first version; add to that
@@ -23,6 +29,51 @@ same change. A change that leaves the map out of date is not finished.
 
 ## Where things live
 
-- `docs/visual/spec/`: the living specs, one per feature.
+- `docs/draft/spec/`: the specs written ahead of their features. A spec moves to `docs/visual/spec/` when its feature is
+  built, together with the tests that guard its criteria; the gate reads only that folder.
 - `docs/visual/plan/`: the first-principles brief and the ontology map.
 - `docs/adr/`: decisions that span features; never edited, superseded by a new file.
+
+## Commands
+
+- For people: recipes also live in a module of the whole repository beside `justfile` (`tmux-dev.just`) or in a tool's folder as `<folder>/mod.just`. `just tmux-dev start` is the one way to run the stack.
+- For agents: the gate is
+  `suwgate` (`Suwstocks.Web/node_modules/.bin/suwgate`), configured in `suwgate.yml`; `suwgate dev` runs the local stack.
+- `suwgate step e2e -- --headed` after changing anything a user clicks; the full gate in CI also runs them, against a fresh database of their own.
+- A video or a picture for a page the owner reads (a PR proof, a recap): `just record` and `just screenshot`, the project's own tools for the app
+  running locally. Both are built from blocks, one action on the page each; their `--help` explains the idea, lists the blocks and says how to
+  add one. What they make is not a test and proves nothing to the gate: it only goes into a page. Never record or shoot with a script of your own.
+
+## Rules
+
+- This app holds only its wiring, its own config and its feature code. What every app needs (the gate and the .NET guards, the server
+  defaults and the database, the look and the components) comes from the shared packages: npm `@maniumek/suwgate` and `@maniumek/suwfrontkit`,
+  NuGet `Suwgate.*` and `Suwbackkit.*`. A fix or a missing piece goes to that package, never as a copy here.
+- Take from suwgate everything that fits this repository: its profiles, guards and guard sets, hooks, the dev stack, the CI workflow, the
+  dashboard, and what each new version brings. Take nothing by force and nothing for later: no profile, guard set, step or setting that has
+  nothing to check here today. A repository modelled on this one follows the same rule.
+- A closed set of string values in a record the API sends (`contract/openapi.json`) (a kind, a reason, the name of an event) is an enum in the contract,
+  never a plain string, so a consumer generates it with the types and learns of a new value from the contract, not from a copy.
+- An external service's address comes only from configuration, and tests talk to its twin, never the network: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
+- Mutation tests run with `just mutate`.
+- Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
+  owner reads in the interface is Polish and comes from the translation files, never from a literal in a component, so
+  English can be added later without touching the screens.
+
+## Specs
+
+The kinds of guardrail come with the profiles of `suwgate.yml`; `boundaryOnly` there fails a unit test that names a criterion id.
+A criterion of the product is guarded by an end-to-end test (a browser test of `Suwstocks.Web/e2e/`), the owner's decision: he does not
+read code, so the proof of a criterion is the behaviour a user sees. A promise that no end-to-end test
+can hold is handled in this order. First reword it into behaviour a user can see, and test that. A rule about structure
+(only actions write) is held by a guard of the gate. A promise about what a model writes (a proposal follows from
+fundamentals, no advice to buy or sell) is held by a quality test: an evaluation on a real model, run on request, outside the gate. The gate and CI
+never call a model and never spend tokens; they talk to twins.
+What still has no guard goes into the same spec, outside the acceptance criteria and without an id, in a section that
+names for each promise the guard it waits for: a visible debt, never loose prose. A sentence that is only a reason
+belongs to the spec's "why", not to its promises. Unit tests are welcome for logic, without a criterion id.
+
+## Review
+
+The always-careful list: login and permissions, payments, data migrations, code without characterization tests.
+

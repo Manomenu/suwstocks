@@ -1,0 +1,4 @@
+{
+    "extends": "@maniumek/suwgate/tsconfig/node",
+    "include": ["vite.config.ts", "knip.config.ts", "e2e", "record", "src/**/*.e2e.ts"]
+}

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-ontology-actions.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-05-company-knowledge.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akcje ontologii</title>
+<title>Wiedza o spółce</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -407,79 +407,91 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
+  <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">8 kryteriów</li>
+    <li class="mark">18 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Wiedzę, tezę i wątki zmieniają trzy strony: Ty, agenci i Claude. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
-  <p>Przykład: „zamknij wątek jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie z Claude'em.</p>
+  <p>Wiedza o spółce ma jedno miejsce, bo zebrana dwa razy rozjeżdża się i przestaje być wiarygodna. Teza, wątki i wszystkie ekrany wskazują te same fakty, zamiast pisać je od nowa.</p>
+  <p>Przykład: przychód Axona z chmury za III kwartał to jeden wpis. Widzą go strona spółki, założenie tezy i sprawdzenie po raporcie.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Lista akcji na start; przybywa ich tyle, ile potrzeba. Pokazuje: AC-ontology-actions-1, 4.</p>
+  <p>Wartość ze źródła jest obserwacją, a obserwacje jednego wskaźnika i okresu trafiają do jednego slotu. Pokazuje: AC-company-knowledge-1, 2, 3.</p>
+  <div class="links">
+    <div class="row">
+      <div class="node"><b>Źródło</b><span>pierwotne albo prasa; zapisane raz</span></div>
+      <span class="edge">dowodzi</span>
+      <div class="node"><b>Obserwacja albo zdarzenie</b><span>wartość, źródło, kiedy zapisano</span></div>
+    </div>
+    <div class="row">
+      <div class="node"><b>Obserwacja</b><span>obowiązująca, zastąpiona albo sporna</span></div>
+      <span class="edge">wypełnia</span>
+      <div class="node"><b>Slot</b><span>jeden na spółkę, wskaźnik i okres</span></div>
+    </div>
+    <div class="row">
+      <div class="node"><b>Slot albo zdarzenie</b><span>jedyne miejsce, gdzie jest fakt</span></div>
+      <span class="edge">wskazuje go</span>
+      <div class="node"><b>Teza i wątki</b><span>interpretacja, bez kopii faktów</span></div>
+    </div>
+  </div>
+  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 7, 16, 17.</p>
   <table>
-    <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
-    <tr><td>Zapisz obserwację</td><td>agent, Ty</td><td>wartość slotu ze źródłem</td></tr>
-    <tr><td>Zapisz zdarzenie</td><td>agent</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
-    <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
-    <tr><td>Otwórz albo rozwiń wątek</td><td>agent</td><td>wątek i jego oś czasu</td></tr>
-    <tr><td>Przypisz werdykt</td><td>agent, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
-    <tr><td>Przejrzyj raport kwartalny</td><td>agent</td><td>stany wszystkich założeń naraz</td></tr>
-    <tr><td>Zmień stan założenia</td><td>agent</td><td>stan jednego założenia, z powodem</td></tr>
-    <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude</td><td>propozycja, która czeka na Ciebie</td></tr>
-    <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
-    <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>zdanie tezy i założenia</td></tr>
-    <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent tylko jako rozstrzygnięty</td><td>wątek</td></tr>
-    <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
-    <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane</td></tr>
+    <tr><th>Część</th><th>Sloty</th><th>Przykład</th></tr>
+    <tr><td>Silnik przychodu</td><td>kto płaci, za co, udział w przychodach, tempo wzrostu</td><td>policja, abonament na chmurę dowodów</td></tr>
+    <tr><td>Konkurent (powiązanie z inną spółką)</td><td>czym wygrywa, czym przegrywa</td><td>Motorola: szersza oferta radiowa, słabsza chmura</td></tr>
+    <tr><td>Inicjatywa poza pierwotnym biznesem</td><td>co, stan, rok każdej zmiany stanu</td><td>kamery nasobne: osobna linia przychodów; drony: otwarta opcja</td></tr>
+    <tr><td>Kapitał i ludzie</td><td>liczba akcji, dług netto, gotówka oddana akcjonariuszom, wydatki na przejęcia; kto kieruje, od kiedy, udział zarządu w akcjach</td><td>kieruje założyciel; liczba akcji rośnie co roku</td></tr>
   </table>
-  <p>Jedna zmiana krok po kroku. Pokazuje: AC-ontology-actions-2, 3.</p>
-  <ol class="seq">
-    <li><span class="who">Agent</span>wywołuje „Zapisz obserwację” bez źródła</li>
-    <li class="bad"><span class="who">Akcja</span>odrzuca ją z powodem „brak źródła”</li>
-    <li><span class="who">Agent</span>wywołuje ją ponownie ze źródłem</li>
-    <li class="ok"><span class="who">Dziennik</span>dostaje wpis: agent, kiedy, który slot, jaka wartość, dlaczego</li>
-  </ol>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy coś się zmienia</h3>
+  <h3>Gdy wiedza powstaje</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-1</code> <b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a.</li>
-    <li><code>AC-ontology-actions-2</code> <b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego.</li>
-    <li><code>AC-ontology-actions-3</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
+    <li><code>AC-company-knowledge-1</code> <b>Slot ma jeden wpis.</b> Ta sama spółka, ten sam wskaźnik i ten sam okres dają jeden slot, niezależnie od tego, ile razy i z ilu źródeł zebrano wartość.</li>
+    <li><code>AC-company-knowledge-2</code> <b>Obserwacja bez źródła nie istnieje.</b> Każda obserwacja i każde zdarzenie wskazuje co najmniej jeden dokument źródłowy z datą.</li>
+    <li><code>AC-company-knowledge-13</code> <b>Źródło jest pierwotne albo prasowe.</b> Pierwotne to raport spółki, jej komunikat, transkrypt, urząd i sąd, prasa to uznane serwisy i agencje, a anonimowych kont i forów produkt nie zbiera.</li>
+    <li><code>AC-company-knowledge-14</code> <b>Źródło pierwotne wygrywa.</b> Gdy fakt ma źródło pierwotne, obowiązuje obserwacja z niego, także wtedy, gdy prasa podaje inną wartość.</li>
+    <li><code>AC-company-knowledge-15</code> <b>Zdarzenie znane tylko z prasy jest niepotwierdzone.</b> Ma oznaczenie „niepotwierdzone”, dopóki nie dojdzie do niego źródło pierwotne.</li>
+    <li><code>AC-company-knowledge-3</code> <b>Nowa obserwacja zastępuje starą i zostawia historię.</b> Slot pokazuje obserwację obowiązującą, a poprzednie zostają z oznaczeniem „zastąpiona”.</li>
+    <li><code>AC-company-knowledge-10</code> <b>Sprzeczne źródła widać obok siebie.</b> Gdy dwa źródła podają różne wartości tego samego slotu, widać obie obserwacje i to, która obowiązuje.</li>
+    <li><code>AC-company-knowledge-11</code> <b>Wiedzę da się zobaczyć taką, jaka była znana danego dnia.</b> Obserwacja ma okres, którego dotyczy, i chwilę zapisania, a dla wybranej daty slot pokazuje obserwację obowiązującą tamtego dnia.</li>
+    <li><code>AC-company-knowledge-4</code> <b>Dwa doniesienia o tym samym to jedno zdarzenie.</b> Kolejny dokument o zapisanym już zdarzeniu dopisuje się do niego jako źródło i nie tworzy drugiego zdarzenia.</li>
+    <li><code>AC-company-knowledge-12</code> <b>Pomyłkę w rozpoznaniu zdarzenia da się naprawić.</b> Dwa zdarzenia można scalić, a jedno rozdzielić, i ich źródła idą za nimi.</li>
   </ul>
-  <h3>Gdy działa agent albo Claude</h3>
+  <h3>Gdy poznajesz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-4</code> <b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona.</li>
-    <li><code>AC-ontology-actions-5</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
-    <li><code>AC-ontology-actions-6</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
-    <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
+    <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu ma cztery sloty.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach i jak szybko rośnie, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-6</code> <b>Konkurent to inna spółka, nie opis.</b> Konkurent jest powiązaniem z inną spółką w wiedzy, które mówi, czym ona wygrywa i czym przegrywa, a spółka będąca konkurentem dwóch śledzonych istnieje raz.</li>
+    <li><code>AC-company-knowledge-7</code> <b>Inicjatywa ma jeden wpis przez całe życie.</b> Inicjatywa poza pierwotnym biznesem przechodzi stany: otwarta opcja, w toku, osobna linia przychodów, porzucona, z rokiem każdej zmiany.</li>
+    <li><code>AC-company-knowledge-16</code> <b>Kapitał ma cztery sloty.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom i wydatki na przejęcia są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem.</li>
+    <li><code>AC-company-knowledge-18</code> <b>Zarząd jest opisany faktami, nie oceną.</b> Strona spółki pokazuje, kto kieruje, obok historii inicjatyw i kapitału, bez noty i bez przymiotników.</li>
   </ul>
-  <h3>Gdy patrzysz wstecz</h3>
+  <h3>Gdy wiedza jest pokazywana</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-7</code> <b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego.</li>
+    <li><code>AC-company-knowledge-8</code> <b>Ekran pokazuje fakt, nie jego kopię.</b> Po zmianie obowiązującej obserwacji każda lista, strona i wykres, które pokazują ten slot, pokazują nową wartość.</li>
+    <li><code>AC-company-knowledge-9</code> <b>Z każdej liczby dochodzi się do źródła.</b> Każdy pokazany fakt i każde zdarzenie ma odnośnik do dokumentu źródłowego.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Lista jest zamknięta, ale nie ma limitu.</b> Akcji jest tyle, ile potrzeba, a nowa wchodzi przez zmianę tej specyfikacji.</li>
-    <li><b>Dziennik akcji, nie event sourcing.</b> Stan nie jest odtwarzany z dziennika, bo jedna osoba i 20 spółek tego nie potrzebują.</li>
-    <li><b>Ekrany nie są częścią ontologii.</b> Aplikacja czerpie wyłącznie z ontologii i zmienia ją tylko akcjami.</li>
+    <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
+    <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
+    <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">
-    <div class="rejected"><h4>Akcja na każde pole</h4><p>„Ustaw próg”, „ustaw horyzont”, „ustaw stan” osobno: po raporcie kwartalnym dziennik ma 15 wpisów zamiast jednego „przejrzano raport”.</p></div>
-    <div class="rejected"><h4>Agent pisze wprost do danych</h4><p>Ten sam przychód trafia do wiedzy dwa razy i nie wiadomo, kto ani kiedy go zapisał.</p></div>
+    <div class="rejected"><h4>Research pisany za każdym razem od nowa</h4><p>Dwa ekrany pokazują dwie różne wartości tego samego przychodu i nie wiadomo, która jest prawdziwa.</p></div>
+    <div class="rejected"><h4>Opis spółki jako wolny tekst</h4><p>Nie da się wskazać z założenia tezy zdania w środku akapitu, więc założenie przepisuje je po swojemu.</p></div>
   </div>
 </section>
 
@@ -488,7 +500,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Nic.</p>
 </section>
 
-<p class="muted">Szczegóły na pytanie: warunki każdej akcji, co dokładnie zawiera wpis dziennika, jak cofa się akcję, skąd wzięła się ta zasada.</p>
+<p class="muted">Szczegóły na pytanie: pełna lista slotów, jak rozpoznajemy to samo zdarzenie, co z faktami opisowymi, jak zapisany jest kurs.</p>
 <!-- CONTENT END -->
 </main>
 </div>

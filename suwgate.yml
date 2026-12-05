@@ -1,0 +1,29 @@
+profiles: [web, dotnet, database]
+directories:
+  web: Suwstocks.Web
+settings:
+  docs-paths:
+    ignore: [Suwstocks.Web/node_modules/, NNNN_snake_case.sql]
+  hooks:
+    protected: [Suwstocks.Gate/**]
+    generated:
+      - path: "**/openapi.d.ts"
+        command: just api-types
+      - path: "**/contract/openapi.json"
+        command: just api-types
+steps:
+  configure:
+    criteria-ran:
+      settings:
+        boundaryOnly: true
+dev:
+  name: suwstocks
+  ports:
+    server: 6370
+    web: 3370
+    e2eServer: 6371
+    e2eWeb: 3371
+    database: 5603
+    stack: 8260
+  server:
+    project: Suwstocks.Server

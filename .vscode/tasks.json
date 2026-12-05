@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "check --quick",
+            "type": "shell",
+            "command": "Suwstocks.Web/node_modules/.bin/suwgate check --quick",
+            "group": { "kind": "test", "isDefault": true },
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "check (full gate)",
+            "type": "shell",
+            "command": "Suwstocks.Web/node_modules/.bin/suwgate check",
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "logs",
+            "type": "shell",
+            "command": "Suwstocks.Web/node_modules/.bin/suwgate dev logs",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": []
+        }
+    ]
+}

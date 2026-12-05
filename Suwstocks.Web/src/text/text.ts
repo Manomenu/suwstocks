@@ -13,7 +13,6 @@ const pl = {
         follow: "Zacznij śledzić",
         stopFollowing: "Przestań śledzić",
         retry: "Spróbuj ponownie",
-        close: "Zamknij",
         showKeys: "Pokaż klawisze",
         showNow: "Pokaż stan obecny",
     },

@@ -1,0 +1,21 @@
+# Published artifacts
+
+Every visual page of this project that is published as a claude.ai artifact, with its local source. Read the local file
+to learn the content; update the same artifact when a page changes, never publish a second one. The artifacts are
+private to the owner.
+
+Read in this order: the brief, the map, then the four specs (each stands on the previous one).
+
+| Page | What it is | Artifact | Local source |
+| :- | :- | :- | :- |
+| Praca od first principles | how the owner and the agent work on this product | https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM | `docs/visual/plan/2026-12-05-first-principles-brief.html` |
+| Mapa ontologii | six diagrams: the whole, knowledge, thesis, threads, actions, the application on top | https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e | `docs/visual/plan/2026-12-05-ontology-map.html` |
+| Wiedza o spółce (spec) | every fact stored once: slots, observations, sources, events | https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN | `docs/visual/spec/2026-12-05-company-knowledge.html` |
+| Żywa teza spółki (spec) | one sentence and falsifiable assumptions of four kinds | https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17 | `docs/visual/spec/2026-12-05-living-thesis.html` |
+| Wątki tezy (spec) | threads instead of news, verdicts, triggers, the price chart | https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP | `docs/visual/spec/2026-12-05-thesis-threads.html` |
+| Akcje ontologii (spec) | named actions as the only way to change the ontology | https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq | `docs/visual/spec/2026-12-05-ontology-actions.html` |
+
+All four specs are drafts waiting for the owner's answers (7 open questions) and approval. No code exists yet.
+
+Related, not artifacts: the accepted design decisions in `docs/adr/0001-operational-ontology.md`, the owner's brief in
+`docs/notes/product-brief.md`, the interface vocabulary in `docs/notes/ui-vocabulary.md`.

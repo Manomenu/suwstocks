@@ -1,0 +1,9 @@
+# Claude artifacts: plan
+
+Published claude.ai artifact of each plan document in this folder. The local `.html` file is the
+source; the artifact is its published copy. Maintained by `vdoc.py register`, so edit with care.
+
+| Document | File | Artifact | Updated |
+| :- | :- | :- | :- |
+| Praca od first principles | [2026-12-05-first-principles-brief.html](2026-12-05-first-principles-brief.html) | <https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM> | 2026-12-05 |
+| Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-05 |

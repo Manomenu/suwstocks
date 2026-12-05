@@ -1,0 +1,11 @@
+# Claude artifacts: spec
+
+Published claude.ai artifact of each spec document in this folder. The local `.html` file is the
+source; the artifact is its published copy. Maintained by `vdoc.py register`, so edit with care.
+
+| Document | File | Artifact | Updated |
+| :- | :- | :- | :- |
+| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-05 |
+| Żywa teza spółki | [2026-12-05-living-thesis.html](2026-12-05-living-thesis.html) | <https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17> | 2026-12-05 |
+| Akcje ontologii | [2026-12-05-ontology-actions.html](2026-12-05-ontology-actions.html) | <https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq> | 2026-12-05 |
+| Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-05 |

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
+using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
 
@@ -13,6 +14,7 @@ internal sealed partial class Researcher(
     ActionPipeline pipeline,
     ActionRegistry registry,
     ThesisStore theses,
+    EventStore events,
     ThreadStore threads,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
@@ -66,7 +68,7 @@ internal sealed partial class Researcher(
         var serializer = json.Value.SerializerOptions;
         var thesis = await theses.ThesisAsync(ticker, cancellationToken);
         var judges = thesis.Sentence is not null;
-        var tools = new ResearchTools(company, sec, pipeline, registry, serializer, options.Value, tally);
+        var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally);
         var definitions = ResearchTools.Definitions(serializer, judges);
         var task = ResearchPrompt.Task(company, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
         List<ChatMessage> conversation = judges

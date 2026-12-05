@@ -37,7 +37,8 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         )}' AND st.id = j.subject_id::bigint
         LEFT JOIN assumptions a ON a.id = st.assumption
         LEFT JOIN events e ON e.id = st.event
-        WHERE j.company = @company AND (tc.id IS NOT NULL OR st.id IS NOT NULL OR j.action = '{KebabCase.Of(ActionName.ReportNoThesis)}')
+        WHERE j.company = @company AND j.action NOT IN ('{KebabCase.Of(ActionName.MarkAsRead)}', '{KebabCase.Of(ActionName.MarkAsUnread)}')
+            AND (tc.id IS NOT NULL OR st.id IS NOT NULL OR j.action = '{KebabCase.Of(ActionName.ReportNoThesis)}')
         ORDER BY j.id DESC
         """;
 

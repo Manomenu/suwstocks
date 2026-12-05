@@ -12,6 +12,8 @@ internal sealed class ResearchTools(
     SecClient sec,
     ActionPipeline pipeline,
     ActionRegistry registry,
+    EventStore events,
+    ThreadStore threads,
     JsonSerializerOptions json,
     ResearchOptions limits,
     ResearchTally tally
@@ -116,9 +118,24 @@ internal sealed class ResearchTools(
                 input => tally.Event(input.Source?.Url),
                 cancellationToken
             ),
-            Judge => await RecordAsync(registry.Actions.OfType<AssignVerdict>().Single(), arguments, _ => { }, cancellationToken),
-            Open => await RecordAsync(registry.Actions.OfType<OpenThread>().Single(), arguments, _ => { }, cancellationToken),
-            Extend => await RecordAsync(registry.Actions.OfType<ExtendThread>().Single(), arguments, _ => { }, cancellationToken),
+            Judge => await JudgeAsync(
+                registry.Actions.OfType<AssignVerdict>().Single(),
+                arguments,
+                input => (input.Event, null),
+                cancellationToken
+            ),
+            Open => await JudgeAsync(
+                registry.Actions.OfType<OpenThread>().Single(),
+                arguments,
+                input => (input.Event, null),
+                cancellationToken
+            ),
+            Extend => await JudgeAsync(
+                registry.Actions.OfType<ExtendThread>().Single(),
+                arguments,
+                input => (input.Event, input.Thread),
+                cancellationToken
+            ),
             Finish => ToolOutcome.Ends(ResearchEnd.Finished(Parsed<FinishArguments>(arguments)?.Summary)),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
@@ -262,11 +279,37 @@ internal sealed class ResearchTools(
         );
     }
 
+    private Task<ToolOutcome> JudgeAsync<TInput>(
+        ActionDefinition<TInput> action,
+        JsonObject arguments,
+        Func<TInput, (long Event, long? Thread)> subjects,
+        CancellationToken cancellationToken
+    )
+        where TInput : class, IActionInput =>
+        RecordAsync(action, arguments, _ => { }, cancellationToken, input => ForeignAsync(subjects(input), cancellationToken));
+
+    private async Task<ActionRefusal?> ForeignAsync((long Event, long? Thread) subjects, CancellationToken cancellationToken)
+    {
+        if (!(await events.EventsAsync(company.Ticker, null, cancellationToken)).Any(one => one.Id == subjects.Event))
+        {
+            return ActionRefusal.EventUnknown;
+        }
+        if (
+            subjects.Thread is { } thread
+            && !(await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.Any(one => one.Id == thread)
+        )
+        {
+            return ActionRefusal.ThreadUnknown;
+        }
+        return null;
+    }
+
     private async Task<ToolOutcome> RecordAsync<TInput>(
         ActionDefinition<TInput> action,
         JsonObject arguments,
         Action<TInput> recorded,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Func<TInput, Task<ActionRefusal?>>? foreign = null
     )
         where TInput : class, IActionInput
     {
@@ -284,6 +327,10 @@ internal sealed class ResearchTools(
         {
             return ToolOutcome.Answer("Refused, nothing changed: send the arguments the tool's parameters describe.");
         }
+        if (foreign is not null && await foreign(input) is { } refusal)
+        {
+            return Refused(refusal);
+        }
         var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
         return outcome.Match(
             entry =>
@@ -291,7 +338,10 @@ internal sealed class ResearchTools(
                 recorded(input);
                 return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
             },
-            reason => ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}")
+            Refused
         );
     }
+
+    private static ToolOutcome Refused(ActionRefusal reason) =>
+        ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");
 }

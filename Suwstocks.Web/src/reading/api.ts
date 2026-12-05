@@ -16,12 +16,19 @@ export const readingListQuery = queryOptions({
     queryFn: () => dataOf(api.GET("/api/reading-list")),
 });
 
-export function markAsRead({ kind, id }: ReadingEntry): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/mark-as-read", { body: { kind, id } }));
+type Mark = "/api/actions/mark-as-read" | "/api/actions/mark-as-unread";
+
+async function markWhole(path: Mark, { kind, id, proposal }: ReadingEntry): Promise<void> {
+    await dataOf(api.POST(path, { body: { kind, id } }));
+    if (kind === "thread" && proposal !== null) await dataOf(api.POST(path, { body: { kind: "proposal", id: proposal.id } }));
 }
 
-export function markAsUnread({ kind, id }: ReadingEntry): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/mark-as-unread", { body: { kind, id } }));
+export function markAsRead(entry: ReadingEntry): Promise<void> {
+    return markWhole("/api/actions/mark-as-read", entry);
+}
+
+export function markAsUnread(entry: ReadingEntry): Promise<void> {
+    return markWhole("/api/actions/mark-as-unread", entry);
 }
 
 export function closeAsNoise({ id }: ReadingEntry): Promise<JournalEntry> {

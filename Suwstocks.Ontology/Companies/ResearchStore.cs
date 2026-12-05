@@ -6,12 +6,12 @@ namespace Suwstocks.Ontology.Companies;
 
 public sealed class ResearchStore(NpgsqlDataSource dataSource)
 {
-    private const string SelectLatest = """
+    private static readonly string SelectLatest = $"""
         SELECT DISTINCT ON (r.company)
             r.id, r.company, j.at AS StartedAt, j.actor AS StartedBy, r.ended_at AS EndedAt, r.failure, r.facts, r.events, r.documents
         FROM research_runs r
-        JOIN journal j ON j.company = r.company AND j.action = 'research-company'
-            AND j.subject_kind = 'research-run' AND j.subject_id = r.id::text
+        JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
+            AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
         ORDER BY r.company, r.id DESC
         """;
 

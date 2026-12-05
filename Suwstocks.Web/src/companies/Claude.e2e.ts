@@ -69,9 +69,10 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    await expect(await historyOf(page)).toHaveCount(2);
-    await expect((await historyOf(page)).first()).toContainText("Ty, przez Claude'a");
-    await expect((await historyOf(page)).first()).toContainText("Zmieniono tezę");
+    const history = await historyOf(page);
+    await expect(history).toHaveCount(2);
+    await expect(history.first()).toContainText("Ty, przez Claude'a");
+    await expect(history.first()).toContainText("Zmieniono tezę");
 });
 
 test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company is not followed", async ({
@@ -103,12 +104,13 @@ test("AC-ontology-actions-11: a fact Claude records is the same action as an age
     await page.goto(`/spolki/${ticker}`);
 
     expect(byClaude.isError).not.toBe(true);
-    await expect(await historyOf(page)).toHaveCount(3);
-    await expect((await historyOf(page)).nth(0)).toContainText("Claude");
-    await expect((await historyOf(page)).nth(0)).not.toContainText("Ty");
-    await expect((await historyOf(page)).nth(0)).toContainText("Zapisano fakt");
-    await expect((await historyOf(page)).nth(1)).toContainText("Agent");
-    await expect((await historyOf(page)).nth(1)).toContainText("Zapisano fakt");
+    const history = await historyOf(page);
+    await expect(history).toHaveCount(3);
+    await expect(history.nth(0)).toContainText("Claude");
+    await expect(history.nth(0)).not.toContainText("Ty");
+    await expect(history.nth(0)).toContainText("Zapisano fakt");
+    await expect(history.nth(1)).toContainText("Agent");
+    await expect(history.nth(1)).toContainText("Zapisano fakt");
 });
 
 test("AC-ontology-actions-10: a fact Claude records without a source is refused with the reason source missing and changes nothing", async ({

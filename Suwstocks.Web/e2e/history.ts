@@ -2,13 +2,8 @@ import type { Locator, Page } from "@playwright/test";
 
 import { text } from "../src/text/text";
 
-export function historyToggle(within: Page | Locator, title: string = text.journal.title): Locator {
-    return within.locator("summary").filter({ hasText: new RegExp(`^${title}$`, "u") });
-}
-
-export async function historyOf(within: Page | Locator, title: string = text.journal.title): Promise<Locator> {
-    const toggle = historyToggle(within, title);
-    const open = await toggle.locator("..").evaluate((details) => (details as HTMLDetailsElement).open);
-    if (!open) await toggle.click();
-    return within.getByRole("list", { name: title, exact: true }).getByRole("listitem");
+export async function historyOf(page: Page): Promise<Locator> {
+    const toggle = page.locator("summary").filter({ hasText: new RegExp(`^${text.journal.title}$`, "u") });
+    if (!(await toggle.locator("..").evaluate((details) => (details as HTMLDetailsElement).open))) await toggle.click();
+    return page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem");
 }

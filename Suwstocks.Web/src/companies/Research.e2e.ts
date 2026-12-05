@@ -111,12 +111,13 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent on t
     );
     expect(correction.isError).not.toBe(true);
 
-    await expect((await historyOf(page)).first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect((await historyOf(page)).first()).toContainText("Zapisano fakt");
-    const research = (await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first();
+    const history = await historyOf(page);
+    await expect(history.first()).toContainText("Claude", WHILE_RESEARCHING);
+    await expect(history.first()).toContainText("Zapisano fakt");
+    const research = history.filter({ hasText: "Zlecono badanie spółki" }).first();
     await expect(research).toContainText("Ty");
-    await expect((await historyOf(page)).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect((await historyOf(page)).filter({ hasText: "Agent" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Agent" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Agent" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
 });
 
 test("AC-interface-29: research Claude starts on the owner's word shows in the bar and on the page", async ({ page }) => {

@@ -518,8 +518,9 @@ test("AC-ontology-actions-17: the state change your breaking verdict causes is c
     await expect(growth).toContainText(
         new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
     );
-    const verdict = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
-    const state = (await historyOf(page)).filter({ hasText: text.journal.actions["change-assumption-state"] });
+    const history = await historyOf(page);
+    const verdict = history.filter({ hasText: text.journal.actions["assign-verdict"] });
+    const state = history.filter({ hasText: text.journal.actions["change-assumption-state"] });
     await expect(verdict).toHaveCount(1);
     await expect(verdict).toContainText(text.journal.actors.owner);
     await expect(state).toHaveCount(1);

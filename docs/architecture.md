@@ -245,7 +245,9 @@ What the thesis made of the news (ADR 0002): verdicts on events and the threads 
 - `verdicts`: one row per verdict of an event: toward an assumption (supports, pressures, breaks), or with no assumption
   "important, outside the thesis" or noise. One current verdict per event and assumption (a partial unique index, the null
   assumption counted as one); changing it ends the row (`replaced_at`) and adds a new one, so the old verdict stays in the
-  history. Its reason and author are its journal entry's.
+  history. Its reason and author are its journal entry's. A verdict that changed its assumption's state keeps the state row it
+  wrote and the state before (`state_change`, `state_before`); a new verdict on the same event and assumption first restores
+  that state when the assumption's newest state row is still that one, then applies its own.
 - `threads`: one row per thread: its company, its assumption (none: outside the thesis), title, when it opened, and how it
   closed (resolved or noise) with when; reopening clears both.
 - `thread_events`: one row per event in a thread, with the summary its author wrote when adding it; the newest row's summary

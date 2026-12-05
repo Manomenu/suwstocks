@@ -56,23 +56,35 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
                 return Refuse(ActionRefusal.AssumptionUnknown);
             }
         }
-        if (await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken) == verdict)
+        var previous = await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken);
+        if (previous?.Kind == verdict)
         {
             return Refuse(ActionRefusal.VerdictUnchanged);
         }
-        var verdictId = await ThreadStore.ReplaceVerdictAsync(scope, @event.Id, input.Assumption, verdict, cancellationToken);
-        if (assumption is not null && StateAfter(verdict, assumption.CurrentState) is { } state)
+        VerdictStateChange? stateChange = null;
+        if (assumption is not null)
         {
-            var changed = await scope.RunAlongAsync(
-                new ChangeAssumptionState(),
-                new ChangeAssumptionStateInput(assumption.Id, state, @event.Id, reason),
-                cancellationToken
-            );
-            if (changed.IsRefused(out _, out var refused))
+            var current = assumption.CurrentState;
+            if (previous?.StateToRestore(assumption) is { } restored)
             {
-                return Refuse(refused);
+                var undone = await ChangeStateAsync(scope, assumption.Id, restored, @event.Id, reason, cancellationToken);
+                if (undone.IsRefused(out _, out var refused))
+                {
+                    return Refuse(refused);
+                }
+                current = restored;
+            }
+            if (StateAfter(verdict, current) is { } state)
+            {
+                var changed = await ChangeStateAsync(scope, assumption.Id, state, @event.Id, reason, cancellationToken);
+                if (changed.IsRefused(out var effect, out var refused))
+                {
+                    return Refuse(refused);
+                }
+                stateChange = effect.Subject is { } change ? new VerdictStateChange(change.Id, current) : null;
             }
         }
+        var verdictId = await ThreadStore.ReplaceVerdictAsync(scope, @event.Id, input.Assumption, verdict, stateChange, cancellationToken);
         if (proposes)
         {
             var proposed = await scope.RunAlongAsync(
@@ -91,6 +103,20 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         }
         return Done(@event.Company, new JournalSubject(JournalSubjectKind.Verdict, verdictId));
     }
+
+    private static Task<ActionOutcome<ActionEffect>> ChangeStateAsync(
+        ActionScope scope,
+        long assumption,
+        AssumptionState state,
+        long @event,
+        string reason,
+        CancellationToken cancellationToken
+    ) =>
+        scope.RunAlongAsync(
+            new ChangeAssumptionState(),
+            new ChangeAssumptionStateInput(assumption, state, @event, reason),
+            cancellationToken
+        );
 
     private static AssumptionState? StateAfter(VerdictKind verdict, AssumptionState current)
     {

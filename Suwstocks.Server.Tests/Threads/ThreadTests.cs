@@ -130,6 +130,50 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         );
     }
 
+    private static async Task<AssumptionState> StateAsync(HttpClient client, string ticker) =>
+        Assert
+            .Single((await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation))?.Assumptions ?? [])
+            .State;
+
+    [Fact]
+    public async Task A_corrected_verdict_returns_the_assumption_to_the_state_it_had_before_the_old_verdict()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var earlier = await EventAsync(client, ticker, "Słabszy kwartał");
+        var @event = await EventAsync(client, ticker);
+        await VerdictAsync(client, earlier, "pressures", assumption);
+        await VerdictAsync(client, @event, "breaks", assumption);
+
+        var corrected = await VerdictAsync(client, @event, "supports", assumption, actor: null);
+
+        Assert.True(corrected.IsSuccessStatusCode, await corrected.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(AssumptionState.UnderPressure, await StateAsync(client, ticker));
+    }
+
+    [Fact]
+    public async Task A_corrected_verdict_leaves_a_state_something_else_changed_since()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var @event = await EventAsync(client, ticker);
+        await VerdictAsync(client, @event, "pressures", assumption);
+        await Calls.RunAsync(
+            client,
+            "change-assumption-state",
+            new
+            {
+                assumption,
+                state = "broken",
+                reason = "two quarters slower",
+            },
+            Agent
+        );
+
+        var corrected = await VerdictAsync(client, @event, "supports", assumption, actor: null);
+
+        Assert.True(corrected.IsSuccessStatusCode, await corrected.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(AssumptionState.Broken, await StateAsync(client, ticker));
+    }
+
     [Fact]
     public async Task A_verdict_needs_an_accepted_thesis_and_an_important_event_outside_it_becomes_a_proposal_that_follows_from_it()
     {

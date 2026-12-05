@@ -446,6 +446,35 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
 });
 
+test("AC-thesis-threads-17: your correction of a verdict takes back what the old one did to the assumption and the rethink mark, and the history shows both steps", async ({
+    page,
+}) => {
+    const company = await covered(page);
+    const slower = await happened(page, company.ticker, "Słabszy kwartał abonamentu", "results");
+    const lost = await happened(page, company.ticker, "Odejście dużego klienta", "contract");
+    await judged(page, slower, "pressures", first(company), AGENT, "Abonament rósł wolniej.");
+    await judged(page, lost, "breaks", first(company), AGENT, "Klient odszedł do konkurenta.");
+    await page.goto(`/spolki/${company.ticker}`);
+    const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
+    const growth = thesis
+        .getByRole("list", { name: text.thesis.assumptions, exact: true })
+        .getByRole("listitem", { name: "Abonament rośnie szybciej niż sprzęt", exact: true });
+    const mark = page.getByText(text.thesis.rethink, { exact: true });
+    const stateOf = (state: Schemas["AssumptionState"]) =>
+        new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states[state]}`, "u");
+    await expect(growth).toContainText(stateOf("broken"));
+    await expect(mark).toBeVisible();
+
+    await judged(page, lost, "supports", first(company), OWNER, "Klient tylko zmienił umowę na abonament.");
+
+    await expect(growth).toContainText(stateOf("under-pressure"), LIVE);
+    await expect(mark).toHaveCount(0);
+    const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    await expect(judgements).toHaveCount(3);
+    await expect(judgements.first()).toContainText(text.journal.actors.owner);
+    await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
+});
+
 test("AC-living-thesis-17: rewording an assumption keeps its threads, which show the new wording", async ({ page }) => {
     const told = await story(page, "Wzrost abonamentu");
 

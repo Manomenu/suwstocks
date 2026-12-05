@@ -179,17 +179,16 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         return [.. entries.OrderByDescending(one => one.First).ThenByDescending(one => one.Entry.At).Select(one => one.Entry)];
     }
 
-    internal static async Task<VerdictKind?> CurrentVerdictAsync(
+    internal static Task<CurrentVerdict?> CurrentVerdictAsync(
         ActionScope scope,
         long @event,
         long? assumption,
         CancellationToken cancellationToken
-    )
-    {
-        var verdict = await scope.Connection.QuerySingleOrDefaultAsync<string?>(
+    ) =>
+        scope.Connection.QuerySingleOrDefaultAsync<CurrentVerdict>(
             scope.Command(
                 """
-                SELECT verdict FROM verdicts
+                SELECT verdict, state_change AS StateChange, state_before AS StateBefore FROM verdicts
                 WHERE event = @event AND assumption IS NOT DISTINCT FROM @assumption AND replaced_at IS NULL
                 FOR UPDATE
                 """,
@@ -197,14 +196,13 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 cancellationToken
             )
         );
-        return verdict is null ? null : KebabCase.Parse<VerdictKind>(verdict);
-    }
 
     internal static async Task<long> ReplaceVerdictAsync(
         ActionScope scope,
         long @event,
         long? assumption,
         VerdictKind verdict,
+        VerdictStateChange? stateChange,
         CancellationToken cancellationToken
     )
     {
@@ -213,6 +211,8 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             @event,
             assumption,
             verdict = KebabCase.Of(verdict),
+            stateChange = stateChange?.Change,
+            stateBefore = stateChange is null ? null : KebabCase.Of(stateChange.Before),
         };
         await scope.Connection.ExecuteAsync(
             scope.Command(
@@ -226,7 +226,10 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         );
         return await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO verdicts (event, assumption, verdict) VALUES (@event, @assumption, @verdict) RETURNING id",
+                """
+                INSERT INTO verdicts (event, assumption, verdict, state_change, state_before)
+                VALUES (@event, @assumption, @verdict, @stateChange, @stateBefore) RETURNING id
+                """,
                 parameters,
                 cancellationToken
             )
@@ -249,7 +252,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         CancellationToken cancellationToken
     )
     {
-        if (await CurrentVerdictAsync(scope, @event, assumption, cancellationToken) is null or VerdictKind.Noise)
+        if ((await CurrentVerdictAsync(scope, @event, assumption, cancellationToken))?.Kind is null or VerdictKind.Noise)
         {
             return ActionRefusal.VerdictMissing;
         }

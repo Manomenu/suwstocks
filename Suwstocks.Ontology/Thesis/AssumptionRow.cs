@@ -17,14 +17,15 @@ public sealed record AssumptionRow(
     string Threshold,
     string Horizon,
     string? State,
-    DateTime? StateAt
+    DateTime? StateAt,
+    long? StateId
 )
 {
     internal const string Columns = """
         a.id, a.company, a.position, a.kind, a.claim, a.indicator, a.subject, a.competitor, a.period, a.event_kind AS EventKind,
-        a.threshold, a.horizon, latest.state, latest.at AS StateAt
+        a.threshold, a.horizon, latest.state, latest.at AS StateAt, latest.id AS StateId
         FROM assumptions a
-        LEFT JOIN LATERAL (SELECT s.state, s.at FROM assumption_states s WHERE s.assumption = a.id ORDER BY s.id DESC LIMIT 1) latest ON true
+        LEFT JOIN LATERAL (SELECT s.id, s.state, s.at FROM assumption_states s WHERE s.assumption = a.id ORDER BY s.id DESC LIMIT 1) latest ON true
         """;
 
     internal AssumptionState CurrentState => State is null ? AssumptionState.Holds : KebabCase.Parse<AssumptionState>(State);

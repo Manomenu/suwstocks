@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
+import { ThreadTitle } from "../screen/ThreadTitle";
 import { text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
 import { refusalText } from "./follow";
@@ -26,14 +27,10 @@ function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; a
             className="flex scroll-mt-4 flex-col gap-2 border-l-2 border-border pl-3"
         >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className={thread.unread ? "font-semibold" : "font-normal text-muted-foreground"}>
-                    {thread.unread && (
-                        <>
-                            <span aria-hidden className="mr-2 inline-block size-2 rounded-full bg-primary align-middle" />
-                            <span className="sr-only">{words.unread}</span>
-                        </>
-                    )}
-                    {thread.title}
+                <h3>
+                    <ThreadTitle thread={thread.id} unread={thread.unread}>
+                        {thread.title}
+                    </ThreadTitle>
                     <span className="font-normal text-muted-foreground">
                         {" · "}
                         {assumptionText(thread, assumptions)}

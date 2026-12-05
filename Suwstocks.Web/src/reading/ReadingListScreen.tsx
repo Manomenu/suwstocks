@@ -1,17 +1,28 @@
 import { Alert, Badge, Button, cn, Page } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
 
 import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
+import { ThreadTitle } from "../screen/ThreadTitle";
 import { useShortcuts } from "../screen/useShortcuts";
 import { editText, text } from "../text/text";
 import { closeAsNoise, decide, markAsRead, markAsUnread, type ReadingEntry, readingListQuery, reopen } from "./api";
 import { addressOf, entryKey, type Gone, goneKey, type ListChange, refusalText, useListChange } from "./readingList";
 
 const { reading, threads } = text;
+
+function EntryTitle({ entry, children }: { entry: ReadingEntry; children: ReactNode }) {
+    return entry.kind === "thread" ? (
+        <ThreadTitle thread={entry.id} unread>
+            {children}
+        </ThreadTitle>
+    ) : (
+        <span className="font-medium">{children}</span>
+    );
+}
 
 function ThreadLines({ entry }: { entry: ReadingEntry }) {
     const thread = entry.thread;
@@ -74,16 +85,18 @@ function EntryItem({
         >
             <div className="flex items-baseline gap-2">
                 <Badge variant="neutral">{entry.company}</Badge>
-                <a
-                    href={addressOf(entry)}
-                    className="font-medium hover:underline"
-                    onClick={(event) => {
-                        event.preventDefault();
-                        onOpen();
-                    }}
-                >
-                    {titleOf(entry)}
-                </a>
+                <EntryTitle entry={entry}>
+                    <a
+                        href={addressOf(entry)}
+                        className="hover:underline"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            onOpen();
+                        }}
+                    >
+                        {titleOf(entry)}
+                    </a>
+                </EntryTitle>
                 {selected && (
                     <span className="ml-auto flex gap-1">
                         <KeyCap of="previous-entry" />

@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
+import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
 
 type Schemas = components["schemas"];
@@ -475,28 +476,33 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
 });
 
-test("AC-interface-48: the company page shows a thread unread with a dot and a bold title, read once opened from the list, and unread again when restored", async ({
+test("AC-interface-48: on every screen that lists threads, an unread thread has the dot and a bold title and a read one a normal, muted title", async ({
     page,
 }) => {
     const told = await story(page, "Nowa fabryka");
-    await page.goto(`/spolki/${told.ticker}`);
-    const thread = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
-    const dot = thread.getByText(text.threads.unread, { exact: true });
-    const title = thread.getByRole("heading", { level: 3 });
-    await expect(dot).toHaveCount(1);
-    await expect(title).toHaveCSS("font-weight", "600");
+    const other = await happened(page, told.ticker, "Druga fabryka");
+    await judged(page, other, "supports", second(told));
+    const read = await threaded(page, told.ticker, other, "Druga fabryka", "Zarząd ogłosił drugą fabrykę.", second(told));
+    await done(page, "mark-as-read", { kind: "thread", id: read }, OWNER);
+    const unread = new Map((await threadsOf(page, told.ticker)).threads.map((thread) => [String(thread.id), thread.unread]));
+    const seen = new Set<boolean>();
 
-    await page.goto("/");
-    await entry(page, told.ticker, told.title).getByRole("link", { name: told.title, exact: true }).click();
-
-    await expect(page).toHaveURL(`/spolki/${told.ticker}#watek-${String(told.thread)}`);
-    await expect(dot).toHaveCount(0, LIVE);
-    await expect(title).toHaveCSS("font-weight", "400");
-
-    await done(page, "mark-as-unread", { kind: "thread", id: told.thread }, OWNER);
-
-    await expect(dot).toHaveCount(1, LIVE);
-    await expect(title).toHaveCSS("font-weight", "600");
+    for (const screen of Object.keys(SCREENS) as ScreenName[]) {
+        await page.goto(SCREENS[screen].replace(":ticker", told.ticker));
+        const listed = page.locator("[data-thread]");
+        await expect(listed.first()).toBeVisible();
+        let checked = 0;
+        for (const shown of await listed.all()) {
+            const isUnread = unread.get((await shown.getAttribute("data-thread")) ?? "");
+            if (isUnread === undefined) continue;
+            checked += 1;
+            seen.add(isUnread);
+            await expect(shown.getByText(text.threads.unread, { exact: true })).toHaveCount(isUnread ? 1 : 0);
+            await expect(shown).toHaveCSS("font-weight", isUnread ? "600" : "400");
+        }
+        expect(checked, screen).toBeGreaterThan(0);
+    }
+    expect([...seen].sort()).toEqual([false, true]);
 });
 
 test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, beside your own verdict in the history", async ({

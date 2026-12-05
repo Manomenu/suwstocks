@@ -1,31 +1,43 @@
 import { AppTitle, ErrorBoundary, ErrorScreen, LinkProvider } from "@maniumek/suwfrontkit";
-import { Redirect, Route, Switch, useLocation } from "wouter";
+import type { ReactNode } from "react";
+import { type DefaultParams, matchRoute, Redirect, useLocation, useRouter } from "wouter";
 
 import { CompanyScreen } from "./companies/CompanyScreen";
-import { COMPANY_ROUTE } from "./companies/paths";
-import { ReadingListScreen } from "./ReadingListScreen";
+import { ReadingListScreen } from "./reading/ReadingListScreen";
+import { SCREENS, type ScreenName } from "./screen/screens";
 import { text } from "./text/text";
+import { TopBar } from "./TopBar";
+
+const VIEWS: Record<ScreenName, (params: DefaultParams) => ReactNode> = {
+    "reading-list": () => <ReadingListScreen />,
+    company: (params) => <CompanyScreen ticker={params["ticker"] ?? ""} />,
+};
+
+function openScreen(parser: ReturnType<typeof useRouter>["parser"], pathname: string) {
+    for (const name of Object.keys(SCREENS) as ScreenName[]) {
+        const [matched, params] = matchRoute(parser, SCREENS[name], pathname);
+        if (matched) return { name, params };
+    }
+    return null;
+}
 
 export function App() {
     const [pathname, navigate] = useLocation();
+    const open = openScreen(useRouter().parser, pathname);
+    if (open === null) return <Redirect to="/" replace />;
 
     return (
         <AppTitle value={text.app.name}>
             <LinkProvider navigate={navigate}>
+                <TopBar screen={open.name} />
                 <main className="p-8">
                     <ErrorBoundary
                         key={pathname}
                         fallback={({ error, retry }) => (
-                            <ErrorScreen error={error} title={text.app.failed} onRetry={retry} retryLabel={text.app.retry} />
+                            <ErrorScreen error={error} title={text.app.failed} onRetry={retry} retryLabel={text.buttons.retry} />
                         )}
                     >
-                        <Switch>
-                            <Route path="/" component={ReadingListScreen} />
-                            <Route path={COMPANY_ROUTE}>{(params) => <CompanyScreen ticker={params.ticker} />}</Route>
-                            <Route>
-                                <Redirect to="/" replace />
-                            </Route>
-                        </Switch>
+                        {VIEWS[open.name](open.params)}
                     </ErrorBoundary>
                 </main>
             </LinkProvider>

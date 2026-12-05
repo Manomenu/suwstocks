@@ -1,2 +1,17 @@
 @import "tailwindcss";
 @import "@maniumek/suwfrontkit/theme.css";
+
+@layer base {
+    body {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

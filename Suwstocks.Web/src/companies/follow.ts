@@ -1,41 +1,25 @@
-import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { codeOf } from "./api";
 
-type Field = "ticker" | "name";
-
-const FIELD_OF: Partial<Record<components["schemas"]["ActionRefusal"], Field>> = {
-    "ticker-invalid": "ticker",
-    "company-already-followed": "ticker",
-    "company-name-missing": "name",
-};
-
-export interface FollowForm {
-    ticker: string;
+export interface NewCompanyForm {
     name: string;
-    mistakes: Partial<Record<Field, string>>;
+    nameMistake: string | null;
     failure: string | null;
 }
 
-export const EMPTY_FOLLOW_FORM: FollowForm = { ticker: "", name: "", mistakes: {}, failure: null };
+export const EMPTY_NEW_COMPANY: NewCompanyForm = { name: "", nameMistake: null, failure: null };
 
 export function refusalText(error: unknown): string {
     const code = codeOf(error);
     return code === null ? text.app.saveFailed : text.refusals[code];
 }
 
-export async function submitFollow(
-    ticker: string,
-    name: string,
-    save: (ticker: string, name: string) => Promise<unknown>,
-): Promise<FollowForm> {
+export async function submitNewCompany(name: string, save: (name: string) => Promise<unknown>): Promise<NewCompanyForm> {
     try {
-        await save(ticker, name);
-        return EMPTY_FOLLOW_FORM;
+        await save(name);
+        return EMPTY_NEW_COMPANY;
     } catch (error) {
-        const code = codeOf(error);
-        const field = code === null ? undefined : FIELD_OF[code];
-        if (field === undefined) return { ticker, name, mistakes: {}, failure: refusalText(error) };
-        return { ticker, name, mistakes: { [field]: refusalText(error) }, failure: null };
+        if (codeOf(error) === "company-name-missing") return { name, nameMistake: refusalText(error), failure: null };
+        return { name, nameMistake: null, failure: refusalText(error) };
     }
 }

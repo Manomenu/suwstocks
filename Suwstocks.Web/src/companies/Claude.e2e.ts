@@ -75,7 +75,7 @@ test("AC-ontology-actions-8: a company Claude is asked to follow without the own
     await page.goto(`/spolki/${ticker}`);
 
     expect(result.isError).toBe(true);
-    await expect(page.getByRole("heading", { level: 1, name: "Nie ma takiej spółki" })).toBeVisible();
+    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
 });
 
 test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and its history line says Claude", async ({

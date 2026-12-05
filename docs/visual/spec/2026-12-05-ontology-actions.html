@@ -408,9 +408,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów</li>
+    <li class="mark">1 kryterium</li>
+    <li class="mark">8 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -423,7 +424,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Lista akcji na start; przybywa ich tyle, ile potrzeba. Pokazuje: AC-ontology-actions-1, 4.</p>
+  <p>Lista akcji na start; przybywa ich tyle, ile potrzeba.</p>
   <table>
     <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
     <tr><td>Zbadaj spółkę</td><td>Ty, także przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę</td></tr>
@@ -441,7 +442,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
     <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane</td></tr>
   </table>
-  <p>Jedna zmiana krok po kroku. Pokazuje: AC-ontology-actions-2, 3.</p>
+  <p>Jedna zmiana krok po kroku.</p>
   <ol class="seq">
     <li><span class="who">Agent</span>wywołuje „Zapisz obserwację” bez źródła</li>
     <li class="bad"><span class="who">Akcja</span>odrzuca ją z powodem „brak źródła”</li>
@@ -452,23 +453,24 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy coś się zmienia</h3>
+  <h3>Gdy działa Claude</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-1</code> <b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a.</li>
-    <li><code>AC-ontology-actions-2</code> <b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego.</li>
-    <li><code>AC-ontology-actions-3</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
-  </ul>
-  <h3>Gdy działa agent albo Claude</h3>
-  <ul class="checks">
-    <li><code>AC-ontology-actions-4</code> <b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona.</li>
-    <li><code>AC-ontology-actions-5</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
-    <li><code>AC-ontology-actions-6</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
     <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
-    <li><code>AC-ontology-actions-9</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
   </ul>
-  <h3>Gdy patrzysz wstecz</h3>
-  <ul class="checks">
-    <li><code>AC-ontology-actions-7</code> <b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego.</li>
+</section>
+
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje, bo ich części aplikacji nie ma. Każda wraca do „Co obiecujemy”, gdy zbuduje ją część podana przy niej.</p>
+  <ul class="leads">
+    <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”, gdy powstanie wiedza.</i></li>
+    <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: wiedzę, pierwszą część z akcjami, których wpis ma powód.</i></li>
+    <li><b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”. <i>Czeka na: wiedzę (akcja „Zapisz obserwację”).</i></li>
+    <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: badacza, pierwszego agenta.</i></li>
+    <li><b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki i wiedzę o spółce Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja. <i>Czeka na: wiedzę, tezę i wątki; dziś Claude czyta spółki i ich historię.</i></li>
+    <li><b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude. <i>Czeka na: wiedzę, pierwsze akcje, które Claude może wykonać sam.</i></li>
+    <li><b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się na Twoje żądanie, badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”. <i>Czeka na: wiedzę i badacza.</i></li>
+    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: tezę i wątki.</i></li>
   </ul>
 </section>
 

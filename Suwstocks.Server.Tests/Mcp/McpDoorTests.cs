@@ -20,6 +20,8 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
 
     private const string AsOf = "asOf";
 
+    private const string Text = "text";
+
     private TestApp App => server.App;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -153,7 +155,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             {
                 company = ticker,
                 kind = "legal",
-                title = "Pozew",
+                title = $"Pozew {ticker}",
                 occurredOn = "2025-10-01",
                 source = Facts.Filing(),
             },
@@ -169,6 +171,11 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         {
             var path = read.Route.Replace("{ticker}", ticker, StringComparison.Ordinal);
             var arguments = read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker) : [];
+            if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Text))
+            {
+                arguments[Text] = ticker;
+                path = $"{path}?{Text}={ticker}";
+            }
             Assert.True(
                 JsonNode.DeepEquals(
                     Mine(await GetAsync(client, path), ticker),

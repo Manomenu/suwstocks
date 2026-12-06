@@ -45,7 +45,10 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
     return (
         <>
             <p className="text-sm text-muted-foreground">{assumption}</p>
-            <p>{thread.summary}</p>
+            <p>{[thread.readBefore ? reading.sinceRead : null, ...thread.changes].filter((part) => part !== null).join(" ")}</p>
+            {Number(thread.earlier) === 0 ? null : (
+                <p className="text-sm text-muted-foreground">{reading.earlierChanges(Number(thread.earlier))}</p>
+            )}
             <p className="text-sm text-muted-foreground">
                 {[thread.verdict === null ? null : threads.verdicts[thread.verdict], threads.sources(Number(thread.sources))]
                     .filter((part) => part !== null)

@@ -8,7 +8,7 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         "The model twin has nothing scripted: a test scripts it with OpenRouterState.Script, the local stack with POST /openrouter/twin/script.";
 
     private readonly Lock gate = new();
-    private readonly Queue<ModelTurn> script = new();
+    private readonly List<ModelTurn> script = [];
     private readonly List<ReceivedCompletion> received = [];
     private int generation;
 
@@ -35,7 +35,7 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         {
             foreach (var turn in turns)
             {
-                script.Enqueue(turn);
+                script.Add(turn);
             }
         }
         return this;
@@ -46,11 +46,21 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         lock (gate)
         {
             received.Add(new ReceivedCompletion(body.Clone()));
-            var turn =
-                script.TryDequeue(out var next) ? next
-                : DefaultResearch.Asks(body) ? DefaultResearch.Next(body)
-                : ModelTurn.Says(NothingScripted);
+            var turn = TakeScripted(body) ?? (DefaultResearch.Asks(body) ? DefaultResearch.Next(body) : ModelTurn.Says(NothingScripted));
             return (turn, ++generation);
         }
+    }
+
+    private ModelTurn? TakeScripted(JsonElement body)
+    {
+        var text = body.GetRawText();
+        var index = script.FindIndex(turn => turn.Company is null || text.Contains(turn.Company, StringComparison.Ordinal));
+        if (index < 0)
+        {
+            return null;
+        }
+        var turn = script[index];
+        script.RemoveAt(index);
+        return turn;
     }
 }

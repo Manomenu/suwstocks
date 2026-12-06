@@ -1,10 +1,9 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { claudeResearches, researchEnded, WHILE_RESEARCHING } from "../../e2e/research";
+import { claudeResearches, researchEnded, scriptResearch, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
-const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 const BRANNOCK = "BRNK";
 const CLAIM = "Producenci aparatów zostają przy powłokach Brannock";
 const { research } = text;
@@ -94,13 +93,10 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
     await followed(page);
     const nothing = "Nic nie znaleziono w badanym okresie.";
     const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: nothing }));
-    const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
-        data: [
+    await scriptResearch(page, BRANNOCK, [
             { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
             { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
-        ],
-    });
-    expect(scripted.ok()).toBe(true);
+        ]);
     await page.goto(`/spolki/${BRANNOCK}`);
 
     await researched(page, "finished");
@@ -115,16 +111,13 @@ test("AC-thesis-threads-38: research of a company with a thesis may search the w
 }) => {
     await followed(page);
     const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: "Nic nowego." }));
-    const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
-        data: [
+    await scriptResearch(page, BRANNOCK, [
             {
                 kind: "CallsTools",
                 searches: 2,
                 calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", answers }) }],
             },
-        ],
-    });
-    expect(scripted.ok()).toBe(true);
+        ]);
     await page.goto(`/spolki/${BRANNOCK}`);
 
     await researched(page, "finished");

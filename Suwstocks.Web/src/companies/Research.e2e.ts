@@ -3,11 +3,9 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
-import { claudeResearches, researchEnded, WHILE_RESEARCHING } from "../../e2e/research";
+import { claudeResearches, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
-
-const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
@@ -15,11 +13,6 @@ async function known(page: Page, ticker: string): Promise<void> {
     const response = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(response.ok() || response.status() === 422).toBe(true);
     await researchEnded(page, ticker);
-}
-
-async function script(page: Page, turns: object[]): Promise<void> {
-    const response = await page.request.post(`${TWIN}/openrouter/twin/script`, { data: turns });
-    expect(response.ok()).toBe(true);
 }
 
 interface ModelMessage {
@@ -59,8 +52,12 @@ function capital(page: Page, indicator: string): Locator {
         .locator("[data-fact]");
 }
 
-function researchMark(page: Page, tickers: string): Locator {
-    return page.getByRole("banner").getByRole("link", { name: `Badam ${tickers}`, exact: true });
+function amongResearched(ticker: string): RegExp {
+    return new RegExp(`^Badam (.+, )?${ticker}(, .+)?$`, "u");
+}
+
+function researchMark(page: Page, ticker: string): Locator {
+    return page.getByRole("banner").getByRole("link", { name: amongResearched(ticker) });
 }
 
 async function shownAsGoing(page: Page, ticker: string): Promise<void> {
@@ -74,18 +71,18 @@ async function namedOnHoverAndFocus(page: Page, ticker: string): Promise<void> {
     const tooltip = page.getByRole("tooltip");
     await page.mouse.move(10, 500);
     await mark.hover();
-    await expect(tooltip).toHaveText(`Badam ${ticker}`);
+    await expect(tooltip).toHaveText(amongResearched(ticker));
     await page.mouse.move(10, 500, { steps: 10 });
     await expect(tooltip).toHaveCount(0);
     await mark.blur();
     await mark.focus();
-    await expect(tooltip).toHaveText(`Badam ${ticker}`);
+    await expect(tooltip).toHaveText(amongResearched(ticker));
     await mark.blur();
     await expect(tooltip).toHaveCount(0);
 }
 
-async function shownAsEnded(page: Page): Promise<void> {
-    await expect(page.getByRole("banner").getByRole("link", { name: /^Badam/u })).toHaveCount(0);
+async function shownAsEnded(page: Page, ticker: string): Promise<void> {
+    await expect(researchMark(page, ticker)).toHaveCount(0);
     await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
 }
 
@@ -104,7 +101,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
     await expect(summary).toBeVisible(WHILE_RESEARCHING);
     const empty = await knowledgeOf(page).getByText("brak danych", { exact: true }).count();
     await expect(summary).toContainText(`dokumentów, ${empty} `);
-    await shownAsEnded(page);
+    await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     const history = await historyOf(page);
     await expect(history.filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Automatycznie, po Twojej decyzji");
@@ -150,7 +147,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     page,
 }) => {
     await known(page, "QRNT");
-    await script(page, [{ kind: "Says", text: "Gotowe.", delayMs: 10_000 }]);
+    await scriptResearch(page, "QRNT", [{ kind: "Says", text: "Gotowe.", delayMs: 10_000 }]);
 
     await claudeResearches("QRNT");
     await page.goto("/");
@@ -162,13 +159,13 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     await namedOnHoverAndFocus(page, "QRNT");
     await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
     await researchEnded(page, "QRNT");
-    await shownAsEnded(page);
+    await shownAsEnded(page, "QRNT");
 });
 
 test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
     await known(page, "QRNT");
     const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as { sentence: string | null };
-    await script(page, [
+    await scriptResearch(page, "QRNT", [
         {
             kind: "CallsTools",
             calls: [
@@ -277,7 +274,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
         source: { url: `https://example.com/${marker}`, kind: "press", title: "Merrow", publishedOn: "2026-11-20" },
     });
     const call = (name: string, args: object) => ({ kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] });
-    await script(page, [
+    await scriptResearch(page, "HLVD", [
         call("read_knowledge", { ticker: "HLVD" }),
         call("read_relations", { ticker: rival }),
         call("search_knowledge", { text: marker }),

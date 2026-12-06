@@ -35,7 +35,7 @@ internal sealed class ResearchTools(
 
     private IReadOnlyList<SecFiling>? filings;
 
-    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack = false) =>
+    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
             .. Knowing(json),
             .. judges ? Judging(json) : [],
@@ -359,15 +359,17 @@ internal sealed class ResearchTools(
             return Refused(refusal);
         }
         var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
-        if (outcome.Match(entry => (JournalEntry?)entry, _ => null) is not { } entry)
-        {
-            return outcome.Match(_ => ToolOutcome.Answer("Done."), Refused);
-        }
-        recorded(input);
-        return ToolOutcome.Answer(
-            entry.Subject is { } subject
-                ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}{await ThreadOfAsync(subject, cancellationToken)}."
-                : "Done."
+        return await outcome.Match(
+            async entry =>
+            {
+                recorded(input);
+                return ToolOutcome.Answer(
+                    entry.Subject is { } subject
+                        ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}{await ThreadOfAsync(subject, cancellationToken)}."
+                        : "Done."
+                );
+            },
+            reason => Task.FromResult(Refused(reason))
         );
     }
 

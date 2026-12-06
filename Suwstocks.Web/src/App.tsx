@@ -33,8 +33,8 @@ export function App() {
                 <main className="p-8">
                     <ErrorBoundary
                         key={pathname}
-                        fallback={({ error, retry }) => (
-                            <ErrorScreen error={error} title={text.app.failed} onRetry={retry} retryLabel={text.buttons.retry} />
+                        fallback={({ retry }) => (
+                            <ErrorScreen error={text.app.crashed} title={text.app.failed} onRetry={retry} retryLabel={text.buttons.retry} />
                         )}
                     >
                         {VIEWS[open.name](open.params)}

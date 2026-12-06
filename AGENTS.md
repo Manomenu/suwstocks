@@ -65,6 +65,8 @@ same change. A change that leaves the map out of date is not finished.
 - Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
   owner reads in the interface is Polish and comes from the web app's one typed dictionary, never from a literal in a component
   (a lint rule refuses one), so English can be added later as a second dictionary without touching the screens.
+- An error or a refusal says in the user's words what happened and what he can do, never a vendor, service, setting or file;
+  the cause goes to the server log, and a unit test of the dictionary refuses the technical words it knows.
 
 ## Specs
 

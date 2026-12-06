@@ -131,6 +131,7 @@ const pl = {
         name: "Nazwa",
         nameHint: "Np. Apple Inc.",
         unknown: "Tej spółki jeszcze tu nie ma.",
+        logo: (ticker: string) => `Logo ${ticker}`,
         followed: "Śledzisz tę spółkę.",
         notFollowed: "Nie śledzisz tej spółki.",
         known: "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.",

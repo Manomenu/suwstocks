@@ -2,13 +2,13 @@
   "projects": {
     "Suwstocks.Ontology": { "layers": [".", "Threads", "Thesis", "Knowledge", "Companies", "Actions"] },
     "Suwstocks.Server": {
-      "layers": ["Api", "Mcp", "Research"],
+      "layers": ["Api", "Mcp", "Research | Logos"],
       "references": ["Suwstocks.Ontology"],
       "internalsVisibleTo": ["Suwstocks.Gate", "Suwstocks.Server.Tests"]
     },
     "Suwstocks.Server.Tests": { "references": ["Suwstocks.Server", "Suwstocks.Twins"] },
     "Suwstocks.Twins": {
-      "layers": ["Api", "OpenRouter | Sec | Tiingo"],
+      "layers": ["Api", "OpenRouter | Sec | Tiingo | Logos"],
       "internalsVisibleTo": ["Suwstocks.Gate", "Suwstocks.Server.Tests", "Suwstocks.Twins.Tests"]
     },
     "Suwstocks.Twins.Tests": { "references": ["Suwstocks.Twins"] },

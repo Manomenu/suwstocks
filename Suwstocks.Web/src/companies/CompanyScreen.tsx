@@ -29,6 +29,7 @@ interface Shown {
     thesis: CompanyThesis;
     thesisHistory: ThesisHistoryEntry[];
     threads: CompanyThreads;
+    named: { known: CompanyKnowledge; events: CompanyEvent[] };
 }
 
 function BackToList() {
@@ -41,7 +42,7 @@ function BackToList() {
 }
 
 function CompanyView({
-    shown: { company, history, known, events, thesis, thesisHistory, threads },
+    shown: { company, history, known, events, thesis, thesisHistory, threads, named },
     asOf,
     onAsOf,
 }: {
@@ -56,7 +57,7 @@ function CompanyView({
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
     const hasThesis = thesis.sentence != null;
-    const words = new Map([...subjectWords(known, events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
+    const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
     useEffect(() => {
         const anchor = decodeURIComponent(window.location.hash.slice(1));

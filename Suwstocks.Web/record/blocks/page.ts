@@ -5,6 +5,10 @@ import { arg, type Blocks } from "./block.ts";
 
 const TYPING_DELAY_MS = 45;
 const MARK_MS = 450;
+const READ_STEP_PX = 24;
+const READ_STEP_MS = 350;
+const READ_MARGIN_PX = 24;
+const MAX_READ_STEPS = 400;
 
 async function shown(target: Locator, what: string): Promise<void> {
     await target
@@ -13,6 +17,19 @@ async function shown(target: Locator, what: string): Promise<void> {
         .catch(() => {
             throw new Error(`${what} is not on the screen`);
         });
+}
+
+function scrollTowards(element: Element, pixels: number): boolean {
+    let container = element.parentElement;
+    while (container !== null) {
+        const overflow = getComputedStyle(container).overflowY;
+        if ((overflow === "auto" || overflow === "scroll") && container.scrollHeight > container.clientHeight) break;
+        container = container.parentElement;
+    }
+    const scroller = container ?? document.scrollingElement ?? document.documentElement;
+    const before = scroller.scrollTop;
+    scroller.scrollBy(0, pixels);
+    return scroller.scrollTop !== before;
 }
 
 async function mark(page: Page, target: Locator): Promise<void> {
@@ -38,6 +55,13 @@ async function mark(page: Page, target: Locator): Promise<void> {
         { x: box.x + box.width / 2, y: box.y + box.height / 2, ms: MARK_MS },
     );
     await page.waitForTimeout(MARK_MS);
+}
+
+function clickable(page: Page, name: string): Locator {
+    return page
+        .getByRole("button", { name, exact: true })
+        .or(page.getByRole("link", { name, exact: true }))
+        .or(page.getByRole("menuitem", { name, exact: true }));
 }
 
 export const page = {
@@ -68,22 +92,22 @@ export const page = {
     },
     click: {
         args: ["name"],
-        does: "click the button or the link with this name",
+        does: "click the button, the link or the menu item with this name",
         run: async (stage, args) => {
             const name = arg(args, 0);
-            const target = stage.page.getByRole("button", { name, exact: true }).or(stage.page.getByRole("link", { name, exact: true }));
-            await shown(target, `a button or a link named "${name}"`);
+            const target = clickable(stage.page, name);
+            await shown(target, `a button, a link or a menu item named "${name}"`);
             await mark(stage.page, target);
             await target.click();
         },
     },
     hover: {
         args: ["name"],
-        does: "rest the pointer on the button or the link with this name, to show what appears on hover",
+        does: "rest the pointer on the button, the link or the menu item with this name, to show what appears on hover",
         run: async (stage, args) => {
             const name = arg(args, 0);
-            const target = stage.page.getByRole("button", { name, exact: true }).or(stage.page.getByRole("link", { name, exact: true }));
-            await shown(target, `a button or a link named "${name}"`);
+            const target = clickable(stage.page, name);
+            await shown(target, `a button, a link or a menu item named "${name}"`);
             await mark(stage.page, target);
             await target.hover();
         },
@@ -93,6 +117,27 @@ export const page = {
         does: "wait until this exact text is on the screen; the recording fails when it never shows",
         run: async (stage, args) => {
             await shown(stage.page.getByText(arg(args, 0), { exact: true }), `the text "${arg(args, 0)}"`);
+        },
+    },
+    read: {
+        args: ["text"],
+        does: "scroll down slowly, at a pace a viewer can read, until this exact text is fully on the screen; for content longer than the screen",
+        run: async (stage, args) => {
+            const target = stage.page.getByText(arg(args, 0), { exact: true }).first();
+            await shown(target, `the text "${arg(args, 0)}"`);
+            const viewport = stage.page.viewportSize() ?? { width: 960, height: 600 };
+            for (let step = 0; step < MAX_READ_STEPS; step++) {
+                const box = await target.boundingBox();
+                const bottom = box === null ? Number.POSITIVE_INFINITY : box.y + box.height;
+                if (bottom <= viewport.height - READ_MARGIN_PX) return;
+                const moved = await target.evaluate(scrollTowards, READ_STEP_PX);
+                if (!moved) {
+                    if (bottom <= viewport.height) return;
+                    break;
+                }
+                await stage.page.waitForTimeout(READ_STEP_MS);
+            }
+            throw new Error(`the text "${arg(args, 0)}" did not come into view by scrolling down`);
         },
     },
     pause: {

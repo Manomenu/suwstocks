@@ -12,5 +12,6 @@ public sealed record ResearchRun(
     ResearchFailure? Failure,
     int Facts,
     int Events,
-    int Documents
+    int Documents,
+    bool EverEnded
 );

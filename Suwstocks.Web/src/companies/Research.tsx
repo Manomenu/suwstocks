@@ -32,7 +32,7 @@ export function ResearchMark() {
 }
 
 export function ResearchButton({ research: shown }: { research: Research }) {
-    const researched = shown.run !== undefined && shown.run.state !== "running";
+    const researched = shown.run?.everEnded === true;
     return (
         <Button
             type="button"

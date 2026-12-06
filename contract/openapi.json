@@ -3123,7 +3123,8 @@
           "failure",
           "facts",
           "events",
-          "documents"
+          "documents",
+          "everEnded"
         ],
         "type": "object",
         "properties": {
@@ -3188,6 +3189,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "everEnded": {
+            "type": "boolean"
           }
         }
       },

@@ -58,9 +58,6 @@ const pl = {
         notFollowed: "nie śledzisz",
         researching: (tickers: string) => `Badam ${tickers}…`,
     },
-    profile: {
-        options: "Profil",
-    },
     connection: {
         title: "Podłącz Claude Desktop",
         loading: "Wczytuję adres aplikacji…",

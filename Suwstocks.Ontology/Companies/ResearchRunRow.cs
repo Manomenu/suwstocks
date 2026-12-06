@@ -11,7 +11,8 @@ public sealed record ResearchRunRow(
     string? Failure,
     int Facts,
     int Events,
-    int Documents
+    int Documents,
+    bool EverEnded
 )
 {
     internal ResearchRun ToRun()
@@ -29,7 +30,8 @@ public sealed record ResearchRunRow(
             failure,
             Facts,
             Events,
-            Documents
+            Documents,
+            EverEnded
         );
     }
 }

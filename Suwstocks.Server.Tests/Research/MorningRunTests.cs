@@ -56,7 +56,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-25")]
+    [Trait("criterion", "AC-thesis-threads-29")]
     [Trait("criterion", "AC-ontology-actions-18")]
     public async Task At_the_morning_hour_every_followed_company_is_researched_by_the_morning_run_and_an_unfollowed_one_is_not()
     {
@@ -87,7 +87,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-25")]
+    [Trait("criterion", "AC-thesis-threads-29")]
     public async Task An_app_started_after_the_morning_hour_researches_a_followed_company_right_away()
     {
         database.SkipWhenUnavailable();
@@ -105,7 +105,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-26")]
+    [Trait("criterion", "AC-thesis-threads-30")]
     public async Task A_followed_company_never_checked_is_overdue_and_an_unfollowed_one_is_not_listed()
     {
         database.SkipWhenUnavailable();

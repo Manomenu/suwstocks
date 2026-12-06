@@ -692,7 +692,7 @@ test("AC-living-thesis-17: rewording an assumption keeps its threads, which show
     await expect(timelineOf(thread)).toHaveCount(1);
 });
 
-test("AC-thesis-threads-26: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({
+test("AC-thesis-threads-30: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({
     page,
 }) => {
     const now = Date.now();

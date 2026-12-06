@@ -20,6 +20,10 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
 - `suwgate step <step> [-- <tool args>]`: one step of the gate; `suwgate step` lists them. `suwgate step e2e -- --headed` after
   changing anything a user clicks: the browser tests with their own server, ports and empty database. `suwgate step criteria --verbose`
   lists every acceptance criterion with the test that guards it.
+- The browser tests run two at a time, here and in CI alike, so a race shows on the laptop too. Each test makes its own
+  companies; a test that needs the whole app (an empty reading list, a count in the bar) takes `SOLO` and runs alone, and the
+  tests that start a research take `RESEARCH`, because the twins and the bar hold one research script at a time. A wait for
+  the page's live refresh is skipped with the page clock (`nextRefresh`), never with a longer timeout.
 - `just api-types` (`suwgate dev api-types`) after changing a record the API sends or receives: it regenerates `contract/openapi.json`
   and `Suwstocks.Web/src/api/openapi.d.ts`. Then raise the version in `contract/package.json`: the gate compares the contract with
   `master` (oasdiff), a change needs a higher version, a breaking change a higher major.

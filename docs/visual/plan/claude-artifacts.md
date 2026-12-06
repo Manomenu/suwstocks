@@ -8,3 +8,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Praca od first principles | [2026-12-05-first-principles-brief.html](2026-12-05-first-principles-brief.html) | <https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM> | 2026-12-05 |
 | Na później | [2026-12-05-later-ideas.html](2026-12-05-later-ideas.html) | <https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX> | 2026-12-05 |
 | Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-06 |
+| Szybsze testy e2e | [2026-12-06-szybkie-testy-e2e.html](2026-12-06-szybkie-testy-e2e.html) | <https://claude.ai/artifact/Cttxm28tyRa8PPMXKTi5TG> | 2026-12-06 |

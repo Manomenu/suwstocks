@@ -4,6 +4,7 @@ import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
+import { nextRefresh, watchingLive } from "../../e2e/live";
 
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
@@ -120,6 +121,7 @@ test("AC-living-thesis-1: a thesis is a short text of at most 500 characters and
 test("AC-living-thesis-16: the line on what the market does not see is optional, and the thesis is complete without it", async ({
     page,
 }) => {
+    await watchingLive(page);
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie szybciej niż sprzęt")], "Axon sprzedaje chmurę.");
     await open(page, ticker);
@@ -128,6 +130,7 @@ test("AC-living-thesis-16: the line on what the market does not see is optional,
     await expect(region(page).getByText(text.thesis.marketBlind)).toHaveCount(0);
 
     await owns(page, ticker, [], null, "chmura dowodów wiąże klienta na lata.");
+    await nextRefresh(page);
 
     await expect(region(page)).toContainText(`${text.thesis.marketBlind} chmura dowodów wiąże klienta na lata.`);
 });
@@ -232,6 +235,7 @@ test("AC-living-thesis-5: when no falsifiable assumption can be built, the page 
 test("AC-living-thesis-6: the thesis holds from your acceptance, you can change its sentence and every assumption, and the company is followed only after accepting", async ({
     page,
 }) => {
+    await watchingLive(page);
     const ticker = await company(page);
     const basis = await fact(page, ticker);
     await done(
@@ -262,12 +266,14 @@ test("AC-living-thesis-6: the thesis holds from your acceptance, you can change 
         [{ change: "reword", assumption: only?.id ?? 0, draft: draft("Chmura rośnie dwa razy szybciej") }],
         "Axon wiąże policję chmurą.",
     );
+    await nextRefresh(page);
 
     await expect(region(page).getByText("Axon wiąże policję chmurą.", { exact: true })).toBeVisible();
     await expect(assumption(page, "Chmura rośnie dwa razy szybciej")).toBeVisible();
 });
 
 test("AC-living-thesis-14: the product proposes a first version and you reject it and start from your own sentence", async ({ page }) => {
+    await watchingLive(page);
     const ticker = await company(page);
     const basis = await fact(page, ticker);
     await done(
@@ -282,6 +288,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await proposals(page).getByRole("button", { name: "Odrzuć", exact: true }).click();
     await expect(proposals(page)).toHaveCount(0);
     await owns(page, ticker, [added("Moje założenie")], "Moje własne zdanie.");
+    await nextRefresh(page);
 
     await expect(region(page).getByText("Moje własne zdanie.", { exact: true })).toBeVisible();
     const history = await historyOf(page);
@@ -338,6 +345,7 @@ test("AC-living-thesis-8: only you change the content of the thesis; the product
 test("AC-living-thesis-10: a company with a broken assumption is marked thesis to rethink until you change the thesis or stop following it", async ({
     page,
 }) => {
+    await watchingLive(page);
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie")], "Axon sprzedaje chmurę.");
     const [only] = (await thesisOf(page, ticker)).assumptions;
@@ -346,12 +354,14 @@ test("AC-living-thesis-10: a company with a broken assumption is marked thesis t
     await expect(mark).toHaveCount(0);
 
     await done(page, "change-assumption-state", { assumption: only?.id, state: "broken", reason: "Dwa kwartały wolniej" }, AGENT);
+    await nextRefresh(page);
     await expect(mark).toBeVisible();
     await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
     await expect(mark).toHaveCount(0);
     await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
     await expect(mark).toBeVisible();
     await owns(page, ticker, [], "Axon sprzedaje chmurę, przemyślane.");
+    await nextRefresh(page);
 
     await expect(region(page).getByText("Axon sprzedaje chmurę, przemyślane.", { exact: true })).toBeVisible();
     await expect(mark).toHaveCount(0);

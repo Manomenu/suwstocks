@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { historyOf } from "../../e2e/history";
-import { fresh } from "../../e2e/actions";
+import { fresh, readEverything } from "../../e2e/actions";
+import { SOLO } from "../../e2e/tags";
 
 async function followed(page: Page, ticker: string, name: string) {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
@@ -26,7 +27,8 @@ async function followed(page: Page, ticker: string, name: string) {
     expect(thesis.ok()).toBe(true);
 }
 
-test("the reading list names itself in the tab and says that nothing needs attention", async ({ page }) => {
+test("the reading list names itself in the tab and says that nothing needs attention", SOLO, async ({ page }) => {
+    await readEverything(page);
     await page.goto("/");
 
     await expect(page).toHaveTitle("Do przeczytania · suwstocks");

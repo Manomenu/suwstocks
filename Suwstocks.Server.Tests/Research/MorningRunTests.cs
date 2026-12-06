@@ -9,6 +9,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Api;
 using Suwstocks.Server.Research;
+using Suwstocks.Twins.Tiingo;
 
 namespace Suwstocks.Server.Tests.Research;
 
@@ -131,18 +132,22 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     public async Task A_followed_company_researched_since_this_morning_counts_as_checked_and_one_never_researched_does_not()
     {
         database.SkipWhenUnavailable();
-        const string Halvard = "HLVD";
+        const string Osprey = "OSPR";
         using var client = server.App.CreateClient();
+        var firstDay = new DateOnly(2025, 1, 1);
+        server.App.Twin.Tiingo.Seed(
+            new TwinPrices(Osprey, [.. Enumerable.Range(0, 5000).Select(day => new TwinClose(firstDay.AddDays(day), 100m))])
+        );
         var neverChecked = Calls.FreshTicker();
-        await Calls.FollowAsync(client, Halvard);
+        await Calls.FollowAsync(client, Osprey);
         await Calls.FollowAsync(client, neverChecked);
-        var researched = await UntilAsync(client, Halvard, run => run.State != ResearchState.Running);
+        var researched = await UntilAsync(client, Osprey, run => run.State != ResearchState.Running);
         await AllEndedAsync(client);
 
         var checks = await client.GetFromJsonAsync<CompanyCheck[]>("/api/research/checks", Cancellation) ?? [];
 
         Assert.Equal((ResearchState.Finished, null), (researched.State, researched.Failure));
-        Assert.True(Assert.Single(checks, company => company.Ticker == Halvard).CheckedThisMorning);
+        Assert.True(Assert.Single(checks, company => company.Ticker == Osprey).CheckedThisMorning);
         Assert.False(Assert.Single(checks, company => company.Ticker == neverChecked).CheckedThisMorning);
     }
 

@@ -11,4 +11,6 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Relacje między spółkami | [2026-12-06-company-relations.html](2026-12-06-company-relations.html) | <https://claude.ai/artifact/XUjC7VFQFjYwn4st7cvHGf> | 2026-12-06 |
 | Newsy bez wydawania pieniędzy | [2026-12-06-news-sources.html](2026-12-06-news-sources.html) | <https://claude.ai/artifact/HHLcWtxY3QWLk2hm4eb1wq> | 2026-12-06 |
 | Mapa drogi suwstocks | [2026-12-06-roadmap.html](2026-12-06-roadmap.html) | <https://claude.ai/artifact/Cfv2f8sXa2LgN7hAcR2r9U> | 2026-12-06 |
+| Ocena dashboardu suwgate | [2026-12-06-suwgate-dashboard-review.html](2026-12-06-suwgate-dashboard-review.html) | <https://claude.ai/artifact/EFvCw9XctZzsbM8dBmMRAr> | 2026-12-07 |
+| Optymalizacja procesu ship | [2026-12-06-suwgate-dashboard-ship.html](2026-12-06-suwgate-dashboard-ship.html) | <https://claude.ai/artifact/1j8AheUrwr9rDjJbuMN1fy> | 2026-12-07 |
 | Szybsze testy e2e | [2026-12-06-szybkie-testy-e2e.html](2026-12-06-szybkie-testy-e2e.html) | <https://claude.ai/artifact/Cttxm28tyRa8PPMXKTi5TG> | 2026-12-06 |

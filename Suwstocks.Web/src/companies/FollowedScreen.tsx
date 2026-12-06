@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { type Company, companiesQuery } from "./api";
 import { CompanyLogo } from "./CompanyLogo";
-import { companyPath } from "./paths";
 import { Bone, ScreenState } from "../screen/ScreenState";
+import { companyPath } from "../screen/screens";
 import { text } from "../text/text";
 
 const { followed } = text;

@@ -42,12 +42,14 @@ describe("what an assumption looks at", () => {
         expect(watchText({ indicator: "revenue-engine-growth", subject: { name: "chmura" }, period: "2025-Q3" }, KNOWN)).toBe(
             "Tempo wzrostu · chmura · III kw. 2025",
         );
-        expect(watchHref({ indicator: "revenue-engine-growth", subject: { name: "chmura" } }, KNOWN)).toBe("#fact-engine-chmura");
+        expect(watchHref({ indicator: "revenue-engine-growth", subject: { name: "chmura" } }, KNOWN)).toBe(
+            "?zakladka=wiedza#fact-engine-chmura",
+        );
         expect(watchText({ indicator: "competitor-strength", subject: { name: "", ticker: "MSI" } }, KNOWN)).toBe(
             "Czym wygrywa · Motorola Solutions",
         );
-        expect(watchHref({ indicator: "net-debt" }, KNOWN)).toBe("#fact-capital");
-        expect(watchHref({ event: "legal" }, KNOWN)).toBe("#fact-events");
+        expect(watchHref({ indicator: "net-debt" }, KNOWN)).toBe("?zakladka=wiedza#fact-capital");
+        expect(watchHref({ event: "legal" }, KNOWN)).toBe("?zakladka=wiedza#fact-events");
         expect(watchHref({ indicator: "initiative-stage", subject: { name: "Drony" } }, KNOWN)).toBeNull();
     });
 });

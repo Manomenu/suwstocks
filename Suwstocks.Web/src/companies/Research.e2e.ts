@@ -5,6 +5,7 @@ import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
 import { claudeResearches, researchEnded, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
+import { text } from "../text/text";
 
 const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 
@@ -30,7 +31,7 @@ interface ModelMessage {
 
 interface ModelRequest {
     messages: ModelMessage[];
-    tools?: { function: { name: string } }[];
+    tools?: { type: string; function?: { name: string } }[];
 }
 
 async function researchSeen(page: Page, marker: string): Promise<{ offered: string[]; replies: [string, string][] }> {
@@ -39,7 +40,7 @@ async function researchSeen(page: Page, marker: string): Promise<{ offered: stri
     const messages = last?.messages ?? [];
     const names = new Map(messages.flatMap((message) => message.tool_calls ?? []).map((call) => [call.id, call.function.name]));
     return {
-        offered: (last?.tools ?? []).map((tool) => tool.function.name),
+        offered: (last?.tools ?? []).flatMap((tool) => (tool.function === undefined ? [] : [tool.function.name])),
         replies: messages
             .filter((message) => message.role === "tool")
             .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]),
@@ -97,6 +98,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-02-24", WHILE_RESEARCHING);
     const summary = page.getByText(/^Zbadano .+: 3 fakty i 1 zdarzenie z 2 dokumentów, \d+ (pole|pola|pól) bez danych\.$/u);
     await expect(summary).toBeVisible(WHILE_RESEARCHING);
@@ -208,7 +210,7 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
     });
     expect(followed.ok(), await followed.text()).toBe(true);
     if (before.sentence !== null) await claudeResearches("QRNT");
-    await page.goto("/spolki/QRNT");
+    await page.goto("/spolki/QRNT?zakladka=wiedza");
 
     await expect(page.getByRole("alert")).toHaveText(
         /^Badanie przerwane\. Badaczowi skończył się opłacony limit pracy: trzeba go doładować\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
@@ -244,7 +246,7 @@ test("AC-interface-41: with a thesis the researcher judges the buy-back toward a
         });
         expect(accepted.ok(), await accepted.text()).toBe(true);
     }
-    await page.goto("/spolki/HLVD");
+    await page.goto("/spolki/HLVD?zakladka=watki");
 
     if (thesis.sentence !== null) await claudeResearches("HLVD");
 

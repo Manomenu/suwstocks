@@ -70,10 +70,6 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
         const { ticker, name } = await followed(page);
         return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
-    chart: async (page) => {
-        const { ticker, name } = await followed(page);
-        return { path: `/spolki/${ticker}/wykres`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
-    },
 };
 
 const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
@@ -86,7 +82,6 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
         return { path: "/spolki", sentence: text.followed.empty };
     },
     company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
-    chart: () => Promise.resolve({ path: `/spolki/${freshTicker()}/wykres`, sentence: text.companies.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {

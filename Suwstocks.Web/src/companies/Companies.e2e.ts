@@ -4,6 +4,7 @@ import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { researchRead } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
+import { text } from "../text/text";
 
 test("the reading list names itself in the tab and says that nothing needs attention", SOLO, async ({ page }) => {
     await readEverything(page);
@@ -56,6 +57,7 @@ test("AC-ontology-actions-20 a name sent by Claude or with a competitor's fact n
     await page.goto(`/spolki/${ticker}`);
 
     await expect(page.getByRole("heading", { level: 1, name: ticker, exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(page.getByRole("link", { name: rival, exact: true })).toBeVisible();
     await expect(page.getByText("xd", { exact: true })).toHaveCount(0);
 });

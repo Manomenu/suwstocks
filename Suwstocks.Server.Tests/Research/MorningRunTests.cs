@@ -128,7 +128,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-38")]
+    [Trait("criterion", "AC-thesis-threads-40")]
     public async Task A_followed_company_researched_since_this_morning_counts_as_checked_and_one_never_researched_does_not()
     {
         database.SkipWhenUnavailable();

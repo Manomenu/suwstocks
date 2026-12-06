@@ -6,7 +6,7 @@ import { when } from "../screen/when";
 import { text } from "../text/text";
 import { checksQuery, type CompanyCheck, type ResearchAnswer, researchQuery, type ResearchRun } from "./api";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
-import { companyPath } from "./paths";
+import { companyPath } from "../screen/screens";
 
 const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
@@ -97,7 +97,8 @@ function Questions({ run }: { run: ResearchRun }) {
     return (
         <>
             <p>
-                {research.news(Number(run.news))} {research.questions(run.questions.length, found.length)}
+                {research.news(Number(run.news))} {research.searches(Number(run.searches))}{" "}
+                {research.questions(run.questions.length, found.length)}
             </p>
             {found.length > 0 && (
                 <ul aria-label={research.questions(run.questions.length, found.length)} className="flex flex-col gap-1">

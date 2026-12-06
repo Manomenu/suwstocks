@@ -22,6 +22,7 @@ internal sealed partial class Researcher(
     KnowledgeStore knowledge,
     KnowledgeSearch search,
     ResearchStore runs,
+    WebSearchBudget searchBudget,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
@@ -77,7 +78,8 @@ internal sealed partial class Researcher(
                 summary,
                 tally.News,
                 end.Failure is null ? tally.Answers : [],
-                tally.BackDays
+                tally.BackDays,
+                tally.Searches
             ),
             cancellationToken
         );
@@ -113,29 +115,41 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
-        var task = ResearchPrompt.Task(company, today);
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
         var newsCheck = known is not null
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
             : NewsCheck.None;
         tally.News = newsCheck.Read;
+        var ontology = judges
+            ? ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
+                + await MovesAsync(ticker, since, check, cancellationToken)
+                + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
+                + newsCheck.Prompt
+                + ResearchPrompt.Questions(questions)
+            : "";
+        var searches = await searchBudget.TakeAsync(
+            (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
+            cancellationToken
+        );
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(searches);
         List<ChatMessage> conversation = judges
             ?
             [
                 ChatMessage.System(
                     ResearchPrompt.System + ResearchPrompt.Judging + (tally.BackDays is null ? "" : ResearchPrompt.LookingBack)
                 ),
-                ChatMessage.User(
-                    task
-                        + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
-                        + await MovesAsync(ticker, since, check, cancellationToken)
-                        + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
-                        + newsCheck.Prompt
-                        + ResearchPrompt.Questions(questions)
-                ),
+                ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var end = await TalkAsync(conversation, definitions, tools, cancellationToken);
+        ResearchEnd end;
+        try
+        {
+            end = await TalkAsync(conversation, definitions, tools, searches, tally, cancellationToken);
+        }
+        finally
+        {
+            await searchBudget.SettleAsync(searches, tally.Searches);
+        }
         if (end.Failure is not null)
         {
             return end;
@@ -256,16 +270,24 @@ internal sealed partial class Researcher(
         List<ChatMessage> conversation,
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
+        int searches,
+        ResearchTally tally,
         CancellationToken cancellationToken
     )
     {
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
-            var reply = await model.CompleteAsync(conversation, definitions, cancellationToken);
+            var left = searches - tally.Searches;
+            var reply = await model.CompleteAsync(
+                conversation,
+                left > 0 ? [.. definitions, ChatTool.WebSearch(left)] : definitions,
+                cancellationToken
+            );
             if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }
+            tally.Searches += answer.Usage.Searches;
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);

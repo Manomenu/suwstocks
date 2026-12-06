@@ -65,7 +65,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
 
     await researched(page, "finished");
 
-    await expect(page.getByText(`${research.news(2)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(`${research.news(2)} ${research.searches(0)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: research.questions(5, 1), exact: true })).toContainText(
         `${research.questionKinds.legal()} Pozew opisany w newsie: Brannock Optics faces a patent suit over its lens coating.`,
     );
@@ -79,7 +79,9 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     });
     await researched(page, "finished");
 
-    await expect(page.getByText(`${research.news(3)} ${research.questions(6, 1)}`, { exact: true })).toBeVisible(WHILE_RESEARCHING);
+    await expect(page.getByText(`${research.news(3)} ${research.searches(0)} ${research.questions(6, 1)}`, { exact: true })).toBeVisible(
+        WHILE_RESEARCHING,
+    );
     await page.getByText(research.allQuestions, { exact: true }).click();
     await expect(allQuestions(page)).toHaveCount(6);
     await expect(allQuestions(page).first()).toContainText(research.questionKinds.assumption(CLAIM));
@@ -106,4 +108,26 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
     await page.getByText(research.allQuestions, { exact: true }).click();
     await expect(allQuestions(page).first()).toContainText(nothing);
     await expect(page.getByText(research.failures["question-skipped"], { exact: false })).toHaveCount(0);
+});
+
+test("AC-thesis-threads-38: research of a company with a thesis may search the web and the page says how many times it did", async ({
+    page,
+}) => {
+    await followed(page);
+    const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: "Nic nowego." }));
+    const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
+        data: [
+            {
+                kind: "CallsTools",
+                searches: 2,
+                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", answers }) }],
+            },
+        ],
+    });
+    expect(scripted.ok()).toBe(true);
+    await page.goto(`/spolki/${BRANNOCK}`);
+
+    await researched(page, "finished");
+
+    await expect(page.getByText(research.searches(2), { exact: false })).toBeVisible();
 });

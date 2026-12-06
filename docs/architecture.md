@@ -158,6 +158,14 @@ In every run the model also has the three knowledge reads Claude has over MCP, a
 company by its ticker), `read_relations` (the facts other companies recorded about one as their competitor) and
 `search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
 
+The model may also search the web through OpenRouter's server tool `openrouter:web_search` (OpenRouter runs the search
+and puts the pages into the model's context, cited as `url_citation` annotations; checked on Chat Completions on
+2026-12-06, about $0.007 a search). A research gets `Research:SearchesPerQuestion` (1) a question and
+`Research:ScoutingSearches` (3) more, and all researches of a UTC day together at most `Research:SearchesPerDay` (200);
+`WebSearchBudget` hands them out, each request offers what is left as `max_uses`, and the searches spent
+(`usage.server_tool_use_details.web_search_requests`) are stored with the run. The OpenRouter twin searches as many times
+as a scripted turn says, never more than offered, and cites made-up pages.
+
 ### Logos: what the company looks like
 
 What the interface uses of logoapi.sh (logoapi.sh/docs: "Company logo by stock ticker"): free, no key and no sign-up, for

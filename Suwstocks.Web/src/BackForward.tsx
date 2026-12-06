@@ -8,12 +8,15 @@ import { openScreen, type ScreenName } from "./screen/screens";
 import { useVisits } from "./screen/visits";
 import { text } from "./text/text";
 
+function companyName(params: DefaultParams, companies: Company[]): string {
+    const ticker = params["ticker"] ?? "";
+    return companies.find((company) => company.ticker === ticker)?.name ?? ticker;
+}
+
 const PAGE_NAMES: Record<ScreenName, (params: DefaultParams, companies: Company[]) => string> = {
     "reading-list": () => text.bar.readingList,
-    company: (params, companies) => {
-        const ticker = params["ticker"] ?? "";
-        return companies.find((company) => company.ticker === ticker)?.name ?? ticker;
-    },
+    company: companyName,
+    chart: (params, companies) => text.chart.pageName(companyName(params, companies)),
 };
 
 function usePageName(needed: boolean): (path: string) => string {

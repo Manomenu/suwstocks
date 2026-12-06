@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista i nietypowy ruch kursu; codzienny przebieg, wątki wstecz i wykres czekają</span></span><span>2026-12-06</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista, nietypowy ruch kursu i wykres; codzienny przebieg i wątki wstecz czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">10 kryteriów z testem, 18 obietnic czeka na zbudowanie</li>
+    <li class="mark">12 kryteriów z testem, 16 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -479,6 +479,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-thesis-threads-9</code> <b>Kolejność wyznacza waga dla tezy.</b> Najpierw zmiany stanu założeń i propozycje zmiany tezy, potem reszta, nigdy według czasu ani spółek.</li>
     <li><code>AC-thesis-threads-10</code> <b>Lista się kończy.</b> Przeczytany wpis znika i wraca dopiero, gdy wątek się rozwinie, a pusta lista mówi „Nic nie wymaga uwagi”.</li>
+    <li><code>AC-thesis-threads-27</code> <b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki z ostatnich 12 miesięcy są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku.</li>
+    <li><code>AC-thesis-threads-28</code> <b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są na wykresie domyślnie ukryte i pojawiają się po włączeniu przełącznika.</li>
     <li><code>AC-thesis-threads-12</code> <b>Szum wyrzucasz jednym ruchem.</b> Zamknięcie wątku jako szum da się cofnąć, a kolejne newsy o tej historii nie otwierają go ponownie.</li>
   </ul>
 </section>
@@ -502,9 +504,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale. <i>Czeka na: test jakości (teksty modelu); interfejs już bierze teksty tylko ze słownika po polsku.</i></li>
     <li><b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”. <i>Czeka na: poranny przebieg.</i></li>
     <li><b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude. <i>Czeka na: poranny przebieg (sprawdzone); przeczytane już jest danymi, które czyta też Claude.</i></li>
-    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: kurs i wykres (zamknięty wątek z wykresu); z listy i ze strony spółki wątek już schodzi.</i></li>
-    <li><b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku. <i>Czeka na: kurs i wykres.</i></li>
-    <li><b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: test wpisu w historii założenia; z listy i ze strony spółki wątek już schodzi, a z wykresu otwiera go AC-interface-57.</i></li>
   </ul>
 </section>
 

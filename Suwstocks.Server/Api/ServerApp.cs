@@ -15,6 +15,7 @@ internal static class ServerApp
         .. ThesisEndpoints.Reads,
         .. ResearchEndpoints.Reads,
         .. ThreadEndpoints.Reads,
+        .. PriceEndpoints.Reads,
         .. ConnectionEndpoints.Reads,
     ];
 
@@ -43,6 +44,7 @@ internal static class ServerApp
         api.MapThesis();
         api.MapResearch();
         api.MapThreads();
+        api.MapPrices();
         api.MapConnection();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();

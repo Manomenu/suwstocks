@@ -1,0 +1,201 @@
+import { Anchor, Badge, Button, cn, formatDate, Page, Paper } from "@maniumek/suwfrontkit";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { Bone, ScreenState } from "../screen/ScreenState";
+import { ThreadTitle } from "../screen/ThreadTitle";
+import { editText, text } from "../text/text";
+import { type Company, chartQuery } from "./api";
+import { type DailyClose, type Marker, markers, pricePath, share, type Shown, yearBefore } from "./chart";
+import { companyPath } from "./paths";
+import { ThreadTimeline, VERDICT_DOT } from "./Threads";
+
+const { chart: words } = text;
+const WIDTH = 1000;
+const HEIGHT = 200;
+const VIEW_BOX = [0, 0, WIDTH, HEIGHT].join(" ");
+
+function MarkerShape({ marker }: { marker: Marker }) {
+    if (marker.kind === "thesis") return <span aria-hidden className="inline-block size-2.5 rotate-45 bg-primary" />;
+    if (marker.kind === "move") return <span aria-hidden className="inline-block size-3 rounded-full border-2 border-muted-foreground" />;
+    const verdict = marker.entry.verdict ?? "noise";
+    return <span aria-hidden className={cn("inline-block size-3 rounded-full", VERDICT_DOT[verdict])} />;
+}
+
+function MarkerLabel({ marker }: { marker: Marker }) {
+    if (marker.kind === "thesis") return <>{words.thesisChangeOf(editText(marker.edit))}</>;
+    if (marker.kind === "move") return <>{words.moveOf(marker.event.title)}</>;
+    return (
+        <>
+            {marker.entry.title} <span className="text-muted-foreground">{words.inThread}</span>
+            <ThreadTitle thread={marker.thread.id} unread={marker.thread.unread}>
+                {marker.thread.title}
+            </ThreadTitle>
+        </>
+    );
+}
+
+function PriceLine({ closes, from, to }: { closes: DailyClose[]; from: string; to: string }) {
+    if (closes.length === 0) return <p className="text-muted-foreground">{words.noPrices}</p>;
+    return (
+        <svg aria-hidden viewBox={VIEW_BOX} preserveAspectRatio="none" className="h-48 w-full">
+            <path
+                d={pricePath(closes, from, to, WIDTH, HEIGHT)}
+                fill="none"
+                className="stroke-foreground"
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
+    );
+}
+
+function Selected({ marker }: { marker: Marker }) {
+    if (marker.kind === "signal") {
+        const { thread } = marker;
+        const state =
+            thread.closedAs !== null
+                ? words.closedAs(text.threads.closures[thread.closedAs])
+                : thread.assumptionRemoved
+                  ? words.removed
+                  : null;
+        return (
+            <article aria-label={thread.title} className="flex flex-col gap-3">
+                <h2 className="flex flex-wrap items-baseline gap-2">
+                    <ThreadTitle thread={thread.id} unread={thread.unread}>
+                        {thread.title}
+                    </ThreadTitle>
+                    {state !== null && <span className="text-sm text-muted-foreground">{state}</span>}
+                </h2>
+                <ThreadTimeline thread={thread} />
+            </article>
+        );
+    }
+    const title = marker.kind === "thesis" ? words.thesisChange : marker.event.title;
+    const detail = marker.kind === "thesis" ? editText(marker.edit) : text.threads.verdicts.noise;
+    const reason = marker.kind === "thesis" ? marker.entry.entry.reason : marker.verdict.reason;
+    return (
+        <article aria-label={title} className="flex flex-col gap-1">
+            <h2 className="flex flex-wrap items-baseline gap-2">
+                <time className="text-sm text-muted-foreground tabular-nums">{formatDate(marker.day)}</time>
+                <span className="font-medium">{title}</span>
+            </h2>
+            <p className="text-sm">{detail}</p>
+            {reason !== null && <p className="text-sm text-muted-foreground">{reason}</p>}
+        </article>
+    );
+}
+
+function ChartView({ shown }: { shown: Shown & { company: Company; closes: DailyClose[] } }) {
+    const [withIrrelevant, setWithIrrelevant] = useState(false);
+    const [picked, setPicked] = useState<string | null>(null);
+    const to = new Date().toISOString().slice(0, 10);
+    const from = yearBefore(to);
+    const shownMarkers = markers(shown, from, withIrrelevant);
+    const selected = shownMarkers.find((marker) => marker.key === picked) ?? null;
+    const { company } = shown;
+
+    return (
+        <Page
+            title={company.name}
+            width="reading"
+            titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
+            actions={<Anchor href={companyPath(company.ticker)}>{words.company}</Anchor>}
+        >
+            <Paper title={words.price} className="gap-4">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="self-start"
+                    aria-pressed={withIrrelevant}
+                    onClick={() => {
+                        setWithIrrelevant(!withIrrelevant);
+                    }}
+                >
+                    {text.buttons.showIrrelevant}
+                </Button>
+                <PriceLine closes={shown.closes} from={from} to={to} />
+                <div aria-hidden className="relative h-4 border-t border-border">
+                    {shownMarkers.map((marker) => (
+                        <button
+                            key={marker.key}
+                            type="button"
+                            tabIndex={-1}
+                            className="absolute top-0.5 -translate-x-1/2 cursor-pointer"
+                            style={{ left: `${(share(marker.day, from, to) * 100).toFixed(2)}%` }}
+                            onClick={() => {
+                                setPicked(marker.key);
+                            }}
+                        >
+                            <MarkerShape marker={marker} />
+                        </button>
+                    ))}
+                </div>
+                <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
+                    <time>{formatDate(from)}</time>
+                    <time>{formatDate(to)}</time>
+                </div>
+                {shownMarkers.length === 0 ? (
+                    <p className="text-muted-foreground">{words.empty}</p>
+                ) : (
+                    <ul aria-label={words.markers} className="flex flex-col gap-1">
+                        {shownMarkers.map((marker) => (
+                            <li key={marker.key}>
+                                <button
+                                    type="button"
+                                    aria-current={marker.key === picked}
+                                    className={cn(
+                                        "flex w-full cursor-pointer items-baseline gap-3 rounded px-2 py-1 text-left hover:bg-muted",
+                                        marker.key === picked && "bg-muted",
+                                    )}
+                                    onClick={() => {
+                                        setPicked(marker.key);
+                                    }}
+                                >
+                                    <time className="w-24 shrink-0 text-sm text-muted-foreground tabular-nums">
+                                        {formatDate(marker.day)}
+                                    </time>
+                                    <MarkerShape marker={marker} />
+                                    <span>
+                                        <MarkerLabel marker={marker} />
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Paper>
+            {selected === null ? (
+                shownMarkers.length > 0 && <p className="text-muted-foreground">{words.pick}</p>
+            ) : (
+                <Paper>
+                    <Selected marker={selected} />
+                </Paper>
+            )}
+        </Page>
+    );
+}
+
+function ChartSkeleton() {
+    return (
+        <div className="flex max-w-reading flex-col gap-4">
+            <Bone className="h-[35px] w-72" />
+            <Bone className="h-80 w-full" />
+        </div>
+    );
+}
+
+export function ChartScreen({ ticker }: { ticker: string }) {
+    const loaded = useQuery(chartQuery(ticker));
+    return (
+        <ScreenState
+            query={loaded}
+            skeleton={<ChartSkeleton />}
+            isEmpty={(data) => data === null}
+            empty={<p className="text-muted-foreground">{text.companies.unknown}</p>}
+        >
+            {(data) => <ChartView shown={data} />}
+        </ScreenState>
+    );
+}

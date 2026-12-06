@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz i lista</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz i lista; badanie bez przycisku i wykres czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">28 kryteriów z testem, 2 obietnice czekają na drugą wersję</li>
+    <li class="mark">28 kryteriów z testem, 4 obietnice czekają na etap codziennych sygnałów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -427,7 +427,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
     <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">teza, wątki, wiedza, historia</p><ul><li>„Wykres” → wykres</li></ul></div>
-    <div class="alt"><span class="tag note">druga wersja</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div class="alt"><span class="tag note">czeka na zbudowanie</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
   </div>
 
   <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-interface-3, 29, 47.</p>
@@ -459,7 +459,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="wire after"><span class="wf-label">Szkic: strona spółki</span>
     <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
     <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Zbadaj ponownie</span><span class="wf-btn">Wykres</span><span class="wf-btn">Przestań śledzić</span></div>
+      <div class="wf-row"><span class="wf-btn">Wykres</span><span class="wf-btn">Przestań śledzić</span></div>
       <div class="wf-muted">Zbadano 5 gru, 14:20: 18 faktów z 6 dokumentów, 3 pola bez danych.</div>
       <div class="wf-card">
         <div><b>Teza.</b> Axon zamienia sprzęt dla policji w abonament na chmurę dowodów.</div>
@@ -483,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Szkic wykresu, druga wersja.</p>
+  <p>Szkic wykresu; czeka na zbudowanie.</p>
   <div class="wire after"><span class="wf-label">Szkic: AXON, wykres</span>
     <div class="wf-bar"><b>AXON · kurs, 12 miesięcy</b></div>
     <div class="wf-body">
@@ -501,7 +501,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><th>Akcja</th><th>Na ekranie</th><th>Przez Claude'a</th></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>lista, strona spółki</td><td>tak</td></tr>
     <tr><td>Zamknij wątek jako szum</td><td>lista, strona spółki, z „Cofnij”</td><td>tak</td></tr>
-    <tr><td>Zbadaj spółkę</td><td>strona spółki</td><td>tak</td></tr>
+    <tr><td>Zbadaj spółkę</td><td>bez przycisku: zaczyna się samo (po dodaniu spółki, po pierwszej tezie, co rano)</td><td>tak</td></tr>
     <tr><td>Dodaj spółkę; przestań albo znów zacznij śledzić spółkę</td><td>strona spółki</td><td>tak</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>bez przycisku: dzieje się samo</td><td>nie</td></tr>
     <tr><td>Zmień tezę, zmień werdykt, popraw wiedzę, scal zdarzenia, otwórz ponownie wątek</td><td>nie</td><td>tak</td></tr>
@@ -563,15 +563,18 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
-    <li><b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”. <i>Zbuduje i przypilnuje: druga wersja.</i></li>
-    <li><b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty. <i>Zbuduje i przypilnuje: druga wersja.</i></li>
+    <li><b>Badanie zaczyna się samo, bez przycisku.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Trwające badanie nadal pokazuje znacznik „Badanie trwa od” na stronie spółki i ikonę w pasku, a przerwane mówi „Badanie przerwane” z powodem i tym, kiedy aplikacja spróbuje znowu. Z tą zmianą odchodzą AC-interface-29 i 30 (przycisk), a AC-interface-32 traci przycisk; znacznik i ikona z AC-interface-29 dostają nowe kryterium. <i>Zbuduje i przypilnuje: kawałek „codzienny przebieg”.</i></li>
+    <li><b>Wątek mówi, do czego jest przypięty.</b> Na liście i na stronie spółki przy wątku stoi jego założenie albo „propozycja zmiany tezy” z tą propozycją i jej „Przyjmij” i „Odrzuć” obok. <i>Zbuduje i przypilnuje: kawałek „wątek przypięty do propozycji”.</i></li>
+    <li><b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
+    <li><b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Pierwsza wersja buduje wszystko poza wykresem.</b> Wykres potrzebuje danych o kursie, które przychodzą w drugiej wersji, więc wykres i jego znaczniki czekają na nią.</li>
+    <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
+    <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
     <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
     <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
     <li><b>Co jest na liście i w jakiej kolejności, mówi specyfikacja wątków.</b> Pusta lista, „sprawdzone” i język tekstów to jej kryteria; ta specyfikacja mówi tylko, jak się po nich poruszasz.</li>

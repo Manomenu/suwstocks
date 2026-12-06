@@ -408,16 +408,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista i nietypowy ruch kursu; wykres i poranny przebieg czekają</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista i nietypowy ruch kursu; codzienny przebieg, wątki wstecz i wykres czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">10 kryteriów z testem, 13 obietnic czeka na zbudowanie</li>
-    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
+    <li class="mark">10 kryteriów z testem, 16 obietnic czeka na zbudowanie</li>
+    <li class="mark waits">1 pytanie czeka na Ciebie: newsy jako drugie źródło</li>
   </ul>
 </header>
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Na 20 spółek masz kilka minut dziennie, więc dostajesz tylko to, co dotyczy Twojej tezy, zebrane w historie zamiast w nagłówki. Dzień bez sygnału to pusta lista.</p>
+  <p>Każdego ranka w kilka minut wiesz, które założenia Twoich tez się ruszyły i dlaczego, także w dniu, w którym dodajesz spółkę. Dostajesz tylko to, co dotyczy tezy, zebrane w historie zamiast w nagłówki, a dzień bez sygnału to pusta lista.</p>
+  <p>Miara: 5 minut dziennie na wszystko z 20 spółek i do tego 4 minuty na każdy wątek, który może zmienić tezę. Wszystko poza takimi wątkami (cisza, „sprawdzone”, gotowe badanie) mieści się w tych 5 minutach, a wpis o wątku daje się zrozumieć razem ze źródłami w 4 minuty. Dlatego na listę trafia tylko wątek przypięty do założenia albo do propozycji zmiany tezy: każdy inny kosztowałby minuty, a nie może niczego zmienić.</p>
   <p>Przykład: pozew o kamery Axona to jeden wątek przez pół roku, a nie trzydzieści newsów.</p>
 </section>
 
@@ -439,6 +440,16 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="wf-body">
       <div><b>Nic nie wymaga uwagi.</b></div>
       <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
+    </div>
+  </div>
+  <p>Szkic dnia, w którym przyjmujesz pierwszą tezę spółki. Pokazuje czekające obietnice o wątkach wstecz i o przypięciu wątku.</p>
+  <div class="wire"><span class="wf-label">Szkic: do przeczytania 2, zaraz po przyjęciu tezy ASML</span>
+    <div class="wf-body">
+      <div class="wf-row"><b>ASML</b><span class="wf-grow">Zakaz eksportu maszyn DUV do Chin</span><span class="wf-muted">założenie 2 pod presją</span></div>
+      <div class="wf-muted">Trwa od 14 wrz: rząd Holandii rozszerzył listę, ASML obniżył prognozę. Osłabia · 4 źródła</div>
+      <div class="wf-row"><b>ASML</b><span class="wf-grow">Intel przesuwa fabrykę w Ohio</span><span class="wf-muted">propozycja zmiany tezy</span></div>
+      <div class="wf-muted">Żadne założenie tego nie obejmuje. Propozycja: dodać założenie „Popyt na EUV nie zależy od jednego klienta”.</div>
+      <div class="wf-muted">Ostatnie 90 dni: 2 wątki wciąż otwarte, 3 zamknięte (widać na wykresie).</div>
     </div>
   </div>
   <p>Szkic wykresu spółki. Pokazuje czekające obietnice o wykresie.</p>
@@ -482,7 +493,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
     <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
     <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
+    <li><b>Codzienny przebieg sam bada każdą śledzoną spółkę.</b> Co rano o godzinie z ustawień (domyślnie 6:00 czasu polskiego, gdy notowania i dokumenty z USA z poprzedniego dnia już są) aplikacja sama uruchamia badanie każdej śledzonej spółki: nowe dokumenty SEC od ostatniego badania i nietypowe ruchy kursu. Nikt niczego nie klika, a przebieg, który nie zdążył albo się przerwał, powtarza następny poranek. <i>Czeka na: poranny przebieg.</i></li>
     <li><b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie. <i>Czeka na: poranny przebieg.</i></li>
+    <li><b>Każdy wątek jest przypięty do założenia albo do propozycji zmiany tezy.</b> Wątek, który dotyczy założenia, należy do niego. Wątek o czymś, czego teza jeszcze nie obejmuje (nowe zagrożenie albo nowa szansa), należy do propozycji zmiany tezy, którą jego werdykt „ważne, poza tezą” utworzył. Na liście i na stronie spółki wątek mówi, do czego jest przypięty. Gdy przyjmiesz propozycję, wątek przechodzi na założenie, które ona dodała; gdy ją odrzucisz, wątek zamyka się jako szum dla tezy i da się go otworzyć ponownie przez Claude'a. Wątku bez jednego z tych dwóch przypięć nie ma. <i>Czeka na: przypięcie wątku do propozycji (dziś wątek spoza tezy nie wskazuje propozycji).</i></li>
+    <li><b>Teza dostaje wątki wstecz od pierwszego dnia.</b> Gdy przyjmiesz pierwszą tezę spółki, aplikacja od razu, bez czekania do rana, bada dokumenty i ruchy kursu z ostatnich 90 dni (liczba dni jest ustawieniem). Zdarzenia z tego okresu dostają werdykty wobec tej tezy i układają się w wątki: wątki, których historia trwa, od razu stoją na liście, a te, które się skończyły, zamykają się jako rozstrzygnięte i widać je na wykresie. Lista mówi, ile wątków z tego okresu jest otwartych, a ile zamkniętych. <i>Czeka na: wątki wstecz.</i></li>
     <li><b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale. <i>Czeka na: test jakości (teksty modelu); interfejs już bierze teksty tylko ze słownika po polsku.</i></li>
     <li><b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”. <i>Czeka na: poranny przebieg.</i></li>
     <li><b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude. <i>Czeka na: poranny przebieg (sprawdzone); przeczytane już jest danymi, które czyta też Claude.</i></li>
@@ -500,8 +514,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
     <li><b>Rynek odejmuję przez betę.</b> Spółka, która zwykle rusza się dwa razy mocniej niż rynek, w dniu spadku rynku o 5% spada o 10% z powodu rynku, nie z własnego. Sama różnica ruchów nazwałaby to nietypowym, a to szum. Beta z tych samych 60 sesji co typowe wahanie odejmuje dokładnie tę część, którą tłumaczy rynek.</li>
     <li><b>S&amp;P 500 mierzy SPY.</b> Darmowy dostawca notowań (Tiingo) nie podaje indeksów, a fundusz SPY odwzorowuje S&amp;P 500 dzień w dzień z dokładnością do setnych procenta. Kursy są skorygowane o splity i dywidendy, więc split nie wygląda jak spadek o połowę.</li>
-    <li><b>Kurs sprawdza badanie spółki, codziennie zrobi to poranny przebieg.</b> Dziś ruch kursu ocenia każde badanie spółki z tezą, uruchomione z ekranu albo przez Claude. Gdy przyjdzie poranny przebieg, uruchomi to samo badanie co rano, bez nowej reguły.</li>
-    <li><b>Ruchy starsze niż miesiąc nie są oceniane.</b> Badanie patrzy na ostatni miesiąc sesji, bo starszy ruch nie jest już sygnałem do czytania; historia kursu wróci z wykresem.</li>
+    <li><b>Poranny przebieg to to samo badanie, bez nowej reguły.</b> Dziś ruch kursu ocenia każde badanie spółki z tezą. Codzienny przebieg uruchamia co rano to samo badanie, więc to, co ono obiecuje, obowiązuje też rano.</li>
+    <li><b>Nie ma przycisku „Zbadaj ponownie”.</b> Badanie zaczyna się samo: po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Gdy chcesz zbadać spółkę od razu, mówisz to Claude'owi, który ma tę samą akcję. Ekran nie potrzebuje przycisku, którego w zwykłym dniu nikt nie naciśnie.</li>
+    <li><b>Ruchy starsze niż miesiąc nie są oceniane, poza wątkami wstecz.</b> Codzienne badanie patrzy na ostatni miesiąc sesji, bo starszy ruch nie jest już sygnałem do czytania. Jedyny wyjątek to pierwsze badanie po przyjęciu tezy, które patrzy 90 dni wstecz, żeby teza nie startowała ślepa.</li>
+    <li><b>Wątki wstecz nie są backtestem.</b> Werdykty dla ostatnich 90 dni wydaje dzisiejszy model wobec dzisiejszej tezy, wiedząc, co było potem. Nikt nie mierzy, czy wtedy trafiłby; jakość ocen sprawdzą dopiero testy jakości z „Na później”.</li>
+    <li><b>Wątki wstecz zaczynają się od pierwszej tezy, nie od dodania spółki.</b> Wątek jest historią wobec założenia albo propozycji, więc bez tezy nie ma do czego go przypiąć. Zwykle tezę przyjmujesz tego samego dnia, w którym dodajesz spółkę, więc to wciąż „od pierwszego dnia”. Nowe założenie dodane później nie buduje wątków wstecz: dostaje wątek, który do niego doprowadził, i to, co przyjdzie potem.</li>
+    <li><b>Wyniki kwartalne i powiadomienia e-mail są osobnym etapem.</b> Analiza przed wynikami i po nich oraz e-mail o zmianie stanu założenia są w „Na później”; ten etap obejmuje tylko codzienne sygnały.</li>
     <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
     <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>
@@ -513,7 +531,15 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <p>Nic.</p>
+  <form class="questions">
+    <fieldset data-id="q1">
+      <legend>Czy codzienny przebieg ma czytać też newsy?</legend>
+      <p class="why">Dokumenty SEC i kurs pokazują to, co ogłasza spółka i co robi rynek. Nie pokażą pozwu złożonego przeciw spółce ani ruchu konkurenta, dopóki spółka o nich nie napisze. Newsy to dostawca z kluczem i warunkami, więc zmieniają koszt i zakres.</p>
+      <label data-recommended><input type="radio" name="q1" value="later"><span><b>Najpierw bez newsów, potem osobny kawałek</b><small>codzienny przebieg działa od razu na SEC i kursie; newsy dochodzą jako drugie źródło tego samego badania, gdy wybierzesz dostawcę</small></span></label>
+      <label><input type="radio" name="q1" value="finnhub"><span><b>Newsy od razu, z darmowego planu Finnhub</b><small>według stron porównawczych: newsy spółek z USA z roku wstecz, tylko do użytku osobistego; warunki trzeba sprawdzić u dostawcy</small></span></label>
+      <label><input type="radio" name="q1" value="none"><span><b>Bez newsów w ogóle</b><small>najmniej szumu, ale wydarzenia spoza spółki przyjdą dopiero z jej komunikatem albo z ruchem kursu</small></span></label>
+    </fieldset>
+  </form>
 </section>
 
 <p class="muted">Szczegóły na pytanie: życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>

@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; trzy obietnice o konkurentach czekają</span></span><span>2026-12-06</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; trzy obietnice czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">18 kryteriów, 3 obietnice czekają na zbudowanie</li>
+    <li class="mark">21 kryteriów, 3 obietnice czekają na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -481,6 +481,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-company-knowledge-9</code> <b>Z każdej liczby dochodzi się do źródła.</b> Każdy pokazany fakt i każde zdarzenie ma odnośnik do dokumentu źródłowego.</li>
     <li><code>AC-company-knowledge-19</code> <b>Wpis historii mówi, czego dotyczy, cokolwiek stało się potem.</b> Wpis o zapisanym fakcie albo zdarzeniu podaje je słowami także po scaleniu tego zdarzenia z innym i wtedy, gdy strona pokazuje stan z dnia sprzed tego wpisu.</li>
   </ul>
+  <h3>Gdy badacz albo Claude pytają wiedzę</h3>
+  <ul class="checks">
+    <li><code>AC-company-knowledge-20</code> <b>Fakty jednej spółki czyta się jednym odczytem.</b> Claude dostaje wszystko, co wiadomo o fundamentach spółki: każdy fakt z obserwacjami, źródłami i tym, która obowiązuje.</li>
+    <li><code>AC-company-knowledge-21</code> <b>Fakty o relacjach z daną spółką czyta się jednym odczytem.</b> Fakt o relacji dwóch spółek leży raz, pomiędzy nimi, a nie w wiedzy którejś z nich. Jeden odczyt podaje wszystkie fakty o relacjach, które wskazują daną spółkę jako konkurenta, z tym, kto je zapisał, i ze źródłami, także zanim ta spółka zostanie zbadana; własnej wiedzy tamtych spółek nie podaje.</li>
+    <li><code>AC-company-knowledge-22</code> <b>Fakty i zdarzenia wszystkich spółek da się znaleźć po słowach.</b> Szukanie po tekście znajduje fakt albo zdarzenie także po innej formie słowa („chmura” znajduje „chmury”), najlepsze trafienia najpierw, a przy każdym trafieniu widać spółkę i źródło.</li>
+  </ul>
 </section>
 
 <section data-role="waiting">
@@ -489,7 +495,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>O konkurencie zapisujesz też, w czym konkuruje, i dowolne ustalenie.</b> Obok „czym wygrywa” i „czym przegrywa” powiązanie z konkurentem ma fakt „w czym konkuruje” (o którego klienta albo który silnik przychodu spółki się ścierają) i fakt otwarty „ustalenie o konkurencie”: dowolny tekst na to, co nie pasuje do pozostałych. Oba mają źródło i okres jak każdy fakt, a ustaleń o jednym konkurencie może być wiele. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
     <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
-    <li><b>Badacz i Claude pytają wiedzę o to, o co chcą.</b> Mają trzy odczyty: fakty jednej spółki, fakty, które wskazują daną spółkę ze wszystkich spółek naraz, i szukanie po tekście faktów i zdarzeń. Nie są ograniczeni do pytań, które przewidzieliśmy. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
+    <li><b>Badacz pyta wiedzę w czasie badania.</b> Trzy odczyty z „Gdy badacz albo Claude pytają wiedzę” są w aplikacji i Claude już z nich korzysta; badacz dostanie je jako swoje narzędzia. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
   </ul>
 </section>
 
@@ -499,6 +505,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Nie ma „relatywnej siły” konkurenta.</b> To ocena, a wiedza trzyma fakty ze źródłem; kto w czym jest mocniejszy, mówią fakty, wniosek wyciągasz Ty.</li>
     <li><b>Rodzaje faktów są zamknięte, a treść swobodna.</b> Sztywna jest rama (kto, o kim, rodzaj, kiedy, skąd), bo z niej badacz układa pytania i dzięki niej fakt nie trafia do wiedzy dwa razy pod różnymi nazwami. Gdy podobne „ustalenia” zaczną się powtarzać, dostają własny rodzaj faktu przez zmianę tej specyfikacji.</li>
     <li><b>Nie ma osobnej bazy grafowej.</b> Spółki i fakty wskazujące dwie spółki są już grafem w zwykłej bazie, a trzy odczyty wyżej to całe przeszukiwanie, jakiego dziś trzeba. Wrócimy do tego, gdy własny kod zapytań zacznie rosnąć szybciej niż wiedza.</li>
+    <li><b>Szukanie porównuje słowa, nie rozumie znaczenia.</b> Działa w zwykłej bazie na podobieństwie słów, bo baza nie ma słownika polszczyzny, a podobieństwo i tak łapie inne formy słowa; „przychód” nie znajdzie „sprzedaży”. Osobna wyszukiwarka wróci, gdy takich pytań zacznie brakować.</li>
     <li><b>Wiedza nie porządkuje się jeszcze sama.</b> Scalanie powtórzonych ustaleń jest w „Na później”; dziś powtórzeniom zapobiega rama, a zdarzenia scalasz akcją.</li>
     <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>

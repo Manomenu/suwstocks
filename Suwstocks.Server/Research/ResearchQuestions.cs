@@ -39,18 +39,16 @@ internal static class ResearchQuestions
     }
 
     public static IEnumerable<(Company Company, string? Arena)> Competitors(CompanyKnowledge knowledge) =>
-        knowledge
-            .Competitors.Where(rival => rival.Competitor is not null)
-            .Select(rival =>
-                (
-                    rival.Competitor ?? new Company("", "", false),
-                    rival
-                        .Slots.Where(slot => slot.Indicator == Indicator.CompetitorArena)
-                        .SelectMany(slot => slot.Observations)
-                        .FirstOrDefault(observation => observation.Status == ObservationStatus.Current)
-                        ?.Value.Text
-                )
-            );
+        knowledge.Competitors.SelectMany(rival =>
+            rival.Competitor is { } company ? [(company, ArenaOf(rival))] : Array.Empty<(Company Company, string? Arena)>()
+        );
+
+    private static string? ArenaOf(Fundamental rival) =>
+        rival
+            .Slots.Where(slot => slot.Indicator == Indicator.CompetitorArena)
+            .SelectMany(slot => slot.Observations)
+            .FirstOrDefault(observation => observation.Status == ObservationStatus.Current)
+            ?.Value.Text;
 
     private static IEnumerable<string> Named(IReadOnlyList<Fundamental> fundamentals) =>
         fundamentals.Select(one => one.Name?.Trim() ?? "").Where(name => name.Length > 0);

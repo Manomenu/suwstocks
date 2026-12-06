@@ -19,7 +19,7 @@ internal static class FinnhubEndpoints
         {
             return Results.Json(new { error = "Please use an API key." }, statusCode: StatusCodes.Status401Unauthorized);
         }
-        if (!state.Admit(symbol ?? ""))
+        if (!state.Admit(symbol ?? "", from))
         {
             return Results.Json(
                 new { error = "API limit reached. Please try again later. Remaining Limit: 0" },

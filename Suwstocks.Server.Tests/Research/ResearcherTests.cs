@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -15,6 +16,7 @@ using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Research;
 using Suwstocks.Server.Tests.Knowledge;
 using Suwstocks.Twins.Api;
+using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Tiingo;
 
@@ -65,7 +67,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") => new("finish", Arguments(new { summary }));
 
-    private static ScriptedCall FinishAnswering(string summary, int found = 0) =>
+    private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(
             "finish",
             Arguments(
@@ -78,7 +80,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                         {
                             question,
                             found = question == found,
-                            answer = question == found ? "Znaleziono pozew." : "Nic nowego.",
+                            answer = question == found ? foundAnswer : "Nic nowego.",
                         }),
                     ownQuestions = new[]
                     {
@@ -136,6 +138,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         }
         return await EndedAsync(client, ticker);
     }
+
+    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task QuietAsync(HttpClient client, string ticker)
     {
@@ -550,13 +554,16 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task With_a_thesis_the_task_holds_the_news_of_the_company_and_its_competitor_and_a_question_for_each_part_of_its_ontology()
+    public async Task With_a_thesis_the_task_holds_the_news_of_the_company_and_its_competitor_since_the_last_research_and_a_question_for_each_part_of_its_ontology()
     {
         const string Brannock = "BRNK";
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
+        var today = App.Twin.Finnhub.Today;
+        var askedBeforeTheThesis = App.Twin.Finnhub.Asked.Count;
         await Calls.FollowAsync(client, Brannock);
         await EndedAsync(client, Brannock);
+        var askedAfterTheThesis = App.Twin.Finnhub.Asked.Skip(askedBeforeTheThesis).ToList();
         Assert.True(
             (
                 await Facts.ObserveAsync(
@@ -573,8 +580,10 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ).IsSuccessStatusCode
         );
         var before = App.Twin.OpenRouter.Received.Count;
+        var askedBeforeTheNext = App.Twin.Finnhub.Asked.Count;
 
         var answered = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.", found: 3)));
+        var askedInTheNext = App.Twin.Finnhub.Asked.Skip(askedBeforeTheNext).ToList();
         var task = string.Join(
             '\n',
             App.Twin.OpenRouter.Received.Skip(before)
@@ -583,6 +592,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 .Select(message => message.GetProperty("content").GetString())
         );
         var skipped = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(Finish("Bez odpowiedzi.")));
+        var foundWithoutAnswer = await ResearchedAsync(
+            App,
+            Brannock,
+            ModelTurn.CallsTools(FinishAnswering("Znaleziono, ale bez treści.", found: 3, foundAnswer: "  "))
+        );
 
         Assert.Contains(
             "- question 2: What did the competitor Condor Glass (CNDR) do in soczewki do aparatów?",
@@ -613,6 +627,12 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal("Condor Glass (CNDR)", answered.Questions[1].Subject);
         Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (skipped.State, skipped.Failure));
         Assert.Empty(skipped.Questions);
+        Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (foundWithoutAnswer.State, foundWithoutAnswer.Failure));
+        Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
+        Assert.Equal(
+            [new FinnhubAsked(Brannock, Day(today.AddDays(-1))), new FinnhubAsked("CNDR", Day(today.AddDays(-1)))],
+            askedInTheNext
+        );
     }
 
     [Fact]

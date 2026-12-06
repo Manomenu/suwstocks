@@ -6,9 +6,9 @@ internal sealed class FinnhubState(TimeProvider clock, int requestsPerMinute)
 
     private readonly Lock gate = new();
     private readonly Queue<DateTimeOffset> lastMinute = new();
-    private readonly List<string> asked = [];
+    private readonly List<FinnhubAsked> asked = [];
 
-    public IReadOnlyList<string> Asked
+    public IReadOnlyList<FinnhubAsked> Asked
     {
         get
         {
@@ -21,11 +21,11 @@ internal sealed class FinnhubState(TimeProvider clock, int requestsPerMinute)
 
     public DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
-    internal bool Admit(string symbol)
+    internal bool Admit(string symbol, string? from)
     {
         lock (gate)
         {
-            asked.Add(symbol);
+            asked.Add(new FinnhubAsked(symbol, from));
             if (requestsPerMinute <= 0)
             {
                 return true;

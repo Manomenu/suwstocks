@@ -174,7 +174,7 @@ internal sealed class ResearchTools(
         var answers = (arguments?.Answers ?? [])
             .GroupBy(answer => answer.Question)
             .ToDictionary(group => group.Key, group => group.First());
-        if (questions.Any(question => !answers.ContainsKey(question.Number)))
+        if (questions.Any(question => !Answered(answers.GetValueOrDefault(question.Number))))
         {
             return ResearchEnd.Failed(ResearchFailure.QuestionSkipped) with { Summary = summary };
         }
@@ -194,6 +194,8 @@ internal sealed class ResearchTools(
         ];
         return ResearchEnd.Finished(summary);
     }
+
+    private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);
 
     private static string? Trimmed(string? text) =>
         text?.Trim() is { Length: > 0 } trimmed ? trimmed[..Math.Min(trimmed.Length, MaxAnswer)] : null;

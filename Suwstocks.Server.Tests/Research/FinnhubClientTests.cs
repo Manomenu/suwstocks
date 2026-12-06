@@ -39,7 +39,16 @@ public sealed class FinnhubClientTests(TestDatabase database, ClassServer server
         Assert.Equal(2, news.Count);
         Assert.Equal(news.OrderByDescending(item => item.PublishedAt), news);
         Assert.Equal("Halvard Instruments wins a calibration contract with a regional utility", news[0].Headline);
-        Assert.All(news, item => Assert.False(string.IsNullOrWhiteSpace(item.Summary + item.Source)));
+        Assert.Equal(
+            (
+                "Halvard Instruments said a regional utility chose its calibration software for five years.",
+                "Twin Wire",
+                "news.example",
+                new TimeSpan(13, 30, 0)
+            ),
+            (news[0].Summary, news[0].Source, news[0].Url.Host, news[0].PublishedAt.UtcDateTime.TimeOfDay)
+        );
+        Assert.Equal(TimeSpan.FromDays(1), news[0].PublishedAt - news[1].PublishedAt);
     }
 
     [Fact]

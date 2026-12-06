@@ -406,18 +406,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 @media print { .feedback-bar, .sec-comment-btn, .ac-explain { display: none !important; } main > section { break-inside: avoid-page; box-shadow: none; } }
 </style>
 <style>
-.route { list-style: none; padding: 0; margin: 8px 0 30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
-.route::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 15px; border-top: 3px dashed var(--line); }
-.route::after { content: ""; position: absolute; left: 12.5%; width: 37.5%; top: 15px; border-top: 3px solid var(--ok); }
-.route li { position: relative; z-index: 1; text-align: center; padding: 0 6px; font-size: .9rem; line-height: 1.3; }
-.route .pin { display: block; width: 32px; height: 32px; margin: 0 auto 8px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
-.route .done .pin { background: var(--ok); border-color: var(--ok); }
-.route .now .pin { border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
-.route .now .pin::after { content: ""; display: block; width: 12px; height: 12px; margin: 7px auto; border-radius: 50%; background: var(--accent); }
-.route .later .pin { border-style: dashed; }
-.route b { display: block; }
-.route small { color: var(--muted); }
-.route .now small { color: var(--accent); font-weight: 600; }
 .road { list-style: none; padding: 0; margin: 0; }
 .road > li { position: relative; padding: 0 0 26px 44px; }
 .road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
@@ -439,8 +427,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 .road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
 .road ul.ideas li:first-child { border-top: 0; }
 .road ul.ideas small { display: block; color: var(--muted); }
-@media (max-width: 520px) { .route li { font-size: .8rem; } .route small { display: none; } }
-</style>
+@media (max-width: 520px) { </style>
 </head>
 <body>
 <div class="layout">
@@ -462,12 +449,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cele po kolei</h2>
   <p>Każdy punkt to wynik, który dostajesz, nie lista zadań. Zadania idą równolegle, ile się da, a ich stan jest w wątkach projektu.</p>
 
-  <ol class="route" aria-label="Linia celów">
-    <li class="done"><span class="pin"></span><b>Teza jednej spółki</b><small>osiągnięty</small></li>
-    <li class="now"><span class="pin"></span><b>Codzienny monitoring</b><small>tu jesteśmy</small></li>
-    <li class="next"><span class="pin"></span><b>Wyniki kwartalne</b><small>następny</small></li>
-    <li class="later"><span class="pin"></span><b>Dalej</b><small>bez kolejności</small></li>
-  </ol>
 
   <ol class="road">
     <li class="done"><span class="dot"></span>

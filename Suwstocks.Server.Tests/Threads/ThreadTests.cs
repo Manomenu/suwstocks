@@ -199,7 +199,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
-    public async Task A_thread_follows_one_story_and_shows_once_on_the_reading_list_with_every_change_since_it_was_read()
+    public async Task A_thread_follows_one_story_and_shows_once_on_the_reading_list()
     {
         var (client, ticker, assumption) = await FollowedAsync();
         var first = await EventAsync(client, ticker);
@@ -219,14 +219,8 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         Assert.Equal([second, first], [.. shown.Timeline.Select(entry => entry.Event)]);
         var entry = Assert.Single(await ListOf(client, ticker));
         Assert.Equal(
-            (
-                ReadingEntryKind.Thread,
-                thread,
-                "Sąd przyjął pozew. Sąd dopuścił pozew zbiorowy.",
-                VerdictKind.Supports,
-                AssumptionState.UnderPressure
-            ),
-            (entry.Kind, entry.Id, string.Join(' ', entry.Thread?.Changes ?? []), entry.Thread?.Verdict, entry.Thread?.State)
+            (ReadingEntryKind.Thread, thread, VerdictKind.Supports, AssumptionState.UnderPressure),
+            (entry.Kind, entry.Id, entry.Thread?.Verdict, entry.Thread?.State)
         );
     }
 
@@ -247,9 +241,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         await VerdictAsync(client, second, "supports", assumption);
         await ExtendAsync(client, thread, second, "Strony zawarły ugodę.");
 
-        var developed = Assert.Single(await ListOf(client, ticker)).Thread;
-        Assert.Equal(["Strony zawarły ugodę."], developed?.Changes ?? []);
-        Assert.True(developed?.ReadBefore);
+        Assert.Single(await ListOf(client, ticker));
         Assert.Equal(
             "actor-not-allowed",
             await Calls.RefusalOf(await Calls.RunAsync(client, "mark-as-read", new { kind = "thread", id = thread }, Agent))

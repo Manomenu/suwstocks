@@ -31,6 +31,10 @@ internal static class ResearchPrompt
         - Write titles, names and text values in Polish. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
         - When a tool refuses, read its reason, correct the call and try again, or move on.
+        - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
+          read_relations for what other companies recorded about one as their competitor, search_knowledge by words.
+          Use them before recording, and before answering a question about a competitor. They are not a source: a fact
+          still names the document it comes from.
         """;
 
     public const string Judging = """

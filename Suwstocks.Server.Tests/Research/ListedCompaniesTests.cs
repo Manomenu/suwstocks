@@ -23,7 +23,7 @@ public sealed class ListedCompaniesTests(TestDatabase database, ClassServer serv
         Assert.Equal(["KSTL"], await TickersAsync("Kestrel"));
         Assert.Equal(["KSTL"], await TickersAsync("kstl"));
         Assert.Equal(["TRNW", "HLVD", "KSTL"], await TickersAsync("tr"));
-        Assert.Equal(["HLVD", "KSTL", "MRRW", "QRNT", "TRNW"], await TickersAsync("inc."));
+        Assert.Equal(["BRNK", "HLVD", "KSTL", "MRRW", "QRNT", "TRNW"], await TickersAsync("inc."));
         Assert.Empty(await TickersAsync(" "));
         Assert.Empty(await TickersAsync("zzzzz"));
     }

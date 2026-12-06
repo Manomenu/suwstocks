@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Threads;
 
@@ -16,7 +17,8 @@ internal sealed class ResearchTools(
     ThreadStore threads,
     JsonSerializerOptions json,
     ResearchOptions limits,
-    ResearchTally tally
+    ResearchTally tally,
+    IReadOnlyList<ResearchQuestion> questions
 )
 {
     public const string ListFilings = "list_filings";
@@ -32,6 +34,7 @@ internal sealed class ResearchTools(
 
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
+    private const int MaxAnswer = 500;
 
     private IReadOnlyList<SecFiling>? filings;
 
@@ -40,7 +43,13 @@ internal sealed class ResearchTools(
             .. Knowing(json),
             .. judges ? Judging(json) : [],
             .. looksBack ? Closing(json) : [],
-            ChatTool.Of(Finish, "Ends the research with a short summary, in Polish, of what was recorded.", Schema<FinishArguments>(json)),
+            ChatTool.Of(
+                Finish,
+                judges
+                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a question left out ends the research failed."
+                    : "Ends the research with a short summary, in Polish, of what was recorded.",
+                Schema<FinishArguments>(json)
+            ),
         ];
 
     private static IReadOnlyList<ChatTool> Judging(JsonSerializerOptions json) =>
@@ -154,10 +163,42 @@ internal sealed class ResearchTools(
                 cancellationToken,
                 input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
-            Finish => ToolOutcome.Ends(ResearchEnd.Finished(Parsed<FinishArguments>(arguments)?.Summary)),
+            Finish => ToolOutcome.Ends(Finished(Parsed<FinishArguments>(arguments))),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
+
+    public ResearchEnd Finished(FinishArguments? arguments)
+    {
+        var summary = arguments?.Summary;
+        var answers = (arguments?.Answers ?? [])
+            .GroupBy(answer => answer.Question)
+            .ToDictionary(group => group.Key, group => group.First());
+        if (questions.Any(question => !Answered(answers.GetValueOrDefault(question.Number))))
+        {
+            return ResearchEnd.Failed(ResearchFailure.QuestionSkipped) with { Summary = summary };
+        }
+        tally.Answers =
+        [
+            .. questions.Select(question => new ResearchAnswer(
+                question.Kind,
+                question.Subject,
+                answers[question.Number].Found,
+                Trimmed(answers[question.Number].Answer)
+            )),
+            .. questions.Count == 0
+                ? []
+                : (arguments?.OwnQuestions ?? [])
+                    .Where(own => Trimmed(own.Question) is not null)
+                    .Select(own => new ResearchAnswer(QuestionKind.Own, Trimmed(own.Question), own.Found, Trimmed(own.Answer))),
+        ];
+        return ResearchEnd.Finished(summary);
+    }
+
+    private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);
+
+    private static string? Trimmed(string? text) =>
+        text?.Trim() is { Length: > 0 } trimmed ? trimmed[..Math.Min(trimmed.Length, MaxAnswer)] : null;
 
     private static JsonElement Schema<T>(JsonSerializerOptions json)
     {

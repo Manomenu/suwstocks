@@ -1,0 +1,102 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import { claudeResearches, researchEnded, WHILE_RESEARCHING } from "../../e2e/research";
+import { RESEARCH } from "../../e2e/tags";
+import { text } from "../text/text";
+
+const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
+const BRANNOCK = "BRNK";
+const CLAIM = "Producenci aparatów zostają przy powłokach Brannock";
+const { research } = text;
+
+test.describe.configure({ mode: "serial", ...RESEARCH });
+
+async function act(page: Page, action: string, data: object): Promise<void> {
+    const response = await page.request.post(`/api/actions/${action}`, { data, headers: { Actor: "agent" } });
+    expect(response.ok(), await response.text()).toBe(true);
+}
+
+async function followed(page: Page): Promise<void> {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker: BRANNOCK, name: "Brannock Optics" } });
+    if (added.status() === 422) return;
+    expect(added.ok(), await added.text()).toBe(true);
+    await researchEnded(page, BRANNOCK);
+    const thesis = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: BRANNOCK,
+            sentence: "Brannock Optics sprzedaje powłoki soczewek producentom aparatów.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: CLAIM,
+                        watch: { event: "contract" },
+                        threshold: "utrata dwóch dużych producentów",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(thesis.ok(), await thesis.text()).toBe(true);
+    await researchEnded(page, BRANNOCK);
+}
+
+async function researched(page: Page, state: "finished" | "failed"): Promise<void> {
+    await claudeResearches(BRANNOCK);
+    await expect
+        .poll(async () => {
+            const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: string }[];
+            return runs.find((run) => run.ticker === BRANNOCK)?.state;
+        }, WHILE_RESEARCHING)
+        .toBe(state);
+}
+
+function allQuestions(page: Page): Locator {
+    return page.getByRole("list", { name: research.allQuestions, exact: true }).getByRole("listitem");
+}
+
+test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of a company with a thesis reads the news of the company and each competitor, walks a question for each part of its ontology and says where it found something", async ({
+    page,
+}) => {
+    await followed(page);
+    await page.goto(`/spolki/${BRANNOCK}`);
+
+    await researched(page, "finished");
+
+    await expect(page.getByText(`${research.news(2)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
+    await expect(page.getByRole("list", { name: research.questions(5, 1), exact: true })).toContainText(
+        `${research.questionKinds.legal()} Pozew opisany w newsie: Brannock Optics faces a patent suit over its lens coating.`,
+    );
+
+    await act(page, "record-observation", {
+        company: BRANNOCK,
+        indicator: "competitor-arena",
+        subject: { name: "Condor Glass", ticker: "CNDR" },
+        value: { text: "soczewki do aparatów" },
+        source: { url: "https://example.com/condor-arena", kind: "press", title: "Condor", publishedOn: "2026-11-02" },
+    });
+    await researched(page, "finished");
+
+    await expect(page.getByText(`${research.news(3)} ${research.questions(6, 1)}`, { exact: true })).toBeVisible(WHILE_RESEARCHING);
+    await page.getByText(research.allQuestions, { exact: true }).click();
+    await expect(allQuestions(page)).toHaveCount(6);
+    await expect(allQuestions(page).first()).toContainText(research.questionKinds.assumption(CLAIM));
+    await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass (CNDR)"));
+});
+
+test("AC-thesis-threads-36: a research that leaves a question of the list unanswered ends interrupted with the reason", async ({
+    page,
+}) => {
+    await followed(page);
+    const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
+        data: [{ kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] }],
+    });
+    expect(scripted.ok()).toBe(true);
+    await page.goto(`/spolki/${BRANNOCK}`);
+
+    await researched(page, "failed");
+
+    await expect(page.getByText(research.failures["question-skipped"], { exact: false })).toBeVisible();
+});

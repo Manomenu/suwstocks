@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
 using Suwstocks.Twins.Tiingo;
@@ -18,11 +19,16 @@ internal sealed class RunningTwin : IAsyncDisposable
         SecDataAddress = new Uri(address, "sec/data/");
         TiingoBaseAddress = new Uri(address, "tiingo/");
         LogoBaseAddress = new Uri(address, "logos/");
+        FinnhubBaseAddress = new Uri(address, "finnhub/api/v1/");
     }
 
     public Uri TiingoBaseAddress { get; }
 
     public Uri LogoBaseAddress { get; }
+
+    public Uri FinnhubBaseAddress { get; }
+
+    public FinnhubState Finnhub => app.Services.GetRequiredService<FinnhubState>();
 
     public TiingoState Tiingo => app.Services.GetRequiredService<TiingoState>();
 

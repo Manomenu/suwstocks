@@ -38,14 +38,25 @@ function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[
     return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
+async function fetchKnown(ticker: string, asOf: string | null): Promise<{ known: CompanyKnowledge; events: CompanyEvent[] }> {
+    const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
+    return { known, events };
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
             if (company === null) return null;
-            const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
-            return { company, history, known, events };
+            const [shown, now] = await Promise.all([fetchKnown(ticker, asOf), asOf === null ? null : fetchKnown(ticker, null)]);
+            return {
+                company,
+                history,
+                known: shown.known,
+                events: shown.events.filter((event) => event.mergedAt === null),
+                named: now ?? shown,
+            };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });

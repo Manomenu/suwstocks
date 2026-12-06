@@ -19,6 +19,7 @@ interface Shown {
     history: JournalEntry[];
     known: CompanyKnowledge;
     events: CompanyEvent[];
+    named: { known: CompanyKnowledge; events: CompanyEvent[] };
 }
 
 function HistoryOf({ entries, words }: { entries: JournalEntry[]; words: Map<string, string> }) {
@@ -61,7 +62,7 @@ function BackToList() {
 }
 
 function CompanyView({
-    shown: { company, history, known, events },
+    shown: { company, history, known, events, named },
     asOf,
     onAsOf,
 }: {
@@ -99,7 +100,7 @@ function CompanyView({
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
-                <HistoryOf entries={history} words={subjectWords(known, events)} />
+                <HistoryOf entries={history} words={subjectWords(named.known, named.events)} />
             </Paper>
         </Page>
     );

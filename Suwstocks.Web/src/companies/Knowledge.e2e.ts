@@ -54,7 +54,8 @@ function event(page: Page, ticker: string, title: string, from: Schemas["SourceI
 }
 
 async function events(page: Page, ticker: string): Promise<Schemas["CompanyEvent"][]> {
-    return (await (await page.request.get(`/api/companies/${ticker}/events`)).json()) as Schemas["CompanyEvent"][];
+    const every = (await (await page.request.get(`/api/companies/${ticker}/events`)).json()) as Schemas["CompanyEvent"][];
+    return every.filter((event) => event.mergedAt === null);
 }
 
 function knowledgeOf(page: Page): Locator {

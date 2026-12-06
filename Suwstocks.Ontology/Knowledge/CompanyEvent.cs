@@ -6,5 +6,6 @@ public sealed record CompanyEvent(
     string Title,
     DateOnly OccurredOn,
     bool Confirmed,
-    IReadOnlyList<Source> Sources
+    IReadOnlyList<Source> Sources,
+    DateTimeOffset? MergedAt
 );

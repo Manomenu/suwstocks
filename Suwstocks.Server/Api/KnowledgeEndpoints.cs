@@ -19,7 +19,7 @@ internal static class KnowledgeEndpoints
         new(
             "company-events",
             "/api/companies/{ticker}/events",
-            "Reads the events of a company, newest first, each with its sources and whether a primary source confirms it; as known at asOf when given (an ISO 8601 moment; without an offset it is UTC). Null for a ticker that is not a US ticker.",
+            "Reads the events of a company, newest first, each with its sources and whether a primary source confirms it: the current ones, and the ones merged into another with when they were merged; as known at asOf when given (an ISO 8601 moment; without an offset it is UTC). Null for a ticker that is not a US ticker.",
             EventsReadAsync
         ),
     ];

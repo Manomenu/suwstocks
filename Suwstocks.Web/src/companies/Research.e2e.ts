@@ -85,7 +85,7 @@ function researchButton(page: Page, name: string | RegExp = /^Zbadaj (spółkę|
     return page.getByRole("button", { name, exact: true });
 }
 
-test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts the first research, the bar and the page say it goes, no second run starts meanwhile, its end says what it found and offers to research again, and a re-run keeps saying so", async ({
+test("AC-interface-29 AC-interface-30 AC-interface-31 AC-service-twin-11: the primary button starts the first research, the bar and the page say it goes, no second run starts meanwhile, its end says what it found and offers to research again, and a re-run keeps saying so", async ({
     page,
 }) => {
     await known(page, "HLVD", "Halvard Instruments");

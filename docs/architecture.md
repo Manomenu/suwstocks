@@ -102,8 +102,9 @@ developer resources); no key, but every request declares who sends it:
 - The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: four fictional companies, Halvard Instruments
   (`HLVD`, CIK 9000001: a 10-K, a 10-Q, an 8-K and company facts), Quarant Bio (`QRNT`, CIK 9000002: an S-1 and an
   8-K, no facts), and Merrow Tools (`MRRW`, 9000003) and Kestrel Labs (`KSTL`, 9000004), with no filings, whose price moves
-  the browser tests check. It refuses a request without a `User-Agent` as the SEC does, and refuses everything once a test calls
-  `SecState.Throttle()`.
+  the browser tests check. It refuses a request without a `User-Agent` as the SEC does, answers a caller over ten requests a second with the
+  rate page and blocks it for ten minutes as the SEC does (`Sec:RequestsPerSecond=0` turns this off, for tests that stop
+  the clock), and refuses everything once a test calls `SecState.Throttle()`.
 
 ### Tiingo: the daily prices
 

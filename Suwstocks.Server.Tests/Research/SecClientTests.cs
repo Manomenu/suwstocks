@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Research;
 using Suwstocks.Twins.Api;
@@ -117,5 +119,40 @@ public sealed class SecClientTests(TestDatabase database, ClassServer server) : 
         Assert.Equal(SecFailure.Refused, FailureOf(reply));
         Assert.Equal(1, throttling.Sec.RequestCount);
         Assert.Equal(before, App.Twin.Sec.RequestCount);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-10")]
+    public async Task Requests_sent_at_once_go_to_the_SEC_one_by_one_an_eighth_of_a_second_apart()
+    {
+        database.SkipWhenUnavailable();
+        var cancel = TestContext.Current.CancellationToken;
+        await using var twin = RunningTwin.Start([]);
+        var clock = new FakeTimeProvider();
+        await using var paced = With(App, TestApp.PointedAt(twin))
+            .WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock)));
+        var sec = Sec(paced);
+
+        List<Task<ServiceReply<SecCompany, SecFailure>>> waiting =
+        [
+            .. Enumerable.Range(0, 3).Select(_ => sec.FindCompanyAsync(Halvard, cancel)),
+        ];
+        var eighthOfASecond = TimeSpan.FromSeconds(1) / 8;
+        List<int> sentBeforeEachAnswer = [];
+        List<int> sentJustBeforeTheEighth = [];
+        while (waiting.Count > 0)
+        {
+            var answered = await Task.WhenAny(waiting).WaitAsync(cancel);
+            Answered(await answered);
+            waiting.Remove(answered);
+            sentBeforeEachAnswer.Add(twin.Sec.RequestCount);
+            clock.Advance(eighthOfASecond - TimeSpan.FromTicks(1));
+            await Task.Delay(TimeSpan.FromMilliseconds(200), cancel);
+            sentJustBeforeTheEighth.Add(twin.Sec.RequestCount);
+            clock.Advance(TimeSpan.FromTicks(1));
+        }
+
+        Assert.Equal([1, 2, 3], sentBeforeEachAnswer);
+        Assert.Equal([1, 2, 3], sentJustBeforeTheEighth);
     }
 }

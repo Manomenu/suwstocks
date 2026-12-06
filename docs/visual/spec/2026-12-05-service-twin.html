@@ -456,6 +456,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-service-twin-1</code> <b>Badacz dostaje od usług to, czego potrzebuje.</b> Model zwraca tekst, wywołania narzędzi w kolejności, odmowę, powód zakończenia i zużycie, a dostaje skonfigurowany model, polecenie i narzędzia. SEC prowadzi od tickera do spółki, listy jej dokumentów, treści dokumentu i raportowanych liczb.</li>
     <li><code>AC-service-twin-2</code> <b>Porażka usługi ma nazwany powód.</b> Każda porażka wraca jako jeden z powodów z zamkniętej listy tej usługi, a bez klucza OpenRoutera albo danych kontaktowych dla SEC do usługi nie idzie żadne zapytanie.</li>
     <li><code>AC-service-twin-3</code> <b>O tym, z kim rozmawia aplikacja, decyduje tylko konfiguracja.</b> Ta sama aplikacja wskazana na inny adres rozmawia z tym innym adresem.</li>
+    <li><code>AC-service-twin-10</code> <b>Aplikacja nie przekracza limitu SEC.</b> Zapytania do SEC wychodzą po jednym, najwyżej osiem na sekundę, także gdy kilka badań biegnie naraz; SEC pozwala na dziesięć.</li>
   </ul>
   <h3>Gdy biegną testy</h3>
   <ul class="checks">
@@ -475,7 +476,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Bramka nie pilnuje wierności bliźniaków.</b> Testy zgodności na prawdziwych usługach biegną tylko na żądanie, bo wymagają sieci i klucza. Przy budowie nie były puszczone, więc bliźniaki są odtworzone z oficjalnej dokumentacji usług.</li>
-    <li><b>Klient SEC nie ogranicza sam tempa.</b> SEC blokuje adres na 10 minut powyżej 10 zapytań na sekundę, a jedno badanie robi ich kilka. Ograniczenie wejdzie, gdy badaczy będzie więcej.</li>
+    <li><b>Osiem, nie dziesięć zapytań na sekundę.</b> Zapas chroni przed granicą sekundy po stronie SEC; badanie i tak czeka głównie na model, więc wolniejsze tempo go nie spowalnia.</li>
     <li><b>Przykładowe spółki są wymyślone.</b> Halvard Instruments (HLVD) i Quarant Bio (QRNT) mają w dokumentach napisane, że to próbki, żeby nikt nie wziął ich liczb za prawdziwe.</li>
     <li><b>Dane kontaktowe dla SEC nie mają wartości domyślnej.</b> Podajesz je sam, a bez nich aplikacja mówi, czego brakuje, i zostaje przy bliźniaku.</li>
     <li><b>Jakość tego, co pisze model, to osobna sprawa.</b> Pętlę badacza opisuje jego część, a jakość sprawdzają testy jakości poza bramką.</li>

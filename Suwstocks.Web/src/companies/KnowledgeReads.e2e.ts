@@ -36,6 +36,21 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
     const ticker = await company(page, "Axon Enterprise");
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Brittany Bagley" } });
+    await observe(page, { company: ticker, indicator: "revenue-engine-payer", subject: { name: "Kamery" }, value: { text: "policja" } });
+    await observe(page, {
+        company: ticker,
+        indicator: "competitor-strength",
+        subject: { name: "Motorola Solutions", ticker: fresh() },
+        value: { text: "szersza oferta radiowa" },
+    });
+    await observe(page, {
+        company: ticker,
+        indicator: "initiative-stage",
+        subject: { name: "Drony" },
+        period: "2025",
+        value: { stage: "in-progress" },
+    });
+    await observe(page, { company: ticker, indicator: "net-debt", period: "2025", value: { number: -420_000_000 } });
 
     const known = await read<Schemas["CompanyKnowledge"]>("company-knowledge", { ticker });
 
@@ -44,7 +59,20 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
         ["Rick Smith", "superseded"],
         ["Brittany Bagley", "current"],
     ]);
-    expect(sourcesOf(leader ? [leader] : [])).toHaveLength(2);
+    const parts: Record<string, Schemas["Slot"][]> = {
+        revenueEngines: known.revenueEngines.flatMap((fundamental) => fundamental.slots),
+        competitors: known.competitors.flatMap((fundamental) => fundamental.slots),
+        initiatives: known.initiatives.flatMap((fundamental) => fundamental.slots),
+        capital: known.capital,
+        management: known.management,
+    };
+    expect(Object.fromEntries(Object.entries(parts).map(([part, slots]) => [part, sourcesOf(slots).length]))).toEqual({
+        revenueEngines: 1,
+        competitors: 1,
+        initiatives: 1,
+        capital: 1,
+        management: 2,
+    });
 });
 
 test("AC-company-knowledge-21: Claude reads, from every company at once, the facts that name a company as a competitor, before it is researched", async ({
@@ -58,6 +86,12 @@ test("AC-company-knowledge-21: Claude reads, from every company at once, the fac
         indicator: "competitor-strength",
         subject: { name: "Motorola Solutions", ticker: rival },
         value: { text: "szersza oferta radiowa" },
+    });
+    await observe(page, {
+        company: first,
+        indicator: "competitor-strength",
+        subject: { name: "Wrap Technologies", ticker: fresh() },
+        value: { text: "tańsze paralizatory" },
     });
     await observe(page, {
         company: second,
@@ -74,7 +108,7 @@ test("AC-company-knowledge-21: Claude reads, from every company at once, the fac
     expect(sourcesOf(named.flatMap((one) => one.slots))).toHaveLength(2);
 });
 
-test("AC-company-knowledge-22: Claude finds facts and events of every company by a word in another form, each with its company and source", async ({
+test("AC-company-knowledge-22: Claude finds facts and events of every company by a word in another form, the best match first, each with its company and source", async ({
     page,
 }) => {
     const stem = fresh(9).toLowerCase();
@@ -83,8 +117,21 @@ test("AC-company-knowledge-22: Claude finds facts and events of every company by
     await observe(page, {
         company: first,
         indicator: "revenue-engine-offering",
+        subject: { name: "Licencja" },
+        value: { text: `licencja na ${stem}a` },
+    });
+    await observe(page, {
+        company: first,
+        indicator: "revenue-engine-offering",
         subject: { name: "Abonament" },
         value: { text: `abonament na ${stem}y dowodów` },
+    });
+    await done(page, "record-event", {
+        company: second,
+        kind: "contract",
+        title: `Przetarg na ${stem}a`,
+        occurredOn: "2025-09-01",
+        source: source(),
     });
     await done(page, "record-event", {
         company: second,
@@ -96,8 +143,14 @@ test("AC-company-knowledge-22: Claude finds facts and events of every company by
 
     const found = await read<Schemas["KnowledgeFound"]>("search-knowledge", { text: `${stem}a` });
 
-    expect(found.facts.map((fact) => [fact.company.ticker, fact.subject])).toEqual([[first, "Abonament"]]);
-    expect(sourcesOf(found.facts.map((fact) => fact.slot))).toHaveLength(1);
-    expect(found.events.map((one) => [one.company.ticker, one.event.title])).toEqual([[second, `Kontrakt na ${stem}ę dla policji`]]);
-    expect(found.events[0]?.event.sources).toHaveLength(1);
+    expect(found.facts.map((fact) => [fact.company.ticker, fact.subject])).toEqual([
+        [first, "Licencja"],
+        [first, "Abonament"],
+    ]);
+    expect(sourcesOf(found.facts.map((fact) => fact.slot))).toHaveLength(2);
+    expect(found.events.map((one) => [one.company.ticker, one.event.title])).toEqual([
+        [second, `Przetarg na ${stem}a`],
+        [second, `Kontrakt na ${stem}ę dla policji`],
+    ]);
+    expect(found.events.map((one) => one.event.sources.length)).toEqual([1, 1]);
 });

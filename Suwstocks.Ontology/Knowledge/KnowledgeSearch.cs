@@ -42,11 +42,11 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
         var found = new List<NamedIn>();
         foreach (var recorder in named.CompetitorOf)
         {
-            var known = await knowledge.KnowledgeAsync(recorder.Ticker, asOf: null, cancellationToken);
+            var known = await knowledge.KnowledgeAsync(Stored(recorder.Ticker), asOf: null, cancellationToken);
             found.AddRange(
                 known
                     .Competitors.Where(competitor => competitor.Competitor?.Ticker == company.Value)
-                    .Select(competitor => new NamedIn(recorder, competitor.Slots))
+                    .Select(competitor => new NamedIn(recorder, [.. competitor.Slots.Where(slot => slot.Id is not null)]))
             );
         }
         return found;
@@ -89,7 +89,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
         var facts = new Dictionary<long, FoundFact>();
         foreach (var company in hits.Select(CompanyOf).Distinct())
         {
-            var known = await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken);
+            var known = await knowledge.KnowledgeAsync(Stored(company.Ticker), asOf: null, cancellationToken);
             foreach (var fact in known.FactsOf(company))
             {
                 if (fact.Slot.Id is { } id)
@@ -106,7 +106,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
         var found = new Dictionary<long, FoundEvent>();
         foreach (var company in hits.Select(CompanyOf).Distinct())
         {
-            foreach (var happened in await events.EventsAsync(company.Ticker, asOf: null, cancellationToken))
+            foreach (var happened in await events.EventsAsync(Stored(company.Ticker), asOf: null, cancellationToken))
             {
                 found[happened.Id] = new FoundEvent(company, happened);
             }
@@ -115,4 +115,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
     }
 
     private static Company CompanyOf(HitRow hit) => new(hit.Ticker, hit.Name, hit.Followed);
+
+    private static Ticker Stored(string ticker) =>
+        Ticker.Parse(ticker) ?? throw new InvalidOperationException($"The stored ticker {ticker} is not a US ticker.");
 }

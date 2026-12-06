@@ -182,7 +182,17 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains(run.StartedBy, new[] { Actor.OwnerViaAgent, Actor.OwnerViaClaude });
         Assert.Equal(6, requests.Count);
         Assert.Equal(
-            ["list_filings", "read_filing", "read_company_facts", "record_observation", "record_event", "finish"],
+            [
+                "list_filings",
+                "read_filing",
+                "read_company_facts",
+                "read_knowledge",
+                "read_relations",
+                "search_knowledge",
+                "record_observation",
+                "record_event",
+                "finish",
+            ],
             requests[0].ToolNames
         );
         Assert.Contains("0009000001-26-000002", ToolMessage(requests[1]), StringComparison.Ordinal);

@@ -15,6 +15,8 @@ internal sealed class ResearchTools(
     ActionRegistry registry,
     EventStore events,
     ThreadStore threads,
+    KnowledgeStore knowledge,
+    KnowledgeSearch search,
     JsonSerializerOptions json,
     ResearchOptions limits,
     ResearchTally tally,
@@ -30,6 +32,9 @@ internal sealed class ResearchTools(
     public const string Open = "open_thread";
     public const string Extend = "extend_thread";
     public const string Close = "close_thread";
+    public const string ReadKnowledge = "read_knowledge";
+    public const string ReadRelations = "read_relations";
+    public const string SearchKnowledge = "search_knowledge";
     public const string Finish = "finish";
 
     private const int ListedFilings = 40;
@@ -98,6 +103,21 @@ internal sealed class ResearchTools(
                 Schema<ReadFactsArguments>(json)
             ),
             ChatTool.Of(
+                ReadKnowledge,
+                "Reads what is already known about the fundamentals of any company by its ticker (this one or a competitor): every expected fact with its observations, sources and which one holds.",
+                Schema<TickerArguments>(json)
+            ),
+            ChatTool.Of(
+                ReadRelations,
+                "Reads the facts other companies recorded about a company as their competitor (by its ticker): what it wins and loses with, what they compete in and the findings, each with the company that recorded it and its sources.",
+                Schema<TickerArguments>(json)
+            ),
+            ChatTool.Of(
+                SearchKnowledge,
+                "Searches the facts and events of every company by their words, other forms of a word included: the best matches first, each with its company and sources.",
+                Schema<SearchKnowledgeArguments>(json)
+            ),
+            ChatTool.Of(
                 RecordFact,
                 "Records a value of one fact about the company, with its source; a refusal says what to correct.",
                 Schema<RecordObservationInput>(json)
@@ -126,6 +146,18 @@ internal sealed class ResearchTools(
             ListFilings => await ListAsync(cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
+            ReadKnowledge => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
+                knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
+            ),
+            ReadRelations => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
+                search.RelationsAsync(ticker, cancellationToken)
+            ),
+            SearchKnowledge => ToolOutcome.Answer(
+                JsonSerializer.Serialize(
+                    await search.FindAsync(Parsed<SearchKnowledgeArguments>(arguments)?.Text ?? "", cancellationToken),
+                    json
+                )
+            ),
             RecordFact => await RecordAsync(
                 registry.Actions.OfType<RecordObservation>().Single(),
                 arguments,
@@ -201,6 +233,11 @@ internal sealed class ResearchTools(
         ];
         return ToolOutcome.Ends(ResearchEnd.Finished(summary));
     }
+
+    private async Task<ToolOutcome> ByTickerAsync<T>(string? ticker, Func<Ticker, Task<T>> read) =>
+        Ticker.Parse(ticker) is { } known
+            ? ToolOutcome.Answer(JsonSerializer.Serialize(await read(known), json))
+            : ToolOutcome.Answer($"\"{ticker}\" is not a US ticker: send one such as AAPL.");
 
     private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);
 

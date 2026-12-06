@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, type Route, test } from "@playwright/t
 
 import { SCREENS, type ScreenName } from "./screen/screens";
 import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
+import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyOf } from "../e2e/history";
 
@@ -227,6 +228,7 @@ for (const screen of SCREEN_NAMES) {
         });
         await page.reload();
         await expect(page.getByRole("alert")).toContainText(text.screen.failedReason, { timeout: 15_000 });
+        expect(technicalWordsIn(await page.getByRole("alert").innerText())).toEqual([]);
         failing = false;
         await page.getByRole("button", { name: text.buttons.retry }).click();
         await expect(opened.ready(page)).toBeVisible();

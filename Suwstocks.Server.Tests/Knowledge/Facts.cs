@@ -44,6 +44,9 @@ internal static class Facts
         ) ?? throw new InvalidOperationException("The knowledge read returned nothing.");
 
     public static async Task<CompanyEvent[]> EventsAsync(HttpClient client, string ticker, DateTimeOffset? asOf = null) =>
+        [.. (await EveryEventAsync(client, ticker, asOf)).Where(@event => @event.MergedAt is null)];
+
+    public static async Task<CompanyEvent[]> EveryEventAsync(HttpClient client, string ticker, DateTimeOffset? asOf = null) =>
         await client.GetFromJsonAsync<CompanyEvent[]>(
             $"/api/companies/{ticker}/events{AsOfQuery(asOf)}",
             TestContext.Current.CancellationToken

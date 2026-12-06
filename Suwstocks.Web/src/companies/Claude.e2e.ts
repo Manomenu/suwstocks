@@ -106,7 +106,7 @@ test("AC-ontology-actions-11: a fact Claude records is the same action as an age
     await expect(history.nth(0)).toContainText("Claude");
     await expect(history.nth(0)).not.toContainText("Ty");
     await expect(history.nth(0)).toContainText("Zapisano fakt");
-    await expect(history.nth(1)).toContainText("Agent");
+    await expect(history.nth(1)).toContainText("Badacz");
     await expect(history.nth(1)).toContainText("Zapisano fakt");
 });
 

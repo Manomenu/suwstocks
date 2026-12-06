@@ -123,8 +123,8 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent on t
     await expect(history.first()).toContainText("Zapisano fakt");
     const research = history.filter({ hasText: "Zlecono badanie spółki" }).first();
     await expect(research).toContainText("Ty");
-    await expect(history.filter({ hasText: "Agent" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(history.filter({ hasText: "Agent" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
 });
 
 test("AC-interface-29: research Claude starts on the owner's word shows in the bar and on the page", async ({ page }) => {
@@ -170,7 +170,7 @@ test("AC-interface-32: a failed research says why in Polish, offers to research 
     await researchButton(page).click();
 
     await expect(page.getByRole("alert")).toHaveText(
-        "Badanie przerwane. Na koncie OpenRouter skończyły się środki: doładuj je i zbadaj ponownie.",
+        "Badanie przerwane. Badaczowi skończył się opłacony limit pracy: gdy go doładujesz, zbadaj ponownie.",
         WHILE_RESEARCHING,
     );
     await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();

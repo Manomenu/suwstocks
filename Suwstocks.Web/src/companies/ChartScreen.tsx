@@ -1,6 +1,6 @@
-import { Anchor, Badge, Button, cn, formatDate, Page, Paper } from "@maniumek/suwfrontkit";
+import { Anchor, Badge, cn, formatDate, Page, Paper, SegmentedControl } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
@@ -14,6 +14,19 @@ const { chart: words } = text;
 const WIDTH = 1000;
 const HEIGHT = 200;
 const VIEW_BOX = [0, 0, WIDTH, HEIGHT].join(" ");
+const YEARS = ["1", "2"] as const;
+const IRRELEVANT = ["hidden", "shown"] as const;
+
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="flex flex-col gap-1.5">
+            <span aria-hidden className="text-xs font-medium text-muted-foreground">
+                {label}
+            </span>
+            {children}
+        </div>
+    );
+}
 
 function MarkerShape({ marker }: { marker: Marker }) {
     if (marker.kind === "thesis") return <span aria-hidden className="inline-block size-2.5 rotate-45 bg-primary" />;
@@ -125,11 +138,12 @@ function MarkerList({
 }
 
 function ChartView({ shown }: { shown: Shown & { company: Company; closes: DailyClose[] } }) {
-    const [withIrrelevant, setWithIrrelevant] = useState(false);
+    const [irrelevant, setIrrelevant] = useState<(typeof IRRELEVANT)[number]>("hidden");
     const [picked, setPicked] = useState<string | null>(null);
-    const [years, setYears] = useState<1 | 2>(1);
+    const [years, setYears] = useState<(typeof YEARS)[number]>("1");
+    const withIrrelevant = irrelevant === "shown";
     const to = new Date().toISOString().slice(0, 10);
-    const from = yearsBefore(to, years);
+    const from = yearsBefore(to, Number(years));
     const closes = shown.closes.filter((close) => close.day >= from);
     const shownMarkers = markers(shown, from, withIrrelevant);
     const groups = clusters(shownMarkers, from, to);
@@ -145,40 +159,23 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
             actions={<Anchor href={companyPath(company.ticker)}>{words.company}</Anchor>}
         >
             <Paper title={words.price[years]} className="gap-4">
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        type="button"
-                        variant={years === 1 ? "default" : "outline"}
-                        size="sm"
-                        aria-pressed={years === 1}
-                        onClick={() => {
-                            setYears(1);
-                        }}
-                    >
-                        {text.buttons.showOneYear}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant={years === 2 ? "default" : "outline"}
-                        size="sm"
-                        aria-pressed={years === 2}
-                        onClick={() => {
-                            setYears(2);
-                        }}
-                    >
-                        {text.buttons.showTwoYears}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        aria-pressed={withIrrelevant}
-                        onClick={() => {
-                            setWithIrrelevant(!withIrrelevant);
-                        }}
-                    >
-                        {text.buttons.showIrrelevant}
-                    </Button>
+                <div className="flex flex-wrap gap-6">
+                    <Labelled label={words.range}>
+                        <SegmentedControl
+                            label={words.range}
+                            options={YEARS.map((value) => ({ value, label: words.ranges[value] }))}
+                            value={years}
+                            onValueChange={setYears}
+                        />
+                    </Labelled>
+                    <Labelled label={words.irrelevant}>
+                        <SegmentedControl
+                            label={words.irrelevant}
+                            options={IRRELEVANT.map((value) => ({ value, label: words.irrelevantStates[value] }))}
+                            value={irrelevant}
+                            onValueChange={setIrrelevant}
+                        />
+                    </Labelled>
                 </div>
                 <div className="relative h-48 border-b border-border">
                     <PriceLine closes={closes} from={from} to={to} />

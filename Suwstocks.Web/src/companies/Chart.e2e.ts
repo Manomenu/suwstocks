@@ -94,6 +94,10 @@ async function story(page: Page): Promise<string> {
     return ticker;
 }
 
+async function switchTo(page: Page, control: string, option: string): Promise<void> {
+    await page.getByRole("radiogroup", { name: control, exact: true }).getByRole("radio", { name: option, exact: true }).click();
+}
+
 function markers(page: Page): Locator {
     return page.getByRole("list", { name: text.chart.markers, exact: true }).getByRole("button");
 }
@@ -113,7 +117,7 @@ test("AC-interface-56 AC-thesis-threads-27: the company page and the chart lead 
     await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
-    await page.getByRole("button", { name: text.buttons.showTwoYears, exact: true }).click();
+    await switchTo(page, text.chart.range, text.chart.ranges[2]);
     await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(1);
     await expect(page.getByRole("heading", { name: text.chart.price[2] })).toBeVisible();
     await page.getByRole("link", { name: text.chart.company, exact: true }).click();
@@ -141,7 +145,7 @@ test("AC-thesis-threads-28: noise price moves, threads closed as noise and threa
     await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(0);
 
-    await page.getByRole("button", { name: text.buttons.showIrrelevant, exact: true }).click();
+    await switchTo(page, text.chart.irrelevant, text.chart.irrelevantStates.shown);
 
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(1);
     await markers(page)
@@ -155,7 +159,7 @@ test("AC-interface-59: markers close to each other merge into one with their num
 }) => {
     const ticker = await story(page);
     await page.goto(`/spolki/${ticker}/wykres`);
-    await page.getByRole("button", { name: text.buttons.showTwoYears, exact: true }).click();
+    await switchTo(page, text.chart.range, text.chart.ranges[2]);
 
     await page.getByRole("button", { name: text.chart.group(2, daysAgo(150)), exact: true }).click();
 

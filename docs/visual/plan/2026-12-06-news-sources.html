@@ -420,7 +420,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Cel: nie być ślepym na to, czego spółka sama nie napisze, czyli pozew przeciw niej albo ruch konkurenta, i nie płacić za to. Stałe: jeden użytkownik, 20 spółek z USA, jeden przebieg dziennie, tani model czyta wszystko.</p>
   <ol class="leads">
     <li><b>Jedno darmowe źródło newsów wystarcza na start.</b> Finnhub w darmowym planie daje newsy spółki po tickerze, z roku wstecz, więc wystarczy także na wątki z 90 dni.<span class="note">Skala: 20 spółek i po kilku konkurentów to około 100 zapytań dziennie, a limit to 60 na minutę.</span></li>
-    <li><b>Badacz nie zgaduje, czego szukać: przechodzi stałą listę pytań.</b> Lista wynika z ontologii spółki: jej założeń i jej konkurentów. Badanie nie kończy się, dopóki każde pytanie nie ma odpowiedzi, choćby „nic”.<span class="note">Tak samo działa już dziś nietypowy ruch kursu: badanie, które go nie oceni, kończy się błędem.</span></li>
+    <li><b>Badacz nie zgaduje, czego szukać: przechodzi stałą listę pytań.</b> Lista wynika z tego, co ontologia spółki dziś zawiera: z jej założeń i z zebranej wiedzy, czyli konkurentów, silników przychodu i inicjatyw. Badanie nie kończy się, dopóki każde pytanie nie ma odpowiedzi, choćby „nic”.<span class="note">Tak samo działa już dziś nietypowy ruch kursu: badanie, które go nie oceni, kończy się błędem.</span></li>
     <li><b>Płatne źródło dopiero, gdy darmowe coś przepuści.</b> Jeśli po kilku tygodniach zobaczysz wydarzenie, którego lista nie złapała, wiadomo, czego brakuje, i dopiero wtedy warto za to zapłacić.</li>
   </ol>
 </section>
@@ -442,22 +442,24 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions-list">
   <h2>Stała lista pytań badania</h2>
-  <p>Codzienne badanie spółki z tezą przechodzi te pytania zawsze, w tej kolejności. Pytania 1 i 2 mnożą się przez to, co jest w ontologii, więc nowe założenie albo nowy konkurent sam dopisuje pytanie.</p>
+  <p>Codzienne badanie spółki z tezą przechodzi te pytania zawsze, w tej kolejności. Pytania 1–4 mnożą się przez to, co ontologia spółki dziś zawiera, więc nowe założenie, konkurent, silnik przychodu albo inicjatywa sam dopisuje pytanie.</p>
   <table>
     <tr><th>Pytanie</th><th>Skąd się bierze</th><th>Gdzie badacz szuka</th></tr>
     <tr><td>1. Czy coś dotknęło tego założenia?</td><td>każde założenie tezy</td><td>newsy spółki, dokumenty SEC</td></tr>
     <tr><td>2. Co zrobił ten konkurent?</td><td>każdy konkurent z wiedzy o spółce</td><td>newsy konkurenta</td></tr>
-    <tr><td>3. Czy ktoś pozwał spółkę albo wszczął postępowanie?</td><td>stałe</td><td>newsy spółki</td></tr>
-    <tr><td>4. Co spółka ogłosiła?</td><td>stałe</td><td>nowe dokumenty SEC</td></tr>
-    <tr><td>5. Czy kurs ruszył się nietypowo i dlaczego?</td><td>stałe, działa już dziś</td><td>notowania i to, co znalazły pytania 1–4</td></tr>
-    <tr><td>6. Czy stało się coś ważnego, czego teza nie obejmuje?</td><td>stałe</td><td>wszystko powyżej</td></tr>
+    <tr><td>3. Co się zmieniło w tym silniku przychodu?</td><td>każdy silnik przychodu z wiedzy o spółce</td><td>newsy spółki, dokumenty SEC</td></tr>
+    <tr><td>4. Jak posunęła się ta inicjatywa?</td><td>każda inicjatywa z wiedzy o spółce</td><td>newsy spółki, dokumenty SEC</td></tr>
+    <tr><td>5. Czy ktoś pozwał spółkę albo wszczął postępowanie?</td><td>stałe</td><td>newsy spółki</td></tr>
+    <tr><td>6. Co spółka ogłosiła?</td><td>stałe</td><td>nowe dokumenty SEC</td></tr>
+    <tr><td>7. Czy kurs ruszył się nietypowo i dlaczego?</td><td>stałe, działa już dziś</td><td>notowania i to, co znalazły pytania 1–6</td></tr>
+    <tr><td>8. Czy stało się coś ważnego, czego teza nie obejmuje?</td><td>stałe</td><td>wszystko powyżej</td></tr>
   </table>
   <div class="wire"><span class="wf-label">Szkic: wynik badania na stronie spółki</span>
     <div class="wf-body">
-      <div><b>Zbadano dziś o 6:12.</b> 9 pytań, 2 z wynikiem.</div>
+      <div><b>Zbadano dziś o 6:12.</b> 14 pytań, 2 z wynikiem.</div>
       <div class="wf-row"><span class="wf-grow">Założenie 3: pakiet nie zostanie zakazany</span><span class="wf-muted">1 zdarzenie: sąd dopuścił pozew zbiorowy</span></div>
       <div class="wf-row"><span class="wf-grow">Konkurent: Motorola Solutions</span><span class="wf-muted">1 zdarzenie: nowa chmura dowodów</span></div>
-      <div class="wf-muted">Pozostałe 7 pytań: nic.</div>
+      <div class="wf-muted">Pozostałe 12 pytań: nic.</div>
     </div>
   </div>
 </section>
@@ -465,9 +467,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="choices">
   <h2>Wybory</h2>
   <ul class="leads">
-    <li><b>Lista pytań wynika z ontologii, nie z promptu pisanego ręcznie.</b> Założenia i konkurenci już tam są, więc lista sama nadąża za tezą.<span class="note">Nie: osobna, ręcznie utrzymywana lista zadań na spółkę, bo rozjechałaby się z tezą po pierwszej zmianie.</span></li>
+    <li><b>Lista pytań wynika z treści ontologii, nie z promptu pisanego ręcznie.</b> Założenia, konkurenci, silniki przychodu i inicjatywy już tam są zapisane, więc lista sama nadąża za tym, co wiesz o spółce.<span class="note">Nie: osobna, ręcznie utrzymywana lista zadań na spółkę, bo rozjechałaby się z tezą po pierwszej zmianie.</span></li>
     <li><b>Newsy to źródło zdarzeń, nie nowa część produktu.</b> News staje się zdarzeniem ze źródłem i dostaje werdykt jak dokument SEC; szum nie zostawia śladu.<span class="note">Nie: lista newsów na ekranie, bo czytasz wątki, nigdy newsy.</span></li>
-    <li><b>Konkurent to konkurent z wiedzy o spółce.</b> Badacz pyta o tych, których wiedza wymienia; nowego konkurenta dopisujesz z Claude'em albo proponuje go pytanie 6.<span class="note">Do sprawdzenia przy budowie: konkurent bez tickera w USA nie ma newsów w Finnhub i wtedy przydaje się GDELT.</span></li>
+    <li><b>Konkurent to konkurent z wiedzy o spółce.</b> Badacz pyta o tych, których wiedza wymienia; nowego konkurenta dopisujesz z Claude'em albo proponuje go pytanie 8.<span class="note">Do sprawdzenia przy budowie: konkurent bez tickera w USA nie ma newsów w Finnhub i wtedy przydaje się GDELT.</span></li>
   </ul>
 </section>
 

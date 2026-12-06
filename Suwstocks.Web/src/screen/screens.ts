@@ -2,6 +2,7 @@ import { type DefaultParams, matchRoute, type useRouter } from "wouter";
 
 export const SCREENS = {
     "reading-list": "/",
+    followed: "/spolki",
     company: "/spolki/:ticker",
 } as const;
 

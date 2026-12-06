@@ -695,7 +695,7 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(judgements.nth(1)).toContainText(wording("breaks"));
 });
 
-const WHERE_THREADS_ARE: Record<ScreenName, string> = { "reading-list": "", company: "?zakladka=watki" };
+const WHERE_THREADS_ARE: Record<ScreenName, string> = { "reading-list": "", followed: "", company: "?zakladka=watki" };
 
 test("AC-interface-48: on every screen that lists threads, an unread thread has the dot and a bold title and a read one a normal, muted title", async ({
     page,
@@ -708,7 +708,10 @@ test("AC-interface-48: on every screen that lists threads, an unread thread has 
     const unread = new Map((await threadsOf(page, told.ticker)).threads.map((thread) => [String(thread.id), thread.unread]));
     const seen = new Set<boolean>();
 
-    for (const screen of Object.keys(SCREENS) as ScreenName[]) {
+    const listsNoThreads: ScreenName[] = ["followed"];
+    const listingThreads = (Object.keys(SCREENS) as ScreenName[]).filter((screen) => !listsNoThreads.includes(screen));
+
+    for (const screen of listingThreads) {
         await page.goto(`${SCREENS[screen].replace(":ticker", told.ticker)}${WHERE_THREADS_ARE[screen]}`);
         const listed = page.locator("[data-thread]");
         await expect(listed.first()).toBeVisible();

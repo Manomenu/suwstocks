@@ -27,6 +27,18 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         FROM companies c WHERE c.ticker = @company
         """;
 
+    private static readonly string SelectLooksBack = $"""
+        SELECT NOT EXISTS (
+            SELECT 1
+            FROM research_runs r
+            JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
+                AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
+            WHERE r.company = @company AND r.ended_at IS NOT NULL AND r.failure IS NULL
+                AND j.at >= (SELECT min(c.decided_at) FROM thesis_changes c
+                    WHERE c.company = @company AND c.status = '{KebabCase.Of(ProposalStatus.Accepted)}')
+        )
+        """;
+
     private static readonly string SelectHistory = $"""
         SELECT j.id, j.at, j.actor, j.action, j.company, j.subject_kind AS SubjectKind, j.subject_id AS SubjectId, j.reason,
             tc.edit::text AS Edit, st.assumption AS StateOf, st.state AS State, a.claim AS StateClaim, st.event AS StateEvent, e.title AS EventTitle
@@ -41,6 +53,14 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             AND (tc.id IS NOT NULL OR st.id IS NOT NULL OR j.action = '{KebabCase.Of(ActionName.ReportNoThesis)}')
         ORDER BY j.id DESC
         """;
+
+    public async Task<bool> LooksBackAsync(Ticker company, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<bool>(
+            new CommandDefinition(SelectLooksBack, new { company = company.Value }, cancellationToken: cancellationToken)
+        );
+    }
 
     public async Task<CompanyThesis> ThesisAsync(Ticker company, CancellationToken cancellationToken)
     {

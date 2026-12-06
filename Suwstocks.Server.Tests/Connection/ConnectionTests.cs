@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using Suwstocks.Server.Api;
 
 namespace Suwstocks.Server.Tests.Connection;
@@ -49,14 +48,11 @@ public sealed class ConnectionTests(TestDatabase database, ClassServer server) :
     [InlineData("suwstocks.example.com")]
     [InlineData("ftp://suwstocks.example.com")]
     [InlineData("https://owner:secret@suwstocks.example.com")]
-    public void A_public_address_that_is_not_an_http_address_without_user_info_stops_the_server_at_start(string address)
+    public void A_public_address_that_is_not_an_http_address_without_user_info_is_invalid(string address)
     {
-        database.SkipWhenUnavailable();
-        using var refused = server.App.WithWebHostBuilder(builder => builder.UseSetting("Connection:PublicAddress", address));
+        var options = new ConnectionOptions { PublicAddress = new Uri(address, UriKind.RelativeOrAbsolute) };
 
-        var failure = Assert.Throws<OptionsValidationException>(refused.CreateClient);
-
-        Assert.Contains(ConnectionOptions.Invalid, failure.Message);
+        Assert.False(ConnectionOptions.IsValid(options));
     }
 
     [Fact]

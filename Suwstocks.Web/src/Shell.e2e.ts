@@ -9,7 +9,7 @@ import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyOf } from "../e2e/history";
 import { readEverything } from "../e2e/actions";
-import { nextRefresh, watchingLive } from "../e2e/live";
+import { nextRefresh } from "../e2e/live";
 import { SOLO } from "../e2e/tags";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
@@ -331,7 +331,7 @@ test("the last shown company stays on screen when the server stops answering, wi
 });
 
 test("a change made elsewhere shows on the open company page without a reload", async ({ page }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const { ticker } = await followed(page);
     await page.goto(`/spolki/${ticker}`);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();

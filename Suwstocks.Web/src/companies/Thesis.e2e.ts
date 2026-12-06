@@ -4,7 +4,7 @@ import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
-import { nextRefresh, watchingLive } from "../../e2e/live";
+import { nextRefresh } from "../../e2e/live";
 
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
@@ -121,7 +121,7 @@ test("AC-living-thesis-1: a thesis is a short text of at most 500 characters and
 test("AC-living-thesis-16: the line on what the market does not see is optional, and the thesis is complete without it", async ({
     page,
 }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie szybciej niż sprzęt")], "Axon sprzedaje chmurę.");
     await open(page, ticker);
@@ -235,7 +235,7 @@ test("AC-living-thesis-5: when no falsifiable assumption can be built, the page 
 test("AC-living-thesis-6: the thesis holds from your acceptance, you can change its sentence and every assumption, and the company is followed only after accepting", async ({
     page,
 }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const ticker = await company(page);
     const basis = await fact(page, ticker);
     await done(
@@ -273,7 +273,7 @@ test("AC-living-thesis-6: the thesis holds from your acceptance, you can change 
 });
 
 test("AC-living-thesis-14: the product proposes a first version and you reject it and start from your own sentence", async ({ page }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const ticker = await company(page);
     const basis = await fact(page, ticker);
     await done(
@@ -345,7 +345,7 @@ test("AC-living-thesis-8: only you change the content of the thesis; the product
 test("AC-living-thesis-10: a company with a broken assumption is marked thesis to rethink until you change the thesis or stop following it", async ({
     page,
 }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie")], "Axon sprzedaje chmurę.");
     const [only] = (await thesisOf(page, ticker)).assumptions;

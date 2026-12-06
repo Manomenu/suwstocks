@@ -6,7 +6,7 @@ import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
-import { nextRefresh, watchingLive } from "../../e2e/live";
+import { nextRefresh } from "../../e2e/live";
 import { SOLO } from "../../e2e/tags";
 
 type Schemas = components["schemas"];
@@ -134,7 +134,7 @@ test(
     "AC-interface-33 AC-interface-34 AC-thesis-threads-10: an entry opens its thread, is read after it, comes back when the thread grows, and an empty list says so",
     SOLO,
     async ({ page }) => {
-        await watchingLive(page);
+        await page.clock.install();
         const told = await story(page, "Skup akcji");
         await page.goto("/");
         const shown = entry(page, told.ticker, told.title);
@@ -389,7 +389,7 @@ test("AC-interface-40: the company page keeps one order, and an empty part says 
 });
 
 test("AC-interface-43: an entry an agent adds shows on the open list and in the bar without a reload", SOLO, async ({ page }) => {
-    await watchingLive(page);
+    await page.clock.install();
     await readEverything(page);
     const company = await covered(page);
     await page.goto("/");
@@ -477,7 +477,7 @@ test("AC-ontology-actions-13: Claude reads the same threads and reading list the
 test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict toward each assumption, and your change of a verdict holds while the old one stays in the history", async ({
     page,
 }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const company = await covered(page);
     const deal = await happened(page, company.ticker, "Duży kontrakt abonamentowy", "contract");
     await judged(page, deal, "supports", first(company), AGENT, "Kontrakt jest abonamentowy.");
@@ -511,7 +511,7 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
 test("AC-thesis-threads-17: your correction of a verdict takes back what the old one did to the assumption and the rethink mark, and the history shows both steps", async ({
     page,
 }) => {
-    await watchingLive(page);
+    await page.clock.install();
     const company = await covered(page);
     const slower = await happened(page, company.ticker, "Słabszy kwartał abonamentu", "results");
     const lost = await happened(page, company.ticker, "Odejście dużego klienta", "contract");

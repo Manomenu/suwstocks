@@ -166,25 +166,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
 
 test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
     await known(page, "QRNT", "Quarant Bio");
-    const followed = await page.request.post("/api/actions/change-thesis", {
-        data: {
-            company: "QRNT",
-            sentence: "Quarant Bio wprowadzi lek na rynek przed konkurencją.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Lek dostaje zgodę regulatora",
-                        watch: { event: "regulatory" },
-                        threshold: "odmowa albo opóźnienie zgody",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-    });
-    expect(followed.ok(), await followed.text()).toBe(true);
+    const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as { sentence: string | null };
     await script(page, [
         {
             kind: "CallsTools",
@@ -207,9 +189,27 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
         },
         { kind: "Fails", status: 402, text: "Insufficient credits" },
     ]);
+    const followed = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: "QRNT",
+            sentence: "Quarant Bio wprowadzi lek na rynek przed konkurencją.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Lek dostaje zgodę regulatora",
+                        watch: { event: "regulatory" },
+                        threshold: "odmowa albo opóźnienie zgody",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(followed.ok(), await followed.text()).toBe(true);
+    if (before.sentence !== null) await claudeResearches("QRNT");
     await page.goto("/spolki/QRNT");
-
-    await claudeResearches("QRNT");
 
     await expect(page.getByRole("alert")).toHaveText(
         /^Badanie przerwane\. Badaczowi skończył się opłacony limit pracy: trzeba go doładować\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,

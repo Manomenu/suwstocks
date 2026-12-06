@@ -66,5 +66,5 @@ test("AC-interface-49: every history on the company page starts folded to its ti
     await expect(entries).toHaveCount(15);
     await expect(entries.first()).toContainText(text.journal.actions["change-thesis"]);
     await page.getByRole("button", { name: text.journal.next, exact: true }).click();
-    await expect(entries.last()).toContainText(text.journal.actions["add-company"]);
+    await expect(entries.filter({ hasText: text.journal.actions["add-company"] })).toHaveCount(1);
 });

@@ -40,7 +40,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
                 reason = "a moat worth watching",
             }
         );
-        var history = await Calls.HistoryAsync(client, ticker);
+        var history = await Calls.HistoryWithoutResearchAsync(client, ticker);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var entry = Assert.Single(history);
@@ -77,7 +77,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         var again = await Calls.AddAsync(client, ticker);
 
         Assert.Equal("company-already-known", await Calls.RefusalOf(again));
-        Assert.Single(await Calls.HistoryAsync(client, ticker));
+        Assert.Single(await Calls.HistoryWithoutResearchAsync(client, ticker));
     }
 
     [Fact]

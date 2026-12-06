@@ -1,0 +1,41 @@
+import { expect, type Page } from "@playwright/test";
+
+import { asClaude, MCP_DOOR } from "./claude-desktop";
+
+export const WHILE_RESEARCHING = { timeout: 20_000 };
+
+interface Run {
+    ticker: string;
+    state: "running" | "finished" | "failed";
+}
+
+export async function researchEnded(page: Page, ticker: string): Promise<void> {
+    await expect
+        .poll(async () => {
+            const runs = (await (await page.request.get("/api/research")).json()) as Run[];
+            return runs.find((run) => run.ticker === ticker)?.state;
+        }, WHILE_RESEARCHING)
+        .not.toBe("running");
+}
+
+export async function claudeResearches(ticker: string): Promise<void> {
+    const result = await asClaude(MCP_DOOR, (claude) =>
+        claude.callTool({ name: "research-company", arguments: { ownerAsked: true, input: { ticker } } }),
+    );
+    expect(result.isError).not.toBe(true);
+}
+
+export async function researchRead(page: Page, ticker: string): Promise<void> {
+    await researchEnded(page, ticker);
+    const runs = (await (await page.request.get("/api/research")).json()) as (Run & { id: number })[];
+    const run = runs.find((one) => one.ticker === ticker);
+    if (run === undefined) return;
+    const read = await page.request.post("/api/actions/mark-as-read", { data: { kind: "research", id: run.id } });
+    expect(read.ok(), await read.text()).toBe(true);
+}
+
+export async function addCompany(page: Page, ticker: string, name: string): Promise<void> {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+    expect(added.ok(), await added.text()).toBe(true);
+    await researchRead(page, ticker);
+}

@@ -16,6 +16,28 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
         ORDER BY r.company, r.id DESC
         """;
 
+    private static readonly string SelectFollowed = $"""
+        SELECT c.ticker, c.name,
+            max(r.ended_at) FILTER (WHERE r.failure IS NULL) AS CheckedAt,
+            max(j.at) AS StartedAt
+        FROM companies c
+        LEFT JOIN research_runs r ON r.company = c.ticker
+        LEFT JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
+            AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
+        WHERE c.followed
+        GROUP BY c.ticker, c.name
+        ORDER BY c.ticker
+        """;
+
+    public async Task<IReadOnlyList<FollowedResearch>> FollowedAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<FollowedResearchRow>(
+            new CommandDefinition(SelectFollowed, cancellationToken: cancellationToken)
+        );
+        return [.. rows.Select(row => row.ToFollowed())];
+    }
+
     public async Task<IReadOnlyList<ResearchRun>> LatestAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

@@ -46,7 +46,7 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
         <>
             <p className="text-sm text-muted-foreground">{assumption}</p>
             <p>{thread.summary}</p>
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground">
                 {[thread.verdict === null ? null : threads.verdicts[thread.verdict], threads.sources(Number(thread.sources))]
                     .filter((part) => part !== null)
                     .join(" · ")}
@@ -59,7 +59,7 @@ function ResearchLine({ entry }: { entry: ReadingEntry }) {
     const run = entry.research;
     if (run === null) return null;
     return (
-        <p className="tabular-nums">
+        <p>
             {run.failure === null
                 ? reading.knowledgeReady(Number(run.facts), Number(run.documents))
                 : `${reading.researchFailed}: ${text.research.failures[run.failure]}`}
@@ -163,7 +163,7 @@ function Unchecked({ checks }: { checks: CompanyCheck[] }) {
     const overdue = checks.filter((check) => check.overdue);
     if (overdue.length === 0) return null;
     return (
-        <ul aria-label={reading.unchecked} className="flex flex-col gap-3 tabular-nums">
+        <ul aria-label={reading.unchecked} className="flex flex-col gap-3">
             {overdue.map((check) => (
                 <li key={check.ticker} className="flex items-baseline gap-2 rounded-md border border-warning p-3">
                     <Badge variant="neutral">{check.ticker}</Badge>
@@ -186,7 +186,7 @@ function Quiet({ checks }: { checks: CompanyCheck[] }) {
         .sort()
         .at(-1);
     return (
-        <div className="flex flex-col gap-1 text-muted-foreground tabular-nums">
+        <div className="flex flex-col gap-1 text-muted-foreground">
             <p>{reading.empty}</p>
             {latest !== undefined && <p>{reading.checked(fresh.length, when(latest))}</p>}
         </div>
@@ -279,7 +279,7 @@ function EntryList({
     return (
         <>
             {entries.length === 0 && <Quiet checks={checks} />}
-            <ol aria-label={reading.entries} className="flex flex-col gap-3 tabular-nums">
+            <ol aria-label={reading.entries} className="flex flex-col gap-3">
                 {shown.map((item) =>
                     "note" in item ? (
                         <GoneItem

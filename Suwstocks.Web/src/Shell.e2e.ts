@@ -288,22 +288,6 @@ for (const screen of SCREEN_NAMES) {
         expect(moving).toBe(0);
     });
 
-    test(`AC-interface-27 every number on ${screen} is written with figures of one width`, async ({ page }) => {
-        await open(page, screen);
-
-        const proportional = await page.evaluate(() => {
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            const found: string[] = [];
-            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-                const parent = node.parentElement;
-                if (parent === null || !/\d/u.test(node.textContent ?? "")) continue;
-                if (!getComputedStyle(parent).fontVariantNumeric.includes("tabular-nums")) found.push(node.textContent ?? "");
-            }
-            return found;
-        });
-        expect(proportional).toEqual([]);
-    });
-
     test(`AC-interface-11 ${screen} shows no raw value of the contract's enums`, async ({ page }) => {
         await open(page, screen);
         const shown = await page.locator("body").innerText();

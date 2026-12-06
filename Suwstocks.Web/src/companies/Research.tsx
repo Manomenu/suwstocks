@@ -42,7 +42,7 @@ export function ResearchMark() {
 export function ResearchRunning({ research: { run } }: { research: Research }) {
     if (run?.state !== "running") return null;
     return (
-        <Badge variant="warning" className="gap-1.5 tracking-normal normal-case tabular-nums">
+        <Badge variant="warning" className="gap-1.5 tracking-normal normal-case">
             <ResearchIcon className="size-3.5" />
             {research.running(formatTime(run.startedAt))}
         </Badge>
@@ -72,7 +72,7 @@ function Ended({
 }) {
     if (run.failure !== null) return <Failed run={run} check={check} />;
     return (
-        <p className="text-muted-foreground tabular-nums">
+        <p className="text-muted-foreground">
             {research.finished(
                 ENDED.format(new Date(run.endedAt ?? run.startedAt)),
                 Number(run.facts),

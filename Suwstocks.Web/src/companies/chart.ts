@@ -23,9 +23,9 @@ export interface Shown {
     events: CompanyEvent[];
 }
 
-export function yearBefore(today: string): string {
+export function yearsBefore(today: string, years: number): string {
     const day = new Date(`${today}T00:00:00Z`);
-    day.setUTCFullYear(day.getUTCFullYear() - 1);
+    day.setUTCFullYear(day.getUTCFullYear() - years);
     return day.toISOString().slice(0, 10);
 }
 
@@ -100,4 +100,22 @@ export function level(closes: DailyClose[], day: string): number {
     const range = Math.max(...values) - low || 1;
     const at = closes.filter((close) => close.day <= day).at(-1) ?? closes[0];
     return at === undefined ? 0 : (Number(at.adjClose) - low) / range;
+}
+
+const NEAR = 0.015;
+
+export interface Cluster {
+    key: string;
+    markers: Marker[];
+}
+
+export function clusters(list: Marker[], from: string, to: string): Cluster[] {
+    const groups: { at: number; markers: Marker[] }[] = [];
+    for (const marker of [...list].reverse()) {
+        const at = share(marker.day, from, to);
+        const last = groups.at(-1);
+        if (last !== undefined && at - last.at < NEAR) last.markers.push(marker);
+        else groups.push({ at, markers: [marker] });
+    }
+    return groups.map((one) => ({ key: `group:${one.markers.map((marker) => marker.key).join(",")}`, markers: one.markers }));
 }

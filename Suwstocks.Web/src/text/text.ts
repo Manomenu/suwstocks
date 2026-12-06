@@ -35,6 +35,8 @@ const pl = {
         copy: "Skopiuj",
         close: "Zamknij",
         showIrrelevant: "Pokaż też to, co nieistotne dla tezy",
+        showOneYear: "Pokaż 12 miesięcy",
+        showTwoYears: "Pokaż 2 lata",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -149,7 +151,7 @@ const pl = {
     chart: {
         link: "Wykres",
         company: "Strona spółki",
-        price: "Kurs, 12 miesięcy",
+        price: { 1: "Kurs, 12 miesięcy", 2: "Kurs, 2 lata" },
         pageName: (company: string) => `${company}, wykres`,
         noPrices: "Kursu nie da się teraz pobrać. Znaczniki są niżej.",
         markers: "Znaczniki",
@@ -159,6 +161,8 @@ const pl = {
         moveOf: (title: string) => `${title}: szum dla tezy`,
         thesisChangeOf: (change: string) => `Zmiana tezy: ${change}`,
         inThread: " · wątek ",
+        group: (count: number, day: string) => `Złączone znaczniki: ${count}, od ${day}`,
+        grouped: "Zdarzenia blisko siebie",
         removed: "założenie usunięte",
         closedAs: (closure: string) => `zamknięty, ${closure}`,
     },

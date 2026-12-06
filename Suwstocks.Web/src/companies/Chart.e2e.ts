@@ -83,6 +83,7 @@ async function story(page: Page): Promise<string> {
     const settled = await threaded(page, ticker, "Pozew o rynek kamer", daysAgo(150), "pressures", growth ?? 0);
     await done(page, "close-thread", { thread: settled, as: "resolved", reason: "Ugoda." });
     await threaded(page, ticker, "Nowy kontrakt abonamentowy", daysAgo(30), "supports", growth ?? 0);
+    await threaded(page, ticker, "Apelacja konkurentów", daysAgo(146), "pressures", growth ?? 0);
     await threaded(page, ticker, "Spór sprzed roku", daysAgo(400), "supports", growth ?? 0);
     const noise = await threaded(page, ticker, "Plotka o przejęciu", daysAgo(60), "supports", growth ?? 0);
     await done(page, "close-thread", { thread: noise, as: "noise" }, OWNER);
@@ -97,7 +98,7 @@ function markers(page: Page): Locator {
     return page.getByRole("list", { name: text.chart.markers, exact: true }).getByRole("button");
 }
 
-test("AC-interface-56 AC-thesis-threads-27: the company page and the chart lead to each other, and the chart marks the thesis changes and the threads of the assumptions, settled ones too", async ({
+test("AC-interface-56 AC-thesis-threads-27: the company page and the chart lead to each other, and the chart marks the thesis changes and the threads of the assumptions, settled ones too, over twelve months or, switched, two years", async ({
     page,
 }) => {
     const ticker = await story(page);
@@ -112,6 +113,9 @@ test("AC-interface-56 AC-thesis-threads-27: the company page and the chart lead 
     await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
+    await page.getByRole("button", { name: text.buttons.showTwoYears, exact: true }).click();
+    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: text.chart.price[2] })).toBeVisible();
     await page.getByRole("link", { name: text.chart.company, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/spolki/${ticker}$`, "u"));
 });
@@ -144,4 +148,19 @@ test("AC-thesis-threads-28: noise price moves, threads closed as noise and threa
         .filter({ hasText: text.chart.moveOf("Ruch kursu") })
         .click();
     await expect(page.getByRole("article", { name: "Ruch kursu", exact: true })).toContainText("Wyprzedaż całego sektora.");
+});
+
+test("AC-interface-59: markers close to each other merge into one with their number, and clicking it lists their events under the chart, each opening its thread", async ({
+    page,
+}) => {
+    const ticker = await story(page);
+    await page.goto(`/spolki/${ticker}/wykres`);
+    await page.getByRole("button", { name: text.buttons.showTwoYears, exact: true }).click();
+
+    await page.getByRole("button", { name: text.chart.group(2, daysAgo(150)), exact: true }).click();
+
+    const grouped = page.getByRole("list", { name: text.chart.grouped, exact: true }).getByRole("button");
+    await expect(grouped).toHaveCount(2);
+    await grouped.filter({ hasText: "Apelacja konkurentów" }).click();
+    await expect(page.getByRole("article", { name: "Apelacja konkurentów", exact: true })).toBeVisible();
 });

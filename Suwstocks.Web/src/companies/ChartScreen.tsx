@@ -6,7 +6,7 @@ import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
 import { type Company, chartQuery } from "./api";
-import { type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearBefore } from "./chart";
+import { clusters, type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearsBefore } from "./chart";
 import { companyPath } from "./paths";
 import { ThreadTimeline, VERDICT_DOT } from "./Threads";
 
@@ -86,13 +86,55 @@ function Selected({ marker }: { marker: Marker }) {
     );
 }
 
+function MarkerList({
+    label,
+    list,
+    picked,
+    onPick,
+}: {
+    label: string;
+    list: Marker[];
+    picked: string | null;
+    onPick: (key: string) => void;
+}) {
+    return (
+        <ul aria-label={label} className="flex flex-col gap-1">
+            {list.map((marker) => (
+                <li key={marker.key}>
+                    <button
+                        type="button"
+                        aria-current={marker.key === picked}
+                        className={cn(
+                            "flex w-full cursor-pointer items-baseline gap-3 rounded px-2 py-1 text-left hover:bg-muted",
+                            marker.key === picked && "bg-muted",
+                        )}
+                        onClick={() => {
+                            onPick(marker.key);
+                        }}
+                    >
+                        <time className="w-24 shrink-0 text-sm text-muted-foreground tabular-nums">{formatDate(marker.day)}</time>
+                        <MarkerShape marker={marker} />
+                        <span>
+                            <MarkerLabel marker={marker} />
+                        </span>
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 function ChartView({ shown }: { shown: Shown & { company: Company; closes: DailyClose[] } }) {
     const [withIrrelevant, setWithIrrelevant] = useState(false);
     const [picked, setPicked] = useState<string | null>(null);
+    const [years, setYears] = useState<1 | 2>(1);
     const to = new Date().toISOString().slice(0, 10);
-    const from = yearBefore(to);
+    const from = yearsBefore(to, years);
+    const closes = shown.closes.filter((close) => close.day >= from);
     const shownMarkers = markers(shown, from, withIrrelevant);
+    const groups = clusters(shownMarkers, from, to);
     const selected = shownMarkers.find((marker) => marker.key === picked) ?? null;
+    const group = groups.find((one) => one.key === picked) ?? null;
     const { company } = shown;
 
     return (
@@ -102,41 +144,73 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
             titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
             actions={<Anchor href={companyPath(company.ticker)}>{words.company}</Anchor>}
         >
-            <Paper title={words.price} className="gap-4">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="self-start"
-                    aria-pressed={withIrrelevant}
-                    onClick={() => {
-                        setWithIrrelevant(!withIrrelevant);
-                    }}
-                >
-                    {text.buttons.showIrrelevant}
-                </Button>
-                <div aria-hidden className="relative h-48 border-b border-border">
-                    <PriceLine closes={shown.closes} from={from} to={to} />
-                    {shownMarkers.map((marker) => (
-                        <button
-                            key={marker.key}
-                            type="button"
-                            tabIndex={-1}
-                            className={cn(
-                                "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-card p-0.5",
-                                marker.key === picked && "ring-2 ring-primary",
-                            )}
-                            style={{
-                                left: `${(share(marker.day, from, to) * 100).toFixed(2)}%`,
-                                top: `${((1 - level(shown.closes, marker.day)) * 100).toFixed(2)}%`,
-                            }}
-                            onClick={() => {
-                                setPicked(marker.key);
-                            }}
-                        >
-                            <MarkerShape marker={marker} />
-                        </button>
-                    ))}
+            <Paper title={words.price[years]} className="gap-4">
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        variant={years === 1 ? "default" : "outline"}
+                        size="sm"
+                        aria-pressed={years === 1}
+                        onClick={() => {
+                            setYears(1);
+                        }}
+                    >
+                        {text.buttons.showOneYear}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={years === 2 ? "default" : "outline"}
+                        size="sm"
+                        aria-pressed={years === 2}
+                        onClick={() => {
+                            setYears(2);
+                        }}
+                    >
+                        {text.buttons.showTwoYears}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-pressed={withIrrelevant}
+                        onClick={() => {
+                            setWithIrrelevant(!withIrrelevant);
+                        }}
+                    >
+                        {text.buttons.showIrrelevant}
+                    </Button>
+                </div>
+                <div className="relative h-48 border-b border-border">
+                    <PriceLine closes={closes} from={from} to={to} />
+                    {groups.map((one) => {
+                        const [first] = one.markers;
+                        if (first === undefined) return null;
+                        const single = one.markers.length === 1;
+                        const active = one.key === picked || one.markers.some((marker) => marker.key === picked);
+                        return (
+                            <button
+                                key={one.key}
+                                type="button"
+                                tabIndex={single ? -1 : 0}
+                                aria-hidden={single}
+                                aria-label={single ? undefined : words.group(one.markers.length, formatDate(first.day))}
+                                className={cn(
+                                    "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-card p-0.5",
+                                    !single && "size-6 border-2 border-foreground text-xs font-semibold tabular-nums",
+                                    active && "ring-2 ring-primary",
+                                )}
+                                style={{
+                                    left: `${(share(first.day, from, to) * 100).toFixed(2)}%`,
+                                    top: `${((1 - level(closes, first.day)) * 100).toFixed(2)}%`,
+                                }}
+                                onClick={() => {
+                                    setPicked(single ? first.key : one.key);
+                                }}
+                            >
+                                {single ? <MarkerShape marker={first} /> : one.markers.length}
+                            </button>
+                        );
+                    })}
                 </div>
                 <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
                     <time>{formatDate(from)}</time>
@@ -145,34 +219,14 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
                 {shownMarkers.length === 0 ? (
                     <p className="text-muted-foreground">{words.empty}</p>
                 ) : (
-                    <ul aria-label={words.markers} className="flex flex-col gap-1">
-                        {shownMarkers.map((marker) => (
-                            <li key={marker.key}>
-                                <button
-                                    type="button"
-                                    aria-current={marker.key === picked}
-                                    className={cn(
-                                        "flex w-full cursor-pointer items-baseline gap-3 rounded px-2 py-1 text-left hover:bg-muted",
-                                        marker.key === picked && "bg-muted",
-                                    )}
-                                    onClick={() => {
-                                        setPicked(marker.key);
-                                    }}
-                                >
-                                    <time className="w-24 shrink-0 text-sm text-muted-foreground tabular-nums">
-                                        {formatDate(marker.day)}
-                                    </time>
-                                    <MarkerShape marker={marker} />
-                                    <span>
-                                        <MarkerLabel marker={marker} />
-                                    </span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                    <MarkerList label={words.markers} list={shownMarkers} picked={picked} onPick={setPicked} />
                 )}
             </Paper>
-            {selected === null ? (
+            {group !== null ? (
+                <Paper title={words.grouped}>
+                    <MarkerList label={words.grouped} list={group.markers} picked={picked} onPick={setPicked} />
+                </Paper>
+            ) : selected === null ? (
                 shownMarkers.length > 0 && <p className="text-muted-foreground">{words.pick}</p>
             ) : (
                 <Paper>

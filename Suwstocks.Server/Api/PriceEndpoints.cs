@@ -11,7 +11,7 @@ internal static class PriceEndpoints
         new(
             "company-prices",
             "/api/companies/{ticker}/prices",
-            "Reads a company's daily closing prices of the last twelve months, adjusted for splits and dividends, oldest first: what the chart of the company draws. Empty when the prices cannot be read now or the ticker is not a US ticker.",
+            "Reads a company's daily closing prices of the last two years, adjusted for splits and dividends, oldest first: what the chart of the company draws. Empty when the prices cannot be read now or the ticker is not a US ticker.",
             YearAsync
         ),
     ];
@@ -30,7 +30,7 @@ internal static class PriceEndpoints
             return [];
         }
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-        var reply = await prices.DailyAsync(known.Value, today.AddYears(-1), today, cancellationToken);
+        var reply = await prices.DailyAsync(known.Value, today.AddYears(-2), today, cancellationToken);
         return reply.Match(closes => closes, _ => []);
     }
 }

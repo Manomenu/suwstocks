@@ -10,6 +10,7 @@ real_services=(
     "Sec__BaseUrl=https://www.sec.gov/"
     "Sec__DataUrl=https://data.sec.gov/"
     "Tiingo__BaseUrl=https://api.tiingo.com/"
+    "Logos__BaseUrl=https://logoapi.sh/"
 )
 
 usage() {
@@ -53,7 +54,7 @@ has_value() {
 forget_real_services() {
     if [ -f "$env_file" ]; then
         cp -p "$env_file" "$env_file.tmp"
-        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl)=' "$env_file" >"$env_file.tmp" || true
+        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Logos__BaseUrl)=' "$env_file" >"$env_file.tmp" || true
         mv "$env_file.tmp" "$env_file"
     fi
 }

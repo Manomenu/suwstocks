@@ -8,6 +8,9 @@
     <EmbeddedResource Include="Sec/Samples/**" LogicalName="sec/%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Remove="Sec/Samples/**" />
     <None Remove="Sec/Samples/**" />
+    <EmbeddedResource Include="Logos/Samples/**" LogicalName="logos/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Remove="Logos/Samples/**" />
+    <None Remove="Logos/Samples/**" />
   </ItemGroup>
 
   <ItemGroup>

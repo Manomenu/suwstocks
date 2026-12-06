@@ -57,6 +57,7 @@ twin and now and then, so a twin that drifts from its service shows as a red tes
 - OpenRouter: `OPENROUTER_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (a few tokens;
   `OPENROUTER_CONFORMANCE_MODEL` tests another model than the default).
 - Tiingo: `TIINGO_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's October 2025 prices).
+- Logos: `LOGOS_CONFORMANCE_URL=https://logoapi.sh/ dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's logo).
 - The SEC: `SEC_CONFORMANCE_USER_AGENT="<name> <contact e-mail>" dotnet test --project Suwstocks.Twins.Tests` (free; it
   reads Apple's filings, and one request goes without a `User-Agent` on purpose).
 

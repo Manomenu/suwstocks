@@ -75,8 +75,8 @@ async function threadsOf(page: Page, ticker: string): Promise<Schemas["CompanyTh
     return (await (await page.request.get(`/api/companies/${ticker}/threads`)).json()) as Schemas["CompanyThreads"];
 }
 
-async function threaded(page: Page, ticker: string, event: Id, title: string, summary: string, assumption: Id): Promise<Id> {
-    await done(page, "open-thread", { event, title, summary, assumption });
+async function threaded(page: Page, ticker: string, event: Id, title: string, summary: string, assumption: Id | null): Promise<Id> {
+    await done(page, "open-thread", { event, title, summary, ...(assumption === null ? {} : { assumption }) });
     return (await threadsOf(page, ticker)).threads.find((thread) => thread.title === title)?.id ?? 0;
 }
 
@@ -234,7 +234,7 @@ test("AC-thesis-threads-1: every verdict has its own colour, and each timeline e
     const kinds = Object.keys(placed) as Schemas["VerdictKind"][];
     for (const kind of kinds) await placed[kind](`Zdarzenie ${text.threads.verdicts[kind]}`);
     const thesis = (await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
-    for (const proposal of thesis.proposals) await done(page, "reject-proposal", { proposal: proposal.id }, OWNER);
+    for (const proposal of thesis.proposals) await done(page, "accept-proposal", { proposal: proposal.id }, OWNER);
 
     await page.goto(`/spolki/${company.ticker}`);
 
@@ -302,6 +302,81 @@ test("AC-thesis-threads-19 AC-living-thesis-18 AC-interface-39 AC-interface-35: 
         thesis.getByRole("list", { name: text.thesis.assumptions, exact: true }).getByRole("listitem", { name: claim, exact: true }),
     ).toBeVisible();
     await expect(proposal).toHaveCount(0);
+});
+
+interface Outside extends Covered {
+    thread: Id;
+    title: string;
+    claim: string;
+    proposal: Id;
+}
+
+async function outside(page: Page, title: string): Promise<Outside> {
+    const company = await covered(page);
+    const event = await happened(page, company.ticker, title, "competition");
+    const claim = `Klienci zostają mimo: ${title.toLowerCase()}`;
+    await done(page, "assign-verdict", {
+        event,
+        verdict: "outside-thesis",
+        proposal: draft(claim),
+        reason: "Żadne założenie tego nie obejmuje.",
+    });
+    const thread = await threaded(page, company.ticker, event, title, `Początek: ${title.toLowerCase()}.`, null);
+    const thesis = (await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
+    return { ...company, thread, title, claim, proposal: thesis.proposals[0]?.id ?? 0 };
+}
+
+test("AC-thesis-threads-25: a thread says what it belongs to, an assumption or a thesis proposal, and none opens outside the thesis without a waiting proposal", async ({
+    page,
+}) => {
+    const told = await outside(page, "Konkurent tnie ceny");
+    const event = await happened(page, told.ticker, "Spadek ceny abonamentu");
+    await judged(page, event, "pressures", first(told));
+    await threaded(page, told.ticker, event, "Spadek ceny abonamentu", "Spółka obniżyła cenę.", first(told));
+
+    await page.goto(`/spolki/${told.ticker}`);
+    const pinned = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
+    await expect(pinned).toContainText(text.threads.pinnedProposal(text.thesis.edits.add(told.claim)));
+    await expect(threadsRegion(page).getByRole("article", { name: "Spadek ceny abonamentu", exact: true })).toContainText(
+        text.threads.assumption(told.assumptions[0]?.claim ?? "", text.thesis.states["under-pressure"]),
+    );
+    await page.goto("/");
+    await expect(entry(page, told.ticker, told.title)).toContainText(text.threads.proposal);
+
+    const late = await happened(page, told.ticker, "Drugi konkurent", "competition");
+    await done(page, "assign-verdict", { event: late, verdict: "outside-thesis", proposal: draft("Inne założenie"), reason: "Poza tezą." });
+    const thesis = (await (await page.request.get(`/api/companies/${told.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
+    const second = thesis.proposals.find((one) => String(one.id) !== String(told.proposal))?.id ?? 0;
+    await done(page, "reject-proposal", { proposal: second }, OWNER);
+    const refused = await act(page, "open-thread", { event: late, title: "Drugi konkurent", summary: "Wszedł na rynek." });
+    expect(refused.status()).toBe(422);
+    expect(((await refused.json()) as { code: Schemas["ActionRefusal"] }).code).toBe("proposal-unknown");
+});
+
+test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumption it added, rejecting closes the thread as noise and Claude can reopen it", async ({
+    page,
+}) => {
+    const accepted = await outside(page, "Konkurent wchodzi w chmurę");
+    await page.goto("/");
+    await entry(page, accepted.ticker, accepted.title).getByRole("button", { name: text.buttons.accept, exact: true }).click();
+    await expect(entry(page, accepted.ticker, accepted.title)).toHaveCount(0);
+    await page.goto(`/spolki/${accepted.ticker}`);
+    await expect(threadsRegion(page).getByRole("article", { name: accepted.title, exact: true })).toContainText(
+        text.threads.assumption(accepted.claim, text.thesis.states.holds),
+    );
+
+    const rejected = await outside(page, "Konkurent kupuje dostawcę");
+    await page.goto("/");
+    await entry(page, rejected.ticker, rejected.title).getByRole("button", { name: text.buttons.reject, exact: true }).click();
+    await expect(entry(page, rejected.ticker, rejected.title)).toHaveCount(0);
+    await page.goto(`/spolki/${rejected.ticker}`);
+    const thread = threadsRegion(page).getByRole("article", { name: rejected.title, exact: true });
+    await expect(thread).toHaveCount(0);
+    expect((await threadsOf(page, rejected.ticker)).threads[0]?.closedAs).toBe("noise");
+
+    await callTool("reopen-thread", { ownerAsked: true, input: { thread: rejected.thread } });
+    await page.reload();
+    await expect(thread).toContainText(text.threads.proposal);
 });
 
 test(

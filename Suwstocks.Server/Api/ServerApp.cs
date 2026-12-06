@@ -1,5 +1,6 @@
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
+using Suwstocks.Server.Logos;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Research;
 
@@ -32,6 +33,7 @@ internal static class ServerApp
             .Validate(ConnectionOptions.IsValid, ConnectionOptions.Invalid)
             .ValidateOnStart();
         builder.Services.AddResearch();
+        builder.Services.AddLogos();
 
         var app = builder.Build();
         app.MapServerDefaults();
@@ -40,6 +42,7 @@ internal static class ServerApp
         api.MapHealthStatus();
         api.MapCompanies();
         api.MapListedCompanies();
+        api.MapCompanyLogos();
         api.MapKnowledge();
         api.MapThesis();
         api.MapResearch();

@@ -42,6 +42,8 @@ describe("the actors of the history", () => {
     it("tells every actor apart by its own label", () => {
         const labels = Object.values(text.journal.actors);
 
-        expect(new Set(labels).size, `two actors share a label in ${JSON.stringify(text.journal.actors)}: give each its own`).toBe(labels.length);
+        expect(new Set(labels).size, `two actors share a label in ${JSON.stringify(text.journal.actors)}: give each its own`).toBe(
+            labels.length,
+        );
     });
 });

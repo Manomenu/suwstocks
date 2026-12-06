@@ -11,6 +11,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
+using Suwstocks.Server.Research;
 using Suwstocks.Server.Tests.Knowledge;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
@@ -342,7 +343,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static WebApplicationFactory<Program> OnTheDay(TestApp app) =>
         app.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(new FakeTimeProvider(Now)))
+            builder.ConfigureTestServices(services =>
+                services.AddSingleton<TimeProvider>(new FakeTimeProvider(Now) { AutoAdvanceAmount = SecPace.Gap })
+            )
         );
 
     private static List<DateOnly> Weekdays(int count)

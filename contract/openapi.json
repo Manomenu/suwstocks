@@ -3097,7 +3097,8 @@
           "failure",
           "facts",
           "events",
-          "documents"
+          "documents",
+          "everEnded"
         ],
         "type": "object",
         "properties": {
@@ -3162,6 +3163,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "everEnded": {
+            "type": "boolean"
           }
         }
       },
@@ -3680,7 +3684,8 @@
           "kind",
           "reason",
           "by",
-          "at"
+          "at",
+          "replacedAt"
         ],
         "type": "object",
         "properties": {
@@ -3726,6 +3731,13 @@
           },
           "at": {
             "type": "string",
+            "format": "date-time"
+          },
+          "replacedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           }
         }

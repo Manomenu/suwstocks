@@ -31,7 +31,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         """;
 
     private static readonly string SelectVerdicts =
-        $"SELECT {VerdictRow.Columns} WHERE e.company = @company AND v.replaced_at IS NULL ORDER BY e.occurred_on DESC, v.id DESC";
+        $"SELECT {VerdictRow.Columns} WHERE e.company = @company ORDER BY e.occurred_on DESC, v.id DESC";
 
     private static readonly string SelectUnreadThreads = $"""
         SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, a.claim, st.state, latest.summary, latest.added_at AS At,

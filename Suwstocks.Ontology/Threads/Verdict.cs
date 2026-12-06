@@ -10,5 +10,6 @@ public sealed record Verdict(
     VerdictKind Kind,
     string? Reason,
     Actor By,
-    DateTimeOffset At
+    DateTimeOffset At,
+    DateTimeOffset? ReplacedAt
 );

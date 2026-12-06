@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
 
-const TWIN = process.env["E2E_TWIN_URL"] ?? "";
+const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 const WHILE_RESEARCHING = { timeout: 20_000 };
 
 test.describe.configure({ mode: "serial" });
@@ -55,7 +55,7 @@ function researchButton(page: Page, name: string | RegExp = /^Zbadaj (spółkę|
     return page.getByRole("button", { name, exact: true });
 }
 
-test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts the first research, the bar and the page say it goes, no second run starts meanwhile, and its end says what it found and offers to research again", async ({
+test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts the first research, the bar and the page say it goes, no second run starts meanwhile, its end says what it found and offers to research again, and a re-run keeps saying so", async ({
     page,
 }) => {
     await known(page, "HLVD", "Halvard Instruments");
@@ -66,7 +66,7 @@ test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts
 
     await expect(page.getByRole("banner").getByText("Badam HLVD…", { exact: true })).toBeVisible();
     await expect(page.getByText(/^Badanie trwa od \d\d:\d\d\.$/u)).toBeVisible();
-    await expect(researchButton(page)).toBeDisabled();
+    await expect(researchButton(page, "Zbadaj spółkę")).toBeDisabled();
     const second = await page.request.post("/api/actions/research-company", { data: { ticker: "HLVD" } });
     expect(second.status()).toBe(422);
     expect(((await second.json()) as { code: string }).code).toBe("research-running");
@@ -78,6 +78,13 @@ test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts
     await expect(page.getByRole("banner").getByText(/^Badam/u)).toHaveCount(0);
     await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();
     await expect(researchButton(page, "Zbadaj ponownie")).toHaveAttribute("data-variant", "outline");
+
+    await researchButton(page, "Zbadaj ponownie").click();
+
+    await expect(page.getByRole("banner").getByText("Badam HLVD…", { exact: true })).toBeVisible();
+    await expect(researchButton(page, "Zbadaj ponownie")).toBeDisabled();
+    await ended(page, "HLVD");
+    await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();
 });
 
 test("AC-ontology-actions-12: the researcher records knowledge as the agent on the owner's request, and a correction in the conversation is Claude's", async ({

@@ -179,7 +179,9 @@ test("AC-interface-33 AC-interface-34 AC-thesis-threads-10: an entry opens its t
     await expect(barLink(page)).toHaveText(counted(0));
 });
 
-test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one", async ({ page }) => {
+test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one, at the top of a timeline under „teraz”", async ({
+    page,
+}) => {
     const told = await story(page, "Proces o patent");
     const next = await happened(page, told.ticker, "Sąd oddalił pozew");
     await judged(page, next, "supports", first(told));
@@ -197,6 +199,75 @@ test("AC-thesis-threads-1: an event of an open thread grows that thread instead 
     await expect(timelineOf(threads)).toHaveCount(2);
     await expect(timelineOf(threads).first()).toContainText("Sąd oddalił pozew");
     await expect(timelineOf(threads).last()).toContainText(told.title);
+    const now = threads.getByText(text.threads.now, { exact: true });
+    const top = await now.boundingBox();
+    const newest = await timelineOf(threads).first().boundingBox();
+    expect(top !== null && newest !== null && top.y < newest.y).toBe(true);
+});
+
+test("AC-thesis-threads-1: every verdict has its own colour, and each timeline entry's dot has the colour of its verdict", async ({
+    page,
+}) => {
+    const company = await covered(page);
+    const opened = new Map<string, Id>();
+    async function add(title: string, verdict: Schemas["VerdictKind"], assumption: Id | null): Promise<Id> {
+        const event = await happened(page, company.ticker, title);
+        await done(page, "assign-verdict", {
+            event,
+            verdict,
+            reason: "Dotyczy tezy.",
+            ...(assumption === null ? {} : { assumption }),
+            ...(verdict === "outside-thesis" ? { proposal: draft(`Założenie z ${title}`) } : {}),
+        });
+        const key = String(assumption);
+        const thread = opened.get(key);
+        if (thread === undefined) {
+            await done(page, "open-thread", {
+                event,
+                title: `Wątek ${key}`,
+                summary: `Początek: ${title}.`,
+                ...(assumption === null ? {} : { assumption }),
+            });
+            const id = (await threadsOf(page, company.ticker)).threads.find((one) => one.title === `Wątek ${key}`)?.id ?? 0;
+            opened.set(key, id);
+        } else {
+            await done(page, "extend-thread", { thread, event, summary: `Dalej: ${title}.` });
+        }
+        return event;
+    }
+    const placed = {
+        supports: (title: string) => add(title, "supports", first(company)),
+        pressures: (title: string) => add(title, "pressures", first(company)),
+        breaks: (title: string) => add(title, "breaks", first(company)),
+        "outside-thesis": (title: string) => add(title, "outside-thesis", null),
+        noise: async (title: string) => {
+            const event = await add(title, "outside-thesis", null);
+            await done(page, "assign-verdict", { event, verdict: "noise", reason: "To jednak szum." });
+            return event;
+        },
+    } satisfies Record<Schemas["VerdictKind"], (title: string) => Promise<Id>>;
+    const kinds = Object.keys(placed) as Schemas["VerdictKind"][];
+    for (const kind of kinds) await placed[kind](`Zdarzenie ${kind}`);
+    const thesis = (await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
+    for (const proposal of thesis.proposals) await done(page, "reject-proposal", { proposal: proposal.id }, OWNER);
+
+    await page.goto(`/spolki/${company.ticker}`);
+
+    const colours = new Set<string>();
+    for (const kind of kinds) {
+        const row = threadsRegion(page)
+            .getByRole("listitem")
+            .filter({ hasText: `Zdarzenie ${kind}` });
+        const word = row.getByText(text.threads.verdicts[kind], { exact: true });
+        await expect(word).toBeVisible();
+        const dot = await row
+            .locator("span[aria-hidden]")
+            .first()
+            .evaluate((element) => getComputedStyle(element).backgroundColor);
+        expect(dot, kind).toBe(await word.evaluate((element) => getComputedStyle(element).color));
+        colours.add(dot);
+    }
+    expect(colours.size).toBe(kinds.length);
 });
 
 test("AC-thesis-threads-9: what changes an assumption's state comes before the rest, even when the rest is newer", async ({ page }) => {
@@ -469,8 +540,12 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(mark).toHaveCount(0);
     const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
+    const wording = (verdict: Schemas["VerdictKind"]) =>
+        text.journal.changed(text.journal.actions["assign-verdict"], `Odejście dużego klienta: ${text.threads.verdicts[verdict]}`);
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
+    await expect(judgements.first()).toContainText(wording("supports"));
     await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
+    await expect(judgements.nth(1)).toContainText(wording("breaks"));
 });
 
 test("AC-interface-48: on every screen that lists threads, an unread thread has the dot and a bold title and a read one a normal, muted title", async ({

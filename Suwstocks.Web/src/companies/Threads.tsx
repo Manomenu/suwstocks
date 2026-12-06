@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, formatDate, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Button, cn, formatDate, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -13,55 +13,91 @@ import { type CompanyThread, type CompanyThreads, openThreads } from "./threads"
 
 const { threads: words } = text;
 
+type Entry = CompanyThread["timeline"][number];
+
+const DOT = {
+    supports: "bg-success",
+    pressures: "bg-warning",
+    breaks: "bg-destructive",
+    "outside-thesis": "bg-info",
+    noise: "bg-muted-foreground",
+} as const;
+
+const VERDICT_TEXT = {
+    supports: "text-success",
+    pressures: "text-warning",
+    breaks: "text-destructive",
+    "outside-thesis": "text-info",
+    noise: "text-muted-foreground",
+} as const;
+
 function assumptionText(thread: CompanyThread, assumptions: Assumption[]): string {
     const assumption = assumptions.find((one) => String(one.id) === String(thread.assumption));
     return assumption === undefined ? words.outside : words.assumption(assumption.claim, text.thesis.states[assumption.state]);
 }
 
-function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; assumptions: Assumption[]; onNoise: () => void }) {
-    const newest = thread.timeline[0];
+function Now() {
     return (
-        <article
-            id={COMPANY_ANCHORS.thread(thread.id)}
-            aria-label={thread.title}
-            className="flex scroll-mt-4 flex-col gap-2 border-l-2 border-border pl-3"
-        >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3>
-                    <ThreadTitle thread={thread.id} unread={thread.unread}>
-                        {thread.title}
-                    </ThreadTitle>
-                    <span className="font-normal text-muted-foreground">
-                        {" · "}
-                        {assumptionText(thread, assumptions)}
-                        {newest?.verdict == null ? "" : ` · ${words.verdicts[newest.verdict]}`}
-                    </span>
-                </h3>
+        <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span aria-hidden className="ml-px h-0 w-0 border-x-[6px] border-b-[9px] border-x-transparent border-b-muted-foreground" />
+            {words.now}
+        </span>
+    );
+}
+
+function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
+    const verdict = entry.verdict ?? "noise";
+    return (
+        <li className="relative flex flex-col gap-0.5 pt-4 pl-5 first:pt-1 last:pb-1">
+            <span
+                aria-hidden
+                className={cn(
+                    "absolute -left-[7px] size-3 rounded-full ring-4 ring-card",
+                    DOT[verdict],
+                    first ? "top-[11px]" : "top-[23px]",
+                )}
+            />
+            <span className="flex flex-wrap items-baseline gap-x-2">
+                <time className="text-sm text-muted-foreground tabular-nums">{formatDate(entry.occurredOn)}</time>
+                <span className="font-medium">{entry.title}</span>
+                {entry.verdict !== null && <span className={cn("text-sm", VERDICT_TEXT[verdict])}>{words.verdicts[entry.verdict]}</span>}
+            </span>
+            <span className="text-sm">{entry.summary}</span>
+            <span className="flex flex-wrap gap-x-3 text-sm">
+                {entry.sources.map((source) => (
+                    <Anchor key={source.id} href={source.url} target="_blank" rel="noreferrer">
+                        {source.title}
+                    </Anchor>
+                ))}
+            </span>
+        </li>
+    );
+}
+
+function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; assumptions: Assumption[]; onNoise: () => void }) {
+    return (
+        <article id={COMPANY_ANCHORS.thread(thread.id)} aria-label={thread.title} className="flex scroll-mt-4 flex-col gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-col">
+                    <h3>
+                        <ThreadTitle thread={thread.id} unread={thread.unread}>
+                            {thread.title}
+                        </ThreadTitle>
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{assumptionText(thread, assumptions)}</span>
+                </div>
                 <Button type="button" variant="ghost" size="sm" onClick={onNoise}>
                     <ActionLabel action="closeAsNoise" />
                 </Button>
             </div>
-            <ol aria-label={words.timeline} className="flex flex-col gap-2 text-sm">
-                {thread.timeline.map((entry) => (
-                    <li key={entry.id} className="flex flex-col gap-1">
-                        <span className="tabular-nums">
-                            {formatDate(entry.occurredOn)}: {entry.title}
-                            <span className="text-muted-foreground">
-                                {entry.verdict === null ? "" : ` · ${words.verdicts[entry.verdict]}`} ·{" "}
-                                {words.sources(entry.sources.length)}
-                            </span>
-                        </span>
-                        <span>{entry.summary}</span>
-                        <span className="flex flex-wrap gap-x-3 text-muted-foreground">
-                            {entry.sources.map((source) => (
-                                <Anchor key={source.id} href={source.url} target="_blank" rel="noreferrer">
-                                    {source.title}
-                                </Anchor>
-                            ))}
-                        </span>
-                    </li>
-                ))}
-            </ol>
+            <div className="flex flex-col">
+                <Now />
+                <ol aria-label={words.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
+                    {thread.timeline.map((entry, index) => (
+                        <TimelineEntry key={entry.id} entry={entry} first={index === 0} />
+                    ))}
+                </ol>
+            </div>
         </article>
     );
 }
@@ -74,7 +110,7 @@ export function Threads({ shown, assumptions }: { shown: CompanyThreads; assumpt
     const open = openThreads(shown).filter((thread) => !(close.isPending && String(close.variables) === String(thread.id)));
 
     return (
-        <Paper title={words.title} className="gap-4 tabular-nums">
+        <Paper title={words.title} className="gap-6">
             {open.length === 0 && closed === null && <p className="text-muted-foreground">{words.empty}</p>}
             {(close.isError || reopen.isError) && <Alert variant="destructive">{refusalText(close.error ?? reopen.error)}</Alert>}
             {closed !== null && (

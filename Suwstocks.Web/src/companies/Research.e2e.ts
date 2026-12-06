@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
 import { claudeResearches, researchEnded, WHILE_RESEARCHING } from "../../e2e/research";
@@ -18,6 +19,31 @@ async function known(page: Page, ticker: string): Promise<void> {
 async function script(page: Page, turns: object[]): Promise<void> {
     const response = await page.request.post(`${TWIN}/openrouter/twin/script`, { data: turns });
     expect(response.ok()).toBe(true);
+}
+
+interface ModelMessage {
+    role: string;
+    content?: string | null;
+    tool_call_id?: string;
+    tool_calls?: { id: string; function: { name: string } }[];
+}
+
+interface ModelRequest {
+    messages: ModelMessage[];
+    tools?: { function: { name: string } }[];
+}
+
+async function researchSeen(page: Page, marker: string): Promise<{ offered: string[]; replies: [string, string][] }> {
+    const bodies = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const last = bodies.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
+    const messages = last?.messages ?? [];
+    const names = new Map(messages.flatMap((message) => message.tool_calls ?? []).map((call) => [call.id, call.function.name]));
+    return {
+        offered: (last?.tools ?? []).map((tool) => tool.function.name),
+        replies: messages
+            .filter((message) => message.role === "tool")
+            .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]),
+    };
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -139,25 +165,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
 
 test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
     await known(page, "QRNT");
-    const followed = await page.request.post("/api/actions/change-thesis", {
-        data: {
-            company: "QRNT",
-            sentence: "Quarant Bio wprowadzi lek na rynek przed konkurencją.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Lek dostaje zgodę regulatora",
-                        watch: { event: "regulatory" },
-                        threshold: "odmowa albo opóźnienie zgody",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-    });
-    expect(followed.ok(), await followed.text()).toBe(true);
+    const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as { sentence: string | null };
     await script(page, [
         {
             kind: "CallsTools",
@@ -180,9 +188,27 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
         },
         { kind: "Fails", status: 402, text: "Insufficient credits" },
     ]);
+    const followed = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: "QRNT",
+            sentence: "Quarant Bio wprowadzi lek na rynek przed konkurencją.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Lek dostaje zgodę regulatora",
+                        watch: { event: "regulatory" },
+                        threshold: "odmowa albo opóźnienie zgody",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(followed.ok(), await followed.text()).toBe(true);
+    if (before.sentence !== null) await claudeResearches("QRNT");
     await page.goto("/spolki/QRNT");
-
-    await claudeResearches("QRNT");
 
     await expect(page.getByRole("alert")).toHaveText(
         /^Badanie przerwane\. Badaczowi skończył się opłacony limit pracy: trzeba go doładować\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
@@ -232,4 +258,40 @@ test("AC-interface-41: with a thesis the researcher judges the buy-back toward a
     await finished.getByRole("link", { name: "badanie", exact: true }).click();
     await expect(page).toHaveURL("/spolki/HLVD#badanie");
     await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
+});
+
+test("AC-company-knowledge-24: during a research the researcher reads a company's knowledge, the facts pointing at a competitor and finds facts by words, and a wrong ticker is told what to correct", async ({
+    page,
+}) => {
+    await known(page, "HLVD");
+    const marker = fresh(10);
+    const rival = fresh();
+    const finding = `Merrow Tools obniżył ceny kalibratorów ${marker}`;
+    await done(page, "record-observation", {
+        company: "HLVD",
+        indicator: "competitor-finding",
+        subject: { name: "Merrow Tools", ticker: rival },
+        value: { text: finding },
+        source: { url: `https://example.com/${marker}`, kind: "press", title: "Merrow", publishedOn: "2026-11-20" },
+    });
+    const call = (name: string, args: object) => ({ kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] });
+    await script(page, [
+        call("read_knowledge", { ticker: "HLVD" }),
+        call("read_relations", { ticker: rival }),
+        call("search_knowledge", { text: marker }),
+        call("read_relations", { ticker: "not a ticker" }),
+        call("finish", { summary: "Przeczytano wiedzę." }),
+    ]);
+
+    await claudeResearches("HLVD");
+    await researchEnded(page, "HLVD");
+
+    const { offered, replies } = await researchSeen(page, marker);
+    expect(offered).toEqual(expect.arrayContaining(["read_knowledge", "read_relations", "search_knowledge"]));
+    const reads = replies.filter(([name]) => name !== "finish");
+    expect(reads.map(([name]) => name)).toEqual(["read_knowledge", "read_relations", "search_knowledge", "read_relations"]);
+    expect(reads[0]?.[1]).toContain(finding);
+    expect(reads[1]?.[1]).toContain(finding);
+    expect(reads[2]?.[1]).toContain(finding);
+    expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });

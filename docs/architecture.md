@@ -154,6 +154,10 @@ and puts them into the task beside the questions. The model ends with `finish`, 
 The answers and the number of news read are stored with the run and shown under its result on the company page. A
 failure of Finnhub ends the run failed with its reason after the model's work, which stays.
 
+In every run the model also has the three knowledge reads Claude has over MCP, as its own tools: `read_knowledge` (any
+company by its ticker), `read_relations` (the facts other companies recorded about one as their competitor) and
+`search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
+
 ### Logos: what the company looks like
 
 What the interface uses of logoapi.sh (logoapi.sh/docs: "Company logo by stock ticker"): free, no key and no sign-up, for

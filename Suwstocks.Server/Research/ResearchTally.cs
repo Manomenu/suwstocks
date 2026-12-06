@@ -14,6 +14,8 @@ internal sealed class ResearchTally
 
     public int News { get; set; }
 
+    public int Searches { get; set; }
+
     public IReadOnlyList<ResearchAnswer> Answers { get; set; } = [];
 
     public int? BackDays { get; set; }

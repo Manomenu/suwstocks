@@ -8,7 +8,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
 {
     private static readonly string SelectLatest = $"""
         SELECT DISTINCT ON (r.company)
-            r.id, r.company, j.at AS StartedAt, j.actor AS StartedBy, r.ended_at AS EndedAt, r.failure, r.facts, r.events, r.documents, r.news,
+            r.id, r.company, j.at AS StartedAt, j.actor AS StartedBy, r.ended_at AS EndedAt, r.failure, r.facts, r.events, r.documents, r.news, r.searches,
             EXISTS (SELECT 1 FROM research_runs e WHERE e.company = r.company AND e.ended_at IS NOT NULL) AS EverEnded,
             r.back_days AS BackDays,
             (SELECT count(*) FILTER (WHERE t.closed_at IS NULL) FROM threads t
@@ -41,6 +41,24 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
             new CommandDefinition(SelectFollowed, cancellationToken: cancellationToken)
         );
         return [.. rows.Select(row => row.ToFollowed())];
+    }
+
+    public async Task<int> SearchesOnAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                $"""
+                SELECT coalesce(sum(r.searches), 0)::int
+                FROM research_runs r
+                JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
+                    AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
+                WHERE (j.at AT TIME ZONE 'UTC')::date = @day
+                """,
+                new { day },
+                cancellationToken: cancellationToken
+            )
+        );
     }
 
     public async Task<IReadOnlyList<ResearchRun>> LatestAsync(CancellationToken cancellationToken)
@@ -76,7 +94,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 UPDATE research_runs
-                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news
+                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news, searches = @searches
                 WHERE id = @run AND ended_at IS NULL
                 RETURNING company
                 """,
@@ -88,6 +106,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
                     events = input.Events,
                     documents = input.Documents,
                     news = input.News,
+                    searches = input.Searches,
                     backDays = input.BackDays,
                 },
                 cancellationToken

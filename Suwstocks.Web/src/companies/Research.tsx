@@ -97,7 +97,8 @@ function Questions({ run }: { run: ResearchRun }) {
     return (
         <>
             <p>
-                {research.news(Number(run.news))} {research.questions(run.questions.length, found.length)}
+                {research.news(Number(run.news))} {research.searches(Number(run.searches))}{" "}
+                {research.questions(run.questions.length, found.length)}
             </p>
             {found.length > 0 && (
                 <ul aria-label={research.questions(run.questions.length, found.length)} className="flex flex-col gap-1">

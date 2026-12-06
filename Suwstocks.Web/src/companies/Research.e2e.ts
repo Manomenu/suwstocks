@@ -31,7 +31,7 @@ interface ModelMessage {
 
 interface ModelRequest {
     messages: ModelMessage[];
-    tools?: { function: { name: string } }[];
+    tools?: { type: string; function?: { name: string } }[];
 }
 
 async function researchSeen(page: Page, marker: string): Promise<{ offered: string[]; replies: [string, string][] }> {
@@ -40,7 +40,7 @@ async function researchSeen(page: Page, marker: string): Promise<{ offered: stri
     const messages = last?.messages ?? [];
     const names = new Map(messages.flatMap((message) => message.tool_calls ?? []).map((call) => [call.id, call.function.name]));
     return {
-        offered: (last?.tools ?? []).map((tool) => tool.function.name),
+        offered: (last?.tools ?? []).flatMap((tool) => (tool.function === undefined ? [] : [tool.function.name])),
         replies: messages
             .filter((message) => message.role === "tool")
             .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]),

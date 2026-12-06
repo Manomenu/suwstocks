@@ -196,4 +196,12 @@ internal static class ResearchPrompt
             CultureInfo.InvariantCulture,
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
         );
+
+    public static string Searches(int searches) =>
+        searches > 0
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"\nYou may search the web {searches} times in this research: use them for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title."
+            )
+            : "\nYou cannot search the web in this research.";
 }

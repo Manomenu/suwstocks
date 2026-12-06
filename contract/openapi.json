@@ -2590,6 +2590,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "searches": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -3576,6 +3585,7 @@
           "events",
           "documents",
           "news",
+          "searches",
           "questions",
           "everEnded",
           "lookedBack"
@@ -3645,6 +3655,14 @@
             "format": "int32"
           },
           "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "searches": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",

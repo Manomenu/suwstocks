@@ -18,11 +18,7 @@ internal static partial class DefaultResearch
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public static bool Asks(JsonElement body) =>
-        body.TryGetProperty("tools", out var tools)
-        && tools.ValueKind == JsonValueKind.Array
-        && tools.EnumerateArray().Select(tool => tool.GetProperty("function").GetProperty("name").GetString()).ToHashSet() is var names
-        && names.Contains("list_filings")
-        && names.Contains("finish");
+        OfferedTools.Names(body) is var names && names.Contains("list_filings") && names.Contains("finish");
 
     public static ModelTurn Next(JsonElement body)
     {
@@ -149,15 +145,9 @@ internal static partial class DefaultResearch
             )
         );
 
-    private static bool Judges(JsonElement body) =>
-        body.GetProperty("tools")
-            .EnumerateArray()
-            .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "assign_verdict");
+    private static bool Judges(JsonElement body) => OfferedTools.Names(body).Contains("assign_verdict");
 
-    private static bool LooksBack(JsonElement body) =>
-        body.GetProperty("tools")
-            .EnumerateArray()
-            .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "close_thread");
+    private static bool LooksBack(JsonElement body) => OfferedTools.Names(body).Contains("close_thread");
 
     private static List<long> Ended(List<JsonObject> moves, List<JsonElement> messages)
     {

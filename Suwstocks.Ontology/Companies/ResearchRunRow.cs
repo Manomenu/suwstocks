@@ -13,6 +13,7 @@ public sealed record ResearchRunRow(
     int Events,
     int Documents,
     int News,
+    int Searches,
     bool EverEnded,
     int? BackDays,
     int OpenThreads,
@@ -36,6 +37,7 @@ public sealed record ResearchRunRow(
             Events,
             Documents,
             News,
+            Searches,
             questions,
             EverEnded,
             BackDays is { } days ? new LookedBack(days, OpenThreads, ClosedThreads) : null

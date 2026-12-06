@@ -520,7 +520,7 @@ test("AC-interface-40: the company page has three tabs under a fixed header, ope
     const tabs = page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab");
     await expect(tabs).toHaveText([text.companies.tabNames.overview, text.companies.tabNames.threads, text.companies.tabNames.knowledge]);
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${company.ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: company.ticker, exact: true })).toBeVisible();
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await expect(page.getByRole("tabpanel").getByRole("heading", { name: text.thesis.title, exact: true })).toBeVisible();
     await tabs.nth(1).click();

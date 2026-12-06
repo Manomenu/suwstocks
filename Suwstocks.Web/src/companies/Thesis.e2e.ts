@@ -20,7 +20,7 @@ async function refused(page: Page, action: Schemas["ActionName"], data: object, 
 
 async function company(page: Page): Promise<string> {
     const ticker = fresh();
-    await done(page, "add-company", { ticker, name: `Spółka ${ticker}` }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     return ticker;
 }
 
@@ -89,7 +89,7 @@ function proposals(page: Page): Locator {
 
 async function open(page: Page, ticker: string) {
     await page.goto(`/spolki/${ticker}`);
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: ticker, exact: true })).toBeVisible();
 }
 
 test("AC-living-thesis-1: a thesis is a short text of at most 500 characters and at least one assumption, with no upper limit on assumptions", async ({

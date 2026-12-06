@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Suwbackkit.Server;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
@@ -43,6 +44,9 @@ internal static class ResearchServices
         services.AddTransient<Researcher>();
         services.AddMemoryCache();
         services.AddTransient<ListedCompanies>();
+        services.AddSingleton<NameOfListed>(provider =>
+            (ticker, cancellationToken) => provider.GetRequiredService<ListedCompanies>().NameOfAsync(ticker, cancellationToken)
+        );
         if (!ServerDefaults.WritingOpenApiDocument)
         {
             services.AddHostedService<ResearchWorker>();

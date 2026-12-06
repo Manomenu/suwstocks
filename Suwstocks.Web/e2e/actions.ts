@@ -41,8 +41,8 @@ export async function followNothing(page: Page): Promise<void> {
     for (const { ticker, followed } of companies) if (followed) await done(page, "stop-following-company", { ticker }, OWNER);
 }
 
-export async function follow(page: Page, ticker: string, name: string): Promise<void> {
-    await addCompany(page, ticker, name);
+export async function follow(page: Page, ticker: string): Promise<void> {
+    await addCompany(page, ticker);
     await done(
         page,
         "change-thesis",

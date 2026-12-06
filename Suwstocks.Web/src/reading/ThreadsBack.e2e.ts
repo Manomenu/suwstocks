@@ -29,7 +29,7 @@ test("AC-thesis-threads-31 AC-ontology-actions-19 AC-interface-54: accepting the
 }) => {
     await seed(page, "SPY", () => 0);
     await seed(page, TICKER, (day, index) => ([ENDED_DAY, GOING_DAY, RECENT_DAY].includes(day) ? DROP : index % 2 === 0 ? CALM : -CALM));
-    await done(page, "add-company", { ticker: TICKER, name: "Ashford Pumps" }, OWNER);
+    await done(page, "add-company", { ticker: TICKER }, OWNER);
 
     const accepted = await page.request.post("/api/actions/change-thesis", {
         data: {

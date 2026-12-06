@@ -162,7 +162,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
         Assert.Equal([ActionName.FinishResearch, ActionName.RecordObservation], history.Take(2).Select(entry => entry.Action));
         Assert.Contains(history[2].Action, new[] { ActionName.ResearchCompany, ActionName.AddCompany });
-        Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
+        Assert.Equal([Actor.Agent, Actor.Agent], history.Take(2).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }
 

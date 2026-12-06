@@ -13,8 +13,15 @@ jobs:
       contents: read
       statuses: write
       pull-requests: read
-    uses: Manomenu/suwgate/.github/workflows/gate.yml@d9166fe486e4de1867b73f9ed9870ebe729321e9
+    uses: Manomenu/suwgate/.github/workflows/gate.yml@67d68b70134d96b1be927cc20ff3d37033ea7bd3
     with:
       working-directory: Suwstocks.Web
       browser: chromium
       smoke: true
+      stack-e2e: true
+      smoke-env: |
+        OpenRouter__BaseUrl=http://twins:6770/openrouter/api/v1/
+        OpenRouter__ApiKey=twin-key
+        Sec__BaseUrl=http://twins:6770/sec/www/
+        Sec__DataUrl=http://twins:6770/sec/data/
+        Sec__UserAgent=Suwstocks stack tests

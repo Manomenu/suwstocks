@@ -1,7 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { historyOf, historyWithoutResearch } from "../../e2e/history";
-import { fresh } from "../../e2e/actions";
+import { fresh, readEverything } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
+import { SOLO } from "../../e2e/tags";
 
 async function followed(page: Page, ticker: string, name: string) {
     await addCompany(page, ticker, name);
@@ -26,7 +27,8 @@ async function followed(page: Page, ticker: string, name: string) {
     expect(thesis.ok()).toBe(true);
 }
 
-test("the reading list names itself in the tab and says that nothing needs attention", async ({ page }) => {
+test("the reading list names itself in the tab and says that nothing needs attention", SOLO, async ({ page }) => {
+    await readEverything(page);
     await page.goto("/");
 
     await expect(page).toHaveTitle("Do przeczytania · suwstocks");
@@ -79,6 +81,35 @@ test("AC-interface-53 a fragment from the middle of a name offers the followed c
     const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
 
     await expect(offered).toHaveText([`${ticker}Elmora ${ticker}`, "VLMRVelmora Foods Corp.nie śledzisz"]);
+});
+
+test("AC-interface-55 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
+    page,
+}) => {
+    const ticker = fresh();
+    await followed(page, ticker, `Bez logo ${ticker}`);
+    const leadOf = (title: string) =>
+        page.getByRole("heading", { level: 1, name: title, exact: true }).locator("xpath=preceding-sibling::*[1]");
+    const firstIn = (row: Locator) => row.locator("xpath=*[1]");
+    const loaded = (logo: Locator) => logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0);
+    const letterOf = (lead: Locator) => lead.evaluate((element) => getComputedStyle(element, "::before").content);
+    const suggestion = (name: RegExp) => page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link", { name });
+
+    await page.goto(`/spolki/${ticker}`);
+    await expect(leadOf(`Bez logo ${ticker}`)).toHaveAttribute("data-letter", ticker.charAt(0));
+    expect(await letterOf(leadOf(`Bez logo ${ticker}`))).toBe(`"${ticker.charAt(0)}"`);
+
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill(ticker.toLowerCase());
+    await expect(firstIn(suggestion(new RegExp(ticker, "u")))).toHaveAttribute("data-letter", ticker.charAt(0));
+
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");
+    const row = suggestion(/VLMR/u);
+    await expect(firstIn(row)).toHaveAccessibleName("Logo VLMR");
+    await expect.poll(() => loaded(row.getByRole("img", { name: "Logo VLMR" }))).toBe(true);
+    await page.keyboard.press("Enter");
+
+    await expect(leadOf("VLMR")).toHaveAccessibleName("Logo VLMR");
+    await expect.poll(() => loaded(page.getByRole("img", { name: "Logo VLMR" }))).toBe(true);
 });
 
 test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {

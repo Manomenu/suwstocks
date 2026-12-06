@@ -123,6 +123,20 @@ What the researcher uses of Tiingo's end-of-day API (tiingo.com/documentation: "
   `SPY`, a series a test seeded (`TiingoState.Seed`, or `POST /tiingo/twin/prices` with `{ticker, closes: [{date, adjClose}]}`;
   `DELETE` forgets them), 404 for another ticker and 401 without a token.
 
+### Logos: what the company looks like
+
+What the interface uses of logoapi.sh (logoapi.sh/docs: "Company logo by stock ticker"): free, no key and no sign-up, for
+the logos of about 6,500 US tickers; a logo is a trademark of its company and is only shown, never stored in the ontology.
+
+- `GET {Logos:BaseUrl}ticker/{TICKER}.png` (`https://logoapi.sh/`): the logo as a PNG, or 404 with a short text when the
+  service has none.
+- The server passes it on at `/api/logos/{ticker}` and keeps the answers, a logo or its absence, of the most recently used
+  tickers, 150 by default (`Logos:Kept`, the owner's choice; raise it when 150 proves too few): the least recently used one is forgotten first, with no time limit, since a logo
+  rarely changes. The browser never talks to the service. Without an answer the browser shows
+  the ticker's first letter in the logo's place.
+- The twin (`Suwstocks.Twins/Logos/`) draws the logo of each sample company of the SEC twin as the first letter of its name
+  on a coloured square, and answers 404 for every other ticker, so the browser tests see both a logo and its absence.
+
 ### The unusual price move
 
 With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days

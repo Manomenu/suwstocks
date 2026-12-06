@@ -9,6 +9,7 @@ import { COMPANY_ANCHORS } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { addCompany, type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
+import { CompanyLogo } from "./CompanyLogo";
 import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
@@ -68,6 +69,7 @@ function CompanyView({
         <Page
             title={company.name}
             width="reading"
+            titleLead={<CompanyLogo key={company.ticker} ticker={company.ticker} size="large" />}
             titleAside={
                 <span className="flex items-center gap-2">
                     <Badge variant="neutral">{company.ticker}</Badge>
@@ -101,7 +103,7 @@ function CompanyView({
                 <ResearchStatus research={research} known={known} events={events} />
             </div>
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
-            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} />}
+            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} proposals={thesis.proposals} />}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <section aria-label={text.journal.title}>
                 <Paper>
@@ -133,7 +135,7 @@ function UnknownCompany({ ticker }: { ticker: string }) {
     );
 
     return (
-        <Page title={ticker} width="reading">
+        <Page title={ticker} width="reading" titleLead={<CompanyLogo key={ticker} ticker={ticker} size="large" />}>
             <BackToList />
             <p className="text-muted-foreground">{text.companies.unknown}</p>
             <form action={add} className="flex items-end gap-3">

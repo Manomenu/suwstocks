@@ -9,6 +9,7 @@ public sealed record UnreadThreadRow(
     string CompanyName,
     string Title,
     long? Assumption,
+    long? Proposal,
     string? Claim,
     string? State,
     string Summary,
@@ -23,6 +24,7 @@ public sealed record UnreadThreadRow(
             Summary,
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
             Assumption,
+            Proposal,
             Claim,
             Assumption is null ? null
                 : State is null ? AssumptionState.Holds

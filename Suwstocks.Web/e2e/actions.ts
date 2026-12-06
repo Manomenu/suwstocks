@@ -29,3 +29,8 @@ export async function done(
     if (action === "add-company") await researchRead(page, entry.company);
     return entry;
 }
+
+export async function readEverything(page: Page): Promise<void> {
+    const entries = (await (await page.request.get("/api/reading-list")).json()) as Schemas["ReadingEntry"][];
+    for (const { kind, id } of entries) await done(page, "mark-as-read", { kind, id }, OWNER);
+}

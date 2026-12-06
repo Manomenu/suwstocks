@@ -3,6 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { claudeResearches, researchEnded } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
+import { RESEARCH } from "../../e2e/tags";
 
 type Schemas = components["schemas"];
 
@@ -21,7 +22,7 @@ const ABOVE_THE_LINE = -3.5;
 const BELOW_THE_LINE = -2.5;
 const MARKET_FALL = -5;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", ...RESEARCH });
 
 function weekdays(count: number): string[] {
     const days: string[] = [];

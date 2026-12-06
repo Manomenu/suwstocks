@@ -114,7 +114,8 @@ const pl = {
     threads: {
         title: "Wątki",
         empty: "Żaden wątek nie jest otwarty.",
-        outside: "poza tezą",
+        proposal: "propozycja zmiany tezy",
+        pinnedProposal: (edit: string) => `propozycja zmiany tezy: ${edit}`,
         assumption: (claim: string, state: string) => `„${claim}” ${state}`,
         sources: (count: number) => counted(count, "źródło", "źródła", "źródeł"),
         timeline: "Oś czasu",
@@ -136,6 +137,7 @@ const pl = {
         name: "Nazwa",
         nameHint: "Np. Apple Inc.",
         unknown: "Tej spółki jeszcze tu nie ma.",
+        logo: (ticker: string) => `Logo ${ticker}`,
         followed: "Śledzisz tę spółkę.",
         notFollowed: "Nie śledzisz tej spółki.",
         known: "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.",

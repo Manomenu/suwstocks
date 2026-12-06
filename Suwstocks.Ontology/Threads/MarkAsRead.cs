@@ -8,7 +8,7 @@ public sealed class MarkAsRead : ActionDefinition<ReadingEntryInput>
 
     public override string Description =>
         "Marks an entry of the owner's reading list as read (a thread, a thesis proposal or a finished research run, by its kind and id): "
-        + "it leaves the list until its thread gets a new event. The screen does this when the owner opens an entry or moves past it.";
+        + "it leaves the list until its thread gets a new event; a thread's waiting thesis proposal is read with it. The screen does this when the owner opens an entry or moves past it.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 

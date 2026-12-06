@@ -10,7 +10,7 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
 
     public override string Description =>
         "Opens a thread: one story of a company followed over time, which belongs to one assumption (its id) or, without an assumption, "
-        + "lies outside the thesis. It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
+        + "to the waiting thesis proposal its outside-thesis verdict made (refused when that proposal is no longer waiting). It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
         + "without one), a short title of the story and a one-sentence summary of what happened, both in Polish; the thread then reaches the "
         + "owner's reading list. An event of a story that already has a thread extends that thread instead (extend-thread).";
 
@@ -34,7 +34,12 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
         {
             return Refuse(refusal);
         }
-        var thread = await ThreadStore.OpenAsync(scope, @event.Company, input.Assumption, title, cancellationToken);
+        var proposal = input.Assumption is null ? await ThreadStore.WaitingProposalOfAsync(scope, @event.Id, cancellationToken) : null;
+        if (input.Assumption is null && proposal is null)
+        {
+            return Refuse(ActionRefusal.ProposalUnknown);
+        }
+        var thread = await ThreadStore.OpenAsync(scope, @event.Company, input.Assumption, proposal, title, cancellationToken);
         var entry = await ThreadStore.AddEventAsync(scope, thread, @event.Id, summary, cancellationToken);
         return Done(@event.Company, new JournalSubject(JournalSubjectKind.ThreadEntry, entry));
     }

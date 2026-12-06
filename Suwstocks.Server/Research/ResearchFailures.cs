@@ -1,0 +1,28 @@
+using System.Diagnostics;
+using Suwstocks.Ontology.Companies;
+
+namespace Suwstocks.Server.Research;
+
+internal static class ResearchFailures
+{
+    public static ResearchFailure Of(ModelFailure failure) =>
+        failure switch
+        {
+            ModelFailure.NotConfigured => ResearchFailure.ModelNotConfigured,
+            ModelFailure.OutOfCredits => ResearchFailure.ModelOutOfCredits,
+            ModelFailure.RateLimited => ResearchFailure.ModelRateLimited,
+            ModelFailure.Rejected => ResearchFailure.ModelRejected,
+            ModelFailure.Unavailable => ResearchFailure.ModelUnavailable,
+            _ => throw new UnreachableException($"The model failure {failure} has no research failure: add it here."),
+        };
+
+    public static ResearchFailure Of(SecFailure failure) =>
+        failure switch
+        {
+            SecFailure.NotConfigured => ResearchFailure.SecNotConfigured,
+            SecFailure.UnknownTicker => ResearchFailure.SecUnknownCompany,
+            SecFailure.Refused => ResearchFailure.SecRefused,
+            SecFailure.NotFound or SecFailure.Unavailable => ResearchFailure.SecUnavailable,
+            _ => throw new UnreachableException($"The SEC failure {failure} has no research failure: add it here."),
+        };
+}

@@ -15,6 +15,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 - `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid.
 - `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.
 - `docs/adr/0003-first-version-shape.md`: what the first version builds, the layers, the action registry and its three doors.
+- `docs/adr/0004-owner-via-agent-and-thesis-text.md`: the actor `owner-via-agent` and the thesis as a short text; refines 0002 and 0003.
 - `docs/notes/product-brief.md`: the owner's description of the product.
 - `docs/notes/ui-vocabulary.md`: the qualities the interface must have.
 - `docs/visual/plan/2026-12-05-later-ideas.html` ("Na później"): ideas kept for after the first version; add to that
@@ -80,7 +81,7 @@ belongs to the spec's "why", not to its promises. Unit tests are welcome for log
 
 ## Review
 
-How a change reaches `master` here (this wins over the shared rule that an agent may merge on a green CI):
+How a change reaches `master` here:
 
 1. Every change of the product is built on its own branch and shipped with `/suwgate:ship`: the gate, the pull request,
    CI watched until green and a red run fixed, the review by a separate agent, and the PR proof with screenshots or a

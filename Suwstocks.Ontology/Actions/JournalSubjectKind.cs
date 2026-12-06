@@ -7,4 +7,10 @@ public enum JournalSubjectKind
 {
     Observation,
     Event,
+    ThesisChange,
+    AssumptionState,
+    ResearchRun,
+    Verdict,
+    Thread,
+    ThreadEntry,
 }

@@ -4,11 +4,14 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
 import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
+import type { CompanyThesis, ThesisHistoryEntry } from "./thesis";
+import type { CompanyThreads } from "./threads";
 
 type Schemas = components["schemas"];
 
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
+export type ResearchRun = Schemas["ResearchRun"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
@@ -43,29 +46,76 @@ async function fetchKnown(ticker: string, asOf: string | null): Promise<{ known:
     return { known, events };
 }
 
+function fetchThesis(ticker: string): Promise<CompanyThesis> {
+    return dataOf(api.GET("/api/companies/{ticker}/thesis", { params: { path: { ticker } } }));
+}
+
+function fetchThesisHistory(ticker: string): Promise<ThesisHistoryEntry[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/thesis/history", { params: { path: { ticker } } }));
+}
+
+function fetchThreads(ticker: string): Promise<CompanyThreads> {
+    return dataOf(api.GET("/api/companies/{ticker}/threads", { params: { path: { ticker } } }));
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
             if (company === null) return null;
-            const [shown, now] = await Promise.all([fetchKnown(ticker, asOf), asOf === null ? null : fetchKnown(ticker, null)]);
+            const [shown, now, thesis, thesisHistory, threads] = await Promise.all([
+                fetchKnown(ticker, asOf),
+                asOf === null ? null : fetchKnown(ticker, null),
+                fetchThesis(ticker),
+                fetchThesisHistory(ticker),
+                fetchThreads(ticker),
+            ]);
             return {
                 company,
                 history,
                 known: shown.known,
                 events: shown.events.filter((event) => event.mergedAt === null),
                 named: now ?? shown,
+                thesis,
+                thesisHistory,
+                threads,
             };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });
 }
 
-export function startFollowing(ticker: string, name: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/start-following-company", { body: { ticker, name } }));
+export function addCompany(ticker: string, name: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, name } }));
+}
+
+export function startFollowing(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/start-following-company", { body: { ticker } }));
+}
+
+export function decide(proposal: number | string, accept: boolean): Promise<JournalEntry> {
+    const body = { proposal };
+    return dataOf(accept ? api.POST("/api/actions/accept-proposal", { body }) : api.POST("/api/actions/reject-proposal", { body }));
 }
 
 export function stopFollowing(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/stop-following-company", { body: { ticker } }));
+}
+
+export const researchQuery = queryOptions({
+    queryKey: ["research"],
+    queryFn: () => dataOf(api.GET("/api/research")),
+});
+
+export function startResearch(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/research-company", { body: { ticker } }));
+}
+
+export function closeAsNoise(thread: number | string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/close-thread", { body: { thread, as: "noise" } }));
+}
+
+export function reopenThread(thread: number | string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/reopen-thread", { body: { thread } }));
 }

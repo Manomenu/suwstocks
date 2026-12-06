@@ -34,15 +34,14 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
             ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of
         );
 
-    public Task<ServiceReply<string, SecFailure>> ReadDocumentAsync(SecFiling filing, CancellationToken cancellationToken) =>
-        GetAsync(
-            new Uri(
-                new Uri(options.Value.BaseUrl),
-                $"Archives/edgar/data/{filing.Cik.Value}/{filing.AccessionNumber.Replace("-", "", StringComparison.Ordinal)}/{filing.PrimaryDocument}"
-            ),
-            (content, cancel) => content.ReadAsStringAsync(cancel),
-            cancellationToken
+    public Uri DocumentAddress(SecFiling filing) =>
+        new(
+            new Uri(options.Value.BaseUrl),
+            $"Archives/edgar/data/{filing.Cik.Value}/{filing.AccessionNumber.Replace("-", "", StringComparison.Ordinal)}/{filing.PrimaryDocument}"
         );
+
+    public Task<ServiceReply<string, SecFailure>> ReadDocumentAsync(SecFiling filing, CancellationToken cancellationToken) =>
+        GetAsync(DocumentAddress(filing), (content, cancel) => content.ReadAsStringAsync(cancel), cancellationToken);
 
     public Task<ServiceReply<SecCompanyFacts, SecFailure>> ReadFactsAsync(Cik cik, CancellationToken cancellationToken) =>
         GetJsonAsync<SecCompanyFacts>(

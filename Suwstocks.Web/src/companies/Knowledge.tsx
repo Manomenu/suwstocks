@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 
 import { text } from "../text/text";
 import {
+    ANCHORS,
     asOfDay,
     type CompanyEvent,
     type CompanyKnowledge,
     type Fundamental,
+    fundamentalAnchor,
     isEmpty,
+    type NamedPart,
     type Observation,
     periodText,
     type Slot,
@@ -83,20 +86,20 @@ function Facts({ slots, label = slotLabel }: { slots: Slot[]; label?: (slot: Slo
     );
 }
 
-function Part({ title, children }: { title: string; children: ReactNode }) {
+function Part({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
     return (
-        <section aria-label={title} className="flex flex-col gap-3">
+        <section id={id} aria-label={title} className="flex flex-col gap-3">
             <h3 className="text-sm font-semibold">{title}</h3>
             {children}
         </section>
     );
 }
 
-function Named({ fundamental, label }: { fundamental: Fundamental; label: (slot: Slot) => string }) {
+function Named({ fundamental, part, label }: { fundamental: Fundamental; part: NamedPart; label: (slot: Slot) => string }) {
     const competitor = fundamental.competitor;
     const name = competitor?.name ?? fundamental.name ?? "";
     return (
-        <section aria-label={name} className="flex flex-col gap-2 border-l-2 border-border pl-3">
+        <section id={fundamentalAnchor(fundamental, part)} aria-label={name} className="flex flex-col gap-2 border-l-2 border-border pl-3">
             {competitor == null ? (
                 <h4 className="font-medium">{name}</h4>
             ) : (
@@ -109,10 +112,20 @@ function Named({ fundamental, label }: { fundamental: Fundamental; label: (slot:
     );
 }
 
-function Many({ fundamentals, none, label = slotLabel }: { fundamentals: Fundamental[]; none: string; label?: (slot: Slot) => string }) {
+function Many({
+    fundamentals,
+    part,
+    none,
+    label = slotLabel,
+}: {
+    fundamentals: Fundamental[];
+    part: NamedPart;
+    none: string;
+    label?: (slot: Slot) => string;
+}) {
     if (fundamentals.length === 0) return <p className="text-sm text-muted-foreground">{none}</p>;
     return fundamentals.map((fundamental) => (
-        <Named key={fundamental.competitor?.ticker ?? fundamental.name ?? ""} fundamental={fundamental} label={label} />
+        <Named key={fundamental.competitor?.ticker ?? fundamental.name ?? ""} fundamental={fundamental} part={part} label={label} />
     ));
 }
 
@@ -120,7 +133,7 @@ function Capital({ slots }: { slots: Slot[] }) {
     const periods = [...new Set(slots.map((slot) => slot.period))];
     const indicators = [...new Set(slots.map((slot) => slot.indicator))];
     return (
-        <table aria-label={knowledge.capital} className="w-full text-sm">
+        <table id={ANCHORS.capital} aria-label={knowledge.capital} className="w-full text-sm">
             <thead>
                 <tr>
                     <th className="text-left font-normal text-muted-foreground">{knowledge.capital}</th>
@@ -219,10 +232,10 @@ export function Knowledge({
             ) : (
                 <>
                     <Part title={knowledge.parts.engines}>
-                        <Many fundamentals={known.revenueEngines} none={knowledge.none.engines} />
+                        <Many fundamentals={known.revenueEngines} part="engine" none={knowledge.none.engines} />
                     </Part>
                     <Part title={knowledge.parts.competitors}>
-                        <Many fundamentals={known.competitors} none={knowledge.none.competitors} />
+                        <Many fundamentals={known.competitors} part="competitor" none={knowledge.none.competitors} />
                         {known.competitorOf.length > 0 && (
                             <p className="flex flex-wrap gap-x-2 text-sm">
                                 <span className="text-muted-foreground">{knowledge.competitorOf}</span>
@@ -237,18 +250,19 @@ export function Knowledge({
                     <Part title={knowledge.parts.initiatives}>
                         <Many
                             fundamentals={known.initiatives}
+                            part="initiative"
                             none={knowledge.none.initiatives}
                             label={(slot) => periodText(slot.period) ?? ""}
                         />
                     </Part>
                     <Part title={knowledge.parts.capitalAndPeople}>
                         <Capital slots={known.capital} />
-                        <section aria-label={knowledge.management} className="flex flex-col gap-2">
+                        <section id={ANCHORS.management} aria-label={knowledge.management} className="flex flex-col gap-2">
                             <h4 className="font-medium">{knowledge.management}</h4>
                             <Facts slots={known.management} />
                         </section>
                     </Part>
-                    <Part title={knowledge.parts.events}>
+                    <Part title={knowledge.parts.events} id={ANCHORS.events}>
                         <Events events={events} />
                     </Part>
                 </>

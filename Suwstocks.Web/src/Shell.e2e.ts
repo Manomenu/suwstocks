@@ -19,9 +19,62 @@ function freshTicker(): string {
     return letters(5);
 }
 
+async function follow(page: Page, ticker: string, name: string) {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+    expect(added.ok()).toBe(true);
+    const thesis = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: ticker,
+            sentence: "Spółka zamienia klientów w abonament.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Abonament rośnie szybciej niż sprzęt",
+                        watch: { event: "results" },
+                        threshold: "dwa kwartały wolniej",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(thesis.ok()).toBe(true);
+}
+
+async function readEverything(page: Page): Promise<void> {
+    const entries = (await (await page.request.get("/api/reading-list")).json()) as { kind: string; id: number | string }[];
+    for (const { kind, id } of entries) {
+        const read = await page.request.post("/api/actions/mark-as-read", { data: { kind, id } });
+        expect(read.ok()).toBe(true);
+    }
+}
+
+async function agent(page: Page, action: string, data: object): Promise<number | string> {
+    const response = await page.request.post(`/api/actions/${action}`, { data, headers: { Actor: "agent" } });
+    expect(response.ok(), await response.text()).toBe(true);
+    return ((await response.json()) as { subject: { id: number | string } | null }).subject?.id ?? 0;
+}
+
+async function withEntry(page: Page): Promise<string> {
+    const { ticker } = await followed(page);
+    const thesis = (await (await page.request.get(`/api/companies/${ticker}/thesis`)).json()) as { assumptions: { id: number | string }[] };
+    const assumption = thesis.assumptions[0]?.id ?? 0;
+    const event = await agent(page, "record-event", {
+        company: ticker,
+        kind: "contract",
+        title: "Kontrakt na 12 mln USD",
+        occurredOn: "2026-11-02",
+        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Komunikat", publishedOn: "2026-11-02" },
+    });
+    await agent(page, "assign-verdict", { event, verdict: "supports", assumption, reason: "Kontrakt jest abonamentowy." });
+    await agent(page, "open-thread", { event, assumption, title: "Kontrakt na 12 mln USD", summary: "Klient kupił abonament na 3 lata." });
+    return ticker;
+}
+
 async function followed(page: Page, ticker = freshTicker(), name = `Spółka ${ticker}`): Promise<{ ticker: string; name: string }> {
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
-    expect(response.ok()).toBe(true);
+    await follow(page, ticker, name);
     return { ticker, name };
 }
 
@@ -32,21 +85,22 @@ interface Opened {
 }
 
 const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
-    "reading-list": () =>
-        Promise.resolve({
-            path: "/",
-            readsServer: false,
-            ready: (page) => page.getByRole("heading", { level: 1, name: text.reading.title }),
-        }),
+    "reading-list": async (page) => {
+        await withEntry(page);
+        return { path: "/", readsServer: true, ready: (shown) => shown.getByRole("list", { name: text.reading.entries, exact: true }) };
+    },
     company: async (page) => {
         const { ticker, name } = await followed(page);
         return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
 };
 
-const EMPTY: Record<ScreenName, () => { path: string; sentence: string }> = {
-    "reading-list": () => ({ path: "/", sentence: text.reading.empty }),
-    company: () => ({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
+const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
+    "reading-list": async (page) => {
+        await readEverything(page);
+        return { path: "/", sentence: text.reading.empty };
+    },
+    company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {
@@ -58,6 +112,10 @@ async function open(page: Page, screen: ScreenName): Promise<Opened> {
 
 function isApi(url: URL): boolean {
     return url.pathname.startsWith("/api/");
+}
+
+function isScreenRead(url: string): boolean {
+    return new URL(url).pathname !== "/api/research";
 }
 
 async function apiCalls(page: Page, handle: (route: Route) => Promise<void>): Promise<string[]> {
@@ -96,11 +154,14 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 });
 
 for (const screen of SCREEN_NAMES) {
-    test(`the bar on ${screen} holds only the reading list, the company field, the keys and the profile`, async ({ page }) => {
+    test(`AC-interface-42 the bar on ${screen} holds only the reading list with its unread count, the company field, the keys and the profile`, async ({
+        page,
+    }) => {
         await open(page, screen);
+        const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
 
         const bar = page.getByRole("banner");
-        await expect(bar.getByRole("link")).toHaveText([text.bar.readingList]);
+        await expect(bar.getByRole("link")).toHaveText([`${text.bar.readingList}${text.bar.count(unread)}`]);
         await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
         await expect(bar.getByRole("button")).toHaveCount(2);
         await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.buttons.showKeys);
@@ -144,9 +205,10 @@ for (const screen of SCREEN_NAMES) {
         await page.goto(opened.path);
         if (!opened.readsServer) {
             await expect(opened.ready(page)).toBeVisible();
-            expect(asked, `${screen} now reads the server: set readsServer and let this test prove its loading and error states`).toEqual(
-                [],
-            );
+            expect(
+                asked.filter(isScreenRead),
+                `${screen} now reads the server: set readsServer and let this test prove its loading and error states`,
+            ).toEqual([]);
             return;
         }
         await expect.poll(() => asked.length).toBeGreaterThan(0);
@@ -168,7 +230,7 @@ for (const screen of SCREEN_NAMES) {
     });
 
     test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
-        const empty = EMPTY[screen]();
+        const empty = await EMPTY[screen](page);
         await page.goto(empty.path);
 
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
@@ -247,6 +309,7 @@ for (const screen of SCREEN_NAMES) {
 
 test("the last shown company stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
     const { name } = await followed(page);
+    await readEverything(page);
     await page.goto("/");
     await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(name);
     await page.getByRole("list", { name: text.bar.targets }).getByRole("link").click();
@@ -271,7 +334,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     expect(response.ok()).toBe(true);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("list", { name: text.journal.title }).getByRole("listitem")).toHaveCount(2);
+    await expect(page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem")).toHaveCount(3);
 });
 
 test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({

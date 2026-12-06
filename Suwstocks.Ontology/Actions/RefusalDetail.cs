@@ -29,6 +29,44 @@ public static class RefusalDetail
             ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",
             ActionRefusal.SplitInvalid =>
                 "Move some, not all, of the event's own sources to the new event: name at least one of them and leave at least one.",
+            ActionRefusal.CompanyAlreadyKnown => "A company with this ticker is already in the ontology: open it instead of adding it.",
+            ActionRefusal.ThesisMissing =>
+                "The company has no accepted thesis yet: following starts when the owner accepts its first thesis.",
+            ActionRefusal.ThesisAccepted => "The company already has an accepted thesis: propose a change to it instead.",
+            ActionRefusal.ThesisIncomplete =>
+                "A thesis is a short text and at least one assumption: send the text (the sentence field) of a company's first thesis and keep at least one assumption.",
+            ActionRefusal.ThesisTooLong => "A thesis is a few sentences, at most 500 characters: shorten the text in the sentence field.",
+            ActionRefusal.ChangeEmpty => "Send what changes: the thesis text, the market line or at least one assumption.",
+            ActionRefusal.AssumptionIncomplete =>
+                "Every assumption needs its kind, a claim, what it looks at, a breaking threshold and a time horizon, none of them blank; a removal names only the assumption.",
+            ActionRefusal.WatchInvalid =>
+                "An assumption looks at one thing in the company's knowledge: either an indicator (with the subject its part needs and, optionally, a period that fits it) or an event kind, never both.",
+            ActionRefusal.AssumptionUnknown =>
+                "No current assumption of this company has this id, or the change names it twice: read the company's thesis for the ids.",
+            ActionRefusal.BasisMissing =>
+                "Every proposed assumption names the facts it follows from: the ids of the company's observations or events.",
+            ActionRefusal.BasisUnknown => "Every fact a proposal names must be an observation or an event of the same company.",
+            ActionRefusal.ProposalUnknown => "No waiting proposal has this id: read the company's thesis for the waiting proposals.",
+            ActionRefusal.StateMissing => "Send the state the assumption is in now: holds, strengthened, under pressure or broken.",
+            ActionRefusal.StateUnchanged => "The assumption is already in this state: there is nothing to change.",
+            ActionRefusal.ReasonMissing => "Say why: this action needs a reason.",
+            ActionRefusal.ResearchRunning =>
+                "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
+            ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
+            ActionRefusal.VerdictInvalid =>
+                "A verdict toward an assumption (supports, pressures, breaks) names the assumption; outside-thesis and noise name none, and outside-thesis also sends the proposed assumption (proposal) the event calls for.",
+            ActionRefusal.VerdictUnchanged => "The event already has this verdict for this assumption: there is nothing to change.",
+            ActionRefusal.VerdictMissing =>
+                "A thread follows events that have a verdict other than noise for its assumption (outside-thesis for a thread outside the thesis): assign the verdict first.",
+            ActionRefusal.ThreadIncomplete =>
+                "A new thread needs a title and a one-sentence summary of what happened, an extension a summary of what changed, and closing a thread says how: resolved or noise.",
+            ActionRefusal.ThreadUnknown => "No thread has this id: read the company's threads for the ids.",
+            ActionRefusal.ThreadClosed =>
+                "The thread is closed: a later event of a story closed as noise does not reopen it; the owner reopens a thread when he wants to.",
+            ActionRefusal.ThreadNotClosed => "The thread is open: there is nothing to reopen.",
+            ActionRefusal.EventInThread =>
+                "This event already belongs to a thread of this assumption: extend that thread with new events instead of opening another one.",
+            ActionRefusal.EntryUnknown => "No entry of the reading list has this kind and id: read the reading list for them.",
             _ => throw new UnreachableException($"The refusal {reason} has no detail: add its sentence here."),
         };
 }

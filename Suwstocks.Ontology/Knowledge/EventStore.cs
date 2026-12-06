@@ -175,4 +175,19 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 cancellationToken
             )
         );
+
+    internal static async Task<bool> AllEventsOfAsync(
+        ActionScope scope,
+        string company,
+        IReadOnlyList<long> ids,
+        CancellationToken cancellationToken
+    ) =>
+        ids.Count == 0
+        || await scope.Connection.ExecuteScalarAsync<int>(
+            scope.Command(
+                "SELECT count(*) FROM events WHERE company = @company AND id = ANY(@ids)",
+                new { company, ids = ids.Distinct().ToArray() },
+                cancellationToken
+            )
+        ) == ids.Distinct().Count();
 }

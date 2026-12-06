@@ -3,10 +3,40 @@ using Npgsql;
 
 namespace Suwstocks.Ontology.Actions;
 
-internal sealed class ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction)
+internal sealed class ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction, Actor actor, List<RanAlong> along)
 {
+    public ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction, Actor actor)
+        : this(connection, transaction, actor, []) { }
+
     public NpgsqlConnection Connection => connection;
+
+    public Actor Actor => actor;
+
+    public IReadOnlyList<RanAlong> Along => along;
 
     public CommandDefinition Command(string sql, object parameters, CancellationToken cancellationToken) =>
         new(sql, parameters, transaction, cancellationToken: cancellationToken);
+
+    public async Task<ActionOutcome<ActionEffect>> RunAlongAsync<TInput>(
+        ActionDefinition<TInput> action,
+        TInput input,
+        CancellationToken cancellationToken
+    )
+        where TInput : IActionInput
+    {
+        var by = AlongActor(action.Actors);
+        if (!action.Actors.Contains(by))
+        {
+            return ActionOutcome<ActionEffect>.Of(ActionRefusal.ActorNotAllowed);
+        }
+        var outcome = await action.RunAsync(input, new ActionScope(connection, transaction, by, along), cancellationToken);
+        if (!outcome.IsRefused(out var effect, out _))
+        {
+            along.Add(new RanAlong(by, action.Name, effect, input.Reason));
+        }
+        return outcome;
+    }
+
+    private Actor AlongActor(IReadOnlySet<Actor> allowed) =>
+        !allowed.Contains(actor) && AllowedActors.Owner.Contains(actor) ? Actor.OwnerViaAgent : actor;
 }

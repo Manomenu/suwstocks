@@ -9,4 +9,5 @@ public enum Actor
     Agent,
     Claude,
     OwnerViaClaude,
+    OwnerViaAgent,
 }

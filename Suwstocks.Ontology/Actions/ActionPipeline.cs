@@ -12,6 +12,8 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
         RETURNING {JournalRow.Columns}
         """;
 
+    public event EventHandler<ActionRanEventArgs>? Ran;
+
     public async Task<ActionOutcome<JournalEntry>> RunAsync<TInput>(
         ActionDefinition<TInput> action,
         Actor actor,
@@ -27,30 +29,50 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
         }
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var scope = new ActionScope(connection, transaction);
+        var scope = new ActionScope(connection, transaction, actor);
         var outcome = await action.RunAsync(input, scope, cancellationToken);
-        return await outcome.Match<Task<ActionOutcome<JournalEntry>>>(
-            async effect =>
-            {
-                var row = await connection.QuerySingleAsync<JournalRow>(
-                    scope.Command(
-                        WriteEntry,
-                        new
-                        {
-                            actor = KebabCase.Of(actor),
-                            action = KebabCase.Of(action.Name),
-                            company = effect.Company,
-                            subjectKind = effect.Subject is { } subject ? KebabCase.Of(subject.Kind) : null,
-                            subjectId = effect.Subject?.Id.ToString(CultureInfo.InvariantCulture),
-                            reason = input.Reason,
-                        },
-                        cancellationToken
-                    )
-                );
-                await transaction.CommitAsync(cancellationToken);
-                return ActionOutcome<JournalEntry>.Of(row.ToEntry());
-            },
-            reason => Task.FromResult(ActionOutcome<JournalEntry>.Of(reason))
+        if (outcome.IsRefused(out var effect, out var reason))
+        {
+            return ActionOutcome<JournalEntry>.Of(reason);
+        }
+        var along = new List<JournalEntry>();
+        foreach (var ran in scope.Along)
+        {
+            along.Add(await WriteAsync(scope, ran.Actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
+        }
+        var entry = await WriteAsync(scope, actor, action.Name, effect, input.Reason, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        foreach (var written in along.Append(entry))
+        {
+            Ran?.Invoke(this, new ActionRanEventArgs(written));
+        }
+        return ActionOutcome<JournalEntry>.Of(entry);
+    }
+
+    private static async Task<JournalEntry> WriteAsync(
+        ActionScope scope,
+        Actor actor,
+        ActionName action,
+        ActionEffect effect,
+        string? reason,
+        CancellationToken cancellationToken
+    )
+    {
+        var row = await scope.Connection.QuerySingleAsync<JournalRow>(
+            scope.Command(
+                WriteEntry,
+                new
+                {
+                    actor = KebabCase.Of(actor),
+                    action = KebabCase.Of(action),
+                    company = effect.Company,
+                    subjectKind = effect.Subject is { } subject ? KebabCase.Of(subject.Kind) : null,
+                    subjectId = effect.Subject?.Id.ToString(CultureInfo.InvariantCulture),
+                    reason,
+                },
+                cancellationToken
+            )
         );
+        return row.ToEntry();
     }
 }

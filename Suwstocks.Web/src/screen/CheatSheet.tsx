@@ -1,5 +1,5 @@
 import { Button } from "@maniumek/suwfrontkit";
-import { CornerUpLeft, Keyboard, type LucideIcon, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, CornerUpLeft, Keyboard, type LucideIcon, Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { text } from "../text/text";
@@ -11,6 +11,9 @@ const ICONS: Record<ShortcutId, LucideIcon> = {
     "go-to-company": Search,
     "show-keys": Keyboard,
     "back-to-list": CornerUpLeft,
+    "next-entry": ArrowDown,
+    "previous-entry": ArrowUp,
+    "open-entry": CornerDownLeft,
 };
 
 export function useCheatSheet() {

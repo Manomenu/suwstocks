@@ -58,6 +58,6 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
         steps.push({ block: id, args });
     }
     if (steps.length === 0)
-        throw new Mistake('A recording needs at least one block: just record follow-aapl --open / --follow-company AAPL "Apple Inc."');
+        throw new Mistake('A recording needs at least one block: just record add-aapl --open / --add-company AAPL "Apple Inc."');
     return { name, url, steps };
 }

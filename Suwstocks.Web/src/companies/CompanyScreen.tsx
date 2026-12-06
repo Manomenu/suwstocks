@@ -1,16 +1,23 @@
-import { Alert, Anchor, Badge, Button, Field, History, Input, Page, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, Field, Input, Page, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
+import { COMPANY_ANCHORS } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
-import { type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
+import { addCompany, type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
 import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
+import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
+import { ResearchButton, ResearchStatus, useResearch } from "./Research";
+import { Thesis } from "./Thesis";
+import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
+import { Threads } from "./Threads";
+import { type CompanyThreads, threadWords } from "./threads";
 
 const AS_OF = "na";
 
@@ -19,37 +26,10 @@ interface Shown {
     history: JournalEntry[];
     known: CompanyKnowledge;
     events: CompanyEvent[];
+    thesis: CompanyThesis;
+    thesisHistory: ThesisHistoryEntry[];
+    threads: CompanyThreads;
     named: { known: CompanyKnowledge; events: CompanyEvent[] };
-}
-
-function HistoryOf({ entries, words }: { entries: JournalEntry[]; words: Map<string, string> }) {
-    const { journal } = text;
-    return (
-        <History
-            entries={entries.map((entry) => {
-                const action = journal.actions[entry.action];
-                const what = entry.subject === null ? undefined : words.get(`${entry.subject.kind}:${String(entry.subject.id)}`);
-                return {
-                    id: String(entry.id),
-                    at: entry.at,
-                    who: journal.actors[entry.actor],
-                    what: what === undefined ? action : journal.changed(action, what),
-                    ...(entry.reason === null ? {} : { details: entry.reason }),
-                };
-            })}
-            locale={text.locale}
-            labels={{
-                list: journal.title,
-                empty: journal.empty,
-                details: journal.reason,
-                pages: journal.pages,
-                previous: journal.previous,
-                next: journal.next,
-                loading: journal.loading,
-                page: journal.page,
-            }}
-        />
-    );
 }
 
 function BackToList() {
@@ -62,7 +42,7 @@ function BackToList() {
 }
 
 function CompanyView({
-    shown: { company, history, known, events, named },
+    shown: { company, history, known, events, thesis, thesisHistory, threads, named },
     asOf,
     onAsOf,
 }: {
@@ -72,35 +52,59 @@ function CompanyView({
 }) {
     const client = useQueryClient();
     const toggle = useMutation({
-        mutationFn: (follow: boolean) => (follow ? startFollowing(company.ticker, company.name) : stopFollowing(company.ticker)),
+        mutationFn: (follow: boolean) => (follow ? startFollowing(company.ticker) : stopFollowing(company.ticker)),
         onSettled: () => client.invalidateQueries(),
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
+    const hasThesis = thesis.sentence != null;
+    const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
+    const research = useResearch(company.ticker);
+    useEffect(() => {
+        const anchor = decodeURIComponent(window.location.hash.slice(1));
+        if (anchor !== "") document.getElementById(anchor)?.scrollIntoView();
+    }, []);
 
     return (
         <Page
             title={company.name}
             width="reading"
-            titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
+            titleAside={
+                <span className="flex items-center gap-2">
+                    <Badge variant="neutral">{company.ticker}</Badge>
+                    {thesis.rethink && <Badge variant="danger">{text.thesis.rethink}</Badge>}
+                </span>
+            }
             actions={
-                <Button
-                    type="button"
-                    variant={followed ? "outline" : "default"}
-                    disabled={toggle.isPending}
-                    onClick={() => {
-                        toggle.mutate(!followed);
-                    }}
-                >
-                    {followed ? text.buttons.stopFollowing : text.buttons.follow}
-                </Button>
+                <div className="flex gap-2">
+                    <ResearchButton research={research} />
+                    {(followed || hasThesis) && (
+                        <Button
+                            type="button"
+                            variant={followed ? "outline" : "default"}
+                            disabled={toggle.isPending}
+                            onClick={() => {
+                                toggle.mutate(!followed);
+                            }}
+                        >
+                            {followed ? text.buttons.stopFollowing : text.buttons.follow}
+                        </Button>
+                    )}
+                </div>
             }
         >
             <BackToList />
-            <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
+            <p className="text-muted-foreground">
+                {followed ? text.companies.followed : hasThesis ? text.companies.notFollowed : text.companies.known}
+            </p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
+            <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
+                <ResearchStatus research={research} known={known} events={events} />
+            </div>
+            <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
+            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} />}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <Paper title={text.journal.title}>
-                <HistoryOf entries={history} words={subjectWords(named.known, named.events)} />
+                <JournalHistory entries={history} words={words} />
             </Paper>
         </Page>
     );
@@ -113,10 +117,10 @@ function valueOf(data: FormData, name: string): string {
 
 function UnknownCompany({ ticker }: { ticker: string }) {
     const client = useQueryClient();
-    const [form, follow, following] = useActionState(
+    const [form, add, adding] = useActionState(
         (_previous: unknown, data: FormData) =>
             submitNewCompany(valueOf(data, "name"), async (name) => {
-                await startFollowing(ticker, name);
+                await addCompany(ticker, name);
                 await client.invalidateQueries();
             }),
         EMPTY_NEW_COMPANY,
@@ -126,9 +130,9 @@ function UnknownCompany({ ticker }: { ticker: string }) {
         <Page title={ticker} width="reading">
             <BackToList />
             <p className="text-muted-foreground">{text.companies.unknown}</p>
-            <form action={follow} className="flex items-end gap-3">
+            <form action={add} className="flex items-end gap-3">
                 <Field
-                    prefix="follow"
+                    prefix="add"
                     name="name"
                     label={text.companies.name}
                     hint={text.companies.nameHint}
@@ -136,8 +140,8 @@ function UnknownCompany({ ticker }: { ticker: string }) {
                 >
                     {(field) => <Input {...field} name="name" defaultValue={form.name} autoComplete="off" />}
                 </Field>
-                <Button type="submit" disabled={following}>
-                    {text.buttons.follow}
+                <Button type="submit" disabled={adding}>
+                    {text.buttons.addCompany}
                 </Button>
             </form>
             {form.failure !== null && <Alert variant="destructive">{form.failure}</Alert>}

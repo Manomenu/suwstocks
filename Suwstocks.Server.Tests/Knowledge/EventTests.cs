@@ -9,7 +9,7 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
         database.SkipWhenUnavailable();
         var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.FollowAsync(client, ticker);
+        await Calls.AddAsync(client, ticker);
         return (client, ticker);
     }
 
@@ -265,7 +265,7 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
     {
         var (client, ticker) = await CompanyAsync();
         var other = Calls.FreshTicker();
-        await Calls.FollowAsync(client, other);
+        await Calls.AddAsync(client, other);
         var mine = await RecordAsync(client, ticker, Facts.Press());
         var theirs = await RecordAsync(client, other, Facts.Press());
 

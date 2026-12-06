@@ -126,6 +126,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task Each_tool_call_of_the_model_reaches_the_sec_or_an_action_run_by_the_agent_and_a_refusal_goes_back_to_the_model()
     {
+        await ResearchedAsync(App, Halvard);
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
@@ -160,8 +161,10 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("source-missing", ToolMessage(requests[4]), StringComparison.Ordinal);
         Assert.StartsWith("Done: observation ", ToolMessage(requests[5]), StringComparison.Ordinal);
         Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
-        Assert.Equal([ActionName.FinishResearch, ActionName.RecordObservation], history.Take(2).Select(entry => entry.Action));
-        Assert.Contains(history[2].Action, new[] { ActionName.ResearchCompany, ActionName.AddCompany });
+        Assert.Equal(
+            [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
+            history.Take(3).Select(entry => entry.Action)
+        );
         Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }

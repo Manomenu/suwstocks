@@ -83,7 +83,7 @@ belongs to the spec's "why", not to its promises. Unit tests are welcome for log
 
 ## Review
 
-How a change reaches `master` here (this wins over the shared rule that an agent may merge on a green CI):
+How a change reaches `master` here:
 
 1. Every change of the product is built on its own branch and shipped with `/suwgate:ship`: the gate, the pull request,
    CI watched until green and a red run fixed, the review by a separate agent, and the PR proof with screenshots or a

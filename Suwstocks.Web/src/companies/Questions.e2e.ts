@@ -57,7 +57,7 @@ function allQuestions(page: Page): Locator {
     return page.getByRole("list", { name: research.allQuestions, exact: true }).getByRole("listitem");
 }
 
-test("AC-thesis-threads-31 AC-thesis-threads-32 AC-service-twin-15: research of a company with a thesis reads the news of the company and each competitor, walks a question for each part of its ontology and says where it found something", async ({
+test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of a company with a thesis reads the news of the company and each competitor, walks a question for each part of its ontology and says where it found something", async ({
     page,
 }) => {
     await followed(page);
@@ -86,7 +86,7 @@ test("AC-thesis-threads-31 AC-thesis-threads-32 AC-service-twin-15: research of 
     await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass (CNDR)"));
 });
 
-test("AC-thesis-threads-33: a research that leaves a question of the list unanswered ends interrupted with the reason", async ({
+test("AC-thesis-threads-36: a research that leaves a question of the list unanswered ends interrupted with the reason", async ({
     page,
 }) => {
     await followed(page);

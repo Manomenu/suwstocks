@@ -16,6 +16,8 @@ internal sealed class ResearchTally
 
     public IReadOnlyList<ResearchAnswer> Answers { get; set; } = [];
 
+    public int? BackDays { get; set; }
+
     public void Fact(Uri? source) => Count(source, () => Facts++);
 
     public void Event(Uri? source) => Count(source, () => Events++);

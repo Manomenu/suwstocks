@@ -13,6 +13,8 @@ internal static partial class DefaultResearch
 
     private const string NewsLine = "- news ";
 
+    private const int EndedAfterDays = 70;
+
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public static bool Asks(JsonElement body) =>
@@ -42,6 +44,20 @@ internal static partial class DefaultResearch
                 judgedAgainst,
                 KnownEvents(messages)
             ),
+            _ when moves.Count > 0 && answered == movesFrom + 2 && LooksBack(body) && Ended(moves, messages) is [_, ..] ended =>
+                ModelTurn.CallsTools([
+                    .. ended.Select(thread => new ScriptedCall(
+                        "close_thread",
+                        Json(
+                            new
+                            {
+                                thread,
+                                @as = "resolved",
+                                reason = "Historia tego ruchu się skończyła.",
+                            }
+                        )
+                    )),
+                ]),
             (0, _, _) => ModelTurn.CallsTool("list_filings", "{}"),
             (1, true, { Annual: { } annual, Current: { } current }) => ModelTurn.CallsTools(Read(annual), Read(current)),
             (2, true, { Annual: { } annual, Current: { } current }) => ModelTurn.CallsTools(
@@ -137,6 +153,37 @@ internal static partial class DefaultResearch
         body.GetProperty("tools")
             .EnumerateArray()
             .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "assign_verdict");
+
+    private static bool LooksBack(JsonElement body) =>
+        body.GetProperty("tools")
+            .EnumerateArray()
+            .Any(tool => tool.GetProperty("function").GetProperty("name").GetString() == "close_thread");
+
+    private static List<long> Ended(List<JsonObject> moves, List<JsonElement> messages)
+    {
+        var today = messages
+            .Where(message => Role(message) == "user")
+            .Select(message => Today().Match(Text(message)))
+            .FirstOrDefault(found => found.Success);
+        if (today is null)
+        {
+            return [];
+        }
+        var endedBefore = DateOnly.Parse(today.Groups[1].Value, CultureInfo.InvariantCulture).AddDays(-EndedAfterDays);
+        var opened = messages
+            .Where(message => Role(message) == "tool")
+            .Select(message => ThreadId().Match(Text(message)))
+            .Where(found => found.Success)
+            .Select(found => long.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture))
+            .TakeLast(moves.Count);
+        return
+        [
+            .. moves
+                .Zip(opened)
+                .Where(pair => DateOnly.Parse(pair.First["day"]?.GetValue<string>() ?? "", CultureInfo.InvariantCulture) < endedBefore)
+                .Select(pair => pair.Second),
+        ];
+    }
 
     private static long? Assumption(List<JsonElement> messages) =>
         messages
@@ -301,6 +348,12 @@ internal static partial class DefaultResearch
 
     [GeneratedRegex(@"- event (\d+) \((\d{4}-\d{2}-\d{2}), [a-z-]+\): (.+)")]
     private static partial Regex KnownEvent();
+
+    [GeneratedRegex(@"Today is (\d{4}-\d{2}-\d{2})")]
+    private static partial Regex Today();
+
+    [GeneratedRegex(@"in thread (\d+)")]
+    private static partial Regex ThreadId();
 
     [GeneratedRegex(@"Done: event (\d+)")]
     private static partial Regex EventId();

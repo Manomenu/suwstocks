@@ -13,7 +13,10 @@ public sealed record ResearchRunRow(
     int Events,
     int Documents,
     int News,
-    bool EverEnded
+    bool EverEnded,
+    int? BackDays,
+    int OpenThreads,
+    int ClosedThreads
 )
 {
     internal ResearchRun ToRun(IReadOnlyList<ResearchAnswer> questions)
@@ -34,7 +37,8 @@ public sealed record ResearchRunRow(
             Documents,
             News,
             questions,
-            EverEnded
+            EverEnded,
+            BackDays is { } days ? new LookedBack(days, OpenThreads, ClosedThreads) : null
         );
     }
 }

@@ -75,7 +75,8 @@ internal sealed partial class Researcher(
                 tally.Documents,
                 summary,
                 tally.News,
-                end.Failure is null ? tally.Answers : []
+                end.Failure is null ? tally.Answers : [],
+                tally.BackDays
             ),
             cancellationToken
         );
@@ -91,23 +92,30 @@ internal sealed partial class Researcher(
         var serializer = json.Value.SerializerOptions;
         var thesis = await theses.ThesisAsync(ticker, cancellationToken);
         var judges = thesis.Sentence is not null;
+        tally.BackDays = judges && await theses.LooksBackAsync(ticker, cancellationToken) ? options.Value.BackDays : null;
         var known = judges ? await knowledge.KnowledgeAsync(ticker, null, cancellationToken) : null;
         var questions = known is not null ? ResearchQuestions.Of(thesis, known) : [];
         var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally, questions);
-        var definitions = ResearchTools.Definitions(serializer, judges);
+        var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
         var task = ResearchPrompt.Task(company, today);
-        var check = judges ? await CheckPricesAsync(ticker, today, cancellationToken) : PriceCheck.None;
-        var newsCheck = known is not null ? await CheckNewsAsync(company, known, today, cancellationToken) : NewsCheck.None;
+        var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
+        var newsCheck = known is not null
+            ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
+            : NewsCheck.None;
         tally.News = newsCheck.Read;
         List<ChatMessage> conversation = judges
             ?
             [
-                ChatMessage.System(ResearchPrompt.System + ResearchPrompt.Judging),
+                ChatMessage.System(
+                    ResearchPrompt.System + ResearchPrompt.Judging + (tally.BackDays is null ? "" : ResearchPrompt.LookingBack)
+                ),
                 ChatMessage.User(
                     task
                         + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
-                        + await MovesAsync(ticker, today, check, cancellationToken)
+                        + await MovesAsync(ticker, since, check, cancellationToken)
+                        + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
                         + newsCheck.Prompt
                         + ResearchPrompt.Questions(questions)
                 ),
@@ -138,12 +146,11 @@ internal sealed partial class Researcher(
         SecCompany company,
         CompanyKnowledge known,
         DateOnly today,
+        DateOnly? backSince,
         CancellationToken cancellationToken
     )
     {
-        var checkedAt = (await runs.FollowedAsync(cancellationToken)).FirstOrDefault(one => one.Ticker == company.Ticker.Value)?.CheckedAt;
-        var since = checkedAt is { } last ? DateOnly.FromDateTime(last.UtcDateTime).AddDays(-1) : today.AddDays(-FirstNewsDays);
-        since = since < today.AddDays(-MostNewsDays) ? today.AddDays(-MostNewsDays) : since;
+        var since = backSince ?? await NewsSinceAsync(company, today, cancellationToken);
         List<(string Ticker, string Name)> about =
         [
             (company.Ticker.Value, company.Name),
@@ -162,9 +169,15 @@ internal sealed partial class Researcher(
         return new NewsCheck(ResearchPrompt.News(since, found), found.Sum(one => one.Items.Count), null);
     }
 
-    private async Task<PriceCheck> CheckPricesAsync(Ticker ticker, DateOnly today, CancellationToken cancellationToken)
+    private async Task<DateOnly> NewsSinceAsync(SecCompany company, DateOnly today, CancellationToken cancellationToken)
     {
-        var since = Since(today);
+        var checkedAt = (await runs.FollowedAsync(cancellationToken)).FirstOrDefault(one => one.Ticker == company.Ticker.Value)?.CheckedAt;
+        var since = checkedAt is { } last ? DateOnly.FromDateTime(last.UtcDateTime).AddDays(-1) : today.AddDays(-FirstNewsDays);
+        return since < today.AddDays(-MostNewsDays) ? today.AddDays(-MostNewsDays) : since;
+    }
+
+    private async Task<PriceCheck> CheckPricesAsync(Ticker ticker, DateOnly today, DateOnly since, CancellationToken cancellationToken)
+    {
         var from = since.AddDays(-LookBackDays);
         var company = await prices.DailyAsync(ticker.Value, from, today, cancellationToken);
         var market = await prices.DailyAsync(TiingoClient.Market, from, today, cancellationToken);
@@ -191,7 +204,20 @@ internal sealed partial class Researcher(
         return [.. moves.Where(move => !judgedDays.Contains(move.Day))];
     }
 
-    private async Task<string> MovesAsync(Ticker ticker, DateOnly today, PriceCheck check, CancellationToken cancellationToken)
+    private async Task<string> BackAsync(Ticker ticker, DateOnly since, int? days, CancellationToken cancellationToken)
+    {
+        if (days is not { } back)
+        {
+            return "";
+        }
+        var judged = (await threads.ThreadsAsync(ticker, cancellationToken)).Verdicts.Select(verdict => verdict.Event).ToHashSet();
+        var unjudged = (await events.EventsAsync(ticker, null, cancellationToken)).Where(@event =>
+            @event.Kind != EventKind.PriceMove && @event.MergedAt is null && @event.OccurredOn >= since && !judged.Contains(@event.Id)
+        );
+        return ResearchPrompt.Back(back, since, [.. unjudged]);
+    }
+
+    private async Task<string> MovesAsync(Ticker ticker, DateOnly since, PriceCheck check, CancellationToken cancellationToken)
     {
         if (check.Moves.Count == 0)
         {
@@ -208,11 +234,9 @@ internal sealed partial class Researcher(
                     recorded[move.Day].Cast<long?>().FirstOrDefault()
                 )),
             ],
-            [.. known.Where(@event => @event.Kind != EventKind.PriceMove && @event.OccurredOn >= Since(today).AddDays(-KnownEventDays))]
+            [.. known.Where(@event => @event.Kind != EventKind.PriceMove && @event.OccurredOn >= since.AddDays(-KnownEventDays))]
         );
     }
-
-    private static DateOnly Since(DateOnly today) => today.AddMonths(-1);
 
     private async Task<ResearchEnd> TalkAsync(
         List<ChatMessage> conversation,

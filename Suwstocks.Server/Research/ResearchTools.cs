@@ -29,6 +29,7 @@ internal sealed class ResearchTools(
     public const string Judge = "assign_verdict";
     public const string Open = "open_thread";
     public const string Extend = "extend_thread";
+    public const string Close = "close_thread";
     public const string Finish = "finish";
 
     private const int ListedFilings = 40;
@@ -37,10 +38,11 @@ internal sealed class ResearchTools(
 
     private IReadOnlyList<SecFiling>? filings;
 
-    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges) =>
+    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
             .. Knowing(json),
             .. judges ? Judging(json) : [],
+            .. looksBack ? Closing(json) : [],
             ChatTool.Of(
                 Finish,
                 judges
@@ -66,6 +68,15 @@ internal sealed class ResearchTools(
                 Extend,
                 "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
                 Schema<ExtendThreadInput>(json)
+            ),
+        ];
+
+    private static IReadOnlyList<ChatTool> Closing(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                Close,
+                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in Polish.",
+                Schema<CloseThreadInput>(json)
             ),
         ];
 
@@ -144,6 +155,13 @@ internal sealed class ResearchTools(
                 arguments,
                 input => (input.Event, input.Thread),
                 cancellationToken
+            ),
+            Close => await RecordAsync(
+                registry.Actions.OfType<CloseThread>().Single(),
+                arguments,
+                _ => { },
+                cancellationToken,
+                input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
             Finish => ToolOutcome.Ends(Finished(Parsed<FinishArguments>(arguments))),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
@@ -347,6 +365,11 @@ internal sealed class ResearchTools(
         return null;
     }
 
+    private async Task<ActionRefusal?> OwnThreadAsync(long thread, CancellationToken cancellationToken) =>
+        (await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.Any(one => one.Id == thread)
+            ? null
+            : ActionRefusal.ThreadUnknown;
+
     private async Task<ToolOutcome> RecordAsync<TInput>(
         ActionDefinition<TInput> action,
         JsonObject arguments,
@@ -375,15 +398,28 @@ internal sealed class ResearchTools(
             return Refused(refusal);
         }
         var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
-        return outcome.Match(
-            entry =>
+        return await outcome.Match(
+            async entry =>
             {
                 recorded(input);
-                return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
+                return ToolOutcome.Answer(
+                    entry.Subject is { } subject
+                        ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}{await ThreadOfAsync(subject, cancellationToken)}."
+                        : "Done."
+                );
             },
-            Refused
+            reason => Task.FromResult(Refused(reason))
         );
     }
+
+    private async Task<string> ThreadOfAsync(JournalSubject subject, CancellationToken cancellationToken) =>
+        subject.Kind == JournalSubjectKind.ThreadEntry
+        && (await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.FirstOrDefault(thread =>
+            thread.Timeline.Any(one => one.Id == subject.Id)
+        )
+            is { } thread
+            ? $" in thread {thread.Id}"
+            : "";
 
     private static ToolOutcome Refused(ActionRefusal reason) =>
         ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");

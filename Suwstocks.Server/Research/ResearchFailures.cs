@@ -26,6 +26,15 @@ internal static class ResearchFailures
             _ => throw new UnreachableException($"The SEC failure {failure} has no research failure: add it here."),
         };
 
+    public static ResearchFailure Of(NewsFailure failure) =>
+        failure switch
+        {
+            NewsFailure.NotConfigured => ResearchFailure.NewsNotConfigured,
+            NewsFailure.RateLimited => ResearchFailure.NewsRateLimited,
+            NewsFailure.Unavailable => ResearchFailure.NewsUnavailable,
+            _ => throw new UnreachableException($"The news failure {failure} has no research failure: add it here."),
+        };
+
     public static ResearchFailure Of(PriceFailure failure) =>
         failure switch
         {

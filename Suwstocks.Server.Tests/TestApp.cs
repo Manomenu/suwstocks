@@ -12,10 +12,14 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     public const string OpenRouterKey = "test-openrouter-key";
     public const string Model = "test/model";
 
-    private static readonly string[] SecRateUncountedWhileResearchTestsStopTheClock = ["--Sec:RequestsPerSecond=0"];
+    private static readonly string[] RatesUncountedWhileResearchTestsStopTheClock =
+    [
+        "--Sec:RequestsPerSecond=0",
+        "--Finnhub:RequestsPerMinute=0",
+    ];
 
     public RunningTwin Twin { get; } =
-        RunningTwin.Start(SecRateUncountedWhileResearchTestsStopTheClock, new OpenRouterState(OpenRouterKey, [Model]));
+        RunningTwin.Start(RatesUncountedWhileResearchTestsStopTheClock, new OpenRouterState(OpenRouterKey, [Model]));
 
     public static Dictionary<string, string?> PointedAt(RunningTwin twin) =>
         new()
@@ -25,6 +29,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["Sec:DataUrl"] = twin.SecDataAddress.AbsoluteUri,
             ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
             ["Logos:BaseUrl"] = twin.LogoBaseAddress.AbsoluteUri,
+            ["Finnhub:BaseUrl"] = twin.FinnhubBaseAddress.AbsoluteUri,
         };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -41,6 +46,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["OpenRouter:Model"] = Model,
                             ["Sec:UserAgent"] = "Suwstocks tests",
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
+                            ["Finnhub:ApiKey"] = "test-finnhub-key",
                             ["MorningRun:Enabled"] = "false",
                         }
                     )

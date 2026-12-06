@@ -8,9 +8,9 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its clients (OpenRouter, the SEC, Tiingo).
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its outside clients.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
-- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo): one ASP.NET process that never ships, a folder per service, run in-process by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
+- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo, Finnhub): one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
@@ -99,10 +99,10 @@ developer resources); no key, but every request declares who sends it:
   an unknown CIK or document with 404.
 - `SecClient` maps them to `SecFailure`: `NotConfigured`, `UnknownTicker`, `NotFound` (404; a company without XBRL figures
   has no company facts), `Refused` (403, 429), `Unavailable`.
-- The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: four fictional companies, Halvard Instruments
+- The twin (`Suwstocks.Twins/Sec/`) serves sample files at the same paths: fictional companies, among them Halvard Instruments
   (`HLVD`, CIK 9000001: a 10-K, a 10-Q, an 8-K and company facts), Quarant Bio (`QRNT`, CIK 9000002: an S-1 and an
   8-K, no facts), and Merrow Tools (`MRRW`, 9000003) and Kestrel Labs (`KSTL`, 9000004), with no filings, whose price moves
-  the browser tests check. It refuses a request without a `User-Agent` as the SEC does, answers a caller over ten requests a second with the
+  the browser tests check, and Brannock Optics (`BRNK`, 9000007), with no filings, whose news and questions they check. It refuses a request without a `User-Agent` as the SEC does, answers a caller over ten requests a second with the
   rate page and blocks it for ten minutes as the SEC does (`Sec:RequestsPerSecond=0` turns this off, for tests that stop
   the clock), and refuses everything once a test calls `SecState.Throttle()`.
 
@@ -122,6 +122,37 @@ What the researcher uses of Tiingo's end-of-day API (tiingo.com/documentation: "
 - The twin (`Suwstocks.Twins/Tiingo/`) answers a calm series, every weekday moving at most 1%, for the sample tickers and
   `SPY`, a series a test seeded (`TiingoState.Seed`, or `POST /tiingo/twin/prices` with `{ticker, closes: [{date, adjClose}]}`;
   `DELETE` forgets them), 404 for another ticker and 401 without a token.
+
+### Finnhub: the news
+
+What the researcher uses of Finnhub (its OpenAPI document, finnhub.io/static/swagger.json, read for this; the docs pages
+need JavaScript): free with an account, for personal use.
+
+- `GET {Finnhub:BaseUrl}company-news?symbol={TICKER}&from=YYYY-MM-DD&to=YYYY-MM-DD` (`https://finnhub.io/api/v1/`), the key in
+  the header `X-Finnhub-Token` (`Finnhub:ApiKey`; the query parameter `token` works too, but would put the key in logged addresses).
+  Only North American companies; the free plan reaches a year back. The answer is an array of `category`, `datetime` (Unix
+  seconds), `headline`, `id`, `image`, `related`, `source`, `summary`, `url`.
+- Limits: 60 calls a minute on the free plan, and 30 a second on any plan; over them, status 429. A missing key answers 401
+  `{"error":"Please use an API key."}`, a wrong one 401 `{"error":"Invalid API key."}` (both checked live without a key).
+- `FinnhubClient` maps them to `NewsFailure`: `NotConfigured` (no key, 401, 403), `RateLimited` (429), `Unavailable` (the rest).
+  Without a key it sends nothing. `NewsPace` lets at most 50 requests out in any minute, for every research together.
+- The twin (`Suwstocks.Twins/Finnhub/`) answers sample news of the last days for Halvard (`HLVD`), Brannock Optics (`BRNK`, a
+  sample company of the SEC twin with no filings) and its competitor Condor Glass (`CNDR`), an empty array for other tickers,
+  401 without a key, and 429 to the 61st request within a minute (`Finnhub:RequestsPerMinute`, 0 turns it off for tests that
+  stop the clock). The body of its 429 is reconstructed: the docs name only the status. `GET /finnhub/twin/requests` lists the
+  tickers it was asked about.
+
+### The researcher's questions and the news it reads
+
+With an accepted thesis, a research run asks a minimum list of questions built from the company's ontology as it is that
+day (`ResearchQuestions`): one for each assumption, each competitor in the knowledge (with what it competes in, when
+known), each revenue engine and each initiative, then four fixed ones: lawsuits, announcements, the price move and what
+no assumption covers. Before the model starts, the app reads the news of the company and of each competitor since the
+day before the last research that finished without failure (a week for the first, a month at most), up to 20 a ticker,
+and puts them into the task beside the questions. The model ends with `finish`, answering each question by its number
+(found, and one sentence) and listing its own questions; a finish that leaves one out is refused with the numbers missing and the model goes on ("nothing found" is an answer); only a run that reaches its turn limit after such a refusal fails as `question-skipped`.
+The answers and the number of news read are stored with the run and shown under its result on the company page. A
+failure of Finnhub ends the run failed with its reason after the model's work, which stays.
 
 ### Logos: what the company looks like
 

@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "../api/client";
 import type { components } from "../api/openapi";
+import type { DailyClose } from "./chart";
 import type { CompanyEvent, CompanyKnowledge } from "./knowledge";
 import type { CompanyThesis, ThesisHistoryEntry } from "./thesis";
 import type { CompanyThreads } from "./threads";
@@ -12,6 +13,7 @@ type Schemas = components["schemas"];
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
 export type ResearchRun = Schemas["ResearchRun"];
+export type ResearchAnswer = Schemas["ResearchAnswer"];
 export type CompanyCheck = Schemas["CompanyCheck"];
 export type ListedCompany = Schemas["ListedCompany"];
 
@@ -94,6 +96,27 @@ export function companyQuery(ticker: string, asOf: string | null) {
             };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
+    });
+}
+
+function fetchPrices(ticker: string): Promise<DailyClose[]> {
+    return dataOf(api.GET("/api/companies/{ticker}/prices", { params: { path: { ticker } } }));
+}
+
+export function chartQuery(ticker: string) {
+    return queryOptions({
+        queryKey: ["chart", ticker],
+        queryFn: async () => {
+            const company = await fetchCompany(ticker);
+            if (company === null) return null;
+            const [thesisHistory, threads, events, closes] = await Promise.all([
+                fetchThesisHistory(ticker),
+                fetchThreads(ticker),
+                fetchEvents(ticker, null),
+                fetchPrices(ticker),
+            ]);
+            return { company, thesisHistory, threads, events: events.filter((event) => event.mergedAt === null), closes };
+        },
     });
 }
 

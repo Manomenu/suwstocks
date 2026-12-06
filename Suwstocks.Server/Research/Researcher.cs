@@ -13,11 +13,14 @@ internal sealed partial class Researcher(
     OpenRouterClient model,
     SecClient sec,
     TiingoClient prices,
+    FinnhubClient news,
     ActionPipeline pipeline,
     ActionRegistry registry,
     ThesisStore theses,
     EventStore events,
     ThreadStore threads,
+    KnowledgeStore knowledge,
+    ResearchStore runs,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
@@ -27,6 +30,9 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
+    private const int FirstNewsDays = 7;
+    private const int MostNewsDays = 30;
+    private const int NewsPerCompany = 20;
 
     public async Task RunAsync(Ticker ticker, long run, CancellationToken cancellationToken)
     {
@@ -61,7 +67,17 @@ internal sealed partial class Researcher(
         await pipeline.RunAsync(
             registry.Actions.OfType<FinishResearch>().Single(),
             Actor.Agent,
-            new FinishResearchInput(run, end.Failure, tally.Facts, tally.Events, tally.Documents, summary, tally.BackDays),
+            new FinishResearchInput(
+                run,
+                end.Failure,
+                tally.Facts,
+                tally.Events,
+                tally.Documents,
+                summary,
+                tally.News,
+                end.Failure is null ? tally.Answers : [],
+                tally.BackDays
+            ),
             cancellationToken
         );
     }
@@ -77,12 +93,18 @@ internal sealed partial class Researcher(
         var thesis = await theses.ThesisAsync(ticker, cancellationToken);
         var judges = thesis.Sentence is not null;
         tally.BackDays = judges && await theses.LooksBackAsync(ticker, cancellationToken) ? options.Value.BackDays : null;
-        var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally);
+        var known = judges ? await knowledge.KnowledgeAsync(ticker, null, cancellationToken) : null;
+        var questions = known is not null ? ResearchQuestions.Of(thesis, known) : [];
+        var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally, questions);
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
         var task = ResearchPrompt.Task(company, today);
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
+        var newsCheck = known is not null
+            ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
+            : NewsCheck.None;
+        tally.News = newsCheck.Read;
         List<ChatMessage> conversation = judges
             ?
             [
@@ -94,6 +116,8 @@ internal sealed partial class Researcher(
                         + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
                         + await MovesAsync(ticker, since, check, cancellationToken)
                         + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
+                        + newsCheck.Prompt
+                        + ResearchPrompt.Questions(questions)
                 ),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
@@ -106,12 +130,50 @@ internal sealed partial class Researcher(
         {
             return ResearchEnd.Failed(ResearchFailures.Of(failure)) with { Summary = end.Summary };
         }
+        if (newsCheck.Failure is { } newsFailure)
+        {
+            return ResearchEnd.Failed(ResearchFailures.Of(newsFailure)) with { Summary = end.Summary };
+        }
         return (await UnjudgedAsync(ticker, check.Moves, cancellationToken)).Count > 0
             ? ResearchEnd.Failed(ResearchFailure.MoveNotJudged) with
             {
                 Summary = end.Summary,
             }
             : end;
+    }
+
+    private async Task<NewsCheck> CheckNewsAsync(
+        SecCompany company,
+        CompanyKnowledge known,
+        DateOnly today,
+        DateOnly? backSince,
+        CancellationToken cancellationToken
+    )
+    {
+        var since = backSince ?? await NewsSinceAsync(company, today, cancellationToken);
+        List<(string Ticker, string Name)> about =
+        [
+            (company.Ticker.Value, company.Name),
+            .. ResearchQuestions.Competitors(known).Select(rival => (rival.Company.Ticker, rival.Company.Name)),
+        ];
+        List<NewsAbout> found = [];
+        foreach (var (ticker, name) in about)
+        {
+            var reply = await news.CompanyNewsAsync(ticker, since, today, cancellationToken);
+            if (reply.Match(_ => (NewsFailure?)null, failure => failure) is { } failure)
+            {
+                return new NewsCheck("", found.Sum(one => one.Items.Count), failure);
+            }
+            found.Add(new NewsAbout(ticker, name, [.. reply.Match(items => items, _ => []).Take(NewsPerCompany)]));
+        }
+        return new NewsCheck(ResearchPrompt.News(since, found), found.Sum(one => one.Items.Count), null);
+    }
+
+    private async Task<DateOnly> NewsSinceAsync(SecCompany company, DateOnly today, CancellationToken cancellationToken)
+    {
+        var checkedAt = (await runs.FollowedAsync(cancellationToken)).FirstOrDefault(one => one.Ticker == company.Ticker.Value)?.CheckedAt;
+        var since = checkedAt is { } last ? DateOnly.FromDateTime(last.UtcDateTime).AddDays(-1) : today.AddDays(-FirstNewsDays);
+        return since < today.AddDays(-MostNewsDays) ? today.AddDays(-MostNewsDays) : since;
     }
 
     private async Task<PriceCheck> CheckPricesAsync(Ticker ticker, DateOnly today, DateOnly since, CancellationToken cancellationToken)
@@ -197,7 +259,13 @@ internal sealed partial class Researcher(
             conversation.Add(answer.Message);
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
-                return ResearchEnd.Finished(answer.Message.Content);
+                var finished = tools.Finished(new FinishArguments(answer.Message.Content));
+                if (finished.End is { } ended)
+                {
+                    return ended;
+                }
+                conversation.Add(ChatMessage.User(finished.Result));
+                continue;
             }
             foreach (var call in calls)
             {
@@ -209,7 +277,7 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
         }
-        return ResearchEnd.Failed(ResearchFailure.TurnLimit);
+        return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The research of {Ticker} stopped on an unexpected error")]

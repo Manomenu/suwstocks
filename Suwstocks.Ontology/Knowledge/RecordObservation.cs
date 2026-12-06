@@ -70,7 +70,8 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Primary)));
         var same = claims
             .Where(claim =>
-                claim.Row.Value == value && CurrentObservation.StatusOf(claim.Row.Id, current ?? 0) != ObservationStatus.Superseded
+                claim.Row.Value == value
+                && (rule.Accumulates || CurrentObservation.StatusOf(claim.Row.Id, current ?? 0) != ObservationStatus.Superseded)
             )
             .Select(claim => (long?)claim.Row.Id)
             .FirstOrDefault();

@@ -12,6 +12,7 @@ import { addCompany, type Company, companyQuery, type JournalEntry, startFollowi
 import { CompanyLogo } from "./CompanyLogo";
 import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { JournalHistory } from "./JournalHistory";
+import { chartPath } from "./paths";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
 import { ResearchRunning, ResearchStatus, useResearch } from "./Research";
@@ -78,6 +79,7 @@ function CompanyView({
             }
             actions={
                 <div className="flex items-center gap-2">
+                    <Anchor href={chartPath(company.ticker)}>{text.chart.link}</Anchor>
                     <ResearchRunning research={research} />
                     {(followed || hasThesis) && (
                         <Button

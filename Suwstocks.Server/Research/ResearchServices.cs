@@ -28,6 +28,10 @@ internal static class ResearchServices
             .AddHttpMessageHandler<SecPaceHandler>();
         services.AddOptions<TiingoOptions>().BindConfiguration("Tiingo").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddOptions<FinnhubOptions>().BindConfiguration("Finnhub").ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<NewsPace>();
+        services.AddTransient<NewsPaceHandler>();
+        services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
         services
             .AddOptions<MorningRunOptions>()

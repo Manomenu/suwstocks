@@ -1,3 +1,5 @@
+using Suwstocks.Ontology.Companies;
+
 namespace Suwstocks.Server.Research;
 
 internal sealed class ResearchTally
@@ -9,6 +11,10 @@ internal sealed class ResearchTally
     public int Events { get; private set; }
 
     public int Documents => documents.Count;
+
+    public int News { get; set; }
+
+    public IReadOnlyList<ResearchAnswer> Answers { get; set; } = [];
 
     public int? BackDays { get; set; }
 

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
+import { text } from "../text/text";
 import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { act, done, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
@@ -336,6 +337,27 @@ test("AC-company-knowledge-6: a competitor is another company, the same one for 
     const competes = part(page, "Konkurenci");
     await expect(competes.getByRole("link", { name: "Axon Enterprise", exact: true })).toHaveAttribute("href", `/spolki/${first}`);
     await expect(competes.getByRole("link", { name: "Digital Ally", exact: true })).toHaveAttribute("href", `/spolki/${second}`);
+});
+
+test("AC-company-knowledge-23: a competitor also has what it competes in and any number of findings, each holding beside the others", async ({
+    page,
+}) => {
+    const ticker = await company(page, "Axon Enterprise");
+    const rival = fresh();
+    const subject = { name: "Motorola Solutions", ticker: rival };
+    await observe(page, { company: ticker, indicator: "competitor-arena", subject, value: { text: "kontrakty policji stanowej" } });
+    await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "przejęła dostawcę dronów" } });
+    await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "obniżyła ceny radiotelefonów" } });
+
+    await page.goto(`/spolki/${ticker}`);
+
+    const motorola = part(page, "Konkurenci").getByRole("region", { name: "Motorola Solutions" });
+    await expect(row(motorola, "W czym konkuruje")).toContainText("kontrakty policji stanowej");
+    const findings = row(motorola, "Ustalenie");
+    await expect(findings.locator("[data-fact]")).toHaveCount(2);
+    await expect(findings).toContainText("przejęła dostawcę dronów");
+    await expect(findings).toContainText("obniżyła ceny radiotelefonów");
+    await expect(findings.getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
 });
 
 test("AC-company-knowledge-7: an initiative is one entry through its whole life, with the year of each stage", async ({ page }) => {

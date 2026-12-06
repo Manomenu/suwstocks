@@ -472,6 +472,38 @@
         }
       }
     },
+    "/api/companies/{ticker}/prices": {
+      "get": {
+        "tags": [
+          "PriceEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DailyClose"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -2407,6 +2439,27 @@
           }
         }
       },
+      "DailyClose": {
+        "required": [
+          "day",
+          "adjClose"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "adjClose": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "EventKind": {
         "enum": [
           "results",
@@ -2518,6 +2571,24 @@
               "string"
             ]
           },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
+          },
           "backDays": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -2628,6 +2699,8 @@
           "revenue-engine-growth",
           "competitor-strength",
           "competitor-weakness",
+          "competitor-arena",
+          "competitor-finding",
           "initiative-stage",
           "shares-outstanding",
           "net-debt",
@@ -3007,6 +3080,19 @@
             ]
           }
         }
+      },
+      "QuestionKind": {
+        "enum": [
+          "assumption",
+          "competitor",
+          "revenue-engine",
+          "initiative",
+          "legal",
+          "announcement",
+          "price-move",
+          "outside-thesis",
+          "own"
+        ]
       },
       "ReadingEntry": {
         "required": [
@@ -3412,6 +3498,35 @@
           }
         }
       },
+      "ResearchAnswer": {
+        "required": [
+          "kind",
+          "subject",
+          "found",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "answer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ResearchCompanyInput": {
         "required": [
           "ticker"
@@ -3445,7 +3560,11 @@
           "prices-unknown-company",
           "prices-rate-limited",
           "prices-unavailable",
+          "news-not-configured",
+          "news-rate-limited",
+          "news-unavailable",
           "move-not-judged",
+          "question-skipped",
           "turn-limit",
           "interrupted",
           "unexpected"
@@ -3463,6 +3582,8 @@
           "facts",
           "events",
           "documents",
+          "news",
+          "questions",
           "everEnded",
           "lookedBack"
         ],
@@ -3529,6 +3650,20 @@
               "string"
             ],
             "format": "int32"
+          },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
           },
           "everEnded": {
             "type": "boolean"
@@ -4154,6 +4289,9 @@
     },
     {
       "name": "ThreadEndpoints"
+    },
+    {
+      "name": "PriceEndpoints"
     },
     {
       "name": "Suwstocks.Server"

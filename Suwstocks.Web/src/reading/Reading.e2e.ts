@@ -164,7 +164,7 @@ test(
     },
 );
 
-test("AC-thesis-threads-34: an entry tells every change since you last read it, the three newest at most, and noise brings no thread back", async ({
+test("AC-thesis-threads-37: an entry tells every change since you last read it, the three newest at most, and noise brings no thread back", async ({
     page,
 }) => {
     const told = await story(page, "Pozew o patent");

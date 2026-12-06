@@ -274,8 +274,7 @@ const pl = {
             "model-rejected": "Badacz jest źle podłączony i nie przyjął zlecenia: sprawdź jego podłączenie i zbadaj ponownie.",
             "model-unavailable": "Badacz chwilowo nie odpowiada: zbadaj ponownie za chwilę.",
             "model-refused": "Badacz odmówił pracy nad tą spółką.",
-            "sec-not-configured":
-                "Rejestr raportów spółek z USA wpuszcza tylko tych, którzy się przedstawią, a aplikacja nie ma jeszcze danych, którymi się przedstawia: badacz nie może do niego zajrzeć.",
+            "sec-not-configured": "Badacz nie jest jeszcze podłączony do rejestru raportów spółek z USA, więc nie może zbadać spółki.",
             "sec-unknown-company": "W rejestrze raportów spółek z USA nie ma spółki o tym tickerze.",
             "sec-refused": "Rejestr raportów spółek chwilowo wstrzymał zapytania: zbadaj ponownie za kwadrans.",
             "sec-unavailable": "Rejestr raportów spółek chwilowo nie odpowiada: zbadaj ponownie za chwilę.",

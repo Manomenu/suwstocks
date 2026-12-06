@@ -410,8 +410,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista i nietypowy ruch kursu; codzienny przebieg, wątki wstecz i wykres czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">10 kryteriów z testem, 16 obietnic czeka na zbudowanie</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie: newsy jako drugie źródło</li>
+    <li class="mark">10 kryteriów z testem, 18 obietnic czeka na zbudowanie</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -495,6 +495,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
     <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
     <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
+    <li><b>Badanie czyta też newsy.</b> Codzienne badanie spółki z tezą czyta, obok dokumentów SEC i notowań, newsy o spółce i o każdym jej konkurencie z wiedzy, żeby pozew albo ruch konkurenta dotarł do Ciebie, zanim spółka sama o nim napisze. News, który coś znaczy dla tezy, staje się zdarzeniem ze źródłem i dostaje werdykt; reszta nie zostawia śladu. <i>Czeka na: kawałek „newsy i lista pytań” (darmowy plan Finnhub, klucz od Ciebie).</i></li>
+    <li><b>Badacz przechodzi stałą listę pytań i mówi, co znalazł przy każdym.</b> Pytania wynikają z tego, co ontologia spółki dziś zawiera, nie z samego jej kształtu: czy coś dotknęło tego założenia (każde założenie tezy), a z zebranej wiedzy: co zrobił ten konkurent w tym, w czym konkuruje (każdy zapisany konkurent), co się zmieniło w tym silniku przychodu (każdy zapisany silnik) i jak posunęła się ta inicjatywa (każda zapisana inicjatywa). Do tego pytania stałe: czy ktoś pozwał spółkę albo wszczął postępowanie, co spółka ogłosiła, czy kurs ruszył się nietypowo i dlaczego, czy stało się coś ważnego poza tezą. Gdy w wiedzy przybywa konkurent, silnik albo inicjatywa, następne badanie ma o jedno pytanie więcej. Lista to minimum, nie sufit: badacz zadaje też własne pytania, gdy coś go do nich prowadzi, a wynik badania wymienia je obok stałych. Wynik badania na stronie spółki podaje, ile było pytań i przy których coś znalazł, a badanie, które pominęło pytanie, kończy się jako przerwane z powodem. <i>Czeka na: kawałek „newsy i lista pytań”; to, czy odpowiedzi modelu są trafne, sprawdzi test jakości.</i></li>
     <li><b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie. <i>Czeka na: poranny przebieg.</i></li>
     <li><b>Każdy wątek jest przypięty do założenia albo do propozycji zmiany tezy.</b> Wątek, który dotyczy założenia, należy do niego. Wątek o czymś, czego teza jeszcze nie obejmuje (nowe zagrożenie albo nowa szansa), należy do propozycji zmiany tezy, którą jego werdykt „ważne, poza tezą” utworzył. Na liście i na stronie spółki wątek mówi, do czego jest przypięty. Gdy przyjmiesz propozycję, wątek przechodzi na założenie, które ona dodała; gdy ją odrzucisz, wątek zamyka się jako szum dla tezy i da się go otworzyć ponownie przez Claude'a. Wątku bez jednego z tych dwóch przypięć nie ma. <i>Czeka na: przypięcie wątku do propozycji (dziś wątek spoza tezy nie wskazuje propozycji).</i></li>
     <li><b>Teza dostaje wątki wstecz od pierwszego dnia.</b> Gdy przyjmiesz pierwszą tezę spółki, aplikacja od razu, bez czekania do rana, bada dokumenty i ruchy kursu z ostatnich 90 dni (liczba dni jest ustawieniem). Zdarzenia z tego okresu dostają werdykty wobec tej tezy i układają się w wątki: wątki, których historia trwa, od razu stoją na liście, a te, które się skończyły, zamykają się jako rozstrzygnięte i widać je na wykresie. Lista mówi, ile wątków z tego okresu jest otwartych, a ile zamkniętych. <i>Czeka na: wątki wstecz.</i></li>
@@ -519,6 +521,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Ruchy starsze niż miesiąc nie są oceniane, poza wątkami wstecz.</b> Codzienne badanie patrzy na ostatni miesiąc sesji, bo starszy ruch nie jest już sygnałem do czytania. Jedyny wyjątek to pierwsze badanie po przyjęciu tezy, które patrzy 90 dni wstecz, żeby teza nie startowała ślepa.</li>
     <li><b>Wątki wstecz nie są backtestem.</b> Werdykty dla ostatnich 90 dni wydaje dzisiejszy model wobec dzisiejszej tezy, wiedząc, co było potem. Nikt nie mierzy, czy wtedy trafiłby; jakość ocen sprawdzą dopiero testy jakości z „Na później”.</li>
     <li><b>Wątki wstecz zaczynają się od pierwszej tezy, nie od dodania spółki.</b> Wątek jest historią wobec założenia albo propozycji, więc bez tezy nie ma do czego go przypiąć. Zwykle tezę przyjmujesz tego samego dnia, w którym dodajesz spółkę, więc to wciąż „od pierwszego dnia”. Nowe założenie dodane później nie buduje wątków wstecz: dostaje wątek, który do niego doprowadził, i to, co przyjdzie potem.</li>
+    <li><b>Newsy są darmowe albo ich nie ma.</b> Przy jednym użytkowniku i jednym przebiegu dziennie darmowy plan jednego dostawcy wystarcza z zapasem; płatne źródło rozważymy dopiero, gdy zobaczysz wydarzenie, którego darmowe nie złapało. Porównanie źródeł jest na stronie „Newsy bez wydawania pieniędzy”.</li>
+    <li><b>Nie ma listy newsów na ekranie.</b> News jest tylko źródłem zdarzenia; czytasz wątki.</li>
     <li><b>Wyniki kwartalne i powiadomienia e-mail są osobnym etapem.</b> Analiza przed wynikami i po nich oraz e-mail o zmianie stanu założenia są w „Na później”; ten etap obejmuje tylko codzienne sygnały.</li>
     <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
     <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
@@ -531,15 +535,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy codzienny przebieg ma czytać też newsy?</legend>
-      <p class="why">Dokumenty SEC i kurs pokazują to, co ogłasza spółka i co robi rynek. Nie pokażą pozwu złożonego przeciw spółce ani ruchu konkurenta, dopóki spółka o nich nie napisze. Newsy to dostawca z kluczem i warunkami, więc zmieniają koszt i zakres.</p>
-      <label data-recommended><input type="radio" name="q1" value="later"><span><b>Najpierw bez newsów, potem osobny kawałek</b><small>codzienny przebieg działa od razu na SEC i kursie; newsy dochodzą jako drugie źródło tego samego badania, gdy wybierzesz dostawcę</small></span></label>
-      <label><input type="radio" name="q1" value="finnhub"><span><b>Newsy od razu, z darmowego planu Finnhub</b><small>według stron porównawczych: newsy spółek z USA z roku wstecz, tylko do użytku osobistego; warunki trzeba sprawdzić u dostawcy</small></span></label>
-      <label><input type="radio" name="q1" value="none"><span><b>Bez newsów w ogóle</b><small>najmniej szumu, ale wydarzenia spoza spółki przyjdą dopiero z jej komunikatem albo z ruchem kursu</small></span></label>
-    </fieldset>
-  </form>
+  <p>Nic.</p>
 </section>
 
 <p class="muted">Szczegóły na pytanie: życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>

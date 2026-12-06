@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Testy i lokalna aplikacja rozmawiają z bliźniakami, nigdy z siecią</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów</li>
+    <li class="mark">9 kryteriów, 1 obietnica czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -471,6 +471,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-service-twin-8</code> <b>U Ciebie aplikacja domyślnie rozmawia z bliźniakami.</b> Start uruchamia bliźniaki jedną komendą, chyba że wybierzesz prawdziwe usługi.</li>
     <li><code>AC-service-twin-7</code> <b>Jeden zestaw testów sprawdza bliźniaka i prawdziwą usługę.</b> Na bliźniaku przechodzi w bramce, a na prawdziwej usłudze biegnie, gdy podasz jej klucz albo dane kontaktowe. Bez nich ten przebieg jest pominięty z podanym powodem.</li>
+  </ul>
+</section>
+
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Ta obietnica obowiązuje, ale jej części aplikacji jeszcze nie ma; dostanie identyfikatory i testy, gdy powstanie.</p>
+  <ul class="leads">
+    <li><b>Newsy mają bliźniaka, który pilnuje limitu dostawcy.</b> Dostawca newsów (Finnhub, darmowy plan) dostaje to samo co model i SEC: adres tylko w konfiguracji, nazwane powody porażki i bliźniaka z przykładowymi newsami wymyślonych spółek. Bliźniak pilnuje limitu tak jak dostawca: ponad 60 zapytań w ciągu minuty dostaje odmowę za limit, 60 przechodzi. Aplikacja wysyła zapytania o newsy w tempie poniżej limitu, także gdy kilka badań biegnie naraz, a badanie w aplikacji, która rozmawia z pilnującym bliźniakiem, kończy się bez odmowy. Pilnuje tego jeden krótki test w przeglądarce, tak jak przy SEC; testu, który czeka całą minutę albo przesuwa zegar, nie ma. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
   </ul>
 </section>
 

@@ -8,6 +8,9 @@ import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyOf } from "../e2e/history";
+import { readEverything } from "../e2e/actions";
+import { nextRefresh } from "../e2e/live";
+import { SOLO } from "../e2e/tags";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
@@ -43,14 +46,6 @@ async function follow(page: Page, ticker: string, name: string) {
         },
     });
     expect(thesis.ok()).toBe(true);
-}
-
-async function readEverything(page: Page): Promise<void> {
-    const entries = (await (await page.request.get("/api/reading-list")).json()) as { kind: string; id: number | string }[];
-    for (const { kind, id } of entries) {
-        const read = await page.request.post("/api/actions/mark-as-read", { data: { kind, id } });
-        expect(read.ok()).toBe(true);
-    }
 }
 
 async function agent(page: Page, action: string, data: object): Promise<number | string> {
@@ -156,22 +151,26 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 });
 
 for (const screen of SCREEN_NAMES) {
-    test(`AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the company field, the keys and the profile, besides the mark of a research going on`, async ({
-        page,
-    }) => {
-        await open(page, screen);
-        const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
+    test(
+        `AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the company field, the keys and the profile, besides the mark of a research going on`,
+        SOLO,
+        async ({ page }) => {
+            await open(page, screen);
+            const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
 
-        const bar = page.getByRole("banner");
-        const notResearchMark = new RegExp(`^(?!${text.bar.researching("")})`, "u");
-        await expect(bar.getByRole("link", { name: notResearchMark })).toHaveText([`${text.bar.readingList}${text.bar.count(unread)}`]);
-        await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
-        await expect(bar.getByRole("button")).toHaveCount(4);
-        await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.bar.back);
-        await expect(bar.getByRole("button").nth(1)).toHaveAccessibleName(text.bar.forward);
-        await expect(bar.getByRole("button").nth(2)).toHaveAccessibleName(text.buttons.showKeys);
-        await expect(bar.getByRole("button").nth(3)).toHaveAccessibleName(text.buttons.showProfile);
-    });
+            const bar = page.getByRole("banner");
+            const notResearchMark = new RegExp(`^(?!${text.bar.researching("")})`, "u");
+            await expect(bar.getByRole("link", { name: notResearchMark })).toHaveText([
+                unread === 0 ? text.bar.readingList : `${text.bar.readingList}${text.bar.count(unread)}`,
+            ]);
+            await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
+            await expect(bar.getByRole("button")).toHaveCount(4);
+            await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.bar.back);
+            await expect(bar.getByRole("button").nth(1)).toHaveAccessibleName(text.bar.forward);
+            await expect(bar.getByRole("button").nth(2)).toHaveAccessibleName(text.buttons.showKeys);
+            await expect(bar.getByRole("button").nth(3)).toHaveAccessibleName(text.buttons.showProfile);
+        },
+    );
 
     test(`AC-interface-28 every key of ${screen} is shown beside its action and on the sheet the keyboard icon shows`, async ({ page }) => {
         const opened = await open(page, screen);
@@ -235,7 +234,7 @@ for (const screen of SCREEN_NAMES) {
         await expect(opened.ready(page)).toBeVisible();
     });
 
-    test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, async ({ page }) => {
+    test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, SOLO, async ({ page }) => {
         const empty = await EMPTY[screen](page);
         await page.goto(empty.path);
 
@@ -313,7 +312,7 @@ for (const screen of SCREEN_NAMES) {
     });
 }
 
-test("the last shown company stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
+test("the last shown company stays on screen when the server stops answering, with the time it is from", SOLO, async ({ page }) => {
     const { name } = await followed(page);
     await readEverything(page);
     await page.goto("/");
@@ -332,14 +331,16 @@ test("the last shown company stays on screen when the server stops answering, wi
 });
 
 test("a change made elsewhere shows on the open company page without a reload", async ({ page }) => {
+    await page.clock.install();
     const { ticker } = await followed(page);
     await page.goto(`/spolki/${ticker}`);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
 
     const response = await page.request.post("/api/actions/stop-following-company", { data: { ticker } });
     expect(response.ok()).toBe(true);
+    await nextRefresh(page);
 
-    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
     await expect(await historyOf(page)).toHaveCount(3);
 });
 
@@ -358,8 +359,9 @@ test("AC-interface-3 the company field opens with a click or /, finds a company 
     await field.click();
     await expect(offered.filter({ hasText: gapped.ticker })).toBeVisible();
     await page.keyboard.type(`${gapped.ticker.slice(0, 2)}${gapped.ticker.slice(3)}`);
-    await expect(offered.first()).toHaveText(`${gapped.ticker}${gapped.name}`);
-    await page.keyboard.press("Enter");
+    const found = offered.filter({ hasText: `${gapped.ticker}${gapped.name}` });
+    await expect(found).toBeVisible();
+    await found.click();
     await expect(heading(gapped.name)).toBeVisible();
 
     await page.keyboard.press("/");

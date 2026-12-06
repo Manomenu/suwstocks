@@ -6,8 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
-
-const LIVE_REFRESH_MS = 3000;
+import { LIVE_REFRESH_MS } from "./live";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");

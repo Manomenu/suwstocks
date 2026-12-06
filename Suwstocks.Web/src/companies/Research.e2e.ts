@@ -2,11 +2,12 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
+import { RESEARCH } from "../../e2e/tags";
 
 const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 const WHILE_RESEARCHING = { timeout: 20_000 };
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", ...RESEARCH });
 
 interface Run {
     ticker: string;

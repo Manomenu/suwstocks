@@ -8,7 +8,8 @@ function dayOf(date: Date): string {
     return date.toDateString();
 }
 
-export function when(at: Date | string, now: Date = new Date()): string {
+export function when(at: Date | string): string {
+    const now = new Date();
     const date = new Date(at);
     const time = formatTime(date);
     if (dayOf(date) === dayOf(now)) return text.reading.today(time);

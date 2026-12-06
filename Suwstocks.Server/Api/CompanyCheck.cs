@@ -4,7 +4,7 @@ namespace Suwstocks.Server.Api;
 
 internal sealed record CompanyCheck(string Ticker, string Name, DateTimeOffset? CheckedAt, bool Overdue, DateTimeOffset NextCheckAt)
 {
-    public static readonly TimeSpan Fresh = TimeSpan.FromHours(24);
+    private static readonly TimeSpan Fresh = TimeSpan.FromHours(24);
 
     public static CompanyCheck Of(FollowedResearch company, DateTimeOffset now, DateTimeOffset nextMorning) =>
         new(

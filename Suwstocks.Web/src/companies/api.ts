@@ -12,6 +12,7 @@ type Schemas = components["schemas"];
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
 export type ResearchRun = Schemas["ResearchRun"];
+export type ListedCompany = Schemas["ListedCompany"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
@@ -19,6 +20,16 @@ export const companiesQuery = queryOptions({
     queryKey: ["companies"],
     queryFn: () => dataOf(api.GET("/api/companies")),
 });
+
+export function listedCompaniesQuery(typed: string) {
+    const query = typed.trim();
+    return queryOptions({
+        queryKey: ["listed-companies", query],
+        queryFn: () => dataOf(api.GET("/api/listed-companies", { params: { query: { query } } })),
+        enabled: query !== "",
+        staleTime: Number.POSITIVE_INFINITY,
+    });
+}
 
 async function fetchCompany(ticker: string): Promise<Company | null> {
     try {

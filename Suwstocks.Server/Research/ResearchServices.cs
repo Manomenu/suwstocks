@@ -23,6 +23,8 @@ internal static class ResearchServices
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddTransient<Researcher>();
+        services.AddMemoryCache();
+        services.AddTransient<ListedCompanies>();
         if (!ServerDefaults.WritingOpenApiDocument)
         {
             services.AddHostedService<ResearchWorker>();

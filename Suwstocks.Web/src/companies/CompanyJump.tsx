@@ -1,11 +1,11 @@
 import { Anchor, cn, Input } from "@maniumek/suwfrontkit";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, type RefObject, useState } from "react";
 import { useLocation } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { text } from "../text/text";
-import { companiesQuery } from "./api";
+import { companiesQuery, listedCompaniesQuery } from "./api";
 import { jumpTargets } from "./jump";
 import { companyPath } from "./paths";
 
@@ -17,7 +17,8 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
     const [typed, setTyped] = useState("");
     const [highlighted, setHighlighted] = useState(0);
     const companies = useQuery({ ...companiesQuery, enabled: open });
-    const targets = open ? jumpTargets(typed, companies.data ?? []) : [];
+    const listed = useQuery({ ...listedCompaniesQuery(typed), enabled: open && typed.trim() !== "", placeholderData: keepPreviousData });
+    const targets = open ? jumpTargets(typed, companies.data ?? [], typed.trim() === "" ? [] : (listed.data ?? [])) : [];
     const current = Math.min(highlighted, targets.length - 1);
 
     const close = () => {

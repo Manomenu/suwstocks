@@ -57,4 +57,24 @@ describe("jumpTargets", () => {
     it("offers no ticker for words with spaces", () => {
         expect(tickers("axon enterprise")).toEqual(["AXON"]);
     });
+
+    it("adds the listed companies after the followed ones, and puts a listed exact ticker first", () => {
+        const listed = [
+            { ticker: "NV", name: "Nowa Wieś Łódzka" },
+            { ticker: "NVDA", name: "NVIDIA Corp." },
+            { ticker: "NVT", name: "nVent Electric" },
+        ];
+        expect(jumpTargets("nv", [AXON], listed).map((target) => target.ticker)).toEqual(["NV", "NVDA", "NVT"]);
+        expect(jumpTargets("nv", COMPANIES, listed).map((target) => target.ticker)).toEqual(["NV", "NVDA", "NVT"]);
+        expect(jumpTargets("ms", [{ ticker: "MSFT", name: "Microsoft", followed: true }], [{ ticker: "MS", name: "Morgan Stanley" }])).toEqual([
+            { ticker: "MS", name: "Morgan Stanley", followed: false },
+            { ticker: "MSFT", name: "Microsoft", followed: true },
+        ]);
+    });
+
+    it("offers the typed ticker only when no listed company matches", () => {
+        expect(jumpTargets("nvidia", [], [{ ticker: "NVDA", name: "NVIDIA Corp." }])).toEqual([
+            { ticker: "NVDA", name: "NVIDIA Corp.", followed: false },
+        ]);
+    });
 });

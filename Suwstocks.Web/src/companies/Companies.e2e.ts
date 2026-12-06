@@ -57,6 +57,18 @@ test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from
     await expect(history.first()).toContainText("Dodano spółkę");
 });
 
+test("AC-interface-53 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");
+    const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
+    await expect(offered).toHaveText(["VLMRVelmora Foods Corp.nie śledzisz"]);
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/spolki/VLMR");
+    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
+});
+
 test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 

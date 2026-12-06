@@ -121,7 +121,7 @@ internal sealed partial class Researcher(
                 ),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var end = await TalkAsync(conversation, definitions, tools, questions.Count > 0, cancellationToken);
+        var end = await TalkAsync(conversation, definitions, tools, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -242,7 +242,6 @@ internal sealed partial class Researcher(
         List<ChatMessage> conversation,
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
-        bool asksQuestions,
         CancellationToken cancellationToken
     )
     {
@@ -260,12 +259,7 @@ internal sealed partial class Researcher(
             conversation.Add(answer.Message);
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
-                return asksQuestions
-                    ? ResearchEnd.Failed(ResearchFailure.QuestionSkipped) with
-                    {
-                        Summary = answer.Message.Content,
-                    }
-                    : ResearchEnd.Finished(answer.Message.Content);
+                return tools.Finished(new FinishArguments(answer.Message.Content));
             }
             foreach (var call in calls)
             {

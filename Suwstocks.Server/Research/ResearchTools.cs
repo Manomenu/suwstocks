@@ -168,7 +168,7 @@ internal sealed class ResearchTools(
         };
     }
 
-    private ResearchEnd Finished(FinishArguments? arguments)
+    public ResearchEnd Finished(FinishArguments? arguments)
     {
         var summary = arguments?.Summary;
         var answers = (arguments?.Answers ?? [])

@@ -97,27 +97,29 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
         {
             return null;
         }
-        foreach (var (answer, position) in (input.Answers ?? []).Select((answer, position) => (answer, position)))
-        {
-            await scope.Connection.ExecuteAsync(
-                scope.Command(
-                    """
-                    INSERT INTO research_questions (run, position, kind, subject, found, answer)
-                    VALUES (@run, @position, @kind, @subject, @found, @answer)
-                    """,
-                    new
-                    {
-                        run = input.Run,
-                        position,
-                        kind = KebabCase.Of(answer.Kind),
-                        subject = answer.Subject,
-                        found = answer.Found,
-                        answer = answer.Answer,
-                    },
-                    cancellationToken
-                )
-            );
-        }
+        await scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO research_questions (run, position, kind, subject, found, answer)
+                VALUES (@run, @position, @kind, @subject, @found, @answer)
+                """,
+                (input.Answers ?? [])
+                    .Select(
+                        (answer, position) =>
+                            new
+                            {
+                                run = input.Run,
+                                position,
+                                kind = KebabCase.Of(answer.Kind),
+                                subject = answer.Subject,
+                                found = answer.Found,
+                                answer = answer.Answer,
+                            }
+                    )
+                    .ToList(),
+                cancellationToken
+            )
+        );
         return company;
     }
 }

@@ -6,10 +6,10 @@ function freshTicker(): string {
     return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
 }
 
-async function followed(page: Page): Promise<{ ticker: string; name: string }> {
+async function added(page: Page): Promise<{ ticker: string; name: string }> {
     const ticker = freshTicker();
     const name = `Spółka ${ticker}`;
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
+    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
     expect(response.ok()).toBe(true);
     return { ticker, name };
 }
@@ -27,8 +27,8 @@ function arrow(page: Page, label: string) {
 test("AC-interface-50 the back and forward arrows of the bar return to the company the competitor was opened from and go to it again", async ({
     page,
 }) => {
-    const axon = await followed(page);
-    const motorola = await followed(page);
+    const axon = await added(page);
+    const motorola = await added(page);
     await page.goto("/");
     await goToCompany(page, axon);
     await goToCompany(page, motorola);
@@ -41,7 +41,7 @@ test("AC-interface-50 the back and forward arrows of the bar return to the compa
 });
 
 test("AC-interface-50 the back arrow still leads back after the address is typed and the page loads anew", async ({ page }) => {
-    const axon = await followed(page);
+    const axon = await added(page);
     await page.goto("/");
     await goToCompany(page, axon);
     await page.goto("/");
@@ -53,8 +53,8 @@ test("AC-interface-50 the back arrow still leads back after the address is typed
 });
 
 test("AC-interface-51 an arrow names the page it leads to when pointed at or focused, before it is clicked", async ({ page }) => {
-    const axon = await followed(page);
-    const motorola = await followed(page);
+    const axon = await added(page);
+    const motorola = await added(page);
     await page.goto("/");
     await goToCompany(page, axon);
 
@@ -84,8 +84,8 @@ test("AC-interface-52 an arrow with nowhere to go is disabled and shows nothing 
 });
 
 test("AC-interface-52 the forward arrow is disabled after going back and then opening another page", async ({ page }) => {
-    const axon = await followed(page);
-    const motorola = await followed(page);
+    const axon = await added(page);
+    const motorola = await added(page);
     await page.goto("/");
     await goToCompany(page, axon);
     await arrow(page, text.bar.back).click();

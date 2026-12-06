@@ -18,7 +18,7 @@ internal static class ResearchServices
                 client.Timeout = TimeSpan.FromMinutes(2);
             }
         );
-        services.TryAddSingleton<SecPace>();
+        services.AddSingleton<SecPace>();
         services.AddTransient<SecPaceHandler>();
         services
             .AddHttpClient<SecClient>(client => client.Timeout = TimeSpan.FromSeconds(30))

@@ -477,6 +477,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Bramka nie pilnuje wierności bliźniaków.</b> Testy zgodności na prawdziwych usługach biegną tylko na żądanie, bo wymagają sieci i klucza. Przy budowie nie były puszczone, więc bliźniaki są odtworzone z oficjalnej dokumentacji usług.</li>
     <li><b>Osiem, nie dziesięć zapytań na sekundę.</b> Zapas chroni przed granicą sekundy po stronie SEC; badanie i tak czeka głównie na model, więc wolniejsze tempo go nie spowalnia.</li>
+    <li><b>Odpowiedzi SEC przychodzą skompresowane.</b> Klient prosi o gzip, bo SEC tego oczekuje od programów, które pobierają jego dane; to oszczędza transfer, a nie zmienia niczego, co widać, więc nie ma na to kryterium.</li>
     <li><b>Przykładowe spółki są wymyślone.</b> Halvard Instruments (HLVD) i Quarant Bio (QRNT) mają w dokumentach napisane, że to próbki, żeby nikt nie wziął ich liczb za prawdziwe.</li>
     <li><b>Dane kontaktowe dla SEC nie mają wartości domyślnej.</b> Podajesz je sam, a bez nich aplikacja mówi, czego brakuje, i zostaje przy bliźniaku.</li>
     <li><b>Jakość tego, co pisze model, to osobna sprawa.</b> Pętlę badacza opisuje jego część, a jakość sprawdzają testy jakości poza bramką.</li>

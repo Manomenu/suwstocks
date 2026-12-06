@@ -137,16 +137,22 @@ public sealed class SecClientTests(TestDatabase database, ClassServer server) : 
         [
             .. Enumerable.Range(0, 3).Select(_ => sec.FindCompanyAsync(Halvard, cancel)),
         ];
+        var eighthOfASecond = TimeSpan.FromSeconds(1) / 8;
         List<int> sentBeforeEachAnswer = [];
+        List<int> sentJustBeforeTheEighth = [];
         while (waiting.Count > 0)
         {
             var answered = await Task.WhenAny(waiting).WaitAsync(cancel);
             Answered(await answered);
             waiting.Remove(answered);
             sentBeforeEachAnswer.Add(twin.Sec.RequestCount);
-            clock.Advance(SecPace.Gap);
+            clock.Advance(eighthOfASecond - TimeSpan.FromTicks(1));
+            await Task.Delay(TimeSpan.FromMilliseconds(200), cancel);
+            sentJustBeforeTheEighth.Add(twin.Sec.RequestCount);
+            clock.Advance(TimeSpan.FromTicks(1));
         }
 
         Assert.Equal([1, 2, 3], sentBeforeEachAnswer);
+        Assert.Equal([1, 2, 3], sentJustBeforeTheEighth);
     }
 }

@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz i lista; badanie bez przycisku i wykres czekają</span></span><span>2026-12-06</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz, lista i wykres; badanie bez przycisku czeka</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">28 kryteriów z testem, 4 obietnice czekają na etap codziennych sygnałów</li>
+    <li class="mark">35 kryteriów z testem, 1 obietnica czeka na etap codziennych sygnałów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -427,7 +427,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
     <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">teza, wątki, wiedza, historia</p><ul><li>„Wykres” → wykres</li></ul></div>
-    <div class="alt"><span class="tag note">czeka na zbudowanie</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div><span class="tag accent">ekran 3</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
   </div>
 
   <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-interface-3, 29, 47.</p>
@@ -483,11 +483,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Szkic wykresu; czeka na zbudowanie.</p>
+  <p>Szkic wykresu.</p>
   <div class="wire after"><span class="wf-label">Szkic: AXON, wykres</span>
     <div class="wf-bar"><b>AXON · kurs, 12 miesięcy</b></div>
     <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span><span class="wf-btn">Strona spółki</span></div>
+      <div class="wf-row"><span class="wf-btn">Zakres: 12 miesięcy · 2 lata</span><span class="wf-btn">Nieistotne dla tezy: Ukryte · Widoczne</span><span class="wf-btn">Strona spółki</span></div>
       <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy · czerwiec ● sygnał · wrzesień ● sygnał</span></div>
       <div class="wf-card">
         <div><b>Wybrany znacznik: Pozew o rynek kamer</b> <span class="wf-muted">zamknięty, rozstrzygnięty</span></div>
@@ -534,6 +534,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-48</code> <b>Przeczytany wątek wygląda inaczej niż nieprzeczytany, gdziekolwiek wątki są wypisane.</b> Na liście do przeczytania i na stronie spółki nieprzeczytany wątek ma przed tytułem kropkę „nieprzeczytany” i pogrubiony tytuł, a przeczytany tytuł zwykły i przygaszony.</li>
     <li><code>AC-interface-49</code> <b>Historia nie zajmuje miejsca, dopóki jej nie otworzysz.</b> Każda historia na stronie spółki (spółki, tezy i każdego założenia) jest po otwarciu strony zwinięta do samego tytułu; rozwinięta pokazuje 15 najnowszych wpisów, a starsze na kolejnych stronach.</li>
   </ul>
+  <h3>Gdy oglądasz wykres</h3>
+  <ul class="checks">
+    <li><code>AC-interface-56</code> <b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”.</li>
+    <li><code>AC-interface-57</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
+    <li><code>AC-interface-59</code> <b>Bliskie znaczniki łączą się w jeden z liczbą.</b> Znaczniki, które na wykresie stałyby prawie w tym samym miejscu, są jednym kółkiem z ich liczbą; kliknięcie pokazuje pod wykresem listę ich zdarzeń, a wybrane zdarzenie otwiera swój wątek.</li>
+  </ul>
   <h3>Gdy badasz spółkę</h3>
   <ul class="checks">
     <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
@@ -564,8 +570,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
     <li><b>Wątek mówi, do czego jest przypięty.</b> Na liście i na stronie spółki przy wątku stoi jego założenie albo „propozycja zmiany tezy” z tą propozycją i jej „Przyjmij” i „Odrzuć” obok. <i>Zbuduje i przypilnuje: kawałek „wątek przypięty do propozycji”.</i></li>
-    <li><b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
-    <li><b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
   </ul>
 </section>
 

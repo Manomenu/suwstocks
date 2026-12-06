@@ -15,7 +15,7 @@ const { threads: words } = text;
 
 type Entry = CompanyThread["timeline"][number];
 
-const DOT = {
+export const VERDICT_DOT = {
     supports: "bg-success",
     pressures: "bg-warning",
     breaks: "bg-destructive",
@@ -55,7 +55,7 @@ function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
                 aria-hidden
                 className={cn(
                     "absolute -left-[7px] size-3 rounded-full ring-4 ring-card",
-                    DOT[verdict],
+                    VERDICT_DOT[verdict],
                     first ? "top-[11px]" : "top-[23px]",
                 )}
             />
@@ -73,6 +73,19 @@ function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
                 ))}
             </span>
         </li>
+    );
+}
+
+export function ThreadTimeline({ thread }: { thread: CompanyThread }) {
+    return (
+        <div className="flex flex-col">
+            <Now />
+            <ol aria-label={words.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
+                {thread.timeline.map((entry, index) => (
+                    <TimelineEntry key={entry.id} entry={entry} first={index === 0} />
+                ))}
+            </ol>
+        </div>
     );
 }
 
@@ -102,14 +115,7 @@ function ThreadItem({
                     <ActionLabel action="closeAsNoise" />
                 </Button>
             </div>
-            <div className="flex flex-col">
-                <Now />
-                <ol aria-label={words.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
-                    {thread.timeline.map((entry, index) => (
-                        <TimelineEntry key={entry.id} entry={entry} first={index === 0} />
-                    ))}
-                </ol>
-            </div>
+            <ThreadTimeline thread={thread} />
         </article>
     );
 }

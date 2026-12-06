@@ -1,3 +1,4 @@
+using Suwstocks.Twins.Logos;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
 using Suwstocks.Twins.Tiingo;
@@ -22,6 +23,7 @@ internal static class TwinApp
         app.MapGroup("/openrouter").MapOpenRouter();
         app.MapGroup("/sec").MapSec();
         app.MapGroup("/tiingo").MapTiingo();
+        app.MapGroup("/logos").MapLogos();
         return app;
     }
 }

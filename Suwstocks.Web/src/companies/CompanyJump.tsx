@@ -5,6 +5,7 @@ import { useLocation } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { text } from "../text/text";
+import { CompanyLogo } from "./CompanyLogo";
 import { companiesQuery, listedCompaniesQuery } from "./api";
 import { jumpTargets } from "./jump";
 import { companyPath } from "./paths";
@@ -83,13 +84,18 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
                                 href={companyPath(target.ticker)}
                                 onClick={close}
                                 className={cn(
-                                    "flex items-baseline gap-3 rounded-sm px-2 py-1 text-foreground no-underline hover:bg-accent hover:no-underline",
+                                    "flex items-center gap-3 rounded-sm px-2 py-1 text-foreground no-underline hover:bg-accent hover:no-underline",
                                     index === current && "bg-accent",
                                 )}
                             >
+                                <CompanyLogo key={target.ticker} ticker={target.ticker} size="small" />
                                 <span className="w-14 shrink-0 font-mono text-sm">{target.ticker}</span>
                                 <span className="truncate">{target.name}</span>
-                                {!target.followed && <span className="ml-auto text-xs text-muted-foreground">{text.bar.notFollowed}</span>}
+                                {!target.followed && (
+                                    <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground">
+                                        {text.bar.notFollowed}
+                                    </span>
+                                )}
                             </Anchor>
                         </li>
                     ))}

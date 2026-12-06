@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { historyOf } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
 
@@ -80,6 +80,31 @@ test("AC-interface-53 a fragment from the middle of a name offers the followed c
     const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
 
     await expect(offered).toHaveText([`${ticker}Elmora ${ticker}`, "VLMRVelmora Foods Corp.nie śledzisz"]);
+});
+
+test("AC-interface-54 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
+    page,
+}) => {
+    const ticker = fresh();
+    const leadOf = (title: string) =>
+        page.getByRole("heading", { level: 1, name: title, exact: true }).locator("xpath=preceding-sibling::*[1]");
+    const loaded = (logo: Locator) => logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0);
+    const letterOf = (lead: Locator) => lead.evaluate((element) => getComputedStyle(element, "::before").content);
+
+    await page.goto(`/spolki/${ticker}`);
+    await expect(leadOf(ticker)).toHaveAttribute("data-letter", ticker.charAt(0));
+    expect(await letterOf(leadOf(ticker))).toBe(`"${ticker.charAt(0)}"`);
+
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");
+    const row = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link", { name: /VLMR/u });
+    await expect(row.getByRole("img", { name: "Logo VLMR" })).toBeVisible();
+    expect(await loaded(row.getByRole("img", { name: "Logo VLMR" }))).toBe(true);
+    await page.keyboard.press("Enter");
+
+    const logo = page.getByRole("img", { name: "Logo VLMR" });
+    await expect(logo).toBeVisible();
+    await expect(leadOf("VLMR")).toHaveAccessibleName("Logo VLMR");
+    expect(await loaded(logo)).toBe(true);
 });
 
 test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {

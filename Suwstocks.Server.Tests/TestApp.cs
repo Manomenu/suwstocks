@@ -21,6 +21,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["Sec:BaseUrl"] = twin.SecBaseAddress.AbsoluteUri,
             ["Sec:DataUrl"] = twin.SecDataAddress.AbsoluteUri,
             ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
+            ["Logos:BaseUrl"] = twin.LogoBaseAddress.AbsoluteUri,
         };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

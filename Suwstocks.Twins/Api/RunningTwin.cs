@@ -17,9 +17,12 @@ internal sealed class RunningTwin : IAsyncDisposable
         SecBaseAddress = new Uri(address, "sec/www/");
         SecDataAddress = new Uri(address, "sec/data/");
         TiingoBaseAddress = new Uri(address, "tiingo/");
+        LogoBaseAddress = new Uri(address, "logos/");
     }
 
     public Uri TiingoBaseAddress { get; }
+
+    public Uri LogoBaseAddress { get; }
 
     public TiingoState Tiingo => app.Services.GetRequiredService<TiingoState>();
 

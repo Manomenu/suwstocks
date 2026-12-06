@@ -56,7 +56,7 @@ const pl = {
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
-        researching: (tickers: string) => `Badam ${tickers}…`,
+        researching: (tickers: string) => `Badam ${tickers}`,
     },
     connection: {
         title: "Podłącz Claude Desktop",
@@ -257,7 +257,7 @@ const pl = {
         } satisfies Record<Schemas["AssumptionState"], string>,
     },
     research: {
-        running: (time: string) => `Badanie trwa od ${time}.`,
+        running: (time: string) => `Badanie trwa od ${time}`,
         finished: (when: string, facts: number, events: number, documents: number, empty: number) =>
             [
                 `Zbadano ${when}: ${counted(facts, "fakt", "fakty", "faktów")}`,

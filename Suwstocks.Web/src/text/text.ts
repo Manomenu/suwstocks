@@ -16,6 +16,7 @@ const pl = {
     app: {
         name: appName,
         failed: "Coś poszło nie tak",
+        crashed: "Ten ekran przestał działać: spróbuj ponownie.",
         saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
     },
     buttons: {
@@ -38,7 +39,7 @@ const pl = {
     },
     screen: {
         failed: "Nie udało się wczytać",
-        failedReason: "Serwer nie odpowiada.",
+        failedReason: "Aplikacja nie odpowiada.",
         offline: (time: string) => `Brak połączenia, stan z ${time}.`,
     },
     keys: {
@@ -146,10 +147,10 @@ const pl = {
         page: (page: number, pages: number | null) => (pages === null ? `Strona ${page}` : `Strona ${page} z ${pages}`),
         actors: {
             owner: "Ty",
-            agent: "Agent",
+            agent: "Badacz",
             claude: "Claude",
             "owner-via-claude": "Ty, przez Claude'a",
-            "owner-via-agent": "w Twoim imieniu",
+            "owner-via-agent": "Automatycznie, po Twojej ocenie",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",
@@ -272,19 +273,19 @@ const pl = {
             ].join(""),
         failed: (reason: string) => `Badanie przerwane. ${reason}`,
         failures: {
-            "model-not-configured": "Brakuje klucza OpenRouter: dopisz OpenRouter__ApiKey w pliku .env i uruchom aplikację ponownie.",
-            "model-out-of-credits": "Na koncie OpenRouter skończyły się środki: doładuj je i zbadaj ponownie.",
-            "model-rate-limited": "OpenRouter chwilowo ogranicza liczbę zapytań: zbadaj ponownie za kilka minut.",
-            "model-rejected": "OpenRouter odrzucił zapytanie, na przykład nie zna ustawionego modelu.",
-            "model-unavailable": "Model przez OpenRouter nie odpowiedział: zbadaj ponownie za chwilę.",
-            "model-refused": "Model odmówił pracy nad tą spółką.",
-            "sec-not-configured": "SEC wymaga przedstawienia się: dopisz Sec__UserAgent (nazwa i e-mail) w pliku .env.",
-            "sec-unknown-company": "SEC nie zna spółki o tym tickerze.",
-            "sec-refused": "SEC odmówiła dostępu, zwykle na 10 minut po zbyt wielu zapytaniach: zbadaj ponownie później.",
-            "sec-unavailable": "SEC nie odpowiada: zbadaj ponownie za chwilę.",
-            "turn-limit": "Badacz wykorzystał limit kroków, zanim skończył.",
-            interrupted: "Serwer zatrzymał się w trakcie badania.",
-            unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",
+            "model-not-configured": "Badacz nie jest jeszcze podłączony, więc nie może zbadać spółki.",
+            "model-out-of-credits": "Badaczowi skończył się opłacony limit pracy: gdy go doładujesz, zbadaj ponownie.",
+            "model-rate-limited": "Badacz jest chwilowo przeciążony: zbadaj ponownie za kilka minut.",
+            "model-rejected": "Badacz jest źle podłączony i nie przyjął zlecenia: sprawdź jego podłączenie i zbadaj ponownie.",
+            "model-unavailable": "Badacz chwilowo nie odpowiada: zbadaj ponownie za chwilę.",
+            "model-refused": "Badacz odmówił pracy nad tą spółką.",
+            "sec-not-configured": "Badacz nie jest jeszcze podłączony do rejestru raportów spółek z USA, więc nie może zbadać spółki.",
+            "sec-unknown-company": "W rejestrze raportów spółek z USA nie ma spółki o tym tickerze.",
+            "sec-refused": "Rejestr raportów spółek chwilowo wstrzymał zapytania: zbadaj ponownie za kwadrans.",
+            "sec-unavailable": "Rejestr raportów spółek chwilowo nie odpowiada: zbadaj ponownie za chwilę.",
+            "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył: zbadaj ponownie.",
+            interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała: zbadaj ponownie.",
+            unexpected: "W aplikacji wystąpił nieoczekiwany błąd: zbadaj ponownie.",
         } satisfies Record<Schemas["ResearchFailure"], string>,
     },
     knowledge: {

@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Testy i lokalna aplikacja rozmawiają z bliźniakami, nigdy z siecią</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów, 1 obietnica czeka na zbudowanie</li>
+    <li class="mark">16 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -446,6 +446,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><th>Usługa</th><th>Możliwe powody porażki</th></tr>
     <tr><td>Model (OpenRouter)</td><td>nie skonfigurowano, odrzucone, brak środków, limit, niedostępne</td></tr>
     <tr><td>Dokumenty (SEC)</td><td>nie skonfigurowano, nieznany ticker, nie ma, odmowa, niedostępne</td></tr>
+    <tr><td>Newsy (Finnhub)</td><td>nie skonfigurowano, limit, niedostępne</td></tr>
   </table>
 </section>
 
@@ -458,11 +459,15 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-service-twin-3</code> <b>O tym, z kim rozmawia aplikacja, decyduje tylko konfiguracja.</b> Ta sama aplikacja wskazana na inny adres rozmawia z tym innym adresem.</li>
     <li><code>AC-service-twin-10</code> <b>Aplikacja nie przekracza limitu SEC.</b> Zapytania do SEC wychodzą po jednym, najwyżej osiem na sekundę, także gdy kilka badań biegnie naraz; SEC pozwala na dziesięć.</li>
     <li><code>AC-service-twin-11</code> <b>Badanie nie dostaje blokady od SEC.</b> Badanie spółki w aplikacji, która rozmawia z pilnującym zasad bliźniakiem SEC, kończy się bez odmowy.</li>
+    <li><code>AC-service-twin-13</code> <b>Newsy przychodzą z adresu z konfiguracji i mają nazwane powody porażki.</b> Badacz dostaje newsy spółki po tickerze i dniach od i do: nagłówek, streszczenie, wydawcę, adres i chwilę publikacji. Porażka to nie skonfigurowano, limit albo niedostępne, a bez klucza Finnhub do dostawcy nie idzie żadne zapytanie.</li>
+    <li><code>AC-service-twin-14</code> <b>Aplikacja nie przekracza limitu newsów.</b> Zapytania o newsy wychodzą najwyżej pięćdziesiąt w ciągu minuty, także gdy kilka badań biegnie naraz; Finnhub w darmowym planie pozwala na sześćdziesiąt.</li>
+    <li><code>AC-service-twin-15</code> <b>Badanie nie dostaje odmowy od dostawcy newsów.</b> Badanie spółki z tezą w aplikacji, która rozmawia z bliźniakiem pilnującym limitu Finnhub, czyta newsy i kończy się bez odmowy.</li>
   </ul>
   <h3>Gdy biegną testy</h3>
   <ul class="checks">
     <li><code>AC-service-twin-4</code> <b>Bliźniak pamięta rozmowę.</b> Bliźniak modelu odpowiada po kolei tym, co mu zapisano, i zapisuje każde zapytanie. Bliźniak SEC podaje przykładowe spółki, w których każdy wymieniony dokument istnieje, i da się przełączyć w odmowę za limit.</li>
     <li><code>AC-service-twin-5</code> <b>Bliźniak odmawia tak jak usługa.</b> Odrzuca to samo tymi samymi kodami: brak i zły klucz, nieznany model, odpowiedź narzędzia bez wywołania, brak przedstawienia się wobec SEC, nieznaną spółkę i dokument.</li>
+    <li><code>AC-service-twin-16</code> <b>Bliźniak newsów pilnuje limitu Finnhub.</b> Ponad sześćdziesiąt zapytań w ciągu minuty dostaje odmowę za limit, tak jak u Finnhub; sześćdziesiąt przechodzi. Bliźniak podaje przykładowe newsy wymyślonych spółek z ostatnich dni i odmawia zapytania bez klucza.</li>
     <li><code>AC-service-twin-12</code> <b>Bliźniak SEC pilnuje zasad SEC.</b> Ponad dziesięć zapytań w ciągu sekundy dostaje stronę przekroczenia limitu i blokadę na dziesięć minut, tak jak u SEC; dziesięć na sekundę przechodzi.</li>
     <li><code>AC-service-twin-6</code> <b>Test nie wyjdzie do sieci.</b> Test, który woła adres inny niż lokalny, pada od razu z komunikatem wskazującym bliźniaka.</li>
     <li><code>AC-service-twin-9</code> <b>Adres usługi nie może być wpisany w kod.</b> Adres zewnętrznej usługi poza konfiguracją zatrzymuje bramkę.</li>
@@ -474,19 +479,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </section>
 
-<section data-role="waiting">
-  <h2>Czeka na zbudowanie</h2>
-  <p>Ta obietnica obowiązuje, ale jej części aplikacji jeszcze nie ma; dostanie identyfikatory i testy, gdy powstanie.</p>
-  <ul class="leads">
-    <li><b>Newsy mają bliźniaka, który pilnuje limitu dostawcy.</b> Dostawca newsów (Finnhub, darmowy plan) dostaje to samo co model i SEC: adres tylko w konfiguracji, nazwane powody porażki i bliźniaka z przykładowymi newsami wymyślonych spółek. Bliźniak pilnuje limitu tak jak dostawca: ponad 60 zapytań w ciągu minuty dostaje odmowę za limit, 60 przechodzi. Aplikacja wysyła zapytania o newsy w tempie poniżej limitu, także gdy kilka badań biegnie naraz, a badanie w aplikacji, która rozmawia z pilnującym bliźniakiem, kończy się bez odmowy. Pilnuje tego jeden krótki test w przeglądarce, tak jak przy SEC; testu, który czeka całą minutę albo przesuwa zegar, nie ma. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
-  </ul>
-</section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Bramka nie pilnuje wierności bliźniaków.</b> Testy zgodności na prawdziwych usługach biegną tylko na żądanie, bo wymagają sieci i klucza. Przy budowie nie były puszczone, więc bliźniaki są odtworzone z oficjalnej dokumentacji usług.</li>
     <li><b>Bliźniak w testach serwera nie liczy tempa.</b> Testy badacza zatrzymują zegar aplikacji, więc jej tempo nie działa tam w prawdziwym czasie; liczy je bliźniak testów w przeglądarce i Twojego lokalnego startu.</li>
+    <li><b>Pięćdziesiąt, nie sześćdziesiąt newsów na minutę.</b> Zapas chroni przed granicą minuty po stronie Finnhub. Jedno badanie pyta o spółkę i każdego jej konkurenta raz, więc nawet dwadzieścia spółek z kilkoma konkurentami mieści się w kilku minutach porannego przebiegu.</li>
+    <li><b>Kształt odmowy za limit u Finnhub nie jest sprawdzony.</b> Dokumentacja Finnhub mówi tylko o kodzie 429; treść odmowy bliźniaka jest odtworzona, a test zgodności sprawdzi ją, gdy będzie klucz.</li>
     <li><b>Osiem, nie dziesięć zapytań na sekundę.</b> Zapas chroni przed granicą sekundy po stronie SEC; badanie i tak czeka głównie na model, więc wolniejsze tempo go nie spowalnia.</li>
     <li><b>Odpowiedzi SEC przychodzą skompresowane.</b> Klient prosi o gzip, bo SEC tego oczekuje od programów, które pobierają jego dane; to oszczędza transfer, a nie zmienia niczego, co widać, więc nie ma na to kryterium.</li>
     <li><b>Przykładowe spółki są wymyślone.</b> Halvard Instruments (HLVD) i Quarant Bio (QRNT) mają w dokumentach napisane, że to próbki, żeby nikt nie wziął ich liczb za prawdziwe.</li>

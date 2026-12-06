@@ -11,6 +11,8 @@ internal static partial class DefaultResearch
 
     private const string Researched = "HLVD";
 
+    private const string NewsLine = "- news ";
+
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     public static bool Asks(JsonElement body) =>
@@ -53,10 +55,12 @@ internal static partial class DefaultResearch
                 Open(@event, assumption)
             ),
             (_, true, _) => Finish(
-                "Z raportu rocznego 10-K zapisano liczbę akcji, dług netto i udział kalibracji i subskrypcji w przychodach za 2025, a z raportu 8-K program skupu akcji."
+                "Z raportu rocznego 10-K zapisano liczbę akcji, dług netto i udział kalibracji i subskrypcji w przychodach za 2025, a z raportu 8-K program skupu akcji.",
+                messages,
+                moves.Count > 0
             ),
-            _ when moves.Count > 0 => Finish("Oceniono nietypowe ruchy kursu."),
-            _ => Finish("Bliźniak nie ma przykładowych faktów tej spółki: nic nie zapisano."),
+            _ when moves.Count > 0 => Finish("Oceniono nietypowe ruchy kursu.", messages, movesFound: true),
+            _ => Finish("Bliźniak nie ma przykładowych faktów tej spółki: nic nie zapisano.", messages, movesFound: false),
         };
         return turn with { DelayMs = TurnDelayMs };
     }
@@ -301,7 +305,43 @@ internal static partial class DefaultResearch
     [GeneratedRegex(@"Done: event (\d+)")]
     private static partial Regex EventId();
 
-    private static ModelTurn Finish(string summary) => ModelTurn.CallsTool("finish", Json(new { summary }));
+    private static ModelTurn Finish(string summary, List<JsonElement> messages, bool movesFound)
+    {
+        var task = string.Join('\n', messages.Where(message => Role(message) == "user").Select(Text));
+        var suit = task.Split('\n')
+            .Where(line => line.StartsWith(NewsLine, StringComparison.Ordinal) && line.Contains(" suit", StringComparison.Ordinal))
+            .Select(line => JsonNode.Parse(line[NewsLine.Length..])?["headline"]?.GetValue<string>())
+            .FirstOrDefault(headline => headline is not null);
+        var answers = Question()
+            .Matches(task)
+            .Select(found =>
+            {
+                var asked = found.Groups[2].Value;
+                var (hit, answer) = asked switch
+                {
+                    _ when asked.Contains("sue", StringComparison.Ordinal) && suit is not null => (
+                        true,
+                        $"Pozew opisany w newsie: {suit}."
+                    ),
+                    _ when asked.Contains("price move", StringComparison.Ordinal) && movesFound => (
+                        true,
+                        "Kurs ruszył się nietypowo; ruchy ocenione wyżej."
+                    ),
+                    _ => (false, "Nic nowego w tym badaniu."),
+                };
+                return new
+                {
+                    question = int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture),
+                    found = hit,
+                    answer,
+                };
+            })
+            .ToList();
+        return ModelTurn.CallsTool("finish", Json(answers.Count == 0 ? new { summary } : new { summary, answers }));
+    }
+
+    [GeneratedRegex(@"^- question (\d+): (.+)$", RegexOptions.Multiline)]
+    private static partial Regex Question();
 
     private static string Json(object value) => JsonSerializer.Serialize(value, Web);
 }

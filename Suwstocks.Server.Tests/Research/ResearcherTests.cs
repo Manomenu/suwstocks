@@ -65,6 +65,34 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") => new("finish", Arguments(new { summary }));
 
+    private static ScriptedCall FinishAnswering(string summary, int found = 0) =>
+        new(
+            "finish",
+            Arguments(
+                new
+                {
+                    summary,
+                    answers = Enumerable
+                        .Range(1, 30)
+                        .Select(question => new
+                        {
+                            question,
+                            found = question == found,
+                            answer = question == found ? "Znaleziono pozew." : "Nic nowego.",
+                        }),
+                    ownQuestions = new[]
+                    {
+                        new
+                        {
+                            question = "Czy spółka zmieniła biegłego rewidenta?",
+                            found = false,
+                            answer = "Nie.",
+                        },
+                    },
+                }
+            )
+        );
+
     private async Task<HttpClient> CompanyAsync(WebApplicationFactory<Program> app, string ticker)
     {
         database.SkipWhenUnavailable();
@@ -237,7 +265,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     )
                 )
             ),
-            ModelTurn.CallsTools(Finish("Oceniono emisję."))
+            ModelTurn.CallsTools(FinishAnswering("Oceniono emisję."))
         );
         var request = App.Twin.OpenRouter.Received.Skip(before).First();
         var thread = Assert.Single(
@@ -417,7 +445,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         await using var onTheDay = OnTheDay(App);
         var before = App.Twin.OpenRouter.Received.Count;
 
-        var unjudged = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var unjudged = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(FinishAnswering("Nic.")));
         var listed = App.Twin.OpenRouter.Received.Skip(before).First();
         var recorded = await Calls.RunAsync(
             client,
@@ -451,11 +479,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     )
                 )
             ),
-            ModelTurn.CallsTools(Finish("Oceniono ruch."))
+            ModelTurn.CallsTools(FinishAnswering("Oceniono ruch."))
         );
         var namesTheEvent = App.Twin.OpenRouter.Received.Skip(judging).First();
         var afterJudged = App.Twin.OpenRouter.Received.Count;
-        var again = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var again = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(FinishAnswering("Nic.")));
         var notListed = App.Twin.OpenRouter.Received.Skip(afterJudged).First();
         App.Twin.Tiingo.Forget();
 
@@ -478,8 +506,103 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         await Calls.FollowAsync(client, Kestrel);
         await using var noKey = With(App, new() { ["Tiingo:ApiKey"] = "" });
 
-        var run = await ResearchedAsync(noKey, Kestrel, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
+        var run = await ResearchedAsync(
+            noKey,
+            Kestrel,
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
+        );
 
         Assert.Equal((ResearchState.Failed, ResearchFailure.PricesNotConfigured, 1), (run.State, run.Failure, run.Facts));
+    }
+
+    [Fact]
+    public async Task With_a_thesis_the_task_holds_the_news_of_the_company_and_its_competitor_and_a_question_for_each_part_of_its_ontology()
+    {
+        const string Brannock = "BRNK";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        await Calls.FollowAsync(client, Brannock);
+        await EndedAsync(client, Brannock);
+        Assert.True(
+            (
+                await Facts.ObserveAsync(
+                    client,
+                    new
+                    {
+                        company = Brannock,
+                        indicator = "competitor-arena",
+                        subject = new { name = "Condor Glass", ticker = "CNDR" },
+                        value = new { text = "soczewki do aparatów" },
+                        source = Facts.Press("Condor"),
+                    }
+                )
+            ).IsSuccessStatusCode
+        );
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var answered = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.", found: 3)));
+        var task = string.Join(
+            '\n',
+            App.Twin.OpenRouter.Received.Skip(before)
+                .First()
+                .Messages.Where(message => message.GetProperty("role").GetString() == "user")
+                .Select(message => message.GetProperty("content").GetString())
+        );
+        var skipped = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(Finish("Bez odpowiedzi.")));
+
+        Assert.Contains(
+            "- question 2: What did the competitor Condor Glass (CNDR) do in soczewki do aparatów?",
+            task,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("- question 6: Did anything important happen that no assumption covers?", task, StringComparison.Ordinal);
+        Assert.DoesNotContain("- question 7:", task, StringComparison.Ordinal);
+        Assert.Contains("Brannock Optics faces a patent suit over its lens coating", task, StringComparison.Ordinal);
+        Assert.Contains("Condor Glass cuts prices of camera lenses", task, StringComparison.Ordinal);
+        Assert.Equal((ResearchState.Finished, 3), (answered.State, answered.News));
+        Assert.Equal(
+            [
+                QuestionKind.Assumption,
+                QuestionKind.Competitor,
+                QuestionKind.Legal,
+                QuestionKind.Announcement,
+                QuestionKind.PriceMove,
+                QuestionKind.OutsideThesis,
+                QuestionKind.Own,
+            ],
+            answered.Questions.Select(question => question.Kind)
+        );
+        Assert.Equal(
+            new ResearchAnswer(QuestionKind.Legal, null, true, "Znaleziono pozew."),
+            answered.Questions.Single(question => question.Found)
+        );
+        Assert.Equal("Condor Glass (CNDR)", answered.Questions[1].Subject);
+        Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (skipped.State, skipped.Failure));
+        Assert.Empty(skipped.Questions);
+    }
+
+    [Fact]
+    public async Task With_a_thesis_and_no_news_key_the_run_fails_as_not_configured_and_keeps_what_it_recorded()
+    {
+        const string Kestrel = "KSTL";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        if ((await client.GetAsync($"/api/companies/{Kestrel}", Cancellation)).StatusCode == HttpStatusCode.NotFound)
+        {
+            await Calls.FollowAsync(client, Kestrel);
+        }
+        await using var noKey = With(App, new() { ["Finnhub:ApiKey"] = "" });
+        var asked = App.Twin.Finnhub.Asked.Count;
+
+        var run = await ResearchedAsync(
+            noKey,
+            Kestrel,
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
+        );
+
+        Assert.Equal((ResearchState.Failed, ResearchFailure.NewsNotConfigured, 1), (run.State, run.Failure, run.Facts));
+        Assert.Equal(asked, App.Twin.Finnhub.Asked.Count);
     }
 }

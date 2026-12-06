@@ -2453,6 +2453,24 @@
               "null",
               "string"
             ]
+          },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
           }
         }
       },
@@ -2507,6 +2525,8 @@
           "revenue-engine-growth",
           "competitor-strength",
           "competitor-weakness",
+          "competitor-arena",
+          "competitor-finding",
           "initiative-stage",
           "shares-outstanding",
           "net-debt",
@@ -2831,6 +2851,19 @@
             ]
           }
         }
+      },
+      "QuestionKind": {
+        "enum": [
+          "assumption",
+          "competitor",
+          "revenue-engine",
+          "initiative",
+          "legal",
+          "announcement",
+          "price-move",
+          "outside-thesis",
+          "own"
+        ]
       },
       "ReadingEntry": {
         "required": [
@@ -3202,6 +3235,35 @@
           }
         }
       },
+      "ResearchAnswer": {
+        "required": [
+          "kind",
+          "subject",
+          "found",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "answer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ResearchCompanyInput": {
         "required": [
           "ticker"
@@ -3235,7 +3297,11 @@
           "prices-unknown-company",
           "prices-rate-limited",
           "prices-unavailable",
+          "news-not-configured",
+          "news-rate-limited",
+          "news-unavailable",
           "move-not-judged",
+          "question-skipped",
           "turn-limit",
           "interrupted",
           "unexpected"
@@ -3253,6 +3319,8 @@
           "facts",
           "events",
           "documents",
+          "news",
+          "questions",
           "everEnded"
         ],
         "type": "object",
@@ -3318,6 +3386,20 @@
               "string"
             ],
             "format": "int32"
+          },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
           },
           "everEnded": {
             "type": "boolean"

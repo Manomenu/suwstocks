@@ -8,5 +8,7 @@ public sealed record FinishResearchInput(
     int Facts = 0,
     int Events = 0,
     int Documents = 0,
-    string? Reason = null
+    string? Reason = null,
+    int News = 0,
+    IReadOnlyList<ResearchAnswer>? Answers = null
 ) : IActionInput;

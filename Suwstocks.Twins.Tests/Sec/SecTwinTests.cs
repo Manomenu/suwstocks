@@ -96,6 +96,7 @@ public sealed class SecTwinTests
             withinTheLimit.Add((await SecWire.TickersAsync(target, UserAgent)).Status);
             clock.Advance(TimeSpan.FromMilliseconds(100));
         }
+        clock.Advance(TimeSpan.FromSeconds(1));
         List<HttpStatusCode> inOneInstant = [];
         for (var request = 0; request < 11; request++)
         {
@@ -107,9 +108,28 @@ public sealed class SecTwinTests
         var released = await SecWire.TickersAsync(target, UserAgent);
 
         Assert.All(withinTheLimit, status => Assert.Equal(HttpStatusCode.OK, status));
-        Assert.Equal(HttpStatusCode.OK, inOneInstant[0]);
-        Assert.Equal(HttpStatusCode.Forbidden, inOneInstant[^1]);
+        Assert.All(inOneInstant[..10], status => Assert.Equal(HttpStatusCode.OK, status));
+        Assert.Equal(HttpStatusCode.Forbidden, inOneInstant[10]);
         Assert.Contains("Request Rate Threshold Exceeded", stillBlocked.Text, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, released.Status);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-4")]
+    public async Task A_burst_over_the_limit_does_not_lift_a_throttle()
+    {
+        var clock = new FakeTimeProvider();
+        await using var twin = RunningTwin.Start([], clock: clock);
+        var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "HLVD", 9000001);
+
+        twin.Sec.Throttle();
+        for (var request = 0; request < 11; request++)
+        {
+            await SecWire.TickersAsync(target, UserAgent);
+        }
+        clock.Advance(SecState.Block);
+        var afterTheBlock = await SecWire.TickersAsync(target, UserAgent);
+
+        Assert.Equal(HttpStatusCode.Forbidden, afterTheBlock.Status);
     }
 }

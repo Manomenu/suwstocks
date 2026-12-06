@@ -46,7 +46,7 @@ internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
                 lastSecond.Dequeue();
             }
             lastSecond.Enqueue(now);
-            if (lastSecond.Count > requestsPerSecond)
+            if (lastSecond.Count > requestsPerSecond && now + Block > blockedUntil)
             {
                 blockedUntil = now + Block;
             }

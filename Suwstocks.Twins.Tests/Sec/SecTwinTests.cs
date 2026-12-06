@@ -1,5 +1,7 @@
 using System.Net;
+using Microsoft.Extensions.Time.Testing;
 using Suwstocks.Twins.Api;
+using Suwstocks.Twins.Sec;
 
 namespace Suwstocks.Twins.Tests.Sec;
 
@@ -11,17 +13,26 @@ public sealed class SecTwinTests
     [Trait("criterion", "AC-service-twin-4")]
     public async Task Every_sample_company_has_its_submissions_and_every_filing_listed_there_has_its_document()
     {
-        await using var twin = RunningTwin.Start([]);
+        var clock = new FakeTimeProvider();
+        await using var twin = RunningTwin.Start([], clock: clock);
+        async Task<SecReply> AtTheSecPace(Task<SecReply> request)
+        {
+            var reply = await request;
+            clock.Advance(TimeSpan.FromMilliseconds(100));
+            return reply;
+        }
         var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "", 0);
 
-        var tickers = (await SecWire.TickersAsync(target, UserAgent)).Json.EnumerateObject().Select(entry => entry.Value).ToList();
+        var tickers = (await AtTheSecPace(SecWire.TickersAsync(target, UserAgent)))
+            .Json.EnumerateObject()
+            .Select(entry => entry.Value)
+            .ToList();
         var missing = new List<string>();
         foreach (var row in tickers)
         {
             var cik = row.GetProperty("cik_str").GetInt32();
-            var submissions = await SecWire.SubmissionsAsync(
-                target,
-                cik.ToString("D10", System.Globalization.CultureInfo.InvariantCulture)
+            var submissions = await AtTheSecPace(
+                SecWire.SubmissionsAsync(target, cik.ToString("D10", System.Globalization.CultureInfo.InvariantCulture))
             );
             if (submissions.Status != HttpStatusCode.OK)
             {
@@ -33,7 +44,7 @@ public sealed class SecTwinTests
             {
                 var accession = recent.GetProperty("accessionNumber")[index].GetString() ?? "";
                 var document = recent.GetProperty("primaryDocument")[index].GetString() ?? "";
-                if ((await SecWire.DocumentAsync(target, cik, accession, document)).Status != HttpStatusCode.OK)
+                if ((await AtTheSecPace(SecWire.DocumentAsync(target, cik, accession, document))).Status != HttpStatusCode.OK)
                 {
                     missing.Add($"{accession}/{document}");
                 }
@@ -78,5 +89,36 @@ public sealed class SecTwinTests
         Assert.Contains("Undeclared Automated Tool", undeclared.Text, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, noFacts.Status);
         Assert.Equal(HttpStatusCode.NotFound, noDocument.Status);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-12")]
+    public async Task More_than_ten_requests_in_a_second_get_the_rate_page_for_ten_minutes_as_the_SEC_does()
+    {
+        var clock = new FakeTimeProvider();
+        await using var twin = RunningTwin.Start([], clock: clock);
+        var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "HLVD", 9000001);
+
+        List<HttpStatusCode> withinTheLimit = [];
+        for (var request = 0; request < 20; request++)
+        {
+            withinTheLimit.Add((await SecWire.TickersAsync(target, UserAgent)).Status);
+            clock.Advance(TimeSpan.FromMilliseconds(100));
+        }
+        List<HttpStatusCode> inOneInstant = [];
+        for (var request = 0; request < 11; request++)
+        {
+            inOneInstant.Add((await SecWire.TickersAsync(target, UserAgent)).Status);
+        }
+        clock.Advance(SecState.Block - TimeSpan.FromSeconds(1));
+        var stillBlocked = await SecWire.TickersAsync(target, UserAgent);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        var released = await SecWire.TickersAsync(target, UserAgent);
+
+        Assert.All(withinTheLimit, status => Assert.Equal(HttpStatusCode.OK, status));
+        Assert.Equal(HttpStatusCode.OK, inOneInstant[0]);
+        Assert.Equal(HttpStatusCode.Forbidden, inOneInstant[^1]);
+        Assert.Contains("Request Rate Threshold Exceeded", stillBlocked.Text, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, released.Status);
     }
 }

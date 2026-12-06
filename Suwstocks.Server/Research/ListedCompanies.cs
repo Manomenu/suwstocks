@@ -6,7 +6,11 @@ internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimePro
 {
     private const int MostOffered = 8;
 
-    private static readonly TimeSpan Kept = TimeSpan.FromDays(1);
+    private static readonly TimeSpan KeptForADay = TimeSpan.FromDays(1);
+
+    private static readonly TimeSpan KeptAfterFailure = TimeSpan.FromMinutes(5);
+
+    private static readonly SemaphoreSlim Loading = new(1, 1);
 
     private static readonly object Key = new();
 
@@ -31,28 +35,45 @@ internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimePro
 
     private async Task<IReadOnlyList<Searchable>> AllAsync(CancellationToken cancellationToken)
     {
-        if (cache.TryGetValue(Key, out IReadOnlyList<Searchable>? kept) && kept is not null)
+        if (Cached(out var kept))
         {
             return kept;
         }
-        return (await sec.ListCompaniesAsync(cancellationToken)).Match(
-            rows =>
+        await Loading.WaitAsync(cancellationToken);
+        try
+        {
+            if (Cached(out kept))
             {
-                IReadOnlyList<Searchable> all =
-                [
-                    .. rows.DistinctBy(row => row.Ticker, StringComparer.OrdinalIgnoreCase)
-                        .Select(row => new Searchable(
-                            new ListedCompany(row.Ticker.ToUpperInvariant(), row.Title),
-                            Plain(row.Ticker),
-                            Plain(row.Title)
-                        )),
-                ];
-                cache.Set(Key, all, clock.GetUtcNow() + Kept);
-                return all;
-            },
-            _ => []
-        );
+                return kept;
+            }
+            var (all, keptFor) = (await sec.ListCompaniesAsync(cancellationToken)).Match(
+                rows => (Searchables(rows), KeptForADay),
+                _ => ([], KeptAfterFailure)
+            );
+            cache.Set(Key, all, clock.GetUtcNow() + keptFor);
+            return all;
+        }
+        finally
+        {
+            Loading.Release();
+        }
     }
+
+    private bool Cached(out IReadOnlyList<Searchable> kept)
+    {
+        kept = cache.TryGetValue(Key, out IReadOnlyList<Searchable>? found) && found is not null ? found : [];
+        return found is not null;
+    }
+
+    private static IReadOnlyList<Searchable> Searchables(IReadOnlyList<SecTickerRow> rows) =>
+        [
+            .. rows.DistinctBy(row => row.Ticker, StringComparer.OrdinalIgnoreCase)
+                .Select(row => new Searchable(
+                    new ListedCompany(row.Ticker.ToUpperInvariant(), row.Title),
+                    Plain(row.Ticker),
+                    Plain(row.Title)
+                )),
+        ];
 
     private static int? Rank(string letters, Searchable company) =>
         company.Ticker == letters ? 0

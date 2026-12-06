@@ -10,7 +10,7 @@ const NV = { ticker: "NV", name: "Nowa Wieś Łódzka", followed: true };
 const COMPANIES = [AXON, ASML, AAPL, NVDA, NV];
 
 function tickers(typed: string): string[] {
-    return jumpTargets(typed, COMPANIES).map((target) => target.ticker);
+    return jumpTargets(typed, COMPANIES, []).map((target) => target.ticker);
 }
 
 describe("matchRank", () => {
@@ -50,8 +50,8 @@ describe("jumpTargets", () => {
     });
 
     it("offers a ticker nobody follows, with its name when the company is known", () => {
-        expect(jumpTargets("aapl", COMPANIES)).toEqual([{ ticker: "AAPL", name: "Apple Inc.", followed: false }]);
-        expect(jumpTargets("msft", COMPANIES)).toEqual([{ ticker: "MSFT", name: null, followed: false }]);
+        expect(jumpTargets("aapl", COMPANIES, [])).toEqual([{ ticker: "AAPL", name: "Apple Inc.", followed: false }]);
+        expect(jumpTargets("msft", COMPANIES, [])).toEqual([{ ticker: "MSFT", name: null, followed: false }]);
     });
 
     it("offers no ticker for words with spaces", () => {

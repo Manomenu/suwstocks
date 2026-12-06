@@ -71,6 +71,17 @@ test("AC-interface-53 a US company that is not here yet is found by a part of it
     await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
 });
 
+test("AC-interface-53 a fragment from the middle of a name offers the followed companies first, then the listed ones", async ({ page }) => {
+    const ticker = fresh();
+    await followed(page, ticker, `Elmora ${ticker}`);
+    await page.goto("/");
+
+    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");
+    const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
+
+    await expect(offered).toHaveText([`${ticker}Elmora ${ticker}`, "VLMRVelmora Foods Corp.nie śledzisz"]);
+});
+
 test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 

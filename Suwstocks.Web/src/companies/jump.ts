@@ -38,7 +38,7 @@ export function matchRank(typed: string, company: Pick<Company, "ticker" | "name
     return ranks.find(([matches]) => matches)?.[1] ?? UNMATCHED;
 }
 
-export function jumpTargets(typed: string, companies: readonly Company[], listed: readonly ListedCompany[] = []): JumpTarget[] {
+export function jumpTargets(typed: string, companies: readonly Company[], listed: readonly ListedCompany[]): JumpTarget[] {
     const query = typed.trim();
     const ticker = query.toUpperCase();
     const followed = companies

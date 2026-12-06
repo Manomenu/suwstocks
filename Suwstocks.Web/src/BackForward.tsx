@@ -15,6 +15,7 @@ function companyName(params: DefaultParams, companies: Company[]): string {
 
 const PAGE_NAMES: Record<ScreenName, (params: DefaultParams, companies: Company[]) => string> = {
     "reading-list": () => text.bar.readingList,
+    followed: () => text.bar.followed,
     company: companyName,
     chart: (params, companies) => text.chart.pageName(companyName(params, companies)),
 };

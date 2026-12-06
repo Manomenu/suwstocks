@@ -1,6 +1,6 @@
-import { Anchor } from "@maniumek/suwfrontkit";
+import { Anchor, cn } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { BackForward } from "./BackForward";
 import { CompanyJump } from "./companies/CompanyJump";
@@ -8,9 +8,18 @@ import { ResearchMark } from "./companies/Research";
 import { Profile } from "./Profile";
 import { readingListQuery } from "./reading/api";
 import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
-import type { ScreenName } from "./screen/screens";
+import { SCREENS, type ScreenName } from "./screen/screens";
 import { useShortcuts } from "./screen/useShortcuts";
 import { text } from "./text/text";
+
+function BarLink({ to, screen, children }: { to: "reading-list" | "followed"; screen: ScreenName; children: ReactNode }) {
+    const current = to === screen;
+    return (
+        <Anchor href={SCREENS[to]} aria-current={current ? "page" : undefined} className={cn(current && "font-semibold")}>
+            {children}
+        </Anchor>
+    );
+}
 
 export function TopBar({ screen }: { screen: ScreenName }) {
     const jump = useRef<HTMLInputElement>(null);
@@ -25,10 +34,13 @@ export function TopBar({ screen }: { screen: ScreenName }) {
         <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
             <div className="flex items-center gap-3">
                 <BackForward />
-                <Anchor href="/" className="font-semibold">
+                <BarLink to="reading-list" screen={screen}>
                     {text.bar.readingList}
                     {unread > 0 && text.bar.count(unread)}
-                </Anchor>
+                </BarLink>
+                <BarLink to="followed" screen={screen}>
+                    {text.bar.followed}
+                </BarLink>
             </div>
             <div className="flex items-center gap-2">
                 <ResearchMark />

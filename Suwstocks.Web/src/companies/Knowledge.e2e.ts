@@ -68,7 +68,7 @@ test("AC-company-knowledge-1: the same indicator and period recorded from severa
     await share(page, ticker, 34.5, source("press", "Reuters"));
     await share(page, ticker, 36, source("transcript", "Earnings call"));
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const engine = part(page, "Silniki przychodu").getByRole("region", { name: "Chmura dowodów" });
     await expect(row(engine, SHARE)).toHaveCount(1);
@@ -88,7 +88,7 @@ test("AC-company-knowledge-2: a fact or an event without a source is refused, an
     });
     const happening = await act(page, "record-event", { company: ticker, kind: "legal", title: "Pozew", occurredOn: "2025-10-01" });
     await share(page, ticker, 34.5);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     for (const refused of [fact, happening]) {
         expect(refused.status()).toBe(422);
@@ -130,7 +130,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
     await share(page, ticker, 34.5, source("filing"));
     await share(page, ticker, 40, forum);
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     for (const [kind, label] of Object.entries(kinds)) {
         const engine = part(page, "Silniki przychodu").getByRole("region", { name: `Silnik ${kind}` });
@@ -150,7 +150,7 @@ test("AC-company-knowledge-14: a value from a primary source holds even when the
     await share(page, ticker, 34.5, source("filing"));
     await share(page, ticker, 45, source("press"));
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
     await expect(fact.first()).toContainText("34,5%");
@@ -161,7 +161,7 @@ test("AC-company-knowledge-14: a value from a primary source holds even when the
 test("AC-company-knowledge-15: an event known only from the press is unconfirmed until a primary source joins it", async ({ page }) => {
     const ticker = await company(page);
     const recorded = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const lawsuit = row(part(page, "Zdarzenia"), "Pozew o rynek kamer");
     await expect(lawsuit).toContainText("niepotwierdzone");
 
@@ -177,7 +177,7 @@ test("AC-company-knowledge-3: a new observation replaces the old one, which stay
     await share(page, ticker, 34.5);
     await share(page, ticker, 36);
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const slot = row(part(page, "Silniki przychodu"), SHARE);
     await slot.getByText("Wcześniejsze wartości: 1").click();
 
@@ -190,7 +190,7 @@ test("AC-company-knowledge-10: two sources that disagree are shown side by side 
     await share(page, ticker, 34.5, source("filing"));
     await share(page, ticker, 40, source("press"));
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
     await expect(fact).toHaveCount(2);
@@ -209,7 +209,7 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     const probe = await event(page, ticker, "Dochodzenie urzędu", source("regulator", "Pismo urzędu"), "regulatory");
     await done(page, "merge-events", { event: kept.subject?.id, merged: probe.subject?.id });
 
-    await page.goto(`/spolki/${ticker}?na=${encodeURIComponent(first.at)}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(first.at)}`);
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
     await expect(fact).toHaveCount(1);
     await expect(fact).toContainText("34,5%");
@@ -218,7 +218,7 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     await expect(listed.getByRole("link")).toHaveAttribute("href", lawsuit.url);
     await expect(listed).toContainText("niepotwierdzone");
 
-    await page.goto(`/spolki/${ticker}?na=${encodeURIComponent(probe.at)}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(probe.at)}`);
     await expect(listed).toHaveCount(2);
     await expect(row(part(page, "Zdarzenia"), "Pozew o rynek kamer").getByRole("link")).toHaveCount(2);
 
@@ -238,7 +238,7 @@ test("AC-company-knowledge-4: a second document about a recorded event joins it 
     await done(page, "record-event", { company: ticker, event: recorded.subject?.id, source: source("press", "Bloomberg") });
     await event(page, ticker, "Pozew o kamery", first);
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const listed = part(page, "Zdarzenia").getByRole("listitem");
     await expect(listed).toHaveCount(1);
@@ -253,7 +253,7 @@ test("AC-company-knowledge-12: two events can be merged and one split, and their
     const merged = await event(page, ticker, "Dochodzenie urzędu", probe, "regulatory");
 
     await done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id });
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const listed = part(page, "Zdarzenia").getByRole("listitem");
     await expect(listed).toHaveCount(1);
     await expect(listed.getByRole("link")).toHaveCount(2);
@@ -289,7 +289,7 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
         `Zapisano fakt: ${SHARE}, Chmura dowodów: 34,5%`,
     ];
 
-    for (const shown of [`/spolki/${ticker}`, `/spolki/${ticker}?na=${encodeURIComponent(kept.at)}`]) {
+    for (const shown of [`/spolki/${ticker}?zakladka=wiedza`, `/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(kept.at)}`]) {
         await page.goto(shown);
         const history = await historyWithoutResearch(page);
         await expect(history).toHaveCount(5);
@@ -309,7 +309,7 @@ test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its sha
     const ticker = await company(page);
     await observe(page, { company: ticker, indicator: "revenue-engine-payer", subject: { name: "Kamery" }, value: { text: "policja" } });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const kamery = part(page, "Silniki przychodu").getByRole("region", { name: "Kamery" });
     await expect(kamery.getByRole("listitem")).toHaveText(Object.values(engine).map((label) => new RegExp(`^${label}`)));
@@ -330,10 +330,11 @@ test("AC-company-knowledge-6: a competitor is another company, the same one for 
         });
     }
 
-    await page.goto(`/spolki/${first}`);
+    await page.goto(`/spolki/${first}?zakladka=wiedza`);
     await part(page, "Konkurenci").getByRole("link", { name: rival, exact: true }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: rival, exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     const competes = part(page, "Konkurenci");
     await expect(competes.getByRole("link", { name: first, exact: true })).toHaveAttribute("href", `/spolki/${first}`);
     await expect(competes.getByRole("link", { name: second, exact: true })).toHaveAttribute("href", `/spolki/${second}`);
@@ -349,7 +350,7 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "przejęła dostawcę dronów" } });
     await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "obniżyła ceny radiotelefonów" } });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const motorola = part(page, "Konkurenci").getByRole("region", { name: rival });
     await expect(row(motorola, "W czym konkuruje")).toContainText("kontrakty policji stanowej");
@@ -379,7 +380,7 @@ test("AC-company-knowledge-7: an initiative is one entry through its whole life,
         });
     }
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const drones = part(page, "Inicjatywy").getByRole("region", { name: "Drony" });
     await expect(drones).toHaveCount(1);
@@ -399,7 +400,7 @@ test("AC-company-knowledge-16: capital shows four facts for every period, each e
     await observe(page, { company: ticker, indicator: "shares-outstanding", period: "2024", value: { number: 75_300_000 } });
     await observe(page, { company: ticker, indicator: "net-debt", period: "2025", value: { number: -420_000_000 } });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const table = part(page, "Kapitał i ludzie").getByRole("table", { name: "Kapitał" });
     await expect(table.getByRole("columnheader")).toHaveText(["Kapitał", "2025", "2024"]);
@@ -419,7 +420,7 @@ test("AC-company-knowledge-17: the page says who runs the company, whether a fou
     await observe(page, { company: ticker, indicator: "management-shareholding", period: "2025", value: { number: 3.2 } });
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Jane Doe" }, source: source("announcement", "8-K") });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const management = part(page, "Kapitał i ludzie").getByRole("region", { name: "Zarząd" });
     await expect(facts(row(management, "Kto kieruje")).first()).toContainText("Jane Doe");
@@ -443,7 +444,7 @@ test("AC-company-knowledge-18: management is shown only as facts with their sour
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
     await observe(page, { company: ticker, indicator: "leader-founder", value: { flag: true } });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     await expect(knowledgeOf(page).getByRole("heading", { level: 3 })).toHaveText([
         "Silniki przychodu",
@@ -464,7 +465,7 @@ test("AC-company-knowledge-18: management is shown only as facts with their sour
 test("AC-company-knowledge-8: after the value that holds changes, the company page shows the new one", async ({ page }) => {
     const ticker = await company(page);
     await share(page, ticker, 34.5);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE)).first();
     await expect(fact).toContainText("34,5%");
 
@@ -511,7 +512,7 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
     ];
     const recorded = slots.flatMap((slot) => slot.observations).length + (await events(page, ticker)).length;
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const shown = facts(knowledgeOf(page));
     await expect(shown).toHaveCount(recorded);

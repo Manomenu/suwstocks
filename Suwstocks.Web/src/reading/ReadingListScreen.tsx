@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
 
+import { companyPath } from "../screen/screens";
 import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
@@ -21,7 +22,7 @@ import {
     readingListQuery,
     reopen,
 } from "./api";
-import { addressOf, companyAddress, entryKey, type Gone, goneKey, type ListChange, refusalText, useListChange } from "./readingList";
+import { addressOf, entryKey, type Gone, goneKey, type ListChange, refusalText, useListChange } from "./readingList";
 
 const { reading, threads } = text;
 
@@ -178,7 +179,7 @@ function Unchecked({ checks }: { checks: CompanyCheck[] }) {
             {overdue.map((check) => (
                 <li key={check.ticker} className="flex items-baseline gap-2 rounded-md border border-warning p-3">
                     <Badge variant="neutral">{check.ticker}</Badge>
-                    <Anchor href={companyAddress(check.ticker)} className="font-medium hover:underline">
+                    <Anchor href={companyPath(check.ticker)} className="font-medium hover:underline">
                         {check.name}
                     </Anchor>
                     <span className="text-muted-foreground">

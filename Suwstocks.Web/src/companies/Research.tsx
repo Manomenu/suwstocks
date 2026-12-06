@@ -6,7 +6,7 @@ import { when } from "../screen/when";
 import { text } from "../text/text";
 import { checksQuery, type CompanyCheck, type ResearchAnswer, researchQuery, type ResearchRun } from "./api";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
-import { companyPath } from "./paths";
+import { companyPath } from "../screen/screens";
 
 const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });

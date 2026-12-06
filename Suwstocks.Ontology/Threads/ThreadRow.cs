@@ -18,7 +18,17 @@ public sealed record ThreadRow(
     internal static readonly string ReadMarkJoin =
         $"LEFT JOIN read_marks m ON m.kind = '{KebabCase.Of(ReadingEntryKind.Thread)}' AND m.subject = t.id";
 
-    internal const string IsUnread = "(SELECT max(te.id) FROM thread_events te WHERE te.thread = t.id) > coalesce(m.up_to, 0)";
+    private static readonly string IsNoise = $"""
+        (t.assumption IS NULL AND EXISTS (SELECT 1 FROM verdicts nv
+            WHERE nv.event = te.event AND nv.assumption IS NULL AND nv.replaced_at IS NULL AND nv.verdict = '{KebabCase.Of(
+            VerdictKind.Noise
+        )}'))
+        """;
+
+    internal static readonly string UnreadEntries =
+        $"SELECT te.id, te.event, te.summary, te.added_at FROM thread_events te WHERE te.thread = t.id AND te.id > coalesce(m.up_to, 0) AND NOT {IsNoise}";
+
+    internal static readonly string IsUnread = $"EXISTS ({UnreadEntries})";
 
     internal static readonly string Columns = $"""
         t.id, t.company, t.assumption, t.proposal, coalesce(a.removed_at IS NOT NULL, false) AS AssumptionRemoved, t.title,

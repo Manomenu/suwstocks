@@ -3212,7 +3212,9 @@
       "ReadingThread": {
         "required": [
           "title",
-          "summary",
+          "changes",
+          "earlier",
+          "readBefore",
           "verdict",
           "assumption",
           "proposal",
@@ -3225,8 +3227,22 @@
           "title": {
             "type": "string"
           },
-          "summary": {
-            "type": "string"
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "earlier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "readBefore": {
+            "type": "boolean"
           },
           "verdict": {
             "oneOf": [

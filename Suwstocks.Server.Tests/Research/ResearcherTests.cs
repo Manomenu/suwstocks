@@ -404,7 +404,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-38")]
+    [Trait("criterion", "AC-thesis-threads-39")]
     public async Task The_model_may_search_the_web_one_search_a_question_and_three_more_and_never_past_the_limit_of_the_day()
     {
         database.SkipWhenUnavailable();

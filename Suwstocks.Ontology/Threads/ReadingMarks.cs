@@ -17,6 +17,10 @@ internal static class ReadingMarks
             return ActionOutcome<ActionEffect>.Of(ActionRefusal.EntryUnknown);
         }
         await ThreadStore.MarkAsync(scope, kind, input.Id, read ? target.UpTo : null, cancellationToken);
+        if (target.Proposal is { } proposal)
+        {
+            await ThreadStore.MarkAsync(scope, ReadingEntryKind.Proposal, proposal, read ? proposal : null, cancellationToken);
+        }
         var subject = kind switch
         {
             ReadingEntryKind.Thread => JournalSubjectKind.Thread,

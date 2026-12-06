@@ -5,10 +5,10 @@ import { useState } from "react";
 import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
 import { ThreadTitle } from "../screen/ThreadTitle";
-import { text } from "../text/text";
+import { editText, text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
 import { refusalText } from "./follow";
-import type { Assumption } from "./thesis";
+import type { Assumption, ThesisProposal } from "./thesis";
 import { type CompanyThread, type CompanyThreads, openThreads } from "./threads";
 
 const { threads: words } = text;
@@ -31,9 +31,11 @@ const VERDICT_TEXT = {
     noise: "text-muted-foreground",
 } as const;
 
-function assumptionText(thread: CompanyThread, assumptions: Assumption[]): string {
+function pinText(thread: CompanyThread, assumptions: Assumption[], proposals: ThesisProposal[]): string {
     const assumption = assumptions.find((one) => String(one.id) === String(thread.assumption));
-    return assumption === undefined ? words.outside : words.assumption(assumption.claim, text.thesis.states[assumption.state]);
+    if (assumption !== undefined) return words.assumption(assumption.claim, text.thesis.states[assumption.state]);
+    const proposal = proposals.find((one) => String(one.id) === String(thread.proposal));
+    return proposal === undefined ? words.proposal : words.pinnedProposal(editText(proposal.edit));
 }
 
 function Now() {
@@ -74,7 +76,17 @@ function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
     );
 }
 
-function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; assumptions: Assumption[]; onNoise: () => void }) {
+function ThreadItem({
+    thread,
+    assumptions,
+    proposals,
+    onNoise,
+}: {
+    thread: CompanyThread;
+    assumptions: Assumption[];
+    proposals: ThesisProposal[];
+    onNoise: () => void;
+}) {
     return (
         <article id={COMPANY_ANCHORS.thread(thread.id)} aria-label={thread.title} className="flex scroll-mt-4 flex-col gap-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -84,7 +96,7 @@ function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; a
                             {thread.title}
                         </ThreadTitle>
                     </h3>
-                    <span className="text-sm text-muted-foreground">{assumptionText(thread, assumptions)}</span>
+                    <span className="text-sm text-muted-foreground">{pinText(thread, assumptions, proposals)}</span>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={onNoise}>
                     <ActionLabel action="closeAsNoise" />
@@ -102,7 +114,15 @@ function ThreadItem({ thread, assumptions, onNoise }: { thread: CompanyThread; a
     );
 }
 
-export function Threads({ shown, assumptions }: { shown: CompanyThreads; assumptions: Assumption[] }) {
+export function Threads({
+    shown,
+    assumptions,
+    proposals,
+}: {
+    shown: CompanyThreads;
+    assumptions: Assumption[];
+    proposals: ThesisProposal[];
+}) {
     const client = useQueryClient();
     const [closed, setClosed] = useState<CompanyThread | null>(null);
     const close = useMutation({ mutationFn: closeAsNoise, onSettled: () => client.invalidateQueries() });
@@ -136,6 +156,7 @@ export function Threads({ shown, assumptions }: { shown: CompanyThreads; assumpt
                     key={thread.id}
                     thread={thread}
                     assumptions={assumptions}
+                    proposals={proposals}
                     onNoise={() => {
                         setClosed(thread);
                         close.mutate(thread.id);

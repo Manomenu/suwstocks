@@ -29,7 +29,7 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
     if (thread === null) return null;
     const assumption =
         thread.claim === null || thread.state === null
-            ? threads.outside
+            ? threads.proposal
             : threads.assumption(thread.claim, text.thesis.states[thread.state]);
     return (
         <>

@@ -257,6 +257,38 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             )
         );
 
+    internal static Task MoveProposalThreadsAsync(
+        ActionScope scope,
+        long proposal,
+        long assumption,
+        IReadOnlyList<long> events,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                UPDATE threads t SET assumption = @assumption, proposal = NULL
+                WHERE t.proposal = @proposal AND EXISTS (SELECT 1 FROM thread_events te WHERE te.thread = t.id AND te.event = ANY(@events))
+                """,
+                new
+                {
+                    proposal,
+                    assumption,
+                    events = events.ToArray(),
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task CloseProposalThreadsAsync(ActionScope scope, long proposal, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                $"UPDATE threads SET closed_as = '{KebabCase.Of(ThreadClosure.Noise)}', closed_at = now() WHERE proposal = @proposal AND closed_as IS NULL",
+                new { proposal },
+                cancellationToken
+            )
+        );
+
     internal static ThesisEdit EditOf(string json) =>
         JsonSerializer.Deserialize<ThesisEdit>(json, Json) ?? throw new InvalidOperationException("A thesis change holds no edit.");
 }

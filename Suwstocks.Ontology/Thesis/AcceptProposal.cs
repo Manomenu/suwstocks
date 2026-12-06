@@ -7,7 +7,8 @@ public sealed class AcceptProposal : ActionDefinition<ProposalDecisionInput>
     public override ActionName Name => ActionName.AcceptProposal;
 
     public override string Description =>
-        "Accepts a waiting thesis proposal on the owner's word: its change becomes the company's thesis, and the first accepted thesis makes the company followed. "
+        "Accepts a waiting thesis proposal on the owner's word: its change becomes the company's thesis, the first accepted thesis makes the company followed, "
+        + "and a thread that belonged to the proposal moves to the assumption it added. "
         + "Refused when the thesis has changed so that the proposal no longer fits; reject it then.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
@@ -33,6 +34,13 @@ public sealed class AcceptProposal : ActionDefinition<ProposalDecisionInput>
         }
         var applied = await ThesisEditor.ApplyAsync(scope, company, planned, cancellationToken);
         await ThesisStore.DecideAsync(scope, input.Proposal, ProposalStatus.Accepted, applied, cancellationToken);
+        foreach (var added in applied.Assumptions.Where(one => one.Change == AssumptionChangeKind.Add))
+        {
+            if (added.Assumption is { } assumption)
+            {
+                await ThesisStore.MoveProposalThreadsAsync(scope, input.Proposal, assumption, added.Events, cancellationToken);
+            }
+        }
         return Done(company, new JournalSubject(JournalSubjectKind.ThesisChange, input.Proposal));
     }
 }

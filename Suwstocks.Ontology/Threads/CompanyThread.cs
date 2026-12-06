@@ -1,8 +1,11 @@
+using Suwstocks.Ontology.Thesis;
+
 namespace Suwstocks.Ontology.Threads;
 
 public sealed record CompanyThread(
     long Id,
     long? Assumption,
+    long? Proposal,
     bool AssumptionRemoved,
     string Title,
     ThreadClosure? ClosedAs,

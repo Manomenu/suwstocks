@@ -24,6 +24,8 @@ public static class RefusalDetail
                 "Send the period the value is about as 2025 or 2025-Q3 (a year for an initiative's stage), and none for a fact without a period.",
             ActionRefusal.ValueInvalid =>
                 "Send exactly the value the indicator takes: text, number (a whole one for counts and years), flag or stage.",
+            ActionRefusal.CauseInvalid =>
+                "Only a new price move names its cause, and the cause is another event of the same company; leave the cause out when none was found.",
             ActionRefusal.EventIncomplete => "A new event needs its kind, a title and the day it happened.",
             ActionRefusal.EventUnknown => "No current event of this company has this id: read the company's events for the ids.",
             ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",

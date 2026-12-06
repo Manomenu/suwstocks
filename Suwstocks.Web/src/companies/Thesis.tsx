@@ -56,14 +56,11 @@ function AssumptionItem({
                 <Line label={words.breaksWhen}>{assumption.threshold}</Line>
                 <Line label={words.horizon}>{assumption.horizon}</Line>
             </dl>
-            <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground">{words.assumptionHistory}</summary>
-                <JournalHistory
-                    entries={historyOfAssumption(history, assumption).map((one) => one.entry)}
-                    words={subjects}
-                    title={words.assumptionHistory}
-                />
-            </details>
+            <JournalHistory
+                entries={historyOfAssumption(history, assumption).map((one) => one.entry)}
+                words={subjects}
+                title={words.assumptionHistory}
+            />
         </li>
     );
 }
@@ -195,12 +192,7 @@ export function Thesis({
                     ))}
                 </section>
             )}
-            {history.length > 0 && (
-                <details className="text-sm">
-                    <summary className="cursor-pointer text-muted-foreground">{words.history}</summary>
-                    <JournalHistory entries={history.map((one) => one.entry)} words={subjects} title={words.history} />
-                </details>
-            )}
+            {history.length > 0 && <JournalHistory entries={history.map((one) => one.entry)} words={subjects} title={words.history} />}
         </Paper>
     );
 }

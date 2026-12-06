@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
+using Suwstocks.Twins.Tiingo;
 
 namespace Suwstocks.Twins.Api;
 
@@ -15,7 +16,12 @@ internal sealed class RunningTwin : IAsyncDisposable
         OpenRouterBaseAddress = new Uri(address, "openrouter/api/v1/");
         SecBaseAddress = new Uri(address, "sec/www/");
         SecDataAddress = new Uri(address, "sec/data/");
+        TiingoBaseAddress = new Uri(address, "tiingo/");
     }
+
+    public Uri TiingoBaseAddress { get; }
+
+    public TiingoState Tiingo => app.Services.GetRequiredService<TiingoState>();
 
     public Uri OpenRouterBaseAddress { get; }
 

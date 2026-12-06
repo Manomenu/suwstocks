@@ -4,28 +4,13 @@ import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
+import { historyOf } from "../../e2e/history";
+import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 type Id = number | string;
-type Headers = Record<string, string>;
 
-const AGENT = { Actor: "agent" };
-const OWNER = {};
 const LIVE = { timeout: 10_000 };
-
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
-function act(page: Page, action: Schemas["ActionName"], data: object, headers: Headers = AGENT) {
-    return page.request.post(`/api/actions/${action}`, { data, headers });
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object, headers: Headers = AGENT) {
-    const response = await act(page, action, data, headers);
-    expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
-}
 
 function draft(claim: string): Schemas["AssumptionDraft"] {
     return { kind: "must-happen", claim, watch: { event: "results" }, threshold: "dwa kwartały wolniej", horizon: "do końca 2027" };
@@ -80,7 +65,7 @@ function judged(
     event: Id,
     verdict: Schemas["VerdictKind"],
     assumption: Id,
-    headers: Headers = AGENT,
+    headers: Record<string, string> = AGENT,
     reason = "Dotyczy założenia.",
 ) {
     return done(page, "assign-verdict", { event, verdict, assumption, reason }, headers);
@@ -142,10 +127,6 @@ function threadsRegion(page: Page): Locator {
 
 function timelineOf(thread: Locator): Locator {
     return thread.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem");
-}
-
-function historyOf(page: Page): Locator {
-    return page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem");
 }
 
 async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -513,7 +494,7 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
 
     await expect(timelineOf(growth)).toContainText(text.threads.verdicts.breaks, LIVE);
     await expect(timelineOf(margin)).toContainText(text.threads.verdicts.pressures);
-    const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
 });
@@ -541,7 +522,7 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
 
     await expect(growth).toContainText(stateOf("under-pressure"), LIVE);
     await expect(mark).toHaveCount(0);
-    const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
+    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
     const wording = (verdict: Schemas["VerdictKind"]) =>
         text.journal.changed(text.journal.actions["assign-verdict"], `Odejście dużego klienta: ${text.threads.verdicts[verdict]}`);
@@ -596,8 +577,9 @@ test("AC-ontology-actions-17: the state change your breaking verdict causes is c
     await expect(growth).toContainText(
         new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
     );
-    const verdict = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
-    const state = historyOf(page).filter({ hasText: text.journal.actions["change-assumption-state"] });
+    const history = await historyOf(page);
+    const verdict = history.filter({ hasText: text.journal.actions["assign-verdict"] });
+    const state = history.filter({ hasText: text.journal.actions["change-assumption-state"] });
     await expect(verdict).toHaveCount(1);
     await expect(verdict).toContainText(text.journal.actors.owner);
     await expect(state).toHaveCount(1);

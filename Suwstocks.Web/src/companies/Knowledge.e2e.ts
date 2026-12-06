@@ -1,30 +1,17 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
+import { historyOf } from "../../e2e/history";
+import { act, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 type Indicator = Schemas["Indicator"];
 
-const AGENT = { Actor: "agent" };
 const DAY = "2025-10-28";
 const SHARE = "Udział w przychodach · III kw. 2025";
 
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
 function source(kind: Schemas["SourceKind"] = "filing", title = "Raport 10-Q"): Schemas["SourceInput"] {
     return { url: `https://example.com/${fresh(12)}`, kind, title, publishedOn: DAY };
-}
-
-async function act(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string> = AGENT) {
-    return page.request.post(`/api/actions/${action}`, { data, headers });
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object): Promise<Schemas["JournalEntry"]> {
-    const response = await act(page, action, data);
-    expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
 }
 
 async function company(page: Page, name = "Axon Enterprise"): Promise<string> {
@@ -125,6 +112,7 @@ test("AC-company-knowledge-13: every source shows whether it is primary, and a f
         regulator: "urząd",
         court: "sąd",
         press: "prasa",
+        prices: "notowania",
         other: "inne",
     };
     const ticker = await company(page);
@@ -293,7 +281,6 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
         done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id }),
     );
     await share(page, ticker, 34.5);
-    const history = page.getByRole("list", { name: "Historia" }).getByRole("listitem");
     const worded = [
         "Zapisano zdarzenie: Spór prawny: Pozew o rynek kamer",
         "Zapisano zdarzenie: Regulacje: Dochodzenie urzędu",
@@ -303,6 +290,7 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
 
     for (const shown of [`/spolki/${ticker}`, `/spolki/${ticker}?na=${encodeURIComponent(kept.at)}`]) {
         await page.goto(shown);
+        const history = await historyOf(page);
         await expect(history).toHaveCount(5);
         for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
     }
@@ -462,9 +450,7 @@ test("AC-company-knowledge-8: after the value that holds changes, the company pa
     await page.reload();
 
     await expect(fact).toContainText("36%");
-    await expect(page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem").first()).toContainText(
-        `${SHARE}, Chmura dowodów: 36%`,
-    );
+    await expect((await historyOf(page)).first()).toContainText(`${SHARE}, Chmura dowodów: 36%`);
 });
 
 test("AC-company-knowledge-9: every fact and every event shown links to its source document", async ({ page }) => {

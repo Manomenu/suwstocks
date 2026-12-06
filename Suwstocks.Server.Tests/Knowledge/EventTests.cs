@@ -1,3 +1,6 @@
+using System.Net;
+using Suwstocks.Ontology.Knowledge;
+
 namespace Suwstocks.Server.Tests.Knowledge;
 
 public sealed class EventTests(TestDatabase database, ClassServer server) : IClassFixture<ClassServer>
@@ -274,5 +277,60 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
 
         Assert.Equal("merge-invalid", await Calls.RefusalOf(across));
         Assert.Equal("merge-invalid", await Calls.RefusalOf(itself));
+    }
+
+    private static Task<HttpResponseMessage> MoveAsync(HttpClient client, string ticker, string kind, long? cause) =>
+        Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = ticker,
+                kind,
+                title = "Kurs -9,0% w jeden dzień",
+                occurredOn = "2025-10-02",
+                source = Facts.Source("prices", "Tiingo"),
+                cause,
+            },
+            "agent"
+        );
+
+    [Fact]
+    public async Task A_price_move_names_the_event_that_explains_it_and_only_a_price_move_of_the_same_company_names_a_cause()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var (other, otherTicker) = await CompanyAsync();
+        var lawsuit = await RecordAsync(client, ticker, Facts.Filing());
+        var foreign = await RecordAsync(other, otherTicker, Facts.Filing("8-K"));
+
+        var explained = await MoveAsync(client, ticker, "price-move", lawsuit);
+        var notAMove = await MoveAsync(client, ticker, "legal", lawsuit);
+        var foreignCause = await MoveAsync(client, ticker, "price-move", foreign);
+        var unexplained = await MoveAsync(client, ticker, "price-move", null);
+
+        Assert.Equal(HttpStatusCode.OK, explained.StatusCode);
+        Assert.Equal("cause-invalid", await Calls.RefusalOf(notAMove));
+        Assert.Equal("cause-invalid", await Calls.RefusalOf(foreignCause));
+        Assert.Equal(HttpStatusCode.OK, unexplained.StatusCode);
+        var moves = (await Facts.EventsAsync(client, ticker)).Where(@event => @event.Kind == EventKind.PriceMove).ToList();
+        Assert.Equal([null, lawsuit], moves.Select(move => move.Cause).Order());
+    }
+
+    [Fact]
+    public async Task A_price_move_names_its_cause_as_it_stood_at_the_moment_asked_for_and_the_event_it_was_merged_into_after()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var lawsuit = await RecordAsync(client, ticker, Facts.Filing());
+        var move = await Facts.EntryOf(await MoveAsync(client, ticker, "price-move", lawsuit));
+        var kept = await RecordAsync(client, ticker, Facts.Press("later"), "Pozew zbiorowy");
+        await Calls.RunAsync(client, "merge-events", new { @event = kept, merged = lawsuit });
+
+        async Task<long?> CauseAsync(DateTimeOffset? moment)
+        {
+            return (await Facts.EventsAsync(client, ticker, moment)).Single(@event => @event.Kind == EventKind.PriceMove).Cause;
+        }
+
+        Assert.Equal(lawsuit, await CauseAsync(move.At));
+        Assert.Equal(kept, await CauseAsync(null));
     }
 }

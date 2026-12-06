@@ -9,5 +9,6 @@ public sealed record RecordEventInput(
     EventKind? Kind = null,
     string? Title = null,
     DateOnly? OccurredOn = null,
-    string? Reason = null
+    string? Reason = null,
+    long? Cause = null
 ) : IActionInput;

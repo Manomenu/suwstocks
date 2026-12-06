@@ -2,7 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
@@ -11,6 +14,7 @@ using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Tests.Knowledge;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
+using Suwstocks.Twins.Tiingo;
 
 namespace Suwstocks.Server.Tests.Research;
 
@@ -332,5 +336,128 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var run = await RunOfAsync(restartedClient, Quarant);
 
         Assert.Equal((ResearchState.Failed, ResearchFailure.Interrupted), (run?.State, run?.Failure));
+    }
+
+    private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
+
+    private static WebApplicationFactory<Program> OnTheDay(TestApp app) =>
+        app.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(new FakeTimeProvider(Now)))
+        );
+
+    private static List<DateOnly> Weekdays(int count)
+    {
+        List<DateOnly> days = [];
+        for (var day = DateOnly.FromDateTime(Now.UtcDateTime).AddDays(-1); days.Count < count; day = day.AddDays(-1))
+        {
+            if (day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
+            {
+                days.Insert(0, day);
+            }
+        }
+        return days;
+    }
+
+    private static DateOnly SeedDrop(TestApp app, string ticker)
+    {
+        var days = Weekdays(90);
+        var close = 100m;
+        List<TwinClose> closes = [];
+        foreach (var (day, index) in days.Select((day, index) => (day, index)))
+        {
+            close *=
+                index == days.Count - 5 ? 0.9m
+                : index % 2 == 0 ? 1.003m
+                : 0.997m;
+            closes.Add(new TwinClose(day, close));
+        }
+        app.Twin.Tiingo.Seed(new TwinPrices(ticker, closes));
+        app.Twin.Tiingo.Seed(new TwinPrices("SPY", [.. days.Select(day => new TwinClose(day, 100m))]));
+        return days[^5];
+    }
+
+    private static bool Asks(ReceivedCompletion request, DateOnly day) =>
+        request.Messages.Any(message =>
+            message.GetProperty("content").GetString()?.Contains($"\"day\":\"{day:yyyy-MM-dd}\"", StringComparison.Ordinal) == true
+        );
+
+    [Fact]
+    public async Task An_unusual_price_move_is_listed_for_the_model_the_run_fails_until_it_is_judged_and_once_judged_it_is_not_listed_again()
+    {
+        const string Merrow = "MRRW";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        await Calls.FollowAsync(client, Merrow);
+        var assumption = Assert
+            .Single((await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{Merrow}/thesis", Cancellation))?.Assumptions ?? [])
+            .Id;
+        var day = SeedDrop(App, Merrow);
+        await using var onTheDay = OnTheDay(App);
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var unjudged = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var listed = App.Twin.OpenRouter.Received.Skip(before).First();
+        var recorded = await Calls.RunAsync(
+            client,
+            "record-event",
+            new
+            {
+                company = Merrow,
+                kind = "price-move",
+                title = "Kurs -10,0% w jeden dzień",
+                occurredOn = day,
+                source = Facts.Source("prices", "Tiingo"),
+            },
+            "agent"
+        );
+        var @event = (await Facts.EntryOf(recorded)).Subject?.Id ?? 0;
+        var judging = App.Twin.OpenRouter.Received.Count;
+        var judged = await ResearchedAsync(
+            onTheDay,
+            Merrow,
+            ModelTurn.CallsTools(
+                new ScriptedCall(
+                    "assign_verdict",
+                    Arguments(
+                        new
+                        {
+                            @event,
+                            verdict = "pressures",
+                            assumption,
+                            reason = "Nie znalazłem przyczyny.",
+                        }
+                    )
+                )
+            ),
+            ModelTurn.CallsTools(Finish("Oceniono ruch."))
+        );
+        var namesTheEvent = App.Twin.OpenRouter.Received.Skip(judging).First();
+        var afterJudged = App.Twin.OpenRouter.Received.Count;
+        var again = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var notListed = App.Twin.OpenRouter.Received.Skip(afterJudged).First();
+        App.Twin.Tiingo.Forget();
+
+        Assert.True(Asks(listed, day));
+        Assert.Equal((ResearchState.Failed, ResearchFailure.MoveNotJudged), (unjudged.State, unjudged.Failure));
+        Assert.Contains(namesTheEvent.Messages, message =>
+            message.GetProperty("content").GetString()?.Contains($"\"event\":{@event},", StringComparison.Ordinal) == true
+        );
+        Assert.Equal(ResearchState.Finished, judged.State);
+        Assert.Equal(ResearchState.Finished, again.State);
+        Assert.False(Asks(notListed, day));
+    }
+
+    [Fact]
+    public async Task With_a_thesis_and_no_price_key_the_run_fails_as_not_configured_and_keeps_what_it_recorded()
+    {
+        const string Kestrel = "KSTL";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        await Calls.FollowAsync(client, Kestrel);
+        await using var noKey = With(App, new() { ["Tiingo:ApiKey"] = "" });
+
+        var run = await ResearchedAsync(noKey, Kestrel, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
+
+        Assert.Equal((ResearchState.Failed, ResearchFailure.PricesNotConfigured, 1), (run.State, run.Failure, run.Facts));
     }
 }

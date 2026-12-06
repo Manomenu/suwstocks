@@ -1,8 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { text } from "../text/text";
-import { done, fresh, OWNER } from "../../e2e/actions";
+import { done, followNothing, fresh, OWNER } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
+import { SOLO } from "../../e2e/tags";
 
 async function follow(page: Page, ticker: string, name: string): Promise<void> {
     await addCompany(page, ticker, name);
@@ -41,13 +42,17 @@ test("AC-interface-61 the bar moves between the reading list and the followed co
     await expect(page).toHaveURL("/spolki");
     await expect(page.getByRole("heading", { level: 1, name: text.followed.title })).toBeVisible();
     await expect(followed).toHaveAttribute("aria-current", "page");
+    await expect(followed).toHaveCSS("font-weight", "600");
     await expect(readingList).not.toHaveAttribute("aria-current");
+    await expect(readingList).toHaveCSS("font-weight", "400");
 
     await readingList.click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
     await expect(readingList).toHaveAttribute("aria-current", "page");
+    await expect(readingList).toHaveCSS("font-weight", "600");
     await expect(followed).not.toHaveAttribute("aria-current");
+    await expect(followed).toHaveCSS("font-weight", "400");
 });
 
 test("AC-interface-62 the followed companies show each followed company once by name with its logo and ticker, and no other", async ({
@@ -78,4 +83,13 @@ test("AC-interface-62 the followed companies show each followed company once by 
     await rows.filter({ hasText: second.ticker }).getByRole("link").click();
     await expect(page).toHaveURL(`/spolki/${second.ticker}`);
     await expect(page.getByRole("heading", { level: 1, name: second.name })).toBeVisible();
+});
+
+test("AC-interface-62 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {
+    await followNothing(page);
+
+    await page.goto("/spolki");
+
+    await expect(page.getByText(text.followed.empty, { exact: true })).toBeVisible();
+    await expect(page.getByRole("list", { name: text.followed.title })).toHaveCount(0);
 });

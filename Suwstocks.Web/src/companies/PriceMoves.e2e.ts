@@ -24,8 +24,7 @@ const MARKET_FALL = -5;
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
 const DAYS = weekdays(SESSIONS);
-const seed = (page: Page, ticker: string, changes: (day: string, index: number) => number) =>
-    seedPrices(page, ticker, DAYS, changes);
+const seed = (page: Page, ticker: string, changes: (day: string, index: number) => number) => seedPrices(page, ticker, DAYS, changes);
 const DROP_DAY = DAYS[SESSIONS - 15] ?? "";
 const RISE_DAY = DAYS[SESSIONS - 5] ?? "";
 const JUMPY_DAY = DAYS[SESSIONS - 8] ?? "";

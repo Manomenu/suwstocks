@@ -11,7 +11,7 @@ internal sealed partial class LogoClient(HttpClient http, IOptions<LogoOptions> 
     public async Task<byte[]?> ReadAsync(Ticker ticker, CancellationToken cancellationToken)
     {
         var key = (nameof(LogoClient), ticker.Value);
-        if (cache.TryGetValue(key, out Logo? kept) && kept is not null)
+        if (cache.Get<Logo>(key) is { } kept)
         {
             return kept.Png;
         }

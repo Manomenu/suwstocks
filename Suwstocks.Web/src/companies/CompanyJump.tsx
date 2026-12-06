@@ -88,7 +88,7 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
                                     index === current && "bg-accent",
                                 )}
                             >
-                                <CompanyLogo key={target.ticker} ticker={target.ticker} size="small" />
+                                <CompanyLogo ticker={target.ticker} size="small" />
                                 <span className="w-14 shrink-0 font-mono text-sm">{target.ticker}</span>
                                 <span className="truncate">{target.name}</span>
                                 {!target.followed && (

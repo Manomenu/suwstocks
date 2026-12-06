@@ -322,7 +322,8 @@ const pl = {
             "news-rate-limited": "Źródło newsów chwilowo wstrzymało zapytania.",
             "news-unavailable": "Źródło newsów chwilowo nie odpowiada.",
             "move-not-judged": "Badacz nie ocenił każdego nietypowego ruchu kursu.",
-            "question-skipped": "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
+            "question-skipped":
+                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
             "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",
             unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",

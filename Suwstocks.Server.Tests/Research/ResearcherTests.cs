@@ -356,14 +356,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task A_second_request_while_the_company_is_researched_is_refused_and_a_company_not_in_the_ontology_cannot_be_researched()
     {
-        var client = await CompanyAsync(App, Quarant);
-        await QuietAsync(client, Quarant);
+        const string Velmora = "VLMR";
+        var client = await CompanyAsync(App, Velmora);
+        await QuietAsync(client, Velmora);
         App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
 
-        var first = await ResearchAsync(App, Quarant);
-        var second = await ResearchAsync(App, Quarant);
+        var first = await ResearchAsync(App, Velmora);
+        var second = await ResearchAsync(App, Velmora);
         var unknown = await ResearchAsync(App, Calls.FreshTicker());
-        var run = await EndedAsync(client, Quarant);
+        var run = await EndedAsync(client, Velmora);
 
         Assert.NotEqual(true, first.IsError);
         Assert.Contains("research-running", Calls.TextOf(second), StringComparison.Ordinal);

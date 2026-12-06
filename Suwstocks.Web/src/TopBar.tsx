@@ -25,7 +25,7 @@ export function TopBar({ screen }: { screen: ScreenName }) {
         <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
             <div className="flex items-center gap-3">
                 <BackForward />
-                <Anchor href="/" className="font-semibold tabular-nums">
+                <Anchor href="/" className="font-semibold">
                     {text.bar.readingList}
                     {unread > 0 && text.bar.count(unread)}
                 </Anchor>

@@ -38,7 +38,7 @@ function Sources({ sources }: { sources: Source[] }) {
 function Claim({ slot, observation, mark }: { slot: Slot; observation: Observation; mark: boolean }) {
     return (
         <div data-fact className="flex flex-wrap items-baseline gap-x-2">
-            <span className="tabular-nums">{valueText(slot, observation)}</span>
+            <span>{valueText(slot, observation)}</span>
             {mark && (
                 <Badge variant={observation.status === "disputed" ? "warning" : "neutral"}>{knowledge.statuses[observation.status]}</Badge>
             )}
@@ -138,7 +138,7 @@ function Capital({ slots }: { slots: Slot[] }) {
                 <tr>
                     <th className="text-left font-normal text-muted-foreground">{knowledge.capital}</th>
                     {periods.map((period) => (
-                        <th key={period ?? ""} className="text-left font-normal text-muted-foreground tabular-nums">
+                        <th key={period ?? ""} className="text-left font-normal text-muted-foreground">
                             {periodText(period)}
                         </th>
                     ))}
@@ -176,7 +176,7 @@ function Events({ events }: { events: CompanyEvent[] }) {
         <ul className="flex flex-col gap-2">
             {events.map((event) => (
                 <li key={event.id} aria-label={event.title} data-fact className="grid grid-cols-[6rem_1fr] gap-3">
-                    <span className="text-sm text-muted-foreground tabular-nums">{event.occurredOn}</span>
+                    <span className="text-sm text-muted-foreground">{event.occurredOn}</span>
                     <div className="flex flex-col gap-0.5">
                         <div className="flex flex-wrap items-baseline gap-x-2">
                             <span className="text-sm text-muted-foreground">{knowledge.eventKinds[event.kind]}</span>

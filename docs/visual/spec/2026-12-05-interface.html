@@ -577,7 +577,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
     <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
     <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
-    <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je ma i żaden ekran nie może ich zgubić; test w przeglądarce pilnowałby rzeczy, której nie da się zepsuć.</li>
+    <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je dziedziczy, a żaden ekran nie ustawia ich sam. Test w przeglądarce kosztowałby przy każdym przebiegu, a chroniłby tylko przed tym, że ktoś celowo wyłączy je w jednym miejscu.</li>
     <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
     <li><b>Co jest na liście i w jakiej kolejności, mówi specyfikacja wątków.</b> Pusta lista, „sprawdzone” i język tekstów to jej kryteria; ta specyfikacja mówi tylko, jak się po nich poruszasz.</li>
   </ul>
@@ -595,7 +595,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (36, 37), poka-yoke i idempotency (30), error prevention / recovery i autosave / no lost work (45), complete state coverage (23), graceful degradation (46)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
     <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (40)</td></tr>
-    <tr><td></td><td>styl aplikacji</td><td>tabular numerals: ustawione raz dla całej aplikacji, więc nie ma czego pilnować</td></tr>
+    <tr><td></td><td>styl aplikacji</td><td>tabular numerals: ustawione raz dla całej aplikacji, ekrany je dziedziczą</td></tr>
     <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
     <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
     <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>

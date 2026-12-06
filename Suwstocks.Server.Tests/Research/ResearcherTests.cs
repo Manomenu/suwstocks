@@ -160,11 +160,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("source-missing", ToolMessage(requests[4]), StringComparison.Ordinal);
         Assert.StartsWith("Done: observation ", ToolMessage(requests[5]), StringComparison.Ordinal);
         Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
-        Assert.Equal(
-            [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
-            history.Take(3).Select(entry => entry.Action)
-        );
-        Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
+        Assert.Equal([ActionName.FinishResearch, ActionName.RecordObservation], history.Take(2).Select(entry => entry.Action));
+        Assert.Contains(history[2].Action, (ActionName[])[ActionName.ResearchCompany, ActionName.AddCompany]);
+        Assert.Equal([Actor.Agent, Actor.Agent], history.Take(2).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }
 

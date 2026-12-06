@@ -139,11 +139,12 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await added(page, "KSTL", "Kestrel Labs");
 
     await withThesis(page, "KSTL", "Kestrel Labs");
-    await page.goto("/spolki/KSTL");
+    await page.goto("/spolki/KSTL?zakladka=wiedza");
 
-    await page.reload();
     await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(0);
+    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
+    await expect(page.getByRole("region", { name: text.threads.title, exact: true })).toBeVisible();
     await expect(moveThreads(page)).toHaveCount(0);
 });
 
@@ -163,10 +164,10 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
     await added(page, "TRNW", "Tern Works");
 
     await withThesis(page, "TRNW", "Tern Works");
-    await page.goto("/spolki/TRNW");
+    await page.goto("/spolki/TRNW?zakladka=watki");
 
-    await page.reload();
     await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();
     await expect(moveThreads(page)).toHaveCount(1);
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(1);
 });

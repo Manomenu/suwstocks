@@ -1,3 +1,3 @@
 namespace Suwstocks.Ontology.Companies;
 
-public delegate Task<ListedName> NameOfListed(Ticker ticker, CancellationToken cancellationToken);
+public delegate Task<string?> NameOfListed(Ticker ticker, CancellationToken cancellationToken);

@@ -25,7 +25,7 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
         {
             return Refuse(ActionRefusal.CompanyAlreadyKnown);
         }
-        if ((await nameOf(ticker, cancellationToken)).ShownFor(ticker) is not { } name)
+        if (await nameOf(ticker, cancellationToken) is not { } name)
         {
             return Refuse(ActionRefusal.CompanyNameUnavailable);
         }

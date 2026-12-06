@@ -34,16 +34,14 @@ internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimePro
         ];
     }
 
-    public async Task<ListedName> NameOfAsync(Ticker ticker, CancellationToken cancellationToken)
+    public async Task<string?> NameOfAsync(Ticker ticker, CancellationToken cancellationToken)
     {
         var all = await AllAsync(cancellationToken);
         if (all.Count == 0)
         {
-            return ListedName.Unreadable;
+            return null;
         }
-        return all.FirstOrDefault(company => company.Listed.Ticker == ticker.Value) is { } found
-            ? ListedName.Of(found.Listed.Name)
-            : ListedName.NotListed;
+        return all.FirstOrDefault(company => company.Listed.Ticker == ticker.Value)?.Listed.Name ?? ticker.Value;
     }
 
     private async Task<IReadOnlyList<Searchable>> AllAsync(CancellationToken cancellationToken)

@@ -54,7 +54,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
         var rival = rule.Part == FundamentalPart.Competitor ? Ticker.Parse(input.Subject?.Ticker) : null;
         if (rival is { } competitor && await CompanyStore.FindForChangeAsync(scope, competitor, cancellationToken) is null)
         {
-            if ((await nameOf(competitor, cancellationToken)).ShownFor(competitor) is not { } competitorName)
+            if (await nameOf(competitor, cancellationToken) is not { } competitorName)
             {
                 return Refuse(ActionRefusal.CompanyNameUnavailable);
             }

@@ -308,4 +308,22 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
         var moves = (await Facts.EventsAsync(client, ticker)).Where(@event => @event.Kind == EventKind.PriceMove).ToList();
         Assert.Equal([null, lawsuit], moves.Select(move => move.Cause).Order());
     }
+
+    [Fact]
+    public async Task A_price_move_names_its_cause_as_it_stood_at_the_moment_asked_for_and_the_event_it_was_merged_into_after()
+    {
+        var (client, ticker) = await CompanyAsync();
+        var lawsuit = await RecordAsync(client, ticker, Facts.Filing());
+        var move = await Facts.EntryOf(await MoveAsync(client, ticker, "price-move", lawsuit));
+        var kept = await RecordAsync(client, ticker, Facts.Press("later"), "Pozew zbiorowy");
+        await Calls.RunAsync(client, "merge-events", new { @event = kept, merged = lawsuit });
+
+        async Task<long?> CauseAsync(DateTimeOffset? moment)
+        {
+            return (await Facts.EventsAsync(client, ticker, moment)).Single(@event => @event.Kind == EventKind.PriceMove).Cause;
+        }
+
+        Assert.Equal(lawsuit, await CauseAsync(move.At));
+        Assert.Equal(kept, await CauseAsync(null));
+    }
 }

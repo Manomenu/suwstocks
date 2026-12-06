@@ -164,8 +164,10 @@ function Capital({ slots }: { slots: Slot[] }) {
     );
 }
 
-function Cause({ cause }: { cause: CompanyEvent | undefined }) {
-    return <span className="text-sm">{cause === undefined ? knowledge.noCause : knowledge.cause(cause.title)}</span>;
+function Cause({ move, events }: { move: CompanyEvent; events: CompanyEvent[] }) {
+    if (move.cause == null) return <span className="text-sm">{knowledge.noCause}</span>;
+    const cause = events.find((one) => String(one.id) === String(move.cause));
+    return cause === undefined ? null : <span className="text-sm">{knowledge.cause(cause.title)}</span>;
 }
 
 function Events({ events }: { events: CompanyEvent[] }) {
@@ -181,9 +183,7 @@ function Events({ events }: { events: CompanyEvent[] }) {
                             <span>{event.title}</span>
                             {!event.confirmed && <Badge variant="warning">{knowledge.unconfirmed}</Badge>}
                         </div>
-                        {event.kind === "price-move" && (
-                            <Cause cause={events.find((one) => event.cause != null && String(one.id) === String(event.cause))} />
-                        )}
+                        {event.kind === "price-move" && <Cause move={event} events={events} />}
                         <Sources sources={event.sources} />
                     </div>
                 </li>

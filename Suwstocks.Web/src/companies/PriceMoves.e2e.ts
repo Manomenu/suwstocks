@@ -13,6 +13,10 @@ const CALM_DROP = -4;
 const LATER_RISE = 5;
 const JUMPY = 3;
 const JUMPY_DROP = -6;
+const STEADY = 1;
+const ABOVE_THE_LINE = -3.5;
+const BELOW_THE_LINE = -2.5;
+const MARKET_FALL = -10;
 
 test.describe.configure({ mode: "serial" });
 
@@ -31,6 +35,9 @@ const DAYS = weekdays(SESSIONS);
 const DROP_DAY = DAYS[SESSIONS - 15] ?? "";
 const RISE_DAY = DAYS[SESSIONS - 5] ?? "";
 const JUMPY_DAY = DAYS[SESSIONS - 8] ?? "";
+const ABOVE_DAY = DAYS[SESSIONS - 12] ?? "";
+const BELOW_DAY = DAYS[SESSIONS - 8] ?? "";
+const MARKET_DAY = DAYS[SESSIONS - 4] ?? "";
 
 async function seed(page: Page, ticker: string, changes: (day: string, index: number) => number): Promise<void> {
     let close = 100;
@@ -153,4 +160,25 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(0);
     await expect(moveThreads(page)).toHaveCount(0);
+});
+
+test("AC-thesis-threads-24: a move beyond the S&P 500 of more than three typical swings is unusual, one of less is not, and a fall shared with the market is not", async ({
+    page,
+}) => {
+    await seed(page, "SPY", (day) => (day === MARKET_DAY ? MARKET_FALL : 0));
+    await seed(page, "TRNW", (day, index) => {
+        if (day === ABOVE_DAY) return ABOVE_THE_LINE;
+        if (day === BELOW_DAY) return BELOW_THE_LINE;
+        if (day === MARKET_DAY) return MARKET_FALL;
+        return index % 2 === 0 ? STEADY : -STEADY;
+    });
+    await withThesis(page, "TRNW", "Tern Works");
+    await page.goto("/spolki/TRNW");
+
+    await researched(page, "TRNW", "Zbadaj spółkę");
+
+    await page.reload();
+    await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();
+    await expect(moveThreads(page)).toHaveCount(1);
+    await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(1);
 });

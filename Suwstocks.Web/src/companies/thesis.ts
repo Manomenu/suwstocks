@@ -1,5 +1,5 @@
 import type { components } from "../api/openapi";
-import { tabHref } from "../screen/screens";
+import { knowledgeHref } from "../screen/screens";
 import { editText, text } from "../text/text";
 import { ANCHORS, type CompanyKnowledge, type Fundamental, fundamentalAnchor, periodText } from "./knowledge";
 
@@ -35,7 +35,7 @@ function watchAnchor(watch: AssumptionWatch, known: CompanyKnowledge): string | 
 
 export function watchHref(watch: AssumptionWatch, known: CompanyKnowledge): string | null {
     const anchor = watchAnchor(watch, known);
-    return anchor === null ? null : tabHref("knowledge", anchor);
+    return anchor === null ? null : knowledgeHref(anchor);
 }
 
 export function watchText(watch: AssumptionWatch, known: CompanyKnowledge): string {

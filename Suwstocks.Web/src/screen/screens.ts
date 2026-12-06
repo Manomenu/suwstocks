@@ -24,8 +24,10 @@ export const COMPANY_ANCHORS = {
     research: "badanie",
 } as const;
 
-export type CompanyTab = "overview" | "threads" | "knowledge";
-type ThreadsView = "list" | "chart";
+export const COMPANY_TABS = ["overview", "threads", "knowledge"] as const;
+export type CompanyTab = (typeof COMPANY_TABS)[number];
+export const THREADS_VIEWS = ["list", "chart"] as const;
+type ThreadsView = (typeof THREADS_VIEWS)[number];
 
 const TAB_PARAM = "zakladka";
 const VIEW_PARAM = "widok";
@@ -69,6 +71,6 @@ export function companyPath(ticker: string, tab: CompanyTab = "overview", anchor
     return `/spolki/${encodeURIComponent(ticker)}${tabQuery(tab)}${anchor === null ? "" : `#${anchor}`}`;
 }
 
-export function tabHref(tab: CompanyTab, anchor: string): string {
-    return `${tabQuery(tab) || "?"}#${anchor}`;
+export function knowledgeHref(anchor: string): string {
+    return `${tabQuery("knowledge")}#${anchor}`;
 }

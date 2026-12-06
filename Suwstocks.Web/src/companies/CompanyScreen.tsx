@@ -5,7 +5,7 @@ import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
-import { COMPANY_ANCHORS, type CompanyTab, tabOf, viewOf, withTab, withView } from "../screen/screens";
+import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, tabOf, THREADS_VIEWS, viewOf, withTab, withView } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { addCompany, type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
@@ -42,8 +42,6 @@ function BackToList() {
         </span>
     );
 }
-
-const TABS: readonly CompanyTab[] = ["overview", "threads", "knowledge"];
 
 function useScrollToAnchor(tab: CompanyTab) {
     useEffect(() => {
@@ -118,7 +116,7 @@ function CompanyView({
             </div>
             <Tabs
                 label={text.companies.tabs}
-                tabs={TABS.map((value) => ({
+                tabs={COMPANY_TABS.map((value) => ({
                     value,
                     label: text.companies.tabNames[value],
                     aside: value === "threads" && unread > 0 ? <Badge variant="neutral">{unread}</Badge> : undefined,
@@ -133,7 +131,7 @@ function CompanyView({
                     <>
                         <SegmentedControl
                             label={text.chart.views}
-                            options={(["list", "chart"] as const).map((value) => ({ value, label: text.chart.viewNames[value] }))}
+                            options={THREADS_VIEWS.map((value) => ({ value, label: text.chart.viewNames[value] }))}
                             value={view}
                             onValueChange={(next) => {
                                 setParams(withView(params, next));

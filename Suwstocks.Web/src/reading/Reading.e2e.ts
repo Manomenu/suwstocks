@@ -530,6 +530,10 @@ test("AC-interface-40: the company page has three tabs under a fixed header, ope
     await expect(page.getByRole("tabpanel").getByRole("heading", { name: text.journal.title, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: `Spółka ${company.ticker}` })).toBeVisible();
 
+    const seen = await happened(page, told.ticker, "Nowa fabryka");
+    await judged(page, seen, "supports", first(told));
+    const read = await threaded(page, told.ticker, seen, "Nowa fabryka", "Zarząd ogłosił budowę fabryki.", first(told));
+    await done(page, "mark-as-read", { kind: "thread", id: read }, OWNER);
     await page.goto(`/spolki/${told.ticker}`);
     await expect(page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab").nth(1)).toHaveText(
         `${text.companies.tabNames.threads}1`,

@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista, nietypowy ruch kursu, codzienny przebieg, wątki wstecz, newsy, lista pytań i wykres</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">20 kryteriów z testem, 12 obietnic czeka na zbudowanie</li>
+    <li class="mark">20 kryteriów z testem, 11 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -500,8 +500,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki. <i>Czeka na: test jakości, który sprawdzi, że model nie robi z newsów wpisów.</i></li>
     <li><b>Odpowiedzi badacza są trafne.</b> To, co badacz pisze przy każdym pytaniu, zgadza się z tym, co przeczytał, a news, który coś znaczy dla tezy, naprawdę staje się zdarzeniem. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
     <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa tezę, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
-    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: poranny przebieg (raport i komunikat); ruch kursu pilnuje już kryterium wyżej.</i></li>
-    <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
+    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Oficjalny komunikat spółki, w tym raport kwartalny czytany jak każdy inny komunikat, daje wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: poranny przebieg (raport i komunikat); ruch kursu pilnuje już kryterium wyżej.</i></li>
     <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
     <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
     <li><b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie. <i>Czeka na: poranny przebieg.</i></li>
@@ -528,7 +527,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Gdy badanie jeszcze trwa, okres wstecz czeka na następne.</b> Badanie spółki idzie jedno naraz. Gdy przyjmiesz pierwszą tezę, zanim skończy się badanie po dodaniu spółki, teza i tak zostaje przyjęta, a 90 dni wstecz bada pierwsze następne badanie, najpóźniej poranny przebieg. Zwykle tezę układasz po przeczytaniu wiedzy, więc badanie już się skończyło.</li>
     <li><b>Newsy są darmowe albo ich nie ma.</b> Przy jednym użytkowniku i jednym przebiegu dziennie darmowy plan jednego dostawcy wystarcza z zapasem; płatne źródło rozważymy dopiero, gdy zobaczysz wydarzenie, którego darmowe nie złapało. Porównanie źródeł jest na stronie „Newsy bez wydawania pieniędzy”.</li>
     <li><b>Nie ma listy newsów na ekranie.</b> News jest tylko źródłem zdarzenia; czytasz wątki.</li>
-    <li><b>Wyniki kwartalne i powiadomienia e-mail są osobnym etapem.</b> Analiza przed wynikami i po nich oraz e-mail o zmianie stanu założenia są w „Na później”; ten etap obejmuje tylko codzienne sygnały.</li>
+    <li><b>Wyniki kwartalne i powiadomienia e-mail są osobnym etapem.</b> Analiza przed wynikami i po nich, sprawdzenie całej tezy po raporcie kwartalnym oraz e-mail o zmianie stanu założenia są w „Na później” i na mapie drogi jako osobny cel; ten etap obejmuje tylko codzienne sygnały, a raport kwartalny czyta jak każdy komunikat spółki, przy pytaniu „co spółka ogłosiła”.</li>
     <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
     <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>

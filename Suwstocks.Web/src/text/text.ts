@@ -97,6 +97,9 @@ const pl = {
         entries: "Wpisy",
         entryLabel: (company: string, title: string) => `${company} ${title}`,
         proposal: "Propozycja",
+        sinceRead: "Od ostatniego czytania:",
+        earlierChanges: (count: number) =>
+            `i ${counted(count, "wcześniejsza zmiana", "wcześniejsze zmiany", "wcześniejszych zmian")} w wątku`,
         knowledgeReady: (facts: number, documents: number) =>
             `Wiedza gotowa: ${counted(facts, "fakt", "fakty", "faktów")} z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
         researchFailed: "Badanie przerwane",

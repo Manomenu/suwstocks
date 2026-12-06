@@ -12,7 +12,7 @@ internal static class ThreadEndpoints
         new(
             "reading-list",
             "/api/reading-list/",
-            "Reads the owner's reading list, the app's opening screen, in its order: the unread entries only, each a thread with new events (its title, the newest summary, the verdict of its newest event, the assumption with its state, the number of sources, and a thesis proposal it led to), a waiting thesis proposal, or a finished or failed research run; first what changed an assumption's state or proposes a change of the thesis, then the rest, newest first. Each entry has its kind and id for mark-as-read.",
+            "Reads the owner's reading list, the app's opening screen, in its order: the unread entries only, each a thread with new events (its title, the summaries of what changed since the owner last read it, oldest first and at most the three newest, how many earlier ones are left out, whether the owner read it before, the verdict of its newest event, the assumption with its state, the number of sources of what changed, and a thesis proposal it led to), a waiting thesis proposal, or a finished or failed research run; first what changed an assumption's state or proposes a change of the thesis, then the rest, newest first. Each entry has its kind and id for mark-as-read.",
             ReadingList
         ),
         new(

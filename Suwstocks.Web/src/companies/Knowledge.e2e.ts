@@ -54,7 +54,8 @@ function event(page: Page, ticker: string, title: string, from: Schemas["SourceI
 }
 
 async function events(page: Page, ticker: string): Promise<Schemas["CompanyEvent"][]> {
-    return (await (await page.request.get(`/api/companies/${ticker}/events`)).json()) as Schemas["CompanyEvent"][];
+    const every = (await (await page.request.get(`/api/companies/${ticker}/events`)).json()) as Schemas["CompanyEvent"][];
+    return every.filter((event) => event.mergedAt === null);
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -282,6 +283,30 @@ test("AC-company-knowledge-12: two events can be merged and one split, and their
     await expect(listed).toHaveCount(2);
     await expect(row(part(page, "Zdarzenia"), "Pozew o rynek kamer").getByRole("link")).toHaveAttribute("href", lawsuit.url);
     await expect(row(part(page, "Zdarzenia"), "Dochodzenie urzędu").getByRole("link")).toHaveAttribute("href", probe.url);
+});
+
+test("AC-company-knowledge-19: a history entry names its fact or event after the event was merged and on a day before the entry", async ({
+    page,
+}) => {
+    const ticker = await company(page);
+    const kept = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
+    await event(page, ticker, "Dochodzenie urzędu", source("press", "Bloomberg"), "regulatory").then((merged) =>
+        done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id }),
+    );
+    await share(page, ticker, 34.5);
+    const history = page.getByRole("list", { name: "Historia" }).getByRole("listitem");
+    const worded = [
+        "Zapisano zdarzenie: Spór prawny: Pozew o rynek kamer",
+        "Zapisano zdarzenie: Regulacje: Dochodzenie urzędu",
+        "Scalono zdarzenia: Spór prawny: Pozew o rynek kamer",
+        `Zapisano fakt: ${SHARE}, Chmura dowodów: 34,5%`,
+    ];
+
+    for (const shown of [`/spolki/${ticker}`, `/spolki/${ticker}?na=${encodeURIComponent(kept.at)}`]) {
+        await page.goto(shown);
+        await expect(history).toHaveCount(5);
+        for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
+    }
 });
 
 test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, each empty one as no data", async ({

@@ -13,7 +13,7 @@ import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
-import { ResearchButton, ResearchStatus, useResearch } from "./Research";
+import { ResearchButton, ResearchRunning, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
 import { Threads } from "./Threads";
@@ -29,6 +29,7 @@ interface Shown {
     thesis: CompanyThesis;
     thesisHistory: ThesisHistoryEntry[];
     threads: CompanyThreads;
+    named: { known: CompanyKnowledge; events: CompanyEvent[] };
 }
 
 function BackToList() {
@@ -41,7 +42,7 @@ function BackToList() {
 }
 
 function CompanyView({
-    shown: { company, history, known, events, thesis, thesisHistory, threads },
+    shown: { company, history, known, events, thesis, thesisHistory, threads, named },
     asOf,
     onAsOf,
 }: {
@@ -56,7 +57,7 @@ function CompanyView({
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
     const hasThesis = thesis.sentence != null;
-    const words = new Map([...subjectWords(known, events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
+    const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
     useEffect(() => {
         const anchor = decodeURIComponent(window.location.hash.slice(1));
@@ -74,7 +75,8 @@ function CompanyView({
                 </span>
             }
             actions={
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
+                    <ResearchRunning research={research} />
                     <ResearchButton research={research} />
                     {(followed || hasThesis) && (
                         <Button

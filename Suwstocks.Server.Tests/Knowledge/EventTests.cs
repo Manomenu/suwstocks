@@ -224,6 +224,13 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
         Assert.Equal([("Pozew", "one,three"), ("Pozew zbiorowy", "two")], await AsOfAsync(joined.At));
         Assert.Equal([("Pozew", "one,three,two")], await AsOfAsync(merged.At));
         Assert.Equal([("Dochodzenie", "two"), ("Pozew", "one,three")], await AsOfAsync(null));
+        Assert.Null(
+            Assert.Single(await Facts.EveryEventAsync(client, ticker, joined.At), @event => @event.Title == "Pozew zbiorowy").MergedAt
+        );
+        Assert.Equal(
+            merged.At,
+            Assert.Single(await Facts.EveryEventAsync(client, ticker), @event => @event.Title == "Pozew zbiorowy").MergedAt
+        );
     }
 
     [Fact]

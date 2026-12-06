@@ -2004,7 +2004,8 @@
           "occurredOn",
           "confirmed",
           "cause",
-          "sources"
+          "sources",
+          "mergedAt"
         ],
         "type": "object",
         "properties": {
@@ -2043,6 +2044,13 @@
             "items": {
               "$ref": "#/components/schemas/Source"
             }
+          },
+          "mergedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

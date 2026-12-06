@@ -41,6 +41,11 @@ function fetchEvents(ticker: string, asOf: string | null): Promise<CompanyEvent[
     return dataOf(api.GET("/api/companies/{ticker}/events", { params: { path: { ticker }, query: asOf === null ? {} : { asOf } } }));
 }
 
+async function fetchKnown(ticker: string, asOf: string | null): Promise<{ known: CompanyKnowledge; events: CompanyEvent[] }> {
+    const [known, events] = await Promise.all([fetchKnowledge(ticker, asOf), fetchEvents(ticker, asOf)]);
+    return { known, events };
+}
+
 function fetchThesis(ticker: string): Promise<CompanyThesis> {
     return dataOf(api.GET("/api/companies/{ticker}/thesis", { params: { path: { ticker } } }));
 }
@@ -59,14 +64,23 @@ export function companyQuery(ticker: string, asOf: string | null) {
         queryFn: async () => {
             const [company, history] = await Promise.all([fetchCompany(ticker), fetchHistory(ticker)]);
             if (company === null) return null;
-            const [known, events, thesis, thesisHistory, threads] = await Promise.all([
-                fetchKnowledge(ticker, asOf),
-                fetchEvents(ticker, asOf),
+            const [shown, now, thesis, thesisHistory, threads] = await Promise.all([
+                fetchKnown(ticker, asOf),
+                asOf === null ? null : fetchKnown(ticker, null),
                 fetchThesis(ticker),
                 fetchThesisHistory(ticker),
                 fetchThreads(ticker),
             ]);
-            return { company, history, known, events, thesis, thesisHistory, threads };
+            return {
+                company,
+                history,
+                known: shown.known,
+                events: shown.events.filter((event) => event.mergedAt === null),
+                named: now ?? shown,
+                thesis,
+                thesisHistory,
+                threads,
+            };
         },
         placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === ticker ? previous : undefined),
     });

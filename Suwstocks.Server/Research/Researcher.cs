@@ -41,6 +41,10 @@ internal sealed partial class Researcher(
             LogCrashed(ticker.Value, error);
             end = ResearchEnd.Failed(ResearchFailure.Unexpected);
         }
+        if (end.Failure is { } failure)
+        {
+            LogFailed(ticker.Value, failure);
+        }
         await FinishAsync(pipeline, registry, run, end, tally, cancellationToken);
     }
 
@@ -195,4 +199,7 @@ internal sealed partial class Researcher(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The research of {Ticker} stopped on an unexpected error")]
     private partial void LogCrashed(string ticker, Exception error);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The research of {Ticker} failed as {Failure}")]
+    private partial void LogFailed(string ticker, ResearchFailure failure);
 }

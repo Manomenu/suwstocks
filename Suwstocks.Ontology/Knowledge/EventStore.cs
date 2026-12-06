@@ -10,13 +10,8 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn, e.cause AS Cause";
 
     private static readonly string SelectEvents = $"""
-        SELECT e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn,
-            (SELECT CASE WHEN {AsOf.Holds(
-            "c.recorded_at",
-            "c.merged_at"
-        )} THEN c.id ELSE c.merged_into END FROM events c WHERE c.id = e.cause) AS Cause
-        FROM events e
-        WHERE e.company = @company AND {AsOf.Holds("e.recorded_at", "e.merged_at")}
+        SELECT {Columns}, CASE WHEN {AsOf.Known("e.merged_at")} THEN e.merged_at END AS MergedAt FROM events e
+        WHERE e.company = @company AND {AsOf.Known("e.recorded_at")}
         ORDER BY e.occurred_on DESC, e.id DESC
         """;
 
@@ -31,7 +26,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
-        var events = await connection.QueryAsync<EventRow>(
+        var events = await connection.QueryAsync<ListedEventRow>(
             new CommandDefinition(SelectEvents, parameters, cancellationToken: cancellationToken)
         );
         var sources = (
@@ -46,7 +41,8 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 row.OccurredOn,
                 Confirmed: sources[row.Id].Any(source => source.Primary),
                 row.Cause,
-                [.. sources[row.Id]]
+                [.. sources[row.Id]],
+                row.MergedAt is { } merged ? new DateTimeOffset(merged) : null
             )),
         ];
     }

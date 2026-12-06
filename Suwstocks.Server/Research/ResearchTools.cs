@@ -290,7 +290,11 @@ internal sealed class ResearchTools(
 
     private async Task<ActionRefusal?> ForeignAsync((long Event, long? Thread) subjects, CancellationToken cancellationToken)
     {
-        if (!(await events.EventsAsync(company.Ticker, null, cancellationToken)).Any(one => one.Id == subjects.Event))
+        if (
+            !(await events.EventsAsync(company.Ticker, null, cancellationToken)).Any(one =>
+                one.Id == subjects.Event && one.MergedAt is null
+            )
+        )
         {
             return ActionRefusal.EventUnknown;
         }

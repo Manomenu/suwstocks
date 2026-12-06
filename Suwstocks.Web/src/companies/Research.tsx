@@ -1,10 +1,12 @@
-import { Alert, Button, formatTime } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, cn, formatTime, Tooltip } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ScanSearch } from "lucide-react";
 
 import { text } from "../text/text";
 import { researchQuery, type ResearchRun, startResearch } from "./api";
 import { refusalText } from "./follow";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
+import { companyPath } from "./paths";
 
 const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
@@ -25,10 +27,36 @@ function isRunning({ run, start }: Research): boolean {
     return start.isPending || run?.state === "running";
 }
 
+function ResearchIcon({ className }: { className: string }) {
+    return <ScanSearch aria-hidden className={cn("motion-safe:animate-pulse", className)} />;
+}
+
 export function ResearchMark() {
-    const running = (useQuery(researchQuery).data ?? []).filter((run) => run.state === "running");
-    if (running.length === 0) return null;
-    return <output className="text-sm text-muted-foreground">{text.bar.researching(running.map((run) => run.ticker).join(", "))}</output>;
+    const tickers = (useQuery(researchQuery).data ?? []).filter((run) => run.state === "running").map((run) => run.ticker);
+    const [first] = tickers;
+    if (first === undefined) return null;
+    const label = text.bar.researching(tickers.join(", "));
+    return (
+        <Tooltip label={label} side="bottom">
+            <Button asChild variant="ghost" size="sm" className="text-warning">
+                <Anchor href={companyPath(first)} aria-label={label}>
+                    <ResearchIcon className="size-4" />
+                </Anchor>
+            </Button>
+        </Tooltip>
+    );
+}
+
+export function ResearchRunning({ research: shown }: { research: Research }) {
+    if (!isRunning(shown)) return null;
+    const { run, start } = shown;
+    const since = start.isPending || run === undefined ? new Date() : run.startedAt;
+    return (
+        <Badge variant="warning" className="gap-1.5 tracking-normal normal-case tabular-nums">
+            <ResearchIcon className="size-3.5" />
+            {research.running(formatTime(since))}
+        </Badge>
+    );
 }
 
 export function ResearchButton({ research: shown }: { research: Research }) {
@@ -73,9 +101,6 @@ export function ResearchStatus({
 }) {
     const { run, start } = shown;
     if (start.isError) return <Alert variant="destructive">{refusalText(start.error)}</Alert>;
-    if (isRunning(shown)) {
-        const since = start.isPending || run === undefined ? new Date() : run.startedAt;
-        return <p className="text-muted-foreground tabular-nums">{research.running(formatTime(since))}</p>;
-    }
-    return run === undefined ? null : <Ended run={run} known={known} events={events} />;
+    if (isRunning(shown) || run === undefined) return null;
+    return <Ended run={run} known={known} events={events} />;
 }

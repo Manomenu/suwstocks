@@ -1,0 +1,36 @@
+{
+  "cik": "9000006",
+  "entityType": "operating",
+  "sic": "2000",
+  "sicDescription": "Food and Kindred Products",
+  "name": "Velmora Foods Corp.",
+  "tickers": [
+    "VLMR"
+  ],
+  "exchanges": [
+    "Nasdaq"
+  ],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": [],
+      "filingDate": [],
+      "reportDate": [],
+      "acceptanceDateTime": [],
+      "act": [],
+      "form": [],
+      "fileNumber": [],
+      "filmNumber": [],
+      "items": [],
+      "core_type": [],
+      "size": [],
+      "isXBRL": [],
+      "isInlineXBRL": [],
+      "primaryDocument": [],
+      "primaryDocDescription": []
+    },
+    "files": []
+  }
+}

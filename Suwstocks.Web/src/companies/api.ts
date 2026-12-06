@@ -26,7 +26,6 @@ export function listedCompaniesQuery(typed: string) {
     return queryOptions({
         queryKey: ["listed-companies", query],
         queryFn: () => dataOf(api.GET("/api/listed-companies", { params: { query: { query } } })),
-        enabled: query !== "",
         staleTime: Number.POSITIVE_INFINITY,
     });
 }

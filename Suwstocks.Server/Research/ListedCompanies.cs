@@ -4,7 +4,7 @@ namespace Suwstocks.Server.Research;
 
 internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimeProvider clock)
 {
-    public const int MostOffered = 8;
+    private const int MostOffered = 8;
 
     private static readonly TimeSpan Kept = TimeSpan.FromDays(1);
 

@@ -18,7 +18,7 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
     const [highlighted, setHighlighted] = useState(0);
     const companies = useQuery({ ...companiesQuery, enabled: open });
     const listed = useQuery({ ...listedCompaniesQuery(typed), enabled: open && typed.trim() !== "", placeholderData: keepPreviousData });
-    const targets = open ? jumpTargets(typed, companies.data ?? [], typed.trim() === "" ? [] : (listed.data ?? [])) : [];
+    const targets = open ? jumpTargets(typed, companies.data ?? [], listed.data ?? []) : [];
     const current = Math.min(highlighted, targets.length - 1);
 
     const close = () => {

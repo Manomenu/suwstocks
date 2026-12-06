@@ -54,9 +54,7 @@ export function jumpTargets(typed: string, companies: readonly Company[], listed
         .map((company) => ({ ...company, followed: false }));
     const [exact, ...rest] = elsewhere;
     const targets: JumpTarget[] =
-        exact?.ticker === ticker && !followed.some((company) => company.ticker === ticker)
-            ? [exact, ...followed, ...rest]
-            : [...followed, ...elsewhere];
+        exact?.ticker === ticker ? [exact, ...followed, ...rest] : [...followed, ...elsewhere];
     if (listed.length > 0 || /\s/u.test(query) || targets.some((target) => target.ticker === ticker)) return targets;
     const known = companies.find((company) => company.ticker === ticker);
     return [...targets, { ticker, name: known?.name ?? null, followed: false }];

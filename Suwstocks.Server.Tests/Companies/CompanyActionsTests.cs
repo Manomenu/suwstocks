@@ -10,17 +10,31 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     private TestApp App => server.App;
 
     [Fact]
-    public async Task A_company_started_with_its_name_is_followed_and_listed()
+    public async Task A_company_added_with_its_name_is_known_and_listed_but_not_followed()
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        await Calls.RunAsync(client, "start-following-company", new { ticker = ticker.ToLowerInvariant(), name = "  Acme Corp  " });
+        await Calls.RunAsync(client, "add-company", new { ticker = ticker.ToLowerInvariant(), name = "  Acme Corp  " });
         var listed = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
 
-        Assert.Equal(new Company(ticker, "Acme Corp", Followed: true), await Calls.CompanyAsync(client, ticker.ToLowerInvariant()));
-        Assert.Contains(new Company(ticker, "Acme Corp", Followed: true), listed ?? []);
+        Assert.Equal(new Company(ticker, "Acme Corp", Followed: false), await Calls.CompanyAsync(client, ticker.ToLowerInvariant()));
+        Assert.Contains(new Company(ticker, "Acme Corp", Followed: false), listed ?? []);
+    }
+
+    [Fact]
+    public async Task A_company_without_an_accepted_thesis_cannot_be_followed()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.AddAsync(client, ticker);
+
+        var response = await Calls.RunAsync(client, "start-following-company", new { ticker });
+
+        Assert.Equal("thesis-missing", await Calls.RefusalOf(response));
+        Assert.False((await Calls.CompanyAsync(client, ticker))?.Followed);
     }
 
     [Fact]
@@ -51,13 +65,17 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
 
         var history = await Calls.HistoryAsync(client, ticker);
 
-        Assert.Equal([ActionName.StopFollowingCompany, ActionName.StartFollowingCompany], history.Select(entry => entry.Action));
+        Assert.Equal(
+            [ActionName.StopFollowingCompany, ActionName.ChangeThesis, ActionName.AddCompany],
+            history.Select(entry => entry.Action)
+        );
         Assert.Equal("thesis broken", history[0].Reason);
     }
 
     [Theory]
-    [InlineData("start-following-company", "NOT A TICKER", "Acme", "ticker-invalid")]
-    [InlineData("start-following-company", "NEWCO", null, "company-name-missing")]
+    [InlineData("add-company", "NOT A TICKER", "Acme", "ticker-invalid")]
+    [InlineData("add-company", "NEWCO", null, "company-name-missing")]
+    [InlineData("start-following-company", "NEWCO", null, "company-unknown")]
     [InlineData("stop-following-company", "NEWCO", null, "company-unknown")]
     public async Task An_action_whose_conditions_fail_is_refused_with_its_reason(string action, string ticker, string? name, string reason)
     {

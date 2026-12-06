@@ -29,7 +29,7 @@ async function done(page: Page, action: Schemas["ActionName"], data: object): Pr
 
 async function company(page: Page, name = "Axon Enterprise"): Promise<string> {
     const ticker = fresh();
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
+    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
     expect(response.ok()).toBe(true);
     return ticker;
 }
@@ -437,7 +437,9 @@ test("AC-company-knowledge-8: after the value that holds changes, the company pa
     await page.reload();
 
     await expect(fact).toContainText("36%");
-    await expect(page.getByRole("list", { name: "Historia" }).getByRole("listitem").first()).toContainText(`${SHARE}, Chmura dowodów: 36%`);
+    await expect(page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem").first()).toContainText(
+        `${SHARE}, Chmura dowodów: 36%`,
+    );
 });
 
 test("AC-company-knowledge-9: every fact and every event shown links to its source document", async ({ page }) => {

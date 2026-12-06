@@ -21,8 +21,36 @@ internal static class Calls
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    public static Task<HttpResponseMessage> FollowAsync(HttpClient client, string ticker, string? actor = null) =>
-        RunAsync(client, "start-following-company", new { ticker, name = $"Company {ticker}" }, actor);
+    public static Task<HttpResponseMessage> AddAsync(HttpClient client, string ticker, string? actor = null) =>
+        RunAsync(client, "add-company", new { ticker, name = $"Company {ticker}" }, actor);
+
+    public static object Assumption(string claim = "Cloud grows faster than hardware") =>
+        new
+        {
+            kind = "must-happen",
+            claim,
+            watch = new { indicator = "revenue-engine-growth", subject = new { name = "Chmura" } },
+            threshold = "two quarters in a row slower",
+            horizon = "2027",
+        };
+
+    public static object Added(object? draft = null) => new { change = "add", draft = draft ?? Assumption() };
+
+    public static async Task FollowAsync(HttpClient client, string ticker)
+    {
+        await AddAsync(client, ticker);
+        var thesis = await RunAsync(
+            client,
+            "change-thesis",
+            new
+            {
+                company = ticker,
+                sentence = "Axon turns police work into revenue lines",
+                assumptions = new[] { Added() },
+            }
+        );
+        Assert.True(thesis.IsSuccessStatusCode, await thesis.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
 
     public static async Task<string?> RefusalOf(HttpResponseMessage response)
     {

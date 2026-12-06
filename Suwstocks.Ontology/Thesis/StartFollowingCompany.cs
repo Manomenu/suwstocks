@@ -1,13 +1,14 @@
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
 
-namespace Suwstocks.Ontology.Companies;
+namespace Suwstocks.Ontology.Thesis;
 
 public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompanyInput>
 {
     public override ActionName Name => ActionName.StartFollowingCompany;
 
     public override string Description =>
-        "Starts following a US-listed company by its ticker, so it is monitored: a company new to the ontology also needs its name; one followed before needs only the ticker.";
+        "Follows again, by its ticker, a company the owner stopped following, so its thesis is monitored again. A company is followed by itself when the owner accepts its first thesis; one without an accepted thesis cannot be followed.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
@@ -22,21 +23,19 @@ public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompa
             return Refuse(ActionRefusal.TickerInvalid);
         }
         var company = await CompanyStore.FindForChangeAsync(scope, ticker, cancellationToken);
-        if (company is { Followed: true })
+        if (company is null)
+        {
+            return Refuse(ActionRefusal.CompanyUnknown);
+        }
+        if (company.Followed)
         {
             return Refuse(ActionRefusal.CompanyAlreadyFollowed);
         }
-        if (company is not null)
+        if (await ThesisStore.ThesisForChangeAsync(scope, ticker.Value, cancellationToken) is not { Sentence: not null })
         {
-            await CompanyStore.SetFollowedAsync(scope, ticker, followed: true, cancellationToken);
-            return Done(ticker.Value);
+            return Refuse(ActionRefusal.ThesisMissing);
         }
-        var name = input.Name?.Trim() ?? "";
-        if (name.Length == 0)
-        {
-            return Refuse(ActionRefusal.CompanyNameMissing);
-        }
-        await CompanyStore.AddAsync(scope, new Company(ticker.Value, name, Followed: true), cancellationToken);
+        await CompanyStore.SetFollowedAsync(scope, ticker, followed: true, cancellationToken);
         return Done(ticker.Value);
     }
 }

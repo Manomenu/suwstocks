@@ -19,7 +19,7 @@ async function shown(target: Locator, what: string): Promise<void> {
         });
 }
 
-function scrollTowards(element: Element, pixels: number): boolean {
+function scrollTowards(element: Element, { pixels, endWithin }: { pixels: number; endWithin: number }): boolean {
     let container = element.parentElement;
     while (container !== null) {
         const overflow = getComputedStyle(container).overflowY;
@@ -28,7 +28,8 @@ function scrollTowards(element: Element, pixels: number): boolean {
     }
     const scroller = container ?? document.scrollingElement ?? document.documentElement;
     const before = scroller.scrollTop;
-    scroller.scrollBy(0, pixels);
+    const rest = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    scroller.scrollBy(0, rest <= endWithin ? rest : pixels);
     return scroller.scrollTop !== before;
 }
 
@@ -121,7 +122,7 @@ export const page = {
     },
     read: {
         args: ["text"],
-        does: "scroll down slowly, at a pace a viewer can read, until this exact text is fully on the screen; for content longer than the screen",
+        does: "scroll down slowly, at a pace a viewer can read, until this exact text is fully on the screen, and on to the end of the page when only a margin is left below it; for content longer than the screen",
         run: async (stage, args) => {
             const target = stage.page.getByText(arg(args, 0), { exact: true }).first();
             await shown(target, `the text "${arg(args, 0)}"`);
@@ -129,8 +130,11 @@ export const page = {
             for (let step = 0; step < MAX_READ_STEPS; step++) {
                 const box = await target.boundingBox();
                 const bottom = box === null ? Number.POSITIVE_INFINITY : box.y + box.height;
-                if (bottom <= viewport.height - READ_MARGIN_PX) return;
-                const moved = await target.evaluate(scrollTowards, READ_STEP_PX);
+                if (bottom <= viewport.height - READ_MARGIN_PX) {
+                    await target.evaluate(scrollTowards, { pixels: 0, endWithin: READ_MARGIN_PX });
+                    return;
+                }
+                const moved = await target.evaluate(scrollTowards, { pixels: READ_STEP_PX, endWithin: 0 });
                 if (!moved) {
                     if (bottom <= viewport.height) return;
                     break;

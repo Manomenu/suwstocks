@@ -6,9 +6,9 @@ One line per top-level path (at most 300 characters each). suwgate's `repository
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
-- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json` (Knowledge over Companies over Actions), the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
+- `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher's clients of OpenRouter and the SEC.
+- `Suwstocks.Server/` — what stands on the ontology (minimal APIs on NuGet `Suwbackkit.Server`): `Api/`, the HTTP door of the screens: the registry's actions and the reads; `Mcp/`, Claude's door at `/mcp`, the same as tools; `Research/`, the researcher and its clients of OpenRouter and the SEC.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
 - `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC): one ASP.NET process that never ships, a folder per service, run in-process by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
@@ -76,7 +76,9 @@ What the researcher uses of OpenRouter's API (openrouter.ai/docs: the API refere
 - The twin (`Suwstocks.Twins/OpenRouter/`) answers what a test scripted (`OpenRouterState.Script(ModelTurn...)`, or
   `POST /openrouter/twin/script` for the local stack), in order, records every request (`Received`,
   `GET /openrouter/twin/requests`), and refuses as OpenRouter does: the key, an unknown model, a `tool` message that
-  answers no tool call.
+  answers no tool call. A turn may wait before it answers (`DelayMs`), as a real model takes seconds. With nothing scripted,
+  a request that carries the researcher's tools gets the twin's default research (`DefaultResearch`): Halvard's filings are
+  listed and read, three facts and one event recorded from them, a turn a second; any other company is finished at once.
 
 ### The SEC: the company's filings
 
@@ -110,6 +112,12 @@ they return. Everything that writes is internal: the stores' writing methods, th
 `ActionScope` (the transaction) and `ActionDefinition.RunAsync`, so no code outside the ontology can call them or derive an
 action of its own. The ontology shows its internals to no project; `architecture/project-references` fails when one is added
 without a line in `layers.json`, and `layers.json` never gives `Suwstocks.Server` the ontology's internals.
+
+An action may run another inside its own transaction with `ActionScope.RunAlongAsync`: the inner action keeps its own
+conditions, its actor check and journal entry, written under the outer actor, or under `owner-via-agent` when the owner
+ran the outer action and the inner one is not his (the action lists `owner-via-agent` among its actors to allow being
+carried out on the owner's behalf; no door sends that actor). A refusal of either rolls both back. A verdict uses it to
+change an assumption's state or propose a change of the thesis, so the rule that only one action writes each thing holds.
 
 An action is one class in the part it changes, derived from `ActionDefinition<TInput>`: its name (a value of `ActionName`, kebab
 case in the contract), its input (a record that implements `IActionInput`, so every action can say why), the actors allowed to run
@@ -146,7 +154,7 @@ To add an action:
 3. `just api-types`, raise the contract's version, and add the action's words, and any new reason's, to the dictionary
    of the web app: its type is built from the contract's enums, so a missing word fails `tsc`.
 
-To add a part (Thesis, Threads):
+To add a part (as Threads was added):
 
 1. A folder and namespace under `Suwstocks.Ontology/`, and its layer in `layers.json` in the order of ADR 0003, below `.` and
    above the parts it reads.
@@ -163,8 +171,8 @@ To add a part (Thesis, Threads):
    words in the dictionary (`src/text/`). A part shown only as a section of the company page (Knowledge) lives in the `companies`
    feature instead, since a feature does not import another.
 
-An action names what it concerned in its journal entry (`JournalSubject`: an observation or an event today; a later part adds its
-own kind, such as an assumption or a thread). The screen words a history line from that subject and the knowledge it already shows,
+An action names what it concerned in its journal entry (`JournalSubject`: an observation, an event, a thesis change, an
+assumption's state change, a research run, a verdict, a thread or a thread's entry; a new part adds its own kind). The screen words a history line from that subject and the knowledge it already shows,
 so the journal stores no copy of a value or a sentence.
 
 ## Knowledge
@@ -194,9 +202,109 @@ Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticke
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
 (the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
 
-What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, period), which is stable, and
+What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, and a period or none for every period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event
 merged into another keeps its id and points at the one that replaced it (`merged_into`), so a verdict on it follows the merge.
+
+## Thesis
+
+The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in four tables:
+
+- `theses`: one row per company: the text (column `sentence`: a few sentences, at most 500 characters) and the optional line on what the market does not see, or, before a thesis is
+  accepted, the reason no thesis could be built ("no thesis" is a result, not an empty row).
+- `assumptions`: one row per assumption: its kind, claim, breaking threshold, time horizon, its place in the thesis, and what it
+  looks at in Knowledge: an indicator with the subject its part needs and optionally a period (no period: every period of that
+  fact), or an event kind, checked by `IndicatorRule`, so an assumption never points at something Knowledge cannot hold. Its
+  id is its identity: rewording updates the row and keeps the id; replacing ends the row (`removed_at`) and adds a new one.
+- `assumption_states`: one row per change of an assumption's state, with the event that caused it when there is one; the state
+  that holds is the newest row (none: "holds"), so the state is stored once.
+- `thesis_changes`: one row per change of the content, as the edit it makes (`ThesisEdit`: the text, the market line, and per
+  assumption add, reword, replace or remove with its draft and the facts it follows from); status waiting (a proposal),
+  accepted or rejected. A direct change by the owner is a row accepted at once; accepting a proposal checks its edit again
+  against the thesis as it is now and applies it, so a proposal the thesis has outgrown is refused, not half applied.
+
+Actions: `propose-thesis-change`, `report-no-thesis` and `change-assumption-state` (agent, Claude), `change-thesis`,
+`accept-proposal`, `reject-proposal` and `start-following-company` (the owner, also through Claude). A company is added
+(`add-company`, in Companies) to get to know it: knowledge can be gathered and a thesis worked out. It becomes followed when
+its first thesis is accepted (or written by the owner); `start-following-company` lives here because it follows again only a
+company that has an accepted thesis. "Thesis to rethink" is derived, never stored: the company is followed and an assumption
+became broken after the last accepted change of the thesis.
+
+Reads, the same for the screen and for MCP: `ThesisStore.ThesisAsync(ticker)` (the thesis, its current assumptions with their
+states, the waiting proposals, the reason for no thesis, whether to rethink) and `ThesisStore.HistoryAsync(ticker)` (the
+journal entries of the thesis, each with its edit or state change and the ids of the assumptions it concerns: the history of
+one assumption is the entries that name it).
+
+What Threads attaches to: an assumption by its id, which survives rewording, so a thread follows the assumption and not its
+wording, and a replaced assumption's threads stay with the old id. A verdict that changes an assumption's state runs
+`change-assumption-state` with the verdict's event as `event`; a verdict "important, outside the thesis" runs
+`propose-thesis-change` with that event among the proposed assumption's `events`. Neither needs a new column here.
+
+## Threads
+
+What the thesis made of the news (ADR 0002): verdicts on events and the threads that gather them, in four tables:
+
+- `verdicts`: one row per verdict of an event: toward an assumption (supports, pressures, breaks), or with no assumption
+  "important, outside the thesis" or noise. One current verdict per event and assumption (a partial unique index, the null
+  assumption counted as one); changing it ends the row (`replaced_at`) and adds a new one, so the old verdict stays in the
+  history. Its reason and author are its journal entry's. A verdict that changed its assumption's state keeps the state row it
+  wrote and the state before (`state_change`, `state_before`); a new verdict on the same event and assumption first restores
+  that state when the assumption's newest state row is still that one, then applies its own.
+- `threads`: one row per thread: its company, its assumption (none: outside the thesis), title, when it opened, and how it
+  closed (resolved or noise) with when; reopening clears both.
+- `thread_events`: one row per event in a thread, with the summary its author wrote when adding it; the newest row's summary
+  is the thread's current description, and an event is at most once in a thread.
+- `read_marks`: what the owner has read, per kind (thread, proposal, research) and subject, up to which row; an entry is unread
+  while something newer than its mark exists, so a read thread comes back when it grows.
+
+Actions: `assign-verdict` (agent, Claude, the owner) needs an accepted thesis and a reason; a verdict that breaks or pressures
+an assumption runs `change-assumption-state` with the event, one "important, outside the thesis" runs `propose-thesis-change`
+with the drafted assumption and the event. `open-thread` and `extend-thread` (agent, Claude) need a verdict on the event that is
+not noise and a summary, and refuse an event already in the thread or a closed thread. `close-thread` (everyone; as noise only
+the owner), `reopen-thread`, `mark-as-read` and `mark-as-unread` (the owner; the last is the screen's "Cofnij").
+
+Reads, the same for the screen and for MCP: `ThreadStore.ThreadsAsync(ticker)` (`company-threads`: every thread with its
+timeline, newest first, and every current verdict of the company, noise included) and `ThreadStore.ReadingListAsync()`
+(`reading-list`: the unread entries in order: a thread with new events whose assumption is not removed, carrying a waiting
+proposal its events led to; a waiting proposal of its own; the latest research run of a company once it ended; first what
+pressures or breaks an assumption or proposes a change, then the rest, newest first).
+
+The researcher judges only a company with an accepted thesis: then its prompt lists the assumptions with their states and the
+open threads, and it gets `assign_verdict`, `open_thread` and `extend_thread` besides its knowledge tools. Without a thesis it
+records knowledge only.
+
+## Research
+
+The researcher (ADR 0003) is one agent in the server's process: `ResearchWorker`, a background service, and `Researcher`,
+the loop of one run. A run starts with the owner's action `research-company` (the screen's button, or Claude over MCP on
+the owner's word), allowed for any company in the ontology, followed or not. The worker hears it from `ActionPipeline.Ran`
+and starts the run in the background; it ends with `finish-research`, which names the run by its id and only the actor
+`agent` may run, so a run left over can never end a newer one.
+
+- The run (`research_runs`, read with `ResearchStore.LatestAsync`, `GET /api/research` and the read tool `list-research`):
+  the company, when it ended, the failure if any, and how many facts, events and distinct documents it recorded. Who
+  started it and when come from the journal entry of `research-company`, whose subject is the run. State is derived:
+  running until it ends, failed with a reason, or finished. A unique index lets one run per company go at a time, so a
+  second request is refused with `research-running`.
+- The loop: the SEC's number of the company (`SecClient.FindCompanyAsync`), then turns of the model (`OpenRouterClient`)
+  with six tools (nine with a thesis, see Threads): `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
+  `read_company_facts` (the concepts, or the latest values of the ones named), `record_observation` and `record_event`
+  (the action's input as the tool's parameters, derived from its record, the company filled in by the loop, run through
+  the pipeline as `agent`), and `finish` (a summary, kept as the reason of `finish-research`). A refusal goes back to the
+  model as the tool's answer, with the refusal's code and sentence, so it can correct the call. A reply without a tool call
+  also finishes the run.
+- The prompt (`ResearchPrompt`) asks for facts only from documents read in the run, a source on each, no opinions and no
+  advice to buy or sell, titles and texts in Polish. What a model writes is checked by a quality test outside the gate.
+- Limits, in `appsettings.json` under `Research` (`ResearchOptions`): `MaxTurns` (20), the requests to the model in one
+  run; `MaxCharactersPerRead` (12000), the characters one read of a filing or of the facts returns.
+- Failures end the run as failed, with a value of `ResearchFailure` the screen words in Polish: each `ModelFailure` and the
+  model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
+  answer to the model instead); the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
+  run the last process left going.
+- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need two
+  lines in `.env`, `OpenRouter__ApiKey=<key>` and `Sec__UserAgent="<name> <contact e-mail>"`, and the start writes the real
+  addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
+  own and point their server at it.
 
 ## The gate
 

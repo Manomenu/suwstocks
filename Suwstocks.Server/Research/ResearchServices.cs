@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Suwbackkit.Server;
 
 namespace Suwstocks.Server.Research;
 
@@ -16,6 +18,13 @@ internal static class ResearchServices
             }
         );
         services.AddHttpClient<SecClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddTransient<Researcher>();
+        if (!ServerDefaults.WritingOpenApiDocument)
+        {
+            services.AddHostedService<ResearchWorker>();
+        }
         return services;
     }
 }

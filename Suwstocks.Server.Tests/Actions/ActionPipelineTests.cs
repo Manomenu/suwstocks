@@ -32,7 +32,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
 
         var response = await Calls.RunAsync(
             client,
-            "start-following-company",
+            "add-company",
             new
             {
                 ticker,
@@ -45,7 +45,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var entry = Assert.Single(history);
         Assert.Equal(Actor.Owner, entry.Actor);
-        Assert.Equal(ActionName.StartFollowingCompany, entry.Action);
+        Assert.Equal(ActionName.AddCompany, entry.Action);
         Assert.Equal(ticker, entry.Company);
         Assert.Equal("a moat worth watching", entry.Reason);
     }
@@ -57,7 +57,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        var response = await Calls.FollowAsync(client, ticker, actor: "agent");
+        var response = await Calls.AddAsync(client, ticker, actor: "agent");
         var company = await client.GetAsync($"/api/companies/{ticker}", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -72,11 +72,11 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.FollowAsync(client, ticker);
+        await Calls.AddAsync(client, ticker);
 
-        var again = await Calls.FollowAsync(client, ticker);
+        var again = await Calls.AddAsync(client, ticker);
 
-        Assert.Equal("company-already-followed", await Calls.RefusalOf(again));
+        Assert.Equal("company-already-known", await Calls.RefusalOf(again));
         Assert.Single(await Calls.HistoryAsync(client, ticker));
     }
 
@@ -85,7 +85,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
     {
         using var client = App.CreateClient();
 
-        var response = await Calls.FollowAsync(client, Calls.FreshTicker(), actor: "claude");
+        var response = await Calls.AddAsync(client, Calls.FreshTicker(), actor: "claude");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -95,9 +95,9 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
     {
         database.SkipWhenUnavailable();
         var pipeline = App.Services.GetRequiredService<ActionPipeline>();
-        var action = App.Services.GetRequiredService<ActionRegistry>().Actions.OfType<StartFollowingCompany>().Single();
+        var action = App.Services.GetRequiredService<ActionRegistry>().Actions.OfType<AddCompany>().Single();
         var ticker = Calls.FreshTicker();
-        var input = new StartFollowingCompanyInput(ticker, "Acme");
+        var input = new AddCompanyInput(ticker, "Acme");
         var cancellation = TestContext.Current.CancellationToken;
 
         var asClaude = await pipeline.RunAsync(action, Actor.Claude, input, cancellation);

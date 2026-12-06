@@ -1,0 +1,55 @@
+using Dapper;
+using Npgsql;
+using Suwstocks.Ontology.Actions;
+
+namespace Suwstocks.Ontology.Companies;
+
+public sealed class ResearchStore(NpgsqlDataSource dataSource)
+{
+    private static readonly string SelectLatest = $"""
+        SELECT DISTINCT ON (r.company)
+            r.id, r.company, j.at AS StartedAt, j.actor AS StartedBy, r.ended_at AS EndedAt, r.failure, r.facts, r.events, r.documents,
+            EXISTS (SELECT 1 FROM research_runs e WHERE e.company = r.company AND e.ended_at IS NOT NULL) AS EverEnded
+        FROM research_runs r
+        JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
+            AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
+        ORDER BY r.company, r.id DESC
+        """;
+
+    public async Task<IReadOnlyList<ResearchRun>> LatestAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<ResearchRunRow>(new CommandDefinition(SelectLatest, cancellationToken: cancellationToken));
+        return [.. rows.Select(row => row.ToRun())];
+    }
+
+    internal static Task<long?> StartAsync(ActionScope scope, Ticker company, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteScalarAsync<long?>(
+            scope.Command(
+                "INSERT INTO research_runs (company) VALUES (@company) ON CONFLICT DO NOTHING RETURNING id",
+                new { company = company.Value },
+                cancellationToken
+            )
+        );
+
+    internal static Task<string?> EndAsync(ActionScope scope, FinishResearchInput input, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteScalarAsync<string?>(
+            scope.Command(
+                """
+                UPDATE research_runs
+                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents
+                WHERE id = @run AND ended_at IS NULL
+                RETURNING company
+                """,
+                new
+                {
+                    run = input.Run,
+                    failure = input.Failure is { } failure ? KebabCase.Of(failure) : null,
+                    facts = input.Facts,
+                    events = input.Events,
+                    documents = input.Documents,
+                },
+                cancellationToken
+            )
+        );
+}

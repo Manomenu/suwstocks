@@ -1,0 +1,347 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
+using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Knowledge;
+using Suwstocks.Ontology.Threads;
+
+namespace Suwstocks.Server.Research;
+
+internal sealed class ResearchTools(
+    SecCompany company,
+    SecClient sec,
+    ActionPipeline pipeline,
+    ActionRegistry registry,
+    EventStore events,
+    ThreadStore threads,
+    JsonSerializerOptions json,
+    ResearchOptions limits,
+    ResearchTally tally
+)
+{
+    public const string ListFilings = "list_filings";
+    public const string ReadFiling = "read_filing";
+    public const string ReadCompanyFacts = "read_company_facts";
+    public const string RecordFact = "record_observation";
+    public const string RecordHappening = "record_event";
+    public const string Judge = "assign_verdict";
+    public const string Open = "open_thread";
+    public const string Extend = "extend_thread";
+    public const string Finish = "finish";
+
+    private const int ListedFilings = 40;
+    private const int FactsPerConcept = 12;
+
+    private IReadOnlyList<SecFiling>? filings;
+
+    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges) =>
+        [
+            .. Knowing(json),
+            .. judges ? Judging(json) : [],
+            ChatTool.Of(Finish, "Ends the research with a short summary, in Polish, of what was recorded.", Schema<FinishArguments>(json)),
+        ];
+
+    private static IReadOnlyList<ChatTool> Judging(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                Judge,
+                "Gives one event you recorded its verdict for the thesis, with the reason: supports, pressures or breaks one assumption (its id), outside-thesis (important but no assumption covers it; send the proposal: the assumption it calls for) or noise; a refusal says what to correct.",
+                Schema<AssignVerdictInput>(json)
+            ),
+            ChatTool.Of(
+                Open,
+                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in Polish.",
+                Schema<OpenThreadInput>(json)
+            ),
+            ChatTool.Of(
+                Extend,
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
+                Schema<ExtendThreadInput>(json)
+            ),
+        ];
+
+    private static IReadOnlyList<ChatTool> Knowing(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                ListFilings,
+                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K...), filing date, report date, description and the url to cite as a source.",
+                JsonSerializer.SerializeToElement(new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() })
+            ),
+            ChatTool.Of(
+                ReadFiling,
+                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first).",
+                Schema<ReadFilingArguments>(json)
+            ),
+            ChatTool.Of(
+                ReadCompanyFacts,
+                "Reads the figures the company reported in XBRL: without concepts it lists the concepts it has; with concepts (such as us-gaap:Revenues or dei:EntityCommonStockSharesOutstanding) their latest values, each with the accession number of its filing.",
+                Schema<ReadFactsArguments>(json)
+            ),
+            ChatTool.Of(
+                RecordFact,
+                "Records a value of one fact about the company, with its source; a refusal says what to correct.",
+                Schema<RecordObservationInput>(json)
+            ),
+            ChatTool.Of(
+                RecordHappening,
+                "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
+                Schema<RecordEventInput>(json)
+            ),
+        ];
+
+    public async Task<ToolOutcome> CallAsync(ToolCall call, CancellationToken cancellationToken)
+    {
+        JsonObject arguments;
+        try
+        {
+            arguments =
+                JsonNode.Parse(string.IsNullOrWhiteSpace(call.Function.Arguments) ? "{}" : call.Function.Arguments) as JsonObject ?? [];
+        }
+        catch (JsonException error)
+        {
+            return ToolOutcome.Answer($"The arguments are not a JSON object ({error.Message}): send them again as one.");
+        }
+        return call.Function.Name switch
+        {
+            ListFilings => await ListAsync(cancellationToken),
+            ReadFiling => await ReadAsync(arguments, cancellationToken),
+            ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
+            RecordFact => await RecordAsync(
+                registry.Actions.OfType<RecordObservation>().Single(),
+                arguments,
+                input => tally.Fact(input.Source?.Url),
+                cancellationToken
+            ),
+            RecordHappening => await RecordAsync(
+                registry.Actions.OfType<RecordEvent>().Single(),
+                arguments,
+                input => tally.Event(input.Source?.Url),
+                cancellationToken
+            ),
+            Judge => await JudgeAsync(
+                registry.Actions.OfType<AssignVerdict>().Single(),
+                arguments,
+                input => (input.Event, null),
+                cancellationToken
+            ),
+            Open => await JudgeAsync(
+                registry.Actions.OfType<OpenThread>().Single(),
+                arguments,
+                input => (input.Event, null),
+                cancellationToken
+            ),
+            Extend => await JudgeAsync(
+                registry.Actions.OfType<ExtendThread>().Single(),
+                arguments,
+                input => (input.Event, input.Thread),
+                cancellationToken
+            ),
+            Finish => ToolOutcome.Ends(ResearchEnd.Finished(Parsed<FinishArguments>(arguments)?.Summary)),
+            _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
+        };
+    }
+
+    private static JsonElement Schema<T>(JsonSerializerOptions json)
+    {
+        var schema = json.GetJsonSchemaAsNode(typeof(T));
+        if (schema is JsonObject shape)
+        {
+            if (shape["properties"] is JsonObject properties)
+            {
+                properties.Remove("company");
+            }
+            if (
+                shape["required"] is JsonArray required
+                && required.FirstOrDefault(name => name?.GetValue<string>() == "company") is { } named
+            )
+            {
+                required.Remove(named);
+            }
+        }
+        return JsonSerializer.SerializeToElement(schema);
+    }
+
+    private T? Parsed<T>(JsonObject arguments)
+        where T : class
+    {
+        try
+        {
+            return arguments.Deserialize<T>(json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> FilingsAsync(CancellationToken cancellationToken)
+    {
+        if (filings is { } known)
+        {
+            return ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(known);
+        }
+        var listed = await sec.ListFilingsAsync(company.Cik, cancellationToken);
+        filings = listed.Match<IReadOnlyList<SecFiling>?>(found => found, _ => null);
+        return listed;
+    }
+
+    private async Task<ToolOutcome> ListAsync(CancellationToken cancellationToken) =>
+        (await FilingsAsync(cancellationToken)).Match(
+            found =>
+                ToolOutcome.Answer(
+                    JsonSerializer.Serialize(
+                        found
+                            .Take(ListedFilings)
+                            .Select(filing => new ListedFiling(
+                                filing.AccessionNumber,
+                                filing.Form,
+                                filing.FilingDate,
+                                filing.ReportDate,
+                                filing.Description,
+                                sec.DocumentAddress(filing)
+                            )),
+                        json
+                    )
+                ),
+            failure =>
+                failure == SecFailure.NotFound
+                    ? ToolOutcome.Answer("The SEC lists no filings of this company.")
+                    : ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+        );
+
+    private async Task<ToolOutcome> ReadAsync(JsonObject arguments, CancellationToken cancellationToken)
+    {
+        var asked = Parsed<ReadFilingArguments>(arguments);
+        var listed = await FilingsAsync(cancellationToken);
+        var failed = listed.Match(_ => (SecFailure?)null, failure => failure);
+        if (failed is { } failure and not SecFailure.NotFound)
+        {
+            return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)));
+        }
+        if ((filings ?? []).FirstOrDefault(filing => filing.AccessionNumber == asked?.AccessionNumber?.Trim()) is not { } chosen)
+        {
+            return ToolOutcome.Answer(
+                $"No filing has this accession number: call {ListFilings} and use one of its accessionNumber values."
+            );
+        }
+        return (await sec.ReadDocumentAsync(chosen, cancellationToken)).Match(
+            html =>
+                ToolOutcome.Answer(
+                    FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
+                ),
+            failure =>
+                failure == SecFailure.NotFound
+                    ? ToolOutcome.Answer("The SEC has no document at this filing's address: read another filing.")
+                    : ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+        );
+    }
+
+    private async Task<ToolOutcome> FactsAsync(JsonObject arguments, CancellationToken cancellationToken)
+    {
+        var asked = Parsed<ReadFactsArguments>(arguments);
+        return (await sec.ReadFactsAsync(company.Cik, cancellationToken)).Match(
+            found =>
+                ToolOutcome.Answer(
+                    FilingText.Slice(
+                        Facts(found, asked?.Concepts ?? []),
+                        asked?.Offset ?? 0,
+                        limits.MaxCharactersPerRead,
+                        $"call {ReadCompanyFacts} again"
+                    )
+                ),
+            failure =>
+                failure == SecFailure.NotFound
+                    ? ToolOutcome.Answer("This company reports no XBRL figures: read its filings instead.")
+                    : ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+        );
+    }
+
+    private string Facts(SecCompanyFacts found, IReadOnlyList<string> concepts)
+    {
+        var all = found.Facts.SelectMany(taxonomy =>
+            taxonomy.Value.Select(concept => (Name: $"{taxonomy.Key}:{concept.Key}", Short: concept.Key, concept.Value))
+        );
+        if (concepts.Count == 0)
+        {
+            return string.Join('\n', all.Select(concept => $"{concept.Name} {concept.Value.Label}".TrimEnd()));
+        }
+        var wanted = concepts.Select(name => name.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return JsonSerializer.Serialize(
+            all.Where(concept => wanted.Contains(concept.Name) || wanted.Contains(concept.Short))
+                .SelectMany(concept =>
+                    concept.Value.Units.Select(unit => new ListedConcept(
+                        concept.Name,
+                        unit.Key,
+                        [.. unit.Value.OrderByDescending(fact => fact.Filed).ThenByDescending(fact => fact.End).Take(FactsPerConcept)]
+                    ))
+                ),
+            json
+        );
+    }
+
+    private Task<ToolOutcome> JudgeAsync<TInput>(
+        ActionDefinition<TInput> action,
+        JsonObject arguments,
+        Func<TInput, (long Event, long? Thread)> subjects,
+        CancellationToken cancellationToken
+    )
+        where TInput : class, IActionInput =>
+        RecordAsync(action, arguments, _ => { }, cancellationToken, input => ForeignAsync(subjects(input), cancellationToken));
+
+    private async Task<ActionRefusal?> ForeignAsync((long Event, long? Thread) subjects, CancellationToken cancellationToken)
+    {
+        if (!(await events.EventsAsync(company.Ticker, null, cancellationToken)).Any(one => one.Id == subjects.Event))
+        {
+            return ActionRefusal.EventUnknown;
+        }
+        if (
+            subjects.Thread is { } thread
+            && !(await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.Any(one => one.Id == thread)
+        )
+        {
+            return ActionRefusal.ThreadUnknown;
+        }
+        return null;
+    }
+
+    private async Task<ToolOutcome> RecordAsync<TInput>(
+        ActionDefinition<TInput> action,
+        JsonObject arguments,
+        Action<TInput> recorded,
+        CancellationToken cancellationToken,
+        Func<TInput, Task<ActionRefusal?>>? foreign = null
+    )
+        where TInput : class, IActionInput
+    {
+        arguments["company"] = company.Ticker.Value;
+        TInput? input;
+        try
+        {
+            input = arguments.Deserialize<TInput>(json);
+        }
+        catch (JsonException error)
+        {
+            return ToolOutcome.Answer($"Refused, nothing changed: the arguments do not fit the tool's parameters ({error.Message}).");
+        }
+        if (input is null)
+        {
+            return ToolOutcome.Answer("Refused, nothing changed: send the arguments the tool's parameters describe.");
+        }
+        if (foreign is not null && await foreign(input) is { } refusal)
+        {
+            return Refused(refusal);
+        }
+        var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
+        return outcome.Match(
+            entry =>
+            {
+                recorded(input);
+                return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
+            },
+            Refused
+        );
+    }
+
+    private static ToolOutcome Refused(ActionRefusal reason) =>
+        ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");
+}

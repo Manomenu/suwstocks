@@ -4,13 +4,32 @@ function freshTicker(): string {
     return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
 }
 
-async function follow(page: Page, ticker: string, name: string) {
-    const response = await page.request.post("/api/actions/start-following-company", { data: { ticker, name } });
-    expect(response.ok()).toBe(true);
+async function followed(page: Page, ticker: string, name: string) {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+    expect(added.ok()).toBe(true);
+    const thesis = await page.request.post("/api/actions/change-thesis", {
+        data: {
+            company: ticker,
+            sentence: "Spółka zamienia klientów w abonament.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Abonament rośnie szybciej niż sprzęt",
+                        watch: { event: "results" },
+                        threshold: "dwa kwartały wolniej",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+    });
+    expect(thesis.ok()).toBe(true);
 }
 
 function historyOf(page: Page) {
-    return page.getByRole("list", { name: "Historia" }).getByRole("listitem");
+    return page.getByRole("list", { name: "Historia", exact: true }).getByRole("listitem");
 }
 
 test("the reading list names itself in the tab and says that nothing needs attention", async ({ page }) => {
@@ -20,7 +39,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
 });
 
-test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from the bar, and following it there records who started", async ({
+test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from the bar, and adding it there records who added it", async ({
     page,
 }) => {
     const ticker = freshTicker();
@@ -31,20 +50,23 @@ test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from
     await page.keyboard.press("Enter");
     await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
     await page.getByLabel("Nazwa", { exact: true }).fill(name);
-    await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
 
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await expect(
+        page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
     await expect(historyOf(page)).toHaveCount(1);
     await expect(historyOf(page).first()).toContainText("Ty");
-    await expect(historyOf(page).first()).toContainText("Rozpoczęto śledzenie spółki");
+    await expect(historyOf(page).first()).toContainText("Dodano spółkę");
 });
 
-test("a refused follow says why in Polish and keeps the typed name", async ({ page }) => {
+test("a refused addition says why in Polish and keeps the typed name", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 
     await page.getByLabel("Nazwa", { exact: true }).fill("Za długi ticker");
-    await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
 
     await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
     await expect(page.getByLabel("Nazwa", { exact: true })).toHaveValue("Za długi ticker");
@@ -52,7 +74,7 @@ test("a refused follow says why in Polish and keeps the typed name", async ({ pa
 
 test("stopping following shows before the server answers and is recorded first in the history", async ({ page }) => {
     const ticker = freshTicker();
-    await follow(page, ticker, `Spółka ${ticker}`);
+    await followed(page, ticker, `Spółka ${ticker}`);
     await page.goto(`/spolki/${ticker}`);
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
     let answer: () => void = () => undefined;
@@ -68,14 +90,14 @@ test("stopping following shows before the server answers and is recorded first i
 
     await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
     answer();
-    await expect(historyOf(page)).toHaveCount(2);
+    await expect(historyOf(page)).toHaveCount(3);
     await expect(historyOf(page).first()).toContainText("Zakończono śledzenie spółki");
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
 });
 
 test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {
     const ticker = freshTicker();
-    await follow(page, ticker, `Spółka ${ticker}`);
+    await followed(page, ticker, `Spółka ${ticker}`);
     await page.goto(`/spolki/${ticker}`);
     await page.route("**/api/actions/stop-following-company", (route) => route.abort());
 

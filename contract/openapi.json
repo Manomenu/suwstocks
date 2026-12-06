@@ -2153,6 +2153,7 @@
         "required": [
           "id",
           "assumption",
+          "proposal",
           "assumptionRemoved",
           "title",
           "closedAs",
@@ -2171,6 +2172,15 @@
             "format": "int64"
           },
           "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "proposal": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
@@ -2833,6 +2843,7 @@
           "summary",
           "verdict",
           "assumption",
+          "proposal",
           "claim",
           "state",
           "sources"
@@ -2856,6 +2867,15 @@
             ]
           },
           "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "proposal": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",

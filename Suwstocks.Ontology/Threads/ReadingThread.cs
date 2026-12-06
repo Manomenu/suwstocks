@@ -7,6 +7,7 @@ public sealed record ReadingThread(
     string Summary,
     VerdictKind? Verdict,
     long? Assumption,
+    long? Proposal,
     string? Claim,
     AssumptionState? State,
     int Sources

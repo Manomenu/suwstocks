@@ -102,7 +102,7 @@ function CompanyView({
                 <ResearchStatus research={research} known={known} events={events} />
             </div>
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
-            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} />}
+            {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} proposals={thesis.proposals} />}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
             <section aria-label={text.journal.title}>
                 <Paper>

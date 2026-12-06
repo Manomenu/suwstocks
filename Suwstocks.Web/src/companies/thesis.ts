@@ -7,6 +7,7 @@ type Schemas = components["schemas"];
 export type CompanyThesis = Schemas["CompanyThesis"];
 export type ThesisHistoryEntry = Schemas["ThesisHistoryEntry"];
 export type Assumption = Schemas["Assumption"];
+export type ThesisProposal = Schemas["ThesisProposal"];
 type AssumptionWatch = Schemas["AssumptionWatch"];
 type StateChange = Schemas["StateChange"];
 

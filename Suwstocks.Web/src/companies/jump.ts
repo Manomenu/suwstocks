@@ -49,12 +49,9 @@ export function jumpTargets(typed: string, companies: readonly Company[], listed
         .map(({ company }) => company);
     if (query === "") return followed;
     const offered = new Set(followed.map((company) => company.ticker));
-    const elsewhere = listed
-        .filter((company) => !offered.has(company.ticker))
-        .map((company) => ({ ...company, followed: false }));
+    const elsewhere = listed.filter((company) => !offered.has(company.ticker)).map((company) => ({ ...company, followed: false }));
     const [exact, ...rest] = elsewhere;
-    const targets: JumpTarget[] =
-        exact?.ticker === ticker ? [exact, ...followed, ...rest] : [...followed, ...elsewhere];
+    const targets: JumpTarget[] = exact?.ticker === ticker ? [exact, ...followed, ...rest] : [...followed, ...elsewhere];
     if (listed.length > 0 || /\s/u.test(query) || targets.some((target) => target.ticker === ticker)) return targets;
     const known = companies.find((company) => company.ticker === ticker);
     return [...targets, { ticker, name: known?.name ?? null, followed: false }];

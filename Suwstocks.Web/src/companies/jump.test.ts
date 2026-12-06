@@ -66,7 +66,9 @@ describe("jumpTargets", () => {
         ];
         expect(jumpTargets("nv", [AXON], listed).map((target) => target.ticker)).toEqual(["NV", "NVDA", "NVT"]);
         expect(jumpTargets("nv", COMPANIES, listed).map((target) => target.ticker)).toEqual(["NV", "NVDA", "NVT"]);
-        expect(jumpTargets("ms", [{ ticker: "MSFT", name: "Microsoft", followed: true }], [{ ticker: "MS", name: "Morgan Stanley" }])).toEqual([
+        expect(
+            jumpTargets("ms", [{ ticker: "MSFT", name: "Microsoft", followed: true }], [{ ticker: "MS", name: "Morgan Stanley" }]),
+        ).toEqual([
             { ticker: "MS", name: "Morgan Stanley", followed: false },
             { ticker: "MSFT", name: "Microsoft", followed: true },
         ]);

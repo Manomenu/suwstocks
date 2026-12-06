@@ -57,7 +57,9 @@ test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from
     await expect(history.first()).toContainText("Dodano spółkę");
 });
 
-test("AC-interface-53 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({ page }) => {
+test("AC-interface-53 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({
+    page,
+}) => {
     await page.goto("/");
 
     await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");

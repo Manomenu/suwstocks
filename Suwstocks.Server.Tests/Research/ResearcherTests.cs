@@ -360,6 +360,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         await using var throttled = RunningTwin.Start(new OpenRouterState(TestApp.OpenRouterKey, [TestApp.Model]));
         throttled.Sec.Throttle();
         await using var refusing = With(App, TestApp.PointedAt(throttled));
+        using var known = await CompanyAsync(App, Halvard);
 
         var unknown = await ResearchedAsync(App, Calls.FreshTicker());
         var refused = await ResearchedAsync(refusing, Halvard);

@@ -11,20 +11,20 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
     private const double SimilarEnough = 0.6;
 
     private const string SelectSlots = """
-        SELECT s.id, c.ticker, c.name, c.followed
-        FROM slots s
-        JOIN companies c ON c.ticker = s.company
-        LEFT JOIN companies rival ON rival.ticker = s.competitor
-        JOIN observations o ON o.slot = s.id
-        GROUP BY s.id, c.ticker
-        HAVING max(greatest(
-            word_similarity(@text, coalesce(o.text, '')),
-            word_similarity(@text, coalesce(s.subject, rival.name, ''))
-        )) >= @similarEnough
-        ORDER BY max(greatest(
-            word_similarity(@text, coalesce(o.text, '')),
-            word_similarity(@text, coalesce(s.subject, rival.name, ''))
-        )) DESC, s.id DESC
+        SELECT id, ticker, name, followed
+        FROM (
+            SELECT s.id, c.ticker, c.name, c.followed, max(greatest(
+                word_similarity(@text, coalesce(o.text, '')),
+                word_similarity(@text, coalesce(s.subject, rival.name, ''))
+            )) AS similarity
+            FROM slots s
+            JOIN companies c ON c.ticker = s.company
+            LEFT JOIN companies rival ON rival.ticker = s.competitor
+            JOIN observations o ON o.slot = s.id
+            GROUP BY s.id, c.ticker
+        ) hits
+        WHERE similarity >= @similarEnough
+        ORDER BY similarity DESC, id DESC
         LIMIT @mostHits
         """;
 

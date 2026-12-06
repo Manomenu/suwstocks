@@ -57,6 +57,11 @@ const pl = {
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
         researching: (tickers: string) => `Badam ${tickers}`,
+        history: "Historia przeglądania",
+        back: "Wstecz",
+        forward: "Dalej",
+        backTo: (page: string) => `Wróć do: ${page}`,
+        forwardTo: (page: string) => `Dalej do: ${page}`,
     },
     connection: {
         title: "Podłącz Claude Desktop",

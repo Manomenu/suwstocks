@@ -8,7 +8,7 @@ import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyWithoutResearch } from "../e2e/history";
-import { addCompany } from "../e2e/research";
+import { addCompany, researchRead } from "../e2e/research";
 import { readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { SOLO } from "../e2e/tags";
@@ -46,6 +46,7 @@ async function follow(page: Page, ticker: string, name: string) {
         },
     });
     expect(thesis.ok()).toBe(true);
+    await researchRead(page, ticker);
 }
 
 async function agent(page: Page, action: string, data: object): Promise<number | string> {

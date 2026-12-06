@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
-import { historyWithoutResearch } from "../../e2e/history";
+import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
-import { addCompany } from "../../e2e/research";
+import { addCompany, researchEnded } from "../../e2e/research";
+import { text } from "../text/text";
 
 function callTool(name: string, args: Record<string, unknown>) {
     return asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
@@ -70,6 +71,21 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
     await expect(history).toHaveCount(2);
     await expect(history.first()).toContainText("Ty, przez Claude'a");
     await expect(history.first()).toContainText("Zmieniono tezę");
+});
+
+test("AC-ontology-actions-19: a first thesis Claude writes on the owner's word starts research automatically after the owner's decision", async ({
+    page,
+}) => {
+    const ticker = fresh();
+    await add(page, ticker);
+
+    await thesisThroughClaude(ticker, true);
+    await researchEnded(page, ticker);
+    await page.goto(`/spolki/${ticker}`);
+
+    const started = (await historyOf(page)).filter({ hasText: text.journal.actions["research-company"] });
+    await expect(started).toHaveCount(2);
+    await expect(started.first()).toContainText(text.journal.actors["owner-via-agent"]);
 });
 
 test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company is not followed", async ({

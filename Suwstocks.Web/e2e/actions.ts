@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
-import { researchRead } from "./research";
+import { researchRead, researchStartedBy } from "./research";
 
 type Schemas = components["schemas"];
 type Headers = Record<string, string>;
@@ -26,7 +26,8 @@ export async function done(
     const response = await act(page, action, data, headers);
     expect(response.ok(), await response.text()).toBe(true);
     const entry = (await response.json()) as Schemas["JournalEntry"];
-    if (action === "add-company") await researchRead(page, entry.company);
+    const startsResearch = action === "change-thesis" || action === "accept-proposal";
+    if (action === "add-company" || (startsResearch && (await researchStartedBy(page, entry)))) await researchRead(page, entry.company);
     return entry;
 }
 

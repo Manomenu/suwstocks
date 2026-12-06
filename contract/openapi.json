@@ -2506,6 +2506,15 @@
               "null",
               "string"
             ]
+          },
+          "backDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -2680,6 +2689,40 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "LookedBack": {
+        "required": [
+          "days",
+          "openThreads",
+          "closedThreads"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "openThreads": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "closedThreads": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -3306,7 +3349,8 @@
           "facts",
           "events",
           "documents",
-          "everEnded"
+          "everEnded",
+          "lookedBack"
         ],
         "type": "object",
         "properties": {
@@ -3374,6 +3418,16 @@
           },
           "everEnded": {
             "type": "boolean"
+          },
+          "lookedBack": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LookedBack"
+              }
+            ]
           }
         }
       },

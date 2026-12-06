@@ -100,6 +100,8 @@ const pl = {
         knowledgeReady: (facts: number, documents: number) =>
             `Wiedza gotowa: ${counted(facts, "fakt", "fakty", "faktów")} z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
         researchFailed: "Badanie przerwane",
+        lookedBack: (days: number, open: number, closed: number) =>
+            `Ostatnie ${days} dni: ${counted(open, "wątek wciąż otwarty", "wątki wciąż otwarte", "wątków wciąż otwartych")}, ${counted(closed, "zamknięty", "zamknięte", "zamkniętych")}.`,
         checked: (count: number, when: string) =>
             `${counted(count, "spółka sprawdzona", "spółki sprawdzone", "spółek sprawdzonych")} ${when}.`,
         uncheckedSince: (when: string) => `niesprawdzona od ${when}`,

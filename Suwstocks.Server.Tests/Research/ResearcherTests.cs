@@ -378,28 +378,60 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         return days;
     }
 
-    private static DateOnly SeedDrop(TestApp app, string ticker)
+    private static DateOnly SeedDrop(TestApp app, string ticker, int sessionsAgo = 5)
     {
-        var days = Weekdays(90);
+        var days = Weekdays(160);
         var close = 100m;
         List<TwinClose> closes = [];
         foreach (var (day, index) in days.Select((day, index) => (day, index)))
         {
             close *=
-                index == days.Count - 5 ? 0.9m
+                index == days.Count - sessionsAgo ? 0.9m
                 : index % 2 == 0 ? 1.003m
                 : 0.997m;
             closes.Add(new TwinClose(day, close));
         }
         app.Twin.Tiingo.Seed(new TwinPrices(ticker, closes));
         app.Twin.Tiingo.Seed(new TwinPrices("SPY", [.. days.Select(day => new TwinClose(day, 100m))]));
-        return days[^5];
+        return days[^sessionsAgo];
     }
 
     private static bool Asks(ReceivedCompletion request, DateOnly day) =>
         request.Messages.Any(message =>
             message.GetProperty("content").GetString()?.Contains($"\"day\":\"{day:yyyy-MM-dd}\"", StringComparison.Ordinal) == true
         );
+
+    [Fact]
+    public async Task The_first_research_after_the_first_thesis_starts_by_itself_and_looks_back_90_days_and_a_later_one_a_month()
+    {
+        database.SkipWhenUnavailable();
+        const string ticker = "TRNW";
+        var old = SeedDrop(App, ticker, sessionsAgo: 50);
+        await using var onTheDay = OnTheDay(App);
+        using var client = onTheDay.CreateClient();
+        await Calls.AddAsync(client, ticker);
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        await Calls.FollowAsync(client, ticker);
+        var back = await Calls.ResearchEndedAsync(client, ticker);
+        var lookingBack = App.Twin.OpenRouter.Received.Skip(before).First();
+        var history = await Calls.HistoryAsync(client, ticker);
+        var later = SeedDrop(App, ticker, sessionsAgo: 40);
+        var monthly = App.Twin.OpenRouter.Received.Count;
+        var again = await ResearchedAsync(onTheDay, ticker, ModelTurn.CallsTools(Finish("Nic.")));
+        var aMonth = App.Twin.OpenRouter.Received.Skip(monthly).First();
+        App.Twin.Tiingo.Forget();
+
+        Assert.Equal(2, history.Count(entry => entry.Action == ActionName.ResearchCompany));
+        Assert.Contains(history, entry => entry is { Action: ActionName.ResearchCompany, Actor: Actor.OwnerViaAgent });
+        Assert.True(Asks(lookingBack, old));
+        Assert.Contains("close_thread", lookingBack.ToolNames);
+        Assert.Equal(ResearchState.Finished, back.State);
+        Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack);
+        Assert.False(Asks(aMonth, later));
+        Assert.DoesNotContain("close_thread", aMonth.ToolNames);
+        Assert.Null(again.LookedBack);
+    }
 
     [Fact]
     public async Task An_unusual_price_move_is_listed_for_the_model_the_run_fails_until_it_is_judged_and_once_judged_it_is_not_listed_again()

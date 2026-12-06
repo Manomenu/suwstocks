@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { historyOf } from "../../e2e/history";
+import { historyWithoutResearch } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 
@@ -291,7 +291,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await nextRefresh(page);
 
     await expect(region(page).getByText("Moje własne zdanie.", { exact: true })).toBeVisible();
-    const history = await historyOf(page);
+    const history = await historyWithoutResearch(page);
     await expect(history.nth(0)).toContainText("Zmieniono tezę");
     await expect(history.nth(1)).toContainText("Odrzucono propozycję");
     await expect(history.nth(2)).toContainText("Zaproponowano zmianę tezy");

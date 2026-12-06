@@ -10,6 +10,8 @@ internal sealed class ResearchTally
 
     public int Documents => documents.Count;
 
+    public int? BackDays { get; set; }
+
     public void Fact(Uri? source) => Count(source, () => Facts++);
 
     public void Event(Uri? source) => Count(source, () => Events++);

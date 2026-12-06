@@ -11,7 +11,7 @@
         "screenshot": "node record/record.ts screenshot"
     },
     "dependencies": {
-        "@maniumek/suwfrontkit": "0.17.0",
+        "@maniumek/suwfrontkit": "0.17.1",
         "@tailwindcss/vite": "^4.3.3",
         "@tanstack/react-query": "5.108.4",
         "lucide-react": "1.87.0",
@@ -23,7 +23,7 @@
     "devDependencies": {
         "@babel/core": "8.1.3",
         "@eslint/js": "^10.0.1",
-        "@maniumek/suwgate": "0.24.0",
+        "@maniumek/suwgate": "0.25.0",
         "@modelcontextprotocol/client": "2.4.0",
         "@playwright/test": "^1.63.0",
         "@rolldown/plugin-babel": "0.3.1",

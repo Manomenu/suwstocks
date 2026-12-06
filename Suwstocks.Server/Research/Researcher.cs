@@ -20,6 +20,7 @@ internal sealed partial class Researcher(
     EventStore events,
     ThreadStore threads,
     KnowledgeStore knowledge,
+    KnowledgeSearch search,
     ResearchStore runs,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
@@ -95,7 +96,20 @@ internal sealed partial class Researcher(
         tally.BackDays = judges && await theses.LooksBackAsync(ticker, cancellationToken) ? options.Value.BackDays : null;
         var known = judges ? await knowledge.KnowledgeAsync(ticker, null, cancellationToken) : null;
         var questions = known is not null ? ResearchQuestions.Of(thesis, known) : [];
-        var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally, questions);
+        var tools = new ResearchTools(
+            company,
+            sec,
+            pipeline,
+            registry,
+            events,
+            threads,
+            knowledge,
+            search,
+            serializer,
+            options.Value,
+            tally,
+            questions
+        );
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);

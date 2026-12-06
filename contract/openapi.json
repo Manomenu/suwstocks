@@ -1633,7 +1633,7 @@
         "enum": [
           "actor-not-allowed",
           "ticker-invalid",
-          "company-name-missing",
+          "company-name-unavailable",
           "company-unknown",
           "company-already-followed",
           "company-not-followed",
@@ -1688,19 +1688,12 @@
       },
       "AddCompanyInput": {
         "required": [
-          "ticker",
-          "name"
+          "ticker"
         ],
         "type": "object",
         "properties": {
           "ticker": {
             "type": "string"
-          },
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "reason": {
             "type": [

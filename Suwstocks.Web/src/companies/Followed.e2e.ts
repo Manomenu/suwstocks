@@ -34,14 +34,14 @@ test("AC-interface-62 the followed companies show each followed company once by 
     page,
 }) => {
     const run = fresh(4);
-    const first = { ticker: `B${run}`, name: `Aaa ${run}` };
-    const second = { ticker: `A${run}`, name: `Aab ${run}` };
-    const known = { ticker: `C${run}`, name: `Aac ${run}` };
-    const stopped = { ticker: `D${run}`, name: `Aad ${run}` };
-    await follow(page, first.ticker, first.name);
-    await follow(page, second.ticker, second.name);
-    await addCompany(page, known.ticker, known.name);
-    await follow(page, stopped.ticker, stopped.name);
+    const first = { ticker: `A${run}`, name: `A${run}` };
+    const second = { ticker: `B${run}`, name: `B${run}` };
+    const known = { ticker: `C${run}` };
+    const stopped = { ticker: `D${run}` };
+    await follow(page, first.ticker);
+    await follow(page, second.ticker);
+    await addCompany(page, known.ticker);
+    await follow(page, stopped.ticker);
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
 
     await page.goto("/spolki");
@@ -57,7 +57,7 @@ test("AC-interface-62 the followed companies show each followed company once by 
 
     await rows.filter({ hasText: second.ticker }).getByRole("link").click();
     await expect(page).toHaveURL(`/spolki/${second.ticker}`);
-    await expect(page.getByRole("heading", { level: 1, name: second.name })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: second.name, exact: true })).toBeVisible();
 });
 
 test("AC-interface-62 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {

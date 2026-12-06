@@ -215,7 +215,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private static ValueTask<CallToolResult> AddAsync(McpClient claude, string ticker, bool ownerAsked) =>
         claude.CallToolAsync(
             KebabCase.Of(ActionName.AddCompany),
-            new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker, name = $"Spółka {ticker}" } },
+            new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker } },
             cancellationToken: Cancellation
         );
 

@@ -27,7 +27,7 @@ internal static class Calls
 
     public static async Task<HttpResponseMessage> AddAsync(HttpClient client, string ticker, string? actor = null)
     {
-        var added = await RunAsync(client, "add-company", new { ticker, name = $"Company {ticker}" }, actor);
+        var added = await RunAsync(client, "add-company", new { ticker }, actor);
         if (added.IsSuccessStatusCode)
         {
             await ResearchEndedAsync(client, ticker);

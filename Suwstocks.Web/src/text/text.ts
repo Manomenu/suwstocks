@@ -142,8 +142,6 @@ const pl = {
         } satisfies Record<Schemas["ThreadClosure"], string>,
     },
     companies: {
-        name: "Nazwa",
-        nameHint: "Np. Apple Inc.",
         unknown: "Tej spółki jeszcze tu nie ma.",
         logo: (ticker: string) => `Logo ${ticker}`,
         followed: "Śledzisz tę spółkę.",
@@ -223,7 +221,7 @@ const pl = {
     refusals: {
         "actor-not-allowed": "Tej akcji nie możesz tu wykonać.",
         "ticker-invalid": "Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.",
-        "company-name-missing": "Tej spółki jeszcze nie ma: wpisz jej nazwę.",
+        "company-name-unavailable": "Nie udało się teraz sprawdzić oficjalnej nazwy spółki. Spróbuj ponownie za kilka minut.",
         "company-unknown": "Nie ma spółki o tym tickerze.",
         "company-already-followed": "Już śledzisz tę spółkę.",
         "company-not-followed": "Nie śledzisz tej spółki.",

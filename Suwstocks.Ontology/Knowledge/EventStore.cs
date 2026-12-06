@@ -10,7 +10,13 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn, e.cause AS Cause";
 
     private static readonly string SelectEvents = $"""
-        SELECT {Columns}, CASE WHEN {AsOf.Known("e.merged_at")} THEN e.merged_at END AS MergedAt FROM events e
+        SELECT e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn,
+            (SELECT CASE WHEN {AsOf.Holds(
+            "c.recorded_at",
+            "c.merged_at"
+        )} THEN c.id ELSE c.merged_into END FROM events c WHERE c.id = e.cause) AS Cause,
+            CASE WHEN {AsOf.Known("e.merged_at")} THEN e.merged_at END AS MergedAt
+        FROM events e
         WHERE e.company = @company AND {AsOf.Known("e.recorded_at")}
         ORDER BY e.occurred_on DESC, e.id DESC
         """;

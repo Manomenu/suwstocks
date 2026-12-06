@@ -3,6 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { asClaude, MCP_DOOR } from "./claude-desktop";
 
 export const WHILE_RESEARCHING = { timeout: 20_000 };
+const LONG_RESEARCH = { timeout: 30_000 };
 
 interface Run {
     ticker: string;
@@ -16,6 +17,15 @@ export async function researchEnded(page: Page, ticker: string): Promise<void> {
             return runs.find((run) => run.ticker === ticker)?.state;
         }, WHILE_RESEARCHING)
         .not.toBe("running");
+}
+
+export async function researchFinished(page: Page, ticker: string): Promise<void> {
+    await expect
+        .poll(async () => {
+            const runs = (await (await page.request.get("/api/research")).json()) as Run[];
+            return runs.find((run) => run.ticker === ticker)?.state;
+        }, LONG_RESEARCH)
+        .toBe("finished");
 }
 
 export async function researchStartedBy(page: Page, entry: { company: string; at: string }): Promise<boolean> {

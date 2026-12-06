@@ -127,6 +127,26 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
+    [Trait("criterion", "AC-thesis-threads-38")]
+    public async Task A_followed_company_researched_since_this_morning_counts_as_checked_and_one_never_researched_does_not()
+    {
+        database.SkipWhenUnavailable();
+        const string Halvard = "HLVD";
+        using var client = server.App.CreateClient();
+        var neverChecked = Calls.FreshTicker();
+        await Calls.FollowAsync(client, Halvard);
+        await Calls.FollowAsync(client, neverChecked);
+        var researched = await UntilAsync(client, Halvard, run => run.State != ResearchState.Running);
+        await AllEndedAsync(client);
+
+        var checks = await client.GetFromJsonAsync<CompanyCheck[]>("/api/research/checks", Cancellation) ?? [];
+
+        Assert.Equal((ResearchState.Finished, null), (researched.State, researched.Failure));
+        Assert.True(Assert.Single(checks, company => company.Ticker == Halvard).CheckedThisMorning);
+        Assert.False(Assert.Single(checks, company => company.Ticker == neverChecked).CheckedThisMorning);
+    }
+
+    [Fact]
     [Trait("criterion", "AC-ontology-actions-18")]
     public async Task The_screens_cannot_start_a_research_and_claude_can_on_the_owners_word()
     {

@@ -40,10 +40,10 @@ internal sealed class RunningTwin : IAsyncDisposable
 
     public static RunningTwin Start(OpenRouterState openRouter) => Start([], openRouter);
 
-    public static RunningTwin Start(IEnumerable<string> arguments, OpenRouterState? openRouter = null)
+    public static RunningTwin Start(IEnumerable<string> arguments, OpenRouterState? openRouter = null, TimeProvider? clock = null)
     {
         string[] fixedArguments = ["--Twin:Url=http://127.0.0.1:0", "--Logging:LogLevel:Default=Warning"];
-        var app = TwinApp.Build([.. fixedArguments, .. arguments], openRouter);
+        var app = TwinApp.Build([.. fixedArguments, .. arguments], openRouter, clock);
         app.Start();
         var address = (app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses ?? []).Single();
         return new RunningTwin(app, new Uri(address));

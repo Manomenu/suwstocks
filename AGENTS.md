@@ -26,7 +26,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 The ontology map (`docs/visual/plan/2026-12-05-ontology-map.html`, artifact in `docs/notes/artifacts.md`) is the page the
 owner checks the structure against: whether it still makes sense and whether he is getting lost. Any change to the
 ontology (a spec, an ADR, the schema or the actions in code) updates the map and republishes the same artifact in the
-same change. A change that leaves the map out of date is not finished.
+same change, or it is not finished. A later idea that adds to the ontology is drawn on the map's "planned" diagram, without a spec.
 
 ## Where things live
 

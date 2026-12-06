@@ -7,7 +7,7 @@ namespace Suwstocks.Twins.Api;
 
 internal static class TwinApp
 {
-    public static WebApplication Build(string[] args, OpenRouterState? openRouter = null)
+    public static WebApplication Build(string[] args, OpenRouterState? openRouter = null, TimeProvider? clock = null)
     {
         var builder = WebApplication.CreateBuilder(args);
         var twin = builder.Configuration.GetSection("Twin").Get<TwinOptions>() ?? new TwinOptions();
@@ -15,9 +15,10 @@ internal static class TwinApp
         builder.Services.AddSingleton(
             openRouter ?? OpenRouterState.From(builder.Configuration.GetSection("OpenRouter").Get<OpenRouterSeed>() ?? new OpenRouterSeed())
         );
-        builder.Services.AddSingleton<SecState>();
+        var time = clock ?? TimeProvider.System;
+        builder.Services.AddSingleton(new SecState(time, builder.Configuration.GetValue("Sec:RequestsPerSecond", 10)));
         builder.Services.AddSingleton<TiingoState>();
-        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(time);
 
         var app = builder.Build();
         app.MapGroup("/openrouter").MapOpenRouter();

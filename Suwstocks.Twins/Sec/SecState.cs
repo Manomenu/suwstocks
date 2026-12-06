@@ -1,19 +1,55 @@
 namespace Suwstocks.Twins.Sec;
 
-internal sealed class SecState
+internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
 {
+    public static readonly TimeSpan Block = TimeSpan.FromMinutes(10);
+
+    private readonly Lock gate = new();
+    private readonly Queue<DateTimeOffset> lastSecond = new();
     private int requestCount;
-    private int throttled;
+    private DateTimeOffset blockedUntil = DateTimeOffset.MinValue;
 
     public int RequestCount => Volatile.Read(ref requestCount);
 
-    public bool Throttled => Volatile.Read(ref throttled) == 1;
+    public bool Throttled
+    {
+        get
+        {
+            lock (gate)
+            {
+                return clock.GetUtcNow() < blockedUntil;
+            }
+        }
+    }
 
     public SecState Throttle()
     {
-        Volatile.Write(ref throttled, 1);
+        lock (gate)
+        {
+            blockedUntil = DateTimeOffset.MaxValue;
+        }
         return this;
     }
 
-    internal void CountRequest() => Interlocked.Increment(ref requestCount);
+    internal void CountRequest()
+    {
+        lock (gate)
+        {
+            requestCount++;
+            if (requestsPerSecond <= 0)
+            {
+                return;
+            }
+            var now = clock.GetUtcNow();
+            while (lastSecond.Count > 0 && lastSecond.Peek() <= now - TimeSpan.FromSeconds(1))
+            {
+                lastSecond.Dequeue();
+            }
+            lastSecond.Enqueue(now);
+            if (lastSecond.Count > requestsPerSecond && now + Block > blockedUntil)
+            {
+                blockedUntil = now + Block;
+            }
+        }
+    }
 }

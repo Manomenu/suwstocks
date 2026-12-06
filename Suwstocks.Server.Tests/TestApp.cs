@@ -12,7 +12,10 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     public const string OpenRouterKey = "test-openrouter-key";
     public const string Model = "test/model";
 
-    public RunningTwin Twin { get; } = RunningTwin.Start(new OpenRouterState(OpenRouterKey, [Model]));
+    private static readonly string[] SecRateUncountedWhileResearchTestsStopTheClock = ["--Sec:RequestsPerSecond=0"];
+
+    public RunningTwin Twin { get; } =
+        RunningTwin.Start(SecRateUncountedWhileResearchTestsStopTheClock, new OpenRouterState(OpenRouterKey, [Model]));
 
     public static Dictionary<string, string?> PointedAt(RunningTwin twin) =>
         new()

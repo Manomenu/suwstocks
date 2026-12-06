@@ -12,6 +12,8 @@ public enum Indicator
     RevenueEngineGrowth,
     CompetitorStrength,
     CompetitorWeakness,
+    CompetitorArena,
+    CompetitorFinding,
     InitiativeStage,
     SharesOutstanding,
     NetDebt,

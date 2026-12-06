@@ -51,10 +51,12 @@ function Fact({ slot }: { slot: Slot }) {
     if (slot.observations.length === 0) return <span className="text-muted-foreground">{knowledge.noData}</span>;
     const disputed = slot.observations.filter((observation) => observation.status === "disputed");
     const superseded = slot.observations.filter((observation) => observation.status === "superseded").reverse();
-    const current = slot.observations.find((observation) => observation.status === "current");
+    const current = slot.observations.filter((observation) => observation.status === "current");
     return (
         <div className="flex flex-col gap-1">
-            {current !== undefined && <Claim slot={slot} observation={current} mark={disputed.length > 0} />}
+            {current.map((observation) => (
+                <Claim key={observation.id} slot={slot} observation={observation} mark={disputed.length > 0} />
+            ))}
             {disputed.map((observation) => (
                 <Claim key={observation.id} slot={slot} observation={observation} mark />
             ))}

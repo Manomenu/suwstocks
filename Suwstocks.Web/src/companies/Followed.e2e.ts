@@ -1,34 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { text } from "../text/text";
-import { done, followNothing, fresh, OWNER } from "../../e2e/actions";
+import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
-
-async function follow(page: Page, ticker: string, name: string): Promise<void> {
-    await addCompany(page, ticker, name);
-    await done(
-        page,
-        "change-thesis",
-        {
-            company: ticker,
-            sentence: "Spółka zamienia klientów w abonament.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Abonament rośnie szybciej niż sprzęt",
-                        watch: { event: "results" },
-                        threshold: "dwa kwartały wolniej",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-        OWNER,
-    );
-}
 
 test("AC-interface-61 the bar moves between the reading list and the followed companies in one click, and marks the open one", async ({
     page,

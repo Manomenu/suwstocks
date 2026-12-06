@@ -8,8 +8,7 @@ import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyWithoutResearch } from "../e2e/history";
-import { addCompany, researchRead } from "../e2e/research";
-import { followNothing, readEverything } from "../e2e/actions";
+import { follow, followNothing, readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { SOLO } from "../e2e/tags";
 
@@ -23,30 +22,6 @@ function letters(length: number, from = "A", to = "Z"): string {
 
 function freshTicker(): string {
     return letters(5);
-}
-
-async function follow(page: Page, ticker: string, name: string) {
-    await addCompany(page, ticker, name);
-    const thesis = await page.request.post("/api/actions/change-thesis", {
-        data: {
-            company: ticker,
-            sentence: "Spółka zamienia klientów w abonament.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Abonament rośnie szybciej niż sprzęt",
-                        watch: { event: "results" },
-                        threshold: "dwa kwartały wolniej",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-    });
-    expect(thesis.ok()).toBe(true);
-    await researchRead(page, ticker);
 }
 
 async function agent(page: Page, action: string, data: object): Promise<number | string> {

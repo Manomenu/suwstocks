@@ -1,24 +1,20 @@
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Logos;
 
-internal sealed partial class LogoClient(HttpClient http, IOptions<LogoOptions> options, IMemoryCache cache, ILogger<LogoClient> logger)
+internal sealed partial class LogoClient(HttpClient http, IOptions<LogoOptions> options, RecentLogos recent, ILogger<LogoClient> logger)
 {
-    private static readonly TimeSpan Kept = TimeSpan.FromDays(1);
-
     public async Task<byte[]?> ReadAsync(Ticker ticker, CancellationToken cancellationToken)
     {
-        var key = (nameof(LogoClient), ticker.Value);
-        if (cache.Get<Logo>(key) is { } kept)
+        if (recent.TryGet(ticker.Value, out var kept))
         {
-            return kept.Png;
+            return kept;
         }
         var logo = await FetchAsync(ticker, cancellationToken);
         if (logo is not null)
         {
-            cache.Set(key, logo, Kept);
+            recent.Keep(ticker.Value, logo.Png);
         }
         return logo?.Png;
     }

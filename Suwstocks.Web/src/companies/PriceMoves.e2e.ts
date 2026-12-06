@@ -126,8 +126,9 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     await researched(page, "MRRW");
 
     await page.reload();
-    await expect(moveThreads(page)).toHaveCount(2);
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(2);
+    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
+    await expect(moveThreads(page)).toHaveCount(2);
 });
 
 test("AC-thesis-threads-24: a drop larger than any of the calm company's but ordinary among its own jumpy days is not an unusual move", async ({

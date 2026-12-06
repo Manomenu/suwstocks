@@ -350,7 +350,7 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "przejęła dostawcę dronów" } });
     await observe(page, { company: ticker, indicator: "competitor-finding", subject, value: { text: "obniżyła ceny radiotelefonów" } });
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
     const motorola = part(page, "Konkurenci").getByRole("region", { name: "Motorola Solutions" });
     await expect(row(motorola, "W czym konkuruje")).toContainText("kontrakty policji stanowej");

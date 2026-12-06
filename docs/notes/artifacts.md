@@ -10,6 +10,7 @@ part of the first version.
 | Page | What it is | Artifact | Local source |
 | :- | :- | :- | :- |
 | Praca od first principles | how the owner and the agent work on this product | https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM | `docs/visual/plan/2026-12-05-first-principles-brief.html` |
+| Mapa drogi | the goals in order, each an outcome for the owner, with its state (reached, in progress, next, later); not a task list. The coordinator updates it after each goal | https://claude.ai/artifact/Cfv2f8sXa2LgN7hAcR2r9U | `docs/visual/plan/2026-12-06-roadmap.html` |
 | Mapa ontologii | six diagrams: the whole, knowledge, thesis, threads, actions, the application on top | https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e | `docs/visual/plan/2026-12-05-ontology-map.html` |
 | Wiedza o spółce (spec) | every fact stored once: slots, observations, sources, events | https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN | `docs/visual/spec/2026-12-05-company-knowledge.html` |
 | Żywa teza spółki (spec) | a short text (at most 500 characters) and falsifiable assumptions of four kinds | https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17 | `docs/visual/spec/2026-12-05-living-thesis.html` |

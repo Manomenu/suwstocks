@@ -306,6 +306,7 @@ const pl = {
                 empty > 0 ? `, ${counted(empty, "pole", "pola", "pól")} bez danych.` : ".",
             ].join(""),
         news: (count: number) => `Przeczytano ${counted(count, "news", "newsy", "newsów")} o spółce i jej konkurentach.`,
+        searches: (count: number) => (count === 0 ? "Nie szukał w sieci." : `Szukał w sieci ${counted(count, "raz", "razy", "razy")}.`),
         questions: (total: number, found: number) =>
             `Badacz przeszedł ${counted(total, "pytanie", "pytania", "pytań")} i coś znalazł przy ${found}.`,
         allQuestions: "Wszystkie pytania badacza",

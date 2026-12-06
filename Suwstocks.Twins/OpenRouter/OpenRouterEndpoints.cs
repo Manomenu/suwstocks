@@ -125,6 +125,7 @@ internal static class OpenRouterEndpoints
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "stop",
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
+        var searched = Math.Min(turn.Searches, OfferedTools.Searches(body));
         var promptTokens = body.GetRawText().Length / CharactersPerToken;
         var completionTokens = Math.Max(1, (turn.Text.Length + (turn.Calls ?? []).Sum(call => call.Arguments.Length)) / CharactersPerToken);
         return new
@@ -144,6 +145,20 @@ internal static class OpenRouterEndpoints
                         Content = turn.Kind == ModelTurnKind.Says ? turn.Text : null,
                         Refusal = turn.Kind == ModelTurnKind.Refuses ? turn.Text : null,
                         ToolCalls = calls,
+                        Annotations = searched > 0
+                            ? Enumerable
+                                .Range(1, searched)
+                                .Select(found => new
+                                {
+                                    Type = "url_citation",
+                                    UrlCitation = new
+                                    {
+                                        Url = $"https://search.example/{generation}/{found}",
+                                        Title = $"Search result {found}",
+                                    },
+                                })
+                                .ToList()
+                            : null,
                     },
                     FinishReason = finish,
                     NativeFinishReason = finish,
@@ -155,6 +170,14 @@ internal static class OpenRouterEndpoints
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
                 Cost = 0m,
+                ServerToolUseDetails = searched > 0
+                    ? new
+                    {
+                        WebSearchRequests = searched,
+                        ToolCallsRequested = searched,
+                        ToolCallsExecuted = searched,
+                    }
+                    : null,
             },
         };
     }

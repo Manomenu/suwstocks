@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -401,6 +402,51 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
         Assert.Equal((ResearchState.Failed, ResearchFailure.Interrupted), (run?.State, run?.Failure));
     }
+
+    [Fact]
+    [Trait("criterion", "AC-thesis-threads-38")]
+    public async Task The_model_may_search_the_web_one_search_a_question_and_three_more_and_never_past_the_limit_of_the_day()
+    {
+        database.SkipWhenUnavailable();
+        await using var roomy = OnDay(new DateOnly(2031, 3, 3), searchesPerDay: 200);
+        await using var tight = OnDay(new DateOnly(2031, 3, 4), searchesPerDay: 2);
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        await ResearchedAsync(roomy, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")));
+        var offered = HalvardsFirst(before);
+        var beforeTheTight = App.Twin.OpenRouter.Received.Count;
+        var spending = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
+        var spendingOffered = HalvardsFirst(beforeTheTight);
+        var beforeTheLast = App.Twin.OpenRouter.Received.Count;
+        var spentOut = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
+        var spentOutOffered = HalvardsFirst(beforeTheLast);
+
+        Assert.Equal(Regex.Count(TaskOf(offered), "^- question \\d+:", RegexOptions.Multiline) + 3, offered.SearchesOffered);
+        Assert.Equal((2, 2), (spendingOffered.SearchesOffered, spending.Searches));
+        Assert.Equal((0, 0), (spentOutOffered.SearchesOffered, spentOut.Searches));
+        Assert.Contains("limit of searches is used up", TaskOf(spentOutOffered), StringComparison.Ordinal);
+    }
+
+    private WebApplicationFactory<Program> OnDay(DateOnly day, int searchesPerDay) =>
+        With(App, new() { ["Research:SearchesPerDay"] = searchesPerDay.ToString(CultureInfo.InvariantCulture) })
+            .WithWebHostBuilder(builder =>
+                builder.ConfigureTestServices(services =>
+                    services.AddSingleton<TimeProvider>(
+                        new FakeTimeProvider(new DateTimeOffset(day, new TimeOnly(9, 0), TimeSpan.Zero)) { AutoAdvanceAmount = SecPace.Gap }
+                    )
+                )
+            );
+
+    private static string TaskOf(ReceivedCompletion request) =>
+        string.Join(
+            '\n',
+            request
+                .Messages.Where(message => message.GetProperty("role").GetString() == "user")
+                .Select(message => message.GetProperty("content").GetString())
+        );
+
+    private ReceivedCompletion HalvardsFirst(int before) =>
+        App.Twin.OpenRouter.Received.Skip(before).First(request => TaskOf(request).Contains($"({Halvard})", StringComparison.Ordinal));
 
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 

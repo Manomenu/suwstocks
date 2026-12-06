@@ -14,8 +14,7 @@ internal sealed record ReceivedCompletion(JsonElement Body)
             ? system.GetProperty("content").GetString()
             : null;
 
-    public IReadOnlyList<string> ToolNames =>
-        Body.TryGetProperty("tools", out var tools)
-            ? [.. tools.EnumerateArray().Select(tool => tool.GetProperty("function").GetProperty("name").GetString() ?? "")]
-            : [];
+    public IReadOnlyList<string> ToolNames => OfferedTools.Names(Body);
+
+    public int SearchesOffered => OfferedTools.Searches(Body);
 }

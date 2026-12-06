@@ -13,7 +13,4 @@ public sealed record ReadingThread(
     string? Claim,
     AssumptionState? State,
     int Sources
-)
-{
-    internal const int ShownChanges = 3;
-}
+);

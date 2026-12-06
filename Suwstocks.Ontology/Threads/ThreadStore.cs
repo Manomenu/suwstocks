@@ -49,10 +49,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         LEFT JOIN assumptions a ON a.id = t.assumption
         LEFT JOIN LATERAL (SELECT s.state FROM assumption_states s WHERE s.assumption = t.assumption ORDER BY s.id DESC LIMIT 1) st ON true
         {ThreadRow.ReadMarkJoin}
-        JOIN LATERAL (
-            SELECT max(u.added_at) AS at, (array_agg(u.event ORDER BY u.id DESC))[1] AS event
-            FROM ({ThreadRow.UnreadEntries}) u
-        ) latest ON latest.event IS NOT NULL
+        JOIN LATERAL (SELECT u.event, u.added_at AS at FROM ({ThreadRow.UnreadEntries}) u ORDER BY u.id DESC LIMIT 1) latest ON true
         JOIN LATERAL (
             SELECT count(DISTINCT es.source)::int AS count
             FROM ({ThreadRow.UnreadEntries}) u JOIN event_sources es ON es.event = u.event AND es.removed_at IS NULL

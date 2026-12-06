@@ -18,11 +18,13 @@ public sealed record UnreadThreadRow(
     int Sources
 )
 {
+    private const int ShownChanges = 3;
+
     internal ReadingThread ToThread(IReadOnlyList<string> changes) =>
         new(
             Title,
-            [.. changes.TakeLast(ReadingThread.ShownChanges)],
-            Math.Max(changes.Count - ReadingThread.ShownChanges, 0),
+            [.. changes.TakeLast(ShownChanges)],
+            Math.Max(changes.Count - ShownChanges, 0),
             ReadBefore,
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
             Assumption,

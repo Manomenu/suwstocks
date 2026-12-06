@@ -8,7 +8,7 @@
     },
     "Suwstocks.Server.Tests": { "references": ["Suwstocks.Server", "Suwstocks.Twins"] },
     "Suwstocks.Twins": {
-      "layers": ["Api", "OpenRouter | Sec | Tiingo | Logos"],
+      "layers": ["Api", "OpenRouter | Sec | Tiingo | Logos | Finnhub"],
       "internalsVisibleTo": ["Suwstocks.Gate", "Suwstocks.Server.Tests", "Suwstocks.Twins.Tests"]
     },
     "Suwstocks.Twins.Tests": { "references": ["Suwstocks.Twins"] },

@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; trzy obietnice czekają</span></span><span>2026-12-06</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; dwie obietnice czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">21 kryteriów, 3 obietnice czekają na zbudowanie</li>
+    <li class="mark">23 kryteria, 2 obietnice czekają na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -470,6 +470,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu ma cztery sloty.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach i jak szybko rośnie, a pusty slot jest oznaczony „brak danych”.</li>
     <li><code>AC-company-knowledge-6</code> <b>Konkurent to inna spółka, nie opis.</b> Konkurent jest powiązaniem z inną spółką w wiedzy, które mówi, czym ona wygrywa i czym przegrywa, a spółka będąca konkurentem dwóch śledzonych istnieje raz.</li>
+    <li><code>AC-company-knowledge-23</code> <b>O konkurencie zapisujesz też, w czym konkuruje, i dowolne ustalenia.</b> Obok „czym wygrywa” i „czym przegrywa” powiązanie z konkurentem ma fakt „w czym konkuruje” (o którego klienta albo który silnik przychodu spółki się ścierają) i fakt otwarty „ustalenie”: dowolny tekst na to, co nie pasuje do pozostałych. Oba mają źródło jak każdy fakt. Ustaleń o jednym konkurencie może być wiele i każde obowiązuje obok pozostałych, a nie zastępuje poprzedniego.</li>
     <li><code>AC-company-knowledge-7</code> <b>Inicjatywa ma jeden wpis przez całe życie.</b> Inicjatywa poza pierwotnym biznesem przechodzi stany: otwarta opcja, w toku, osobna linia przychodów, porzucona, z rokiem każdej zmiany.</li>
     <li><code>AC-company-knowledge-16</code> <b>Kapitał ma cztery sloty.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom i wydatki na przejęcia są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
     <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem.</li>
@@ -491,11 +492,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="waiting">
   <h2>Czeka na zbudowanie</h2>
-  <p>Te obietnice obowiązują, ale ich części aplikacji jeszcze nie ma; dostaną identyfikatory i testy, gdy powstaną. Cel: badacz ma wiedzieć, o co pytać przy konkurencie, i ma mieć gdzie zapisać to, co o tej relacji ustalił.</p>
+  <p>Te obietnice obowiązują, ale ich części aplikacji jeszcze nie ma; dostaną identyfikatory i testy, gdy powstaną. Cel: badacz czyta wiedzę w czasie badania, także od strony konkurenta.</p>
   <ul class="leads">
-    <li><b>O konkurencie zapisujesz też, w czym konkuruje, i dowolne ustalenie.</b> Obok „czym wygrywa” i „czym przegrywa” powiązanie z konkurentem ma fakt „w czym konkuruje” (o którego klienta albo który silnik przychodu spółki się ścierają) i fakt otwarty „ustalenie o konkurencie”: dowolny tekst na to, co nie pasuje do pozostałych. Oba mają źródło i okres jak każdy fakt, a ustaleń o jednym konkurencie może być wiele. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
-    <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
-    <li><b>Badacz pyta wiedzę w czasie badania.</b> Trzy odczyty z „Gdy badacz albo Claude pytają wiedzę” są w aplikacji i Claude już z nich korzysta; badacz dostanie je jako swoje narzędzia. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
+    <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: kawałek „odczyty wiedzy badacza”.</i></li>
+    <li><b>Badacz pyta wiedzę w czasie badania.</b> Trzy odczyty z „Gdy badacz albo Claude pytają wiedzę” są w aplikacji i Claude już z nich korzysta; badacz dostanie je jako swoje narzędzia. <i>Czeka na: kawałek „odczyty wiedzy badacza”.</i></li>
   </ul>
 </section>
 

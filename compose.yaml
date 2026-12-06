@@ -32,6 +32,8 @@ services:
       Sec__DataUrl:
       Tiingo__ApiKey: ${Tiingo__ApiKey:-}
       Tiingo__BaseUrl:
+      Finnhub__ApiKey: ${Finnhub__ApiKey:-}
+      Finnhub__BaseUrl:
       Logos__BaseUrl:
       Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:

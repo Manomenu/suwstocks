@@ -1,9 +1,9 @@
+using Microsoft.Extensions.Options;
+
 namespace Suwstocks.Server.Logos;
 
-internal sealed class RecentLogos
+internal sealed class RecentLogos(IOptions<LogoOptions> options)
 {
-    public const int Kept = 150;
-
     private readonly Lock gate = new();
     private readonly LinkedList<(string Ticker, byte[]? Png)> byUse = new();
     private readonly Dictionary<string, LinkedListNode<(string Ticker, byte[]? Png)>> byTicker = [];
@@ -33,7 +33,7 @@ internal sealed class RecentLogos
                 byUse.Remove(old);
             }
             byTicker[ticker] = byUse.AddFirst((ticker, png));
-            if (byUse.Last is { } oldest && byUse.Count > Kept)
+            if (byUse.Last is { } oldest && byUse.Count > options.Value.Kept)
             {
                 byUse.RemoveLast();
                 byTicker.Remove(oldest.Value.Ticker);

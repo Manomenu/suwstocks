@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Suwstocks.Server.Logos;
 
 namespace Suwstocks.Server.Tests.Logos;
@@ -7,8 +8,9 @@ public sealed class RecentLogosTests
     [Fact]
     public void It_keeps_the_most_recently_used_logos_and_forgets_the_least_recently_used_one_beyond_the_limit()
     {
-        var recent = new RecentLogos();
-        for (var index = 0; index < RecentLogos.Kept; index++)
+        const int kept = 3;
+        var recent = new RecentLogos(Options.Create(new LogoOptions { BaseUrl = "http://127.0.0.1/", Kept = kept }));
+        for (var index = 0; index < kept; index++)
         {
             recent.Keep($"T{index}", [(byte)index]);
         }

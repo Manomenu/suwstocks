@@ -130,8 +130,8 @@ the logos of about 6,500 US tickers; a logo is a trademark of its company and is
 
 - `GET {Logos:BaseUrl}ticker/{TICKER}.png` (`https://logoapi.sh/`): the logo as a PNG, or 404 with a short text when the
   service has none.
-- The server passes it on at `/api/logos/{ticker}` and keeps the answers, a logo or its absence, of the 150 most
-  recently used tickers, the owner's choice: the least recently used one is forgotten first, with no time limit, since a logo
+- The server passes it on at `/api/logos/{ticker}` and keeps the answers, a logo or its absence, of the most recently used
+  tickers, 150 by default (`Logos:Kept`, the owner's choice; raise it when 150 proves too few): the least recently used one is forgotten first, with no time limit, since a logo
   rarely changes. The browser never talks to the service. Without an answer the browser shows
   the ticker's first letter in the logo's place.
 - The twin (`Suwstocks.Twins/Logos/`) draws the logo of each sample company of the SEC twin as the first letter of its name

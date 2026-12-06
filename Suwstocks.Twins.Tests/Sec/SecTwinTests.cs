@@ -13,26 +13,17 @@ public sealed class SecTwinTests
     [Trait("criterion", "AC-service-twin-4")]
     public async Task Every_sample_company_has_its_submissions_and_every_filing_listed_there_has_its_document()
     {
-        var clock = new FakeTimeProvider();
-        await using var twin = RunningTwin.Start([], clock: clock);
-        async Task<SecReply> AtTheSecPace(Task<SecReply> request)
-        {
-            var reply = await request;
-            clock.Advance(TimeSpan.FromMilliseconds(100));
-            return reply;
-        }
+        await using var twin = RunningTwin.Start(["--Sec:RequestsPerSecond=0"]);
         var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "", 0);
 
-        var tickers = (await AtTheSecPace(SecWire.TickersAsync(target, UserAgent)))
-            .Json.EnumerateObject()
-            .Select(entry => entry.Value)
-            .ToList();
+        var tickers = (await SecWire.TickersAsync(target, UserAgent)).Json.EnumerateObject().Select(entry => entry.Value).ToList();
         var missing = new List<string>();
         foreach (var row in tickers)
         {
             var cik = row.GetProperty("cik_str").GetInt32();
-            var submissions = await AtTheSecPace(
-                SecWire.SubmissionsAsync(target, cik.ToString("D10", System.Globalization.CultureInfo.InvariantCulture))
+            var submissions = await SecWire.SubmissionsAsync(
+                target,
+                cik.ToString("D10", System.Globalization.CultureInfo.InvariantCulture)
             );
             if (submissions.Status != HttpStatusCode.OK)
             {
@@ -44,7 +35,7 @@ public sealed class SecTwinTests
             {
                 var accession = recent.GetProperty("accessionNumber")[index].GetString() ?? "";
                 var document = recent.GetProperty("primaryDocument")[index].GetString() ?? "";
-                if ((await AtTheSecPace(SecWire.DocumentAsync(target, cik, accession, document))).Status != HttpStatusCode.OK)
+                if ((await SecWire.DocumentAsync(target, cik, accession, document)).Status != HttpStatusCode.OK)
                 {
                     missing.Add($"{accession}/{document}");
                 }

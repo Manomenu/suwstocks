@@ -35,7 +35,7 @@ internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
     {
         lock (gate)
         {
-            Interlocked.Increment(ref requestCount);
+            requestCount++;
             if (requestsPerSecond <= 0)
             {
                 return;

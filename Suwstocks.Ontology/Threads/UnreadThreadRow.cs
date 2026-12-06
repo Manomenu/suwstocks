@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Thesis;
 
@@ -12,6 +13,7 @@ public sealed record UnreadThreadRow(
     long? Proposal,
     string? Claim,
     string? State,
+    string Changes,
     DateTime At,
     bool ReadBefore,
     string? Verdict,
@@ -20,11 +22,13 @@ public sealed record UnreadThreadRow(
 {
     private const int ShownChanges = 3;
 
-    internal ReadingThread ToThread(IReadOnlyList<string> changes) =>
-        new(
+    internal ReadingThread ToThread()
+    {
+        var changes = JsonSerializer.Deserialize<string[]>(Changes) ?? [];
+        return new(
             Title,
             [.. changes.TakeLast(ShownChanges)],
-            Math.Max(changes.Count - ShownChanges, 0),
+            Math.Max(changes.Length - ShownChanges, 0),
             ReadBefore,
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
             Assumption,
@@ -35,4 +39,5 @@ public sealed record UnreadThreadRow(
                 : KebabCase.Parse<AssumptionState>(State),
             Sources
         );
+    }
 }

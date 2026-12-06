@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki i lista; kurs, wykres i poranny przebieg czekają</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista i nietypowy ruch kursu; wykres i poranny przebieg czekają</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">7 kryteriów z testem, 15 obietnic czeka na zbudowanie</li>
+    <li class="mark">10 kryteriów z testem, 13 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -430,8 +430,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-muted">Żadne założenie tego nie obejmuje. Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
       <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span></div>
       <div class="wf-muted">Od ostatniego czytania: sąd dopuścił pozew zbiorowy. Osłabia · 3 źródła</div>
-      <div class="wf-row"><b>AXON</b><span class="wf-grow">Kurs −9% w jeden dzień</span><span class="wf-muted">szum dla tezy</span></div>
-      <div class="wf-muted">Przyczyna: wyprzedaż całego sektora po danych o budżetach miast. Żadne założenie nie jest dotknięte.</div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Kurs −9% w jeden dzień</span><span class="wf-muted">założenie 2 pod presją</span></div>
+      <div class="wf-muted">Przyczyna: miasto Nowy Jork wstrzymało przetarg na kamery. Osłabia · notowania</div>
       <div class="wf-row"><b>ASML</b><span class="wf-grow">Raport za III kwartał</span><span class="wf-muted">4 z 5 założeń trzymają się</span></div>
     </div>
   </div>
@@ -459,6 +459,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-thesis-threads-1</code> <b>Rozwój historii aktualizuje wątek.</b> Zdarzenie należące do otwartego wątku nie tworzy nowego: opis wątku mówi o stanie bieżącym, a na jego osi czasu przybywa wpis. Oś czasu idzie od najnowszego wpisu: na jej górze stoi „teraz”, a każdy wpis ma kropkę w kolorze swojego werdyktu.</li>
     <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie z werdyktem „ważne, poza tezą” staje się propozycją zmiany tezy: czeka na Ciebie na liście i na stronie spółki, a nie znika jako szum.</li>
     <li><code>AC-thesis-threads-16</code> <b>Werdykt łączy zdarzenie z założeniem.</b> Jedno zdarzenie może mieć osobne werdykty dla kilku założeń, każdy z kierunkiem, uzasadnieniem i autorem.</li>
+    <li><code>AC-thesis-threads-22</code> <b>Nietypowy ruch kursu dostaje werdykt.</b> Badanie spółki z tezą sprawdza kurs z ostatniego miesiąca. Każdy nietypowy ruch staje się zdarzeniem „ruch kursu” z werdyktem, a ruch już oceniony nie wraca przy następnym badaniu.</li>
+    <li><code>AC-thesis-threads-23</code> <b>Ruch kursu ma przyczynę albo „Nie znalazłem przyczyny”.</b> Przy zdarzeniu „ruch kursu” stoi zdarzenie, które go wyjaśnia, albo wprost „Nie znalazłem przyczyny”.</li>
+    <li><code>AC-thesis-threads-24</code> <b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ruch dnia jest nietypowy, gdy ruch spółki minus jej beta razy ruch S&amp;P 500 tego dnia jest co do wielkości większy niż trzykrotność typowej wielkości tej różnicy, czyli jej odchylenia standardowego z 60 poprzednich sesji. Beta mówi, jak mocno spółka zwykle idzie za rynkiem, i liczę ją z tych samych 60 sesji. Spadek o 4% po spokojnych tygodniach jest nietypowy, spadek o 6% wśród dni, w których kurs skacze o kilka procent, nie jest, i nie jest też spadek o 10% spółki, która rusza się dwa razy mocniej niż rynek, w dniu, gdy S&amp;P 500 traci 5%.</li>
     <li><code>AC-thesis-threads-17</code> <b>Werdykt możesz zmienić.</b> Po Twojej zmianie obowiązuje Twój werdykt, a poprzedni zostaje w historii. Zmiana cofa to, co poprzedni werdykt zrobił ze stanem założenia: założenie wraca do stanu sprzed niego, a znak „teza do przemyślenia” znika, gdy żadne założenie nie jest już złamane. Gdy stan założenia zmieniło od tego czasu coś innego, zostaje taki, jaki jest.</li>
   </ul>
   <h3>Gdy czytasz</h3>
@@ -475,9 +478,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki. <i>Czeka na: poranny przebieg, który przyniesie newsy, i test jakości, który sprawdzi, że model nie robi z nich wpisów.</i></li>
     <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa tezę, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
-    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: kurs i wykres (ruch kursu) i poranny przebieg (raport i komunikat).</i></li>
-    <li><b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma. <i>Czeka na: kurs i wykres.</i></li>
-    <li><b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ruch dnia jest nietypowy, gdy ruch spółki minus ruch rynku (S&amp;P 500) tego dnia jest większy niż trzykrotność jej typowego dziennego ruchu, czyli odchylenia standardowego tej samej różnicy z ostatnich 60 dni sesyjnych. <i>Czeka na: kurs i wykres (druga wersja).</i></li>
+    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: poranny przebieg (raport i komunikat); ruch kursu pilnuje już kryterium wyżej.</i></li>
     <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
     <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
     <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
@@ -497,6 +498,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Nie ma alertów cenowych ani oglądania kursu.</b> Kurs służy tylko do tego, żeby nic głośnego nie przeszło bez oceny.</li>
     <li><b>Wygląd i szybkość interfejsu mają własną specyfikację.</b> Miarą jest tam lista 57 pojęć z notatek.</li>
     <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
+    <li><b>Rynek odejmuję przez betę.</b> Spółka, która zwykle rusza się dwa razy mocniej niż rynek, w dniu spadku rynku o 5% spada o 10% z powodu rynku, nie z własnego. Sama różnica ruchów nazwałaby to nietypowym, a to szum. Beta z tych samych 60 sesji co typowe wahanie odejmuje dokładnie tę część, którą tłumaczy rynek.</li>
+    <li><b>S&amp;P 500 mierzy SPY.</b> Darmowy dostawca notowań (Tiingo) nie podaje indeksów, a fundusz SPY odwzorowuje S&amp;P 500 dzień w dzień z dokładnością do setnych procenta. Kursy są skorygowane o splity i dywidendy, więc split nie wygląda jak spadek o połowę.</li>
+    <li><b>Kurs sprawdza badanie spółki, codziennie zrobi to poranny przebieg.</b> Dziś ruch kursu ocenia każde badanie spółki z tezą, uruchomione z ekranu albo przez Claude. Gdy przyjdzie poranny przebieg, uruchomi to samo badanie co rano, bez nowej reguły.</li>
+    <li><b>Ruchy starsze niż miesiąc nie są oceniane.</b> Badanie patrzy na ostatni miesiąc sesji, bo starszy ruch nie jest już sygnałem do czytania; historia kursu wróci z wykresem.</li>
+    <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
     <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>
   <div class="cols">

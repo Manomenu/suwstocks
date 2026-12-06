@@ -25,4 +25,14 @@ internal static class ResearchFailures
             SecFailure.NotFound or SecFailure.Unavailable => ResearchFailure.SecUnavailable,
             _ => throw new UnreachableException($"The SEC failure {failure} has no research failure: add it here."),
         };
+
+    public static ResearchFailure Of(PriceFailure failure) =>
+        failure switch
+        {
+            PriceFailure.NotConfigured => ResearchFailure.PricesNotConfigured,
+            PriceFailure.UnknownTicker => ResearchFailure.PricesUnknownCompany,
+            PriceFailure.RateLimited => ResearchFailure.PricesRateLimited,
+            PriceFailure.Unavailable => ResearchFailure.PricesUnavailable,
+            _ => throw new UnreachableException($"The price failure {failure} has no research failure: add it here."),
+        };
 }

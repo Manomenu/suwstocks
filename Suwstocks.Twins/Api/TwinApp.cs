@@ -1,5 +1,6 @@
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
+using Suwstocks.Twins.Tiingo;
 
 namespace Suwstocks.Twins.Api;
 
@@ -14,11 +15,13 @@ internal static class TwinApp
             openRouter ?? OpenRouterState.From(builder.Configuration.GetSection("OpenRouter").Get<OpenRouterSeed>() ?? new OpenRouterSeed())
         );
         builder.Services.AddSingleton<SecState>();
+        builder.Services.AddSingleton<TiingoState>();
         builder.Services.AddSingleton(TimeProvider.System);
 
         var app = builder.Build();
         app.MapGroup("/openrouter").MapOpenRouter();
         app.MapGroup("/sec").MapSec();
+        app.MapGroup("/tiingo").MapTiingo();
         return app;
     }
 }

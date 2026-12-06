@@ -39,6 +39,8 @@ export default defineConfig(
                     Sec__BaseUrl: `${TWIN}/sec/www/`,
                     Sec__DataUrl: `${TWIN}/sec/data/`,
                     Sec__UserAgent: "Suwstocks browser tests",
+                    Tiingo__BaseUrl: `${TWIN}/tiingo/`,
+                    Tiingo__ApiKey: TWIN_KEY,
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

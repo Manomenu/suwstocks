@@ -30,6 +30,8 @@ services:
       Sec__UserAgent: ${Sec__UserAgent:-}
       Sec__BaseUrl:
       Sec__DataUrl:
+      Tiingo__ApiKey: ${Tiingo__ApiKey:-}
+      Tiingo__BaseUrl:
       Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:
       db:

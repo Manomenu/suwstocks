@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
@@ -11,6 +12,7 @@ namespace Suwstocks.Server.Research;
 internal sealed partial class Researcher(
     OpenRouterClient model,
     SecClient sec,
+    TiingoClient prices,
     ActionPipeline pipeline,
     ActionRegistry registry,
     ThesisStore theses,
@@ -23,6 +25,8 @@ internal sealed partial class Researcher(
 )
 {
     private const int MaxSummary = 2000;
+    private const int LookBackDays = 100;
+    private const int KnownEventDays = 7;
 
     public async Task RunAsync(Ticker ticker, long run, CancellationToken cancellationToken)
     {
@@ -74,14 +78,96 @@ internal sealed partial class Researcher(
         var judges = thesis.Sentence is not null;
         var tools = new ResearchTools(company, sec, pipeline, registry, events, threads, serializer, options.Value, tally);
         var definitions = ResearchTools.Definitions(serializer, judges);
-        var task = ResearchPrompt.Task(company, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var task = ResearchPrompt.Task(company, today);
+        var check = judges ? await CheckPricesAsync(ticker, today, cancellationToken) : PriceCheck.None;
         List<ChatMessage> conversation = judges
             ?
             [
                 ChatMessage.System(ResearchPrompt.System + ResearchPrompt.Judging),
-                ChatMessage.User(task + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)),
+                ChatMessage.User(
+                    task
+                        + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
+                        + await MovesAsync(ticker, today, check, cancellationToken)
+                ),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
+        var end = await TalkAsync(conversation, definitions, tools, cancellationToken);
+        if (end.Failure is not null)
+        {
+            return end;
+        }
+        if (check.Failure is { } failure)
+        {
+            return ResearchEnd.Failed(ResearchFailures.Of(failure)) with { Summary = end.Summary };
+        }
+        return (await UnjudgedAsync(ticker, check.Moves, cancellationToken)).Count > 0
+            ? ResearchEnd.Failed(ResearchFailure.MoveNotJudged) with
+            {
+                Summary = end.Summary,
+            }
+            : end;
+    }
+
+    private async Task<PriceCheck> CheckPricesAsync(Ticker ticker, DateOnly today, CancellationToken cancellationToken)
+    {
+        var since = Since(today);
+        var from = since.AddDays(-LookBackDays);
+        var company = await prices.DailyAsync(ticker.Value, from, today, cancellationToken);
+        var market = await prices.DailyAsync(TiingoClient.Market, from, today, cancellationToken);
+        var failure = company.Match(_ => (PriceFailure?)null, failed => failed) ?? market.Match(_ => (PriceFailure?)null, failed => failed);
+        if (failure is not null)
+        {
+            return new PriceCheck([], failure);
+        }
+        var moves = PriceMoves.Unusual(company.Match(closes => closes, _ => []), market.Match(closes => closes, _ => []), since);
+        return new PriceCheck(await UnjudgedAsync(ticker, moves, cancellationToken), null);
+    }
+
+    private async Task<IReadOnlyList<PriceMove>> UnjudgedAsync(
+        Ticker ticker,
+        IReadOnlyList<PriceMove> moves,
+        CancellationToken cancellationToken
+    )
+    {
+        var judged = (await threads.ThreadsAsync(ticker, cancellationToken)).Verdicts.Select(verdict => verdict.Event).ToHashSet();
+        var judgedDays = (await events.EventsAsync(ticker, null, cancellationToken))
+            .Where(@event => @event.Kind == EventKind.PriceMove && judged.Contains(@event.Id))
+            .Select(@event => @event.OccurredOn)
+            .ToHashSet();
+        return [.. moves.Where(move => !judgedDays.Contains(move.Day))];
+    }
+
+    private async Task<string> MovesAsync(Ticker ticker, DateOnly today, PriceCheck check, CancellationToken cancellationToken)
+    {
+        if (check.Moves.Count == 0)
+        {
+            return "";
+        }
+        var known = await events.EventsAsync(ticker, null, cancellationToken);
+        var recorded = known.Where(@event => @event.Kind == EventKind.PriceMove).ToLookup(@event => @event.OccurredOn, @event => @event.Id);
+        return ResearchPrompt.Moves(
+            [
+                .. check.Moves.Select(move => new MoveToJudge(
+                    move,
+                    prices.PricesAddress(ticker.Value, move.Day, move.Day),
+                    string.Create(CultureInfo.InvariantCulture, $"Tiingo: {ticker.Value}, {TiingoClient.Market}, {move.Day:yyyy-MM-dd}"),
+                    recorded[move.Day].Cast<long?>().FirstOrDefault()
+                )),
+            ],
+            [.. known.Where(@event => @event.Kind != EventKind.PriceMove && @event.OccurredOn >= Since(today).AddDays(-KnownEventDays))]
+        );
+    }
+
+    private static DateOnly Since(DateOnly today) => today.AddMonths(-1);
+
+    private async Task<ResearchEnd> TalkAsync(
+        List<ChatMessage> conversation,
+        IReadOnlyList<ChatTool> definitions,
+        ResearchTools tools,
+        CancellationToken cancellationToken
+    )
+    {
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var reply = await model.CompleteAsync(conversation, definitions, cancellationToken);

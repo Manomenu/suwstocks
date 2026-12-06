@@ -7,10 +7,16 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed class EventStore(NpgsqlDataSource dataSource)
 {
-    private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn";
+    private const string Columns = "e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn, e.cause AS Cause";
 
     private static readonly string SelectEvents = $"""
-        SELECT {Columns}, CASE WHEN {AsOf.Known("e.merged_at")} THEN e.merged_at END AS MergedAt FROM events e
+        SELECT e.id, e.company, e.kind, e.title, e.occurred_on AS OccurredOn,
+            (SELECT CASE WHEN {AsOf.Holds(
+            "c.recorded_at",
+            "c.merged_at"
+        )} THEN c.id ELSE c.merged_into END FROM events c WHERE c.id = e.cause) AS Cause,
+            CASE WHEN {AsOf.Known("e.merged_at")} THEN e.merged_at END AS MergedAt
+        FROM events e
         WHERE e.company = @company AND {AsOf.Known("e.recorded_at")}
         ORDER BY e.occurred_on DESC, e.id DESC
         """;
@@ -40,6 +46,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 row.Title,
                 row.OccurredOn,
                 Confirmed: sources[row.Id].Any(source => source.Primary),
+                row.Cause,
                 [.. sources[row.Id]],
                 row.MergedAt is { } merged ? new DateTimeOffset(merged) : null
             )),
@@ -52,17 +59,19 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         EventKind kind,
         string title,
         DateOnly occurredOn,
+        long? cause,
         CancellationToken cancellationToken
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO events (company, kind, title, occurred_on) VALUES (@company, @kind, @title, @occurredOn) RETURNING id",
+                "INSERT INTO events (company, kind, title, occurred_on, cause) VALUES (@company, @kind, @title, @occurredOn, @cause) RETURNING id",
                 new
                 {
                     company,
                     kind = KebabCase.Of(kind),
                     title,
                     occurredOn,
+                    cause,
                 },
                 cancellationToken
             )

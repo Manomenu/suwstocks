@@ -19,7 +19,7 @@ import {
     sourceText,
     valueText,
 } from "./knowledge";
-import { companyPath } from "./paths";
+import { companyPath } from "../screen/screens";
 
 const { knowledge } = text;
 

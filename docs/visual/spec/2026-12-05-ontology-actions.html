@@ -442,7 +442,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent i Claude zamykają tylko jako rozstrzygnięty i nie otwierają ponownie</td><td>wątek</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
     <tr><td>Przywróć do przeczytania</td><td>Ty</td><td>listę do przeczytania: „Cofnij” po oznaczeniu jako przeczytane</td></tr>
-    <tr><td>Dodaj spółkę</td><td>tylko Ty, także przez Claude'a</td><td>spółka, którą poznajesz: zbierasz wiedzę i wypracowujesz tezę</td></tr>
+    <tr><td>Dodaj spółkę</td><td>tylko Ty, także przez Claude'a, samym tickerem</td><td>spółka, którą poznajesz, pod oficjalną nazwą: zbierasz wiedzę i wypracowujesz tezę</td></tr>
     <tr><td>Zacznij albo przestań śledzić spółkę</td><td>tylko Ty, także przez Claude'a</td><td>to, które spółki są monitorowane; śledzenie zaczyna się samo, gdy przyjmiesz pierwszą tezę</td></tr>
   </table>
   <p>Jedna zmiana krok po kroku.</p>
@@ -466,6 +466,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy coś się zmienia</h3>
   <ul class="checks">
     <li><code>AC-ontology-actions-10</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
+    <li><code>AC-ontology-actions-20</code> <b>Spółka ma zawsze oficjalną nazwę.</b> Spółkę dodajesz samym tickerem, na ekranie i przez Claude'a: nazwy nie da się wpisać ani zmienić. Spółka nosi oficjalną nazwę z listy spółek notowanych w USA, także konkurent dopisany przy fakcie, a spółka, której na tej liście nie ma, nosi swój ticker.</li>
     <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia pokazuje werdykt z wpisem „Ty” i zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”.</li>
   </ul>
   <h3>Gdy działa badacz</h3>
@@ -509,6 +510,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Akcja na każde pole</h4><p>„Ustaw próg”, „ustaw horyzont”, „ustaw stan” osobno: po raporcie kwartalnym dziennik ma 15 wpisów zamiast jednego „przejrzano raport”.</p></div>
+    <div class="rejected"><h4>Własna nazwa spółki</h4><p>Nazwa wpisana przy dodaniu bywała pomyłką („xd” zamiast NVIDIA) i nie dało się jej cofnąć. Nazwa jest faktem z listy spółek notowanych, więc zapisuje się ją raz, z tej listy.</p></div>
     <div class="rejected"><h4>Agent pisze wprost do danych</h4><p>Ten sam przychód trafia do wiedzy dwa razy i nie wiadomo, kto ani kiedy go zapisał.</p></div>
   </div>
 </section>

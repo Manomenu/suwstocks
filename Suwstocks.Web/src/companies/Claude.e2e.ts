@@ -33,7 +33,7 @@ function thesisThroughClaude(ticker: string, ownerAsked: boolean) {
 }
 
 async function add(page: Page, ticker: string) {
-    await addCompany(page, ticker, `Spółka ${ticker}`);
+    await addCompany(page, ticker);
 }
 
 function share(ticker: string, number: number, withSource = true) {

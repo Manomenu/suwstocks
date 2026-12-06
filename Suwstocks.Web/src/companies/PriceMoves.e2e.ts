@@ -38,8 +38,8 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
     return (await response.json()) as Schemas["JournalEntry"];
 }
 
-async function added(page: Page, ticker: string, name: string): Promise<void> {
-    await done(page, "add-company", { ticker, name });
+async function added(page: Page, ticker: string): Promise<void> {
+    await done(page, "add-company", { ticker });
     await researchEnded(page, ticker);
 }
 
@@ -89,7 +89,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
         if (day === RISE_DAY) return LATER_RISE;
         return index % 2 === 0 ? CALM : -CALM;
     });
-    await added(page, "MRRW", "Merrow Tools");
+    await added(page, "MRRW");
     await done(
         page,
         "record-event",
@@ -109,7 +109,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     );
 
     await withThesis(page, "MRRW", "Merrow Tools");
-    await page.goto("/spolki/MRRW");
+    await page.goto("/spolki/MRRW?zakladka=watki");
 
     await expect(moveThreads(page)).toHaveCount(2);
     for (const day of [DROP_DAY, RISE_DAY]) {
@@ -117,6 +117,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     }
     await expect(page.getByRole("article", { name: `Ruch kursu ${DROP_DAY}`, exact: true })).toContainText(text.threads.verdicts.pressures);
     await expect(page.getByRole("article", { name: `Ruch kursu ${RISE_DAY}`, exact: true })).toContainText(text.threads.verdicts.supports);
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     const drop = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs -4,0%" });
     await expect(drop).toContainText(text.knowledge.cause("Sieć Hartwell rezygnuje z narzędzi Merrow"));
     const rise = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs +5,0%" });
@@ -125,8 +126,9 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     await researched(page, "MRRW");
 
     await page.reload();
-    await expect(moveThreads(page)).toHaveCount(2);
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(2);
+    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
+    await expect(moveThreads(page)).toHaveCount(2);
 });
 
 test("AC-thesis-threads-24: a drop larger than any of the calm company's but ordinary among its own jumpy days is not an unusual move", async ({
@@ -134,14 +136,15 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
 }) => {
     await seed(page, "SPY", () => 0);
     await seed(page, "KSTL", (day, index) => (day === JUMPY_DAY ? JUMPY_DROP : index % 2 === 0 ? JUMPY : -JUMPY));
-    await added(page, "KSTL", "Kestrel Labs");
+    await added(page, "KSTL");
 
     await withThesis(page, "KSTL", "Kestrel Labs");
-    await page.goto("/spolki/KSTL");
+    await page.goto("/spolki/KSTL?zakladka=wiedza");
 
-    await page.reload();
     await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(0);
+    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
+    await expect(page.getByRole("region", { name: text.threads.title, exact: true })).toBeVisible();
     await expect(moveThreads(page)).toHaveCount(0);
 });
 
@@ -158,13 +161,13 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
         if (day === MARKET_DAY) return BETA * MARKET_FALL;
         return BETA * market(day, index) + own(index);
     });
-    await added(page, "TRNW", "Tern Works");
+    await added(page, "TRNW");
 
     await withThesis(page, "TRNW", "Tern Works");
-    await page.goto("/spolki/TRNW");
+    await page.goto("/spolki/TRNW?zakladka=watki");
 
-    await page.reload();
     await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();
     await expect(moveThreads(page)).toHaveCount(1);
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(1);
 });

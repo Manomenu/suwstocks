@@ -17,7 +17,7 @@ async function act(page: Page, action: string, data: object): Promise<void> {
 }
 
 async function followed(page: Page): Promise<void> {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker: BRANNOCK, name: "Brannock Optics" } });
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker: BRANNOCK } });
     if (added.status() === 422) return;
     expect(added.ok(), await added.text()).toBe(true);
     await researchEnded(page, BRANNOCK);
@@ -85,7 +85,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     await page.getByText(research.allQuestions, { exact: true }).click();
     await expect(allQuestions(page)).toHaveCount(6);
     await expect(allQuestions(page).first()).toContainText(research.questionKinds.assumption(CLAIM));
-    await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass (CNDR)"));
+    await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass Inc. (CNDR)"));
 });
 
 test("AC-thesis-threads-36: a finish that leaves a question unanswered is refused, and the research finishes once every question has an answer, nothing found included", async ({

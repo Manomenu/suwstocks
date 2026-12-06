@@ -103,25 +103,15 @@ function fetchPrices(ticker: string): Promise<DailyClose[]> {
     return dataOf(api.GET("/api/companies/{ticker}/prices", { params: { path: { ticker } } }));
 }
 
-export function chartQuery(ticker: string) {
+export function pricesQuery(ticker: string) {
     return queryOptions({
-        queryKey: ["chart", ticker],
-        queryFn: async () => {
-            const company = await fetchCompany(ticker);
-            if (company === null) return null;
-            const [thesisHistory, threads, events, closes] = await Promise.all([
-                fetchThesisHistory(ticker),
-                fetchThreads(ticker),
-                fetchEvents(ticker, null),
-                fetchPrices(ticker),
-            ]);
-            return { company, thesisHistory, threads, events: events.filter((event) => event.mergedAt === null), closes };
-        },
+        queryKey: ["prices", ticker],
+        queryFn: () => fetchPrices(ticker),
     });
 }
 
-export function addCompany(ticker: string, name: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, name } }));
+export function addCompany(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker } }));
 }
 
 export function startFollowing(ticker: string): Promise<JournalEntry> {

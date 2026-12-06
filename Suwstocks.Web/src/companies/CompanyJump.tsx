@@ -8,7 +8,7 @@ import { text } from "../text/text";
 import { CompanyLogo } from "./CompanyLogo";
 import { companiesQuery, listedCompaniesQuery } from "./api";
 import { jumpTargets } from "./jump";
-import { companyPath } from "./paths";
+import { companyPath } from "../screen/screens";
 
 const MOVES: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 

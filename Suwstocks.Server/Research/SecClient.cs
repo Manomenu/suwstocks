@@ -10,7 +10,7 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
     public async Task<ServiceReply<SecCompany, SecFailure>> FindCompanyAsync(Ticker ticker, CancellationToken cancellationToken) =>
         (await ListCompaniesAsync(cancellationToken)).Match(
             rows =>
-                rows.FirstOrDefault(row => string.Equals(row.Ticker, ticker.Value, StringComparison.OrdinalIgnoreCase)) is { } row
+                rows.FirstOrDefault(row => ticker.IsListedAs(row.Ticker)) is { } row
                     ? ServiceReply<SecCompany, SecFailure>.Of(new SecCompany(new Cik(row.Cik), ticker, row.Title))
                     : ServiceReply<SecCompany, SecFailure>.Of(SecFailure.UnknownTicker),
             ServiceReply<SecCompany, SecFailure>.Of

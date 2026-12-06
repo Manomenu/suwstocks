@@ -50,8 +50,8 @@ export async function researchRead(page: Page, ticker: string): Promise<void> {
     expect(read.ok(), await read.text()).toBe(true);
 }
 
-export async function addCompany(page: Page, ticker: string, name: string): Promise<void> {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+export async function addCompany(page: Page, ticker: string): Promise<void> {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
     await researchRead(page, ticker);
 }

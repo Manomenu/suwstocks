@@ -10,7 +10,7 @@ import { text } from "./text/text";
 import { historyWithoutResearch } from "../e2e/history";
 import { follow, followNothing, readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
-import { SOLO } from "../e2e/tags";
+import { RESEARCH, SOLO } from "../e2e/tags";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
@@ -46,8 +46,8 @@ async function withEntry(page: Page): Promise<string> {
     return ticker;
 }
 
-async function followed(page: Page, ticker = freshTicker(), name = `Spółka ${ticker}`): Promise<{ ticker: string; name: string }> {
-    await follow(page, ticker, name);
+async function followed(page: Page, ticker = freshTicker(), name = ticker): Promise<{ ticker: string; name: string }> {
+    await follow(page, ticker);
     return { ticker, name };
 }
 
@@ -70,10 +70,6 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
         const { ticker, name } = await followed(page);
         return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
-    chart: async (page) => {
-        const { ticker, name } = await followed(page);
-        return { path: `/spolki/${ticker}/wykres`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
-    },
 };
 
 const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
@@ -86,7 +82,6 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
         return { path: "/spolki", sentence: text.followed.empty };
     },
     company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
-    chart: () => Promise.resolve({ path: `/spolki/${freshTicker()}/wykres`, sentence: text.companies.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {
@@ -318,39 +313,41 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await expect(await historyWithoutResearch(page)).toHaveCount(3);
 });
 
-test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({
-    page,
-}) => {
-    const word = letters(7);
-    const gapped = await followed(page, freshTicker(), `Grupa ${word}`);
-    const exact = await followed(page, letters(4, "N", "Z"));
-    const looser = await followed(page, `A${letters(4)}`, `Holding ${exact.ticker}`);
-    await page.goto("/");
-    const field = page.getByLabel(text.bar.goToCompany, { exact: true });
-    const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");
-    const heading = (name: string) => page.getByRole("heading", { level: 1, name });
+test(
+    "AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first",
+    RESEARCH,
+    async ({ page }) => {
+        const word = "Pellam";
+        const gapped = await followed(page, "PLLM", "Pellam Signal Corp.");
+        const exact = await followed(page, letters(4, "N", "Z"));
+        const looser = await followed(page, `A${exact.ticker}`);
+        await page.goto("/");
+        const field = page.getByLabel(text.bar.goToCompany, { exact: true });
+        const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");
+        const heading = (name: string) => page.getByRole("heading", { level: 1, name });
 
-    await field.click();
-    await expect(offered.filter({ hasText: gapped.ticker })).toBeVisible();
-    await page.keyboard.type(`${gapped.ticker.slice(0, 2)}${gapped.ticker.slice(3)}`);
-    const found = offered.filter({ hasText: `${gapped.ticker}${gapped.name}` });
-    await expect(found).toBeVisible();
-    await found.click();
-    await expect(heading(gapped.name)).toBeVisible();
+        await field.click();
+        await expect(offered.filter({ hasText: gapped.ticker })).toBeVisible();
+        await page.keyboard.type(`${gapped.ticker.slice(0, 2)}${gapped.ticker.slice(3)}`);
+        const found = offered.filter({ hasText: `${gapped.ticker}${gapped.name}` });
+        await expect(found).toBeVisible();
+        await found.click();
+        await expect(heading(gapped.name)).toBeVisible();
 
-    await page.keyboard.press("/");
-    await expect(field).toBeFocused();
-    await page.keyboard.type(`${word.slice(0, 3)}${word.slice(4)}`.toLowerCase());
-    await expect(offered.first()).toHaveText(`${gapped.ticker}${gapped.name}`);
-    await page.keyboard.press("Escape");
+        await page.keyboard.press("/");
+        await expect(field).toBeFocused();
+        await page.keyboard.type(`${word.slice(0, 3)}${word.slice(4)}`.toLowerCase());
+        await expect(offered.first()).toHaveText(`${gapped.ticker}${gapped.name}`);
+        await page.keyboard.press("Escape");
 
-    await page.keyboard.press("/");
-    await page.keyboard.type(exact.ticker.toLowerCase());
-    await expect(offered.first()).toHaveText(`${exact.ticker}${exact.name}`);
-    await expect(offered.filter({ hasText: looser.ticker })).toBeVisible();
-    await page.keyboard.press("Enter");
-    await expect(heading(exact.name)).toBeVisible();
-});
+        await page.keyboard.press("/");
+        await page.keyboard.type(exact.ticker.toLowerCase());
+        await expect(offered.first()).toHaveText(`${exact.ticker}${exact.name}`);
+        await expect(offered.filter({ hasText: looser.ticker })).toBeVisible();
+        await page.keyboard.press("Enter");
+        await expect(heading(exact.name)).toBeVisible();
+    },
+);
 
 test("Esc on a company page goes back to the reading list", async ({ page }) => {
     await open(page, "company");

@@ -6,9 +6,8 @@ import { addCompany } from "../e2e/research";
 
 async function added(page: Page): Promise<{ ticker: string; name: string }> {
     const ticker = fresh();
-    const name = `Spółka ${ticker}`;
-    await addCompany(page, ticker, name);
-    return { ticker, name };
+    await addCompany(page, ticker);
+    return { ticker, name: ticker };
 }
 
 async function goToCompany(page: Page, company: { ticker: string; name: string }) {

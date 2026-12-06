@@ -3,7 +3,7 @@ using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
+public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<RecordObservationInput>
 {
     public override ActionName Name => ActionName.RecordObservation;
 
@@ -54,10 +54,9 @@ public sealed class RecordObservation : ActionDefinition<RecordObservationInput>
         var rival = rule.Part == FundamentalPart.Competitor ? Ticker.Parse(input.Subject?.Ticker) : null;
         if (rival is { } competitor && await CompanyStore.FindForChangeAsync(scope, competitor, cancellationToken) is null)
         {
-            var competitorName = input.Subject?.Name.Trim() ?? "";
-            if (competitorName.Length == 0)
+            if (await nameOf(competitor, cancellationToken) is not { } competitorName)
             {
-                return Refuse(ActionRefusal.CompanyNameMissing);
+                return Refuse(ActionRefusal.CompanyNameUnavailable);
             }
             await CompanyStore.AddAsync(scope, new Company(competitor.Value, competitorName, Followed: false), cancellationToken);
         }

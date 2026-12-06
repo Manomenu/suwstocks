@@ -7,7 +7,7 @@ public enum ActionRefusal
 {
     ActorNotAllowed,
     TickerInvalid,
-    CompanyNameMissing,
+    CompanyNameUnavailable,
     CompanyUnknown,
     CompanyAlreadyFollowed,
     CompanyNotFollowed,

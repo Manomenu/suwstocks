@@ -290,7 +290,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         var companies = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
         var rivalKnowledge = await Facts.KnowledgeAsync(client, rival);
 
-        Assert.Equal(new Company(rival, "Rival Corp", Followed: false), Assert.Single(companies ?? [], company => company.Ticker == rival));
+        Assert.Equal(new Company(rival, rival, Followed: false), Assert.Single(companies ?? [], company => company.Ticker == rival));
         Assert.Equal(new[] { ticker, other }.Order(), rivalKnowledge.CompetitorOf.Select(company => company.Ticker).Order());
     }
 

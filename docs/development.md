@@ -80,4 +80,6 @@ first. A worktree's databases are left behind: drop them when the worktree goes.
 
 `docker compose --profile db up -d --build --wait` builds both images and starts db, server and web on http://127.0.0.1:8260;
 `suwgate dev smoke` checks it, as CI does. Values come from `.env` (`.env.example`), each with a default; without the `db` profile,
-point `ConnectionStrings__Default` at an external PostgreSQL.
+point `ConnectionStrings__Default` at an external PostgreSQL. The `twins` profile adds the container of the twins; CI starts it
+and passes the server their addresses (`OpenRouter__BaseUrl`, `Sec__BaseUrl`, `Sec__DataUrl`). It publishes 6770, the port of
+`just twin`, so stop one before starting the other.

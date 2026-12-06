@@ -5,7 +5,7 @@ import { text } from "../text/text";
 
 type Schemas = components["schemas"];
 
-const TWIN = process.env["E2E_TWIN_URL"] ?? "";
+const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 const WHILE_RESEARCHING = { timeout: 30_000 };
 const SESSIONS = 95;
 const CALM = 0.3;

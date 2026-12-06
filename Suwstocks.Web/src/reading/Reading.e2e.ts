@@ -543,8 +543,12 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(mark).toHaveCount(0);
     const judgements = historyOf(page).filter({ hasText: text.journal.actions["assign-verdict"] });
     await expect(judgements).toHaveCount(3);
+    const wording = (verdict: Schemas["VerdictKind"]) =>
+        text.journal.changed(text.journal.actions["assign-verdict"], `Odejście dużego klienta: ${text.threads.verdicts[verdict]}`);
     await expect(judgements.first()).toContainText(text.journal.actors.owner);
+    await expect(judgements.first()).toContainText(wording("supports"));
     await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
+    await expect(judgements.nth(1)).toContainText(wording("breaks"));
 });
 
 test("AC-interface-48: on every screen that lists threads, an unread thread has the dot and a bold title and a read one a normal, muted title", async ({

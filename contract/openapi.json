@@ -3711,7 +3711,8 @@
           "kind",
           "reason",
           "by",
-          "at"
+          "at",
+          "replacedAt"
         ],
         "type": "object",
         "properties": {
@@ -3757,6 +3758,13 @@
           },
           "at": {
             "type": "string",
+            "format": "date-time"
+          },
+          "replacedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           }
         }

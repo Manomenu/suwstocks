@@ -280,8 +280,11 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         var changed = await VerdictAsync(client, @event, "supports", assumption, actor: null);
 
         Assert.True(changed.IsSuccessStatusCode, await changed.Content.ReadAsStringAsync(Cancellation));
-        var verdict = Assert.Single((await ThreadsAsync(client, ticker)).Verdicts);
+        var read = (await ThreadsAsync(client, ticker)).Verdicts;
+        var verdict = Assert.Single(read, one => one.ReplacedAt is null);
         Assert.Equal((VerdictKind.Supports, Actor.Owner), (verdict.Kind, verdict.By));
+        var replaced = Assert.Single(read, one => one.ReplacedAt is not null);
+        Assert.Equal((VerdictKind.Pressures, Actor.Agent), (replaced.Kind, replaced.By));
         var verdicts = (await Calls.HistoryAsync(client, ticker)).Where(entry => entry.Action == ActionName.AssignVerdict).ToArray();
         Assert.Equal([Actor.Owner, Actor.Agent], verdicts.Select(entry => entry.Actor).ToArray());
     }

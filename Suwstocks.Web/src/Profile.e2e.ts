@@ -61,6 +61,7 @@ function background(page: Page) {
 test("AC-interface-47 the profile in the bar lists only what works today under its highlighted icon, and Esc closes the list and gives focus back, a click beside it closes it and leaves focus where it landed", async ({
     page,
 }) => {
+    await page.clock.install();
     await page.goto("/");
     const options = page.getByRole("menu", { name: text.buttons.showProfile });
     const closed = await background(page);
@@ -79,6 +80,8 @@ test("AC-interface-47 the profile in the bar lists only what works today under i
     await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
 
     await profile(page).click();
+    await expect(options).toBeFocused();
+    await page.clock.runFor(1);
     await page.mouse.click(10, 500);
     await expect(options).toBeHidden();
     await expect(profile(page)).not.toBeFocused();

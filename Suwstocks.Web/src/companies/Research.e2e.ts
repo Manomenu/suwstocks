@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 
-const TWIN = process.env["E2E_TWIN_URL"] ?? "";
+const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 const WHILE_RESEARCHING = { timeout: 20_000 };
 
 test.describe.configure({ mode: "serial" });

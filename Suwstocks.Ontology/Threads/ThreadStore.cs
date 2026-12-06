@@ -12,17 +12,21 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
 {
     private static readonly string SelectThreads = $"SELECT {ThreadRow.Columns} WHERE t.company = @company ORDER BY t.id DESC";
 
+    private static string VerdictJoin(string @event) => $"""
+        LEFT JOIN LATERAL (
+            SELECT v.verdict FROM verdicts v
+            WHERE v.event = {@event} AND v.replaced_at IS NULL AND (v.assumption = t.assumption OR v.assumption IS NULL)
+            ORDER BY v.assumption NULLS LAST LIMIT 1
+        ) v ON true
+        """;
+
     private static readonly string SelectTimeline = $"""
         SELECT te.id, te.thread, e.id AS Event, e.title, e.kind, e.occurred_on AS OccurredOn, v.verdict, te.summary, j.actor AS By, te.added_at AS At
         FROM thread_events te
         JOIN threads t ON t.id = te.thread
         JOIN events e ON e.id = te.event
         JOIN journal j ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThreadEntry)}' AND j.subject_id = te.id::text
-        LEFT JOIN LATERAL (
-            SELECT v.verdict FROM verdicts v
-            WHERE v.event = te.event AND v.replaced_at IS NULL AND (v.assumption = t.assumption OR v.assumption IS NULL)
-            ORDER BY v.assumption NULLS LAST LIMIT 1
-        ) v ON true
+        {VerdictJoin("te.event")}
         WHERE t.company = @company
         ORDER BY e.occurred_on DESC, te.id DESC
         """;
@@ -45,11 +49,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         LEFT JOIN assumptions a ON a.id = t.assumption
         LEFT JOIN LATERAL (SELECT s.state FROM assumption_states s WHERE s.assumption = t.assumption ORDER BY s.id DESC LIMIT 1) st ON true
         JOIN LATERAL (SELECT te.id, te.event, te.summary, te.added_at FROM thread_events te WHERE te.thread = t.id ORDER BY te.id DESC LIMIT 1) latest ON true
-        LEFT JOIN LATERAL (
-            SELECT v.verdict FROM verdicts v
-            WHERE v.event = latest.event AND v.replaced_at IS NULL AND (v.assumption = t.assumption OR v.assumption IS NULL)
-            ORDER BY v.assumption NULLS LAST LIMIT 1
-        ) v ON true
+        {VerdictJoin("latest.event")}
         {ThreadRow.ReadMarkJoin}
         WHERE t.closed_as IS NULL AND a.removed_at IS NULL AND {ThreadRow.IsUnread}
         """;

@@ -121,7 +121,7 @@ function CompanyView({
                 tabs={TABS.map((value) => ({
                     value,
                     label: text.companies.tabNames[value],
-                    count: value === "threads" ? unread : 0,
+                    aside: value === "threads" && unread > 0 ? <Badge variant="neutral">{unread}</Badge> : undefined,
                 }))}
                 value={tab}
                 onValueChange={(next) => {

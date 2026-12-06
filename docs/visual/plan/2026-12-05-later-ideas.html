@@ -519,6 +519,18 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
         </ol><figcaption>Z porządkowaniem: jedno ustalenie, oba źródła</figcaption></figure>
       </div>
     </li>
+    <li><b>Szukanie w wiedzy po znaczeniu, nie tylko po słowach.</b> Szukanie znajduje fakt i zdarzenie, które mówią to samo innymi słowami: „przychód” znajduje „sprzedaż”, „pozew” znajduje „spór sądowy”. Dziś szukanie porównuje podobieństwo słów (łapie inne formy słowa, nie synonimy); po znaczeniu szuka się przez wektory znaczenia tekstu (embeddingi), które da się trzymać w tej samej bazie (rozszerzenie pgvector), bez osobnej bazy wektorowej.<span class="note">Po co: żeby badacz i Claude nie przegapili faktu tylko dlatego, że zapisano go innym słowem, niż o niego pytają. Do rozstrzygnięcia przy specyfikacji: po czym poznać, że już warto (pytania, na które szukanie po słowach nic nie znalazło, choć fakt był w wiedzy), który model liczy wektory i ile to kosztuje, i czy przy dwudziestu spółkach nie wystarczy, że Claude sam poprosi o kilka słów naraz. Pomysł właściciela z 6 grudnia 2026.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Claude</span>szuka „sprzedaż chmury”</li>
+          <li class="bad"><span class="who">Wiedza</span>nic, bo fakt zapisano jako „przychód z abonamentu na chmurę”</li>
+        </ol><figcaption>Dziś: szukanie po słowach</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Claude</span>szuka „sprzedaż chmury”</li>
+          <li class="ok"><span class="who">Wiedza</span>„przychód z abonamentu na chmurę”, ze źródłem</li>
+        </ol><figcaption>Po zmianie: szukanie po znaczeniu</figcaption></figure>
+      </div>
+    </li>
   </ol>
 </section>
 

@@ -24,6 +24,35 @@
         }
       }
     },
+    "/api/knowledge/search": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "text",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/connection": {
       "get": {
         "tags": [
@@ -232,6 +261,41 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CompanyEvent"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/relations": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Relation"
                   }
                 }
               }
@@ -2518,6 +2582,54 @@
           }
         }
       },
+      "FoundEvent": {
+        "required": [
+          "company",
+          "event"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "event": {
+            "$ref": "#/components/schemas/CompanyEvent"
+          }
+        }
+      },
+      "FoundFact": {
+        "required": [
+          "company",
+          "subject",
+          "competitor",
+          "slot"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "competitor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Company"
+              }
+            ]
+          },
+          "slot": {
+            "$ref": "#/components/schemas/Slot"
+          }
+        }
+      },
       "Fundamental": {
         "required": [
           "name",
@@ -2676,6 +2788,27 @@
           "thread",
           "thread-entry"
         ]
+      },
+      "KnowledgeFound": {
+        "required": [
+          "facts",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundFact"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundEvent"
+            }
+          }
+        }
       },
       "ListedCompany": {
         "required": [
@@ -3276,6 +3409,24 @@
             ],
             "items": {
               "$ref": "#/components/schemas/MistakeOfActionRefusal"
+            }
+          }
+        }
+      },
+      "Relation": {
+        "required": [
+          "recordedBy",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "recordedBy": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
             }
           }
         }
@@ -4021,6 +4172,9 @@
       "name": "HealthEndpoints"
     },
     {
+      "name": "KnowledgeEndpoints"
+    },
+    {
       "name": "ConnectionEndpoints"
     },
     {
@@ -4028,9 +4182,6 @@
     },
     {
       "name": "ListedCompanyEndpoints"
-    },
-    {
-      "name": "KnowledgeEndpoints"
     },
     {
       "name": "ThesisEndpoints"

@@ -125,8 +125,9 @@ What the researcher uses of Tiingo's end-of-day API (tiingo.com/documentation: "
 ### The unusual price move
 
 With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days
-ago (`PriceMoves`): a day is unusual when the company's change minus `SPY`'s is larger, either way, than three times the
-standard deviation of that difference over the 60 sessions before; only the last month is judged. The moves no
+ago (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
+times the standard deviation of that difference over the 60 sessions before, which also give the beta (1 when `SPY` stood
+still in all of them, which only a twin's series does); only the last month is judged. The moves no
 `price-move` event with a verdict covers yet go into the model's task, each with the source to cite and the company's
 known events around them; the model records each as an event of kind `price-move` whose `cause` is the event that
 explains it or none, and judges it. A run that ends with a listed move unjudged fails as `move-not-judged`, so the next

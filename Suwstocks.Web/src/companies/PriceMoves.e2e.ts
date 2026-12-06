@@ -13,10 +13,12 @@ const CALM_DROP = -4;
 const LATER_RISE = 5;
 const JUMPY = 3;
 const JUMPY_DROP = -6;
-const STEADY = 1;
+const MARKET_SWING = 0.5;
+const OWN_SWING = 1;
+const BETA = 2;
 const ABOVE_THE_LINE = -3.5;
 const BELOW_THE_LINE = -2.5;
-const MARKET_FALL = -10;
+const MARKET_FALL = -5;
 
 test.describe.configure({ mode: "serial" });
 
@@ -162,15 +164,17 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await expect(moveThreads(page)).toHaveCount(0);
 });
 
-test("AC-thesis-threads-24: a move beyond the S&P 500 of more than three typical swings is unusual, one of less is not, and a fall shared with the market is not", async ({
+test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company's beta, a move of more than three typical swings is unusual, one of less is not, and a fall twice the market's in a company that moves twice as much is not", async ({
     page,
 }) => {
-    await seed(page, "SPY", (day) => (day === MARKET_DAY ? MARKET_FALL : 0));
+    const market = (day: string, index: number): number => (day === MARKET_DAY ? MARKET_FALL : index % 2 === 0 ? MARKET_SWING : -MARKET_SWING);
+    const own = (index: number): number => (index % 4 < 2 ? OWN_SWING : -OWN_SWING);
+    await seed(page, "SPY", market);
     await seed(page, "TRNW", (day, index) => {
-        if (day === ABOVE_DAY) return ABOVE_THE_LINE;
-        if (day === BELOW_DAY) return BELOW_THE_LINE;
-        if (day === MARKET_DAY) return MARKET_FALL;
-        return index % 2 === 0 ? STEADY : -STEADY;
+        if (day === ABOVE_DAY) return BETA * market(day, index) + ABOVE_THE_LINE;
+        if (day === BELOW_DAY) return BETA * market(day, index) + BELOW_THE_LINE;
+        if (day === MARKET_DAY) return BETA * MARKET_FALL;
+        return BETA * market(day, index) + own(index);
     });
     await withThesis(page, "TRNW", "Tern Works");
     await page.goto("/spolki/TRNW");

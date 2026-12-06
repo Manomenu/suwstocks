@@ -4,6 +4,7 @@ internal static class PriceMoves
 {
     public const int Sessions = 60;
     public const double Times = 3;
+    private const double MarketStood = 1;
 
     public static IReadOnlyList<PriceMove> Unusual(IReadOnlyList<DailyClose> company, IReadOnlyList<DailyClose> market, DateOnly since)
     {
@@ -19,6 +20,7 @@ internal static class PriceMoves
                             close.Day,
                             Change(shared[index].AdjClose, close.AdjClose),
                             Change(marketOn[shared[index].Day], marketOn[close.Day]),
+                            0,
                             0
                         )
                 ),
@@ -26,8 +28,10 @@ internal static class PriceMoves
         List<PriceMove> unusual = [];
         for (var index = Sessions; index < days.Count; index++)
         {
-            var typical = Deviation([.. days.GetRange(index - Sessions, Sessions).Select(day => day.Excess)]);
-            var day = days[index] with { Typical = typical };
+            var window = days.GetRange(index - Sessions, Sessions);
+            var beta = Beta(window);
+            var typical = Deviation([.. window.Select(day => (day with { Beta = beta }).Excess)]);
+            var day = days[index] with { Beta = beta, Typical = typical };
             if (day.Day >= since && typical > 0 && Math.Abs(day.Excess) > Times * typical)
             {
                 unusual.Add(day);
@@ -37,6 +41,15 @@ internal static class PriceMoves
     }
 
     private static double Change(decimal before, decimal after) => before == 0 ? 0 : (double)((after - before) / before) * 100;
+
+    private static double Beta(List<PriceMove> window)
+    {
+        var marketMean = window.Average(day => day.MarketChange);
+        var companyMean = window.Average(day => day.Change);
+        var variance = window.Sum(day => (day.MarketChange - marketMean) * (day.MarketChange - marketMean));
+        var covariance = window.Sum(day => (day.MarketChange - marketMean) * (day.Change - companyMean));
+        return variance == 0 ? MarketStood : covariance / variance;
+    }
 
     private static double Deviation(List<double> values)
     {

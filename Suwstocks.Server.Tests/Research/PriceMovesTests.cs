@@ -45,6 +45,20 @@ public sealed class PriceMovesTests
     }
 
     [Fact]
+    public void A_company_that_moves_twice_as_much_as_the_market_is_judged_against_twice_the_market_move()
+    {
+        var market = Enumerable.Range(0, 70).Select(index => index % 2 == 0 ? 0.5 : -0.5).ToList();
+        var own = Enumerable.Range(0, 70).Select(index => index % 4 < 2 ? 0.3 : -0.3).ToList();
+        var company = Closes([.. market.Zip(own, (move, noise) => (2 * move) + noise), -10]);
+        var marketCloses = Closes([.. market, -5]);
+        var drop = Closes([.. market.Zip(own, (move, noise) => (2 * move) + noise), -5]);
+
+        Assert.Empty(PriceMoves.Unusual(company, marketCloses, FirstDay));
+        var move = Assert.Single(PriceMoves.Unusual(drop, Closes([.. market, 0]), FirstDay));
+        Assert.InRange(move.Beta, 1.9, 2.1);
+    }
+
+    [Fact]
     public void A_day_without_sixty_sessions_before_it_or_before_the_first_day_looked_at_is_not_judged()
     {
         var few = Closes([.. Alternating(40, 0.3), -4]);

@@ -80,7 +80,7 @@ internal static class ResearchPrompt
             '\n',
             [
                 "",
-                $"Unusual price moves to judge: the company's change on the day minus the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical difference, the standard deviation of that difference over the {PriceMoves.Sessions} sessions before. Changes are in percent:",
+                $"Unusual price moves to judge: the company's change on the day minus its beta times the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical size, the standard deviation of that difference over the {PriceMoves.Sessions} sessions before, which also give the beta. Changes are in percent:",
                 .. moves.Select(one =>
                     "- "
                     + JsonSerializer.Serialize(
@@ -89,6 +89,7 @@ internal static class ResearchPrompt
                             day = one.Move.Day,
                             change = Math.Round(one.Move.Change, 2),
                             sp500 = Math.Round(one.Move.MarketChange, 2),
+                            beta = Math.Round(one.Move.Beta, 2),
                             typical = Math.Round(one.Move.Typical, 2),
                             @event = one.Event,
                             source = new SourceInput(one.Source, SourceKind.Prices, one.SourceTitle, one.Move.Day),

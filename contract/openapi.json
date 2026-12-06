@@ -472,6 +472,38 @@
         }
       }
     },
+    "/api/companies/{ticker}/prices": {
+      "get": {
+        "tags": [
+          "PriceEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DailyClose"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -2407,6 +2439,27 @@
           }
         }
       },
+      "DailyClose": {
+        "required": [
+          "day",
+          "adjClose"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "adjClose": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "EventKind": {
         "enum": [
           "results",
@@ -4220,6 +4273,9 @@
     },
     {
       "name": "ThreadEndpoints"
+    },
+    {
+      "name": "PriceEndpoints"
     },
     {
       "name": "Suwstocks.Server"

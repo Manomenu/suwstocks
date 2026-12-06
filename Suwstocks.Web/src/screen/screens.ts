@@ -3,6 +3,7 @@ import { type DefaultParams, matchRoute, type useRouter } from "wouter";
 export const SCREENS = {
     "reading-list": "/",
     company: "/spolki/:ticker",
+    chart: "/spolki/:ticker/wykres",
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;

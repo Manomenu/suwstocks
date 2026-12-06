@@ -40,10 +40,13 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         ORDER BY c.ticker
         """;
 
-    public async Task<CompanyKnowledge> KnowledgeAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
+    public Task<CompanyKnowledge> KnowledgeAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken) =>
+        KnowledgeAsync(company.Value, asOf, cancellationToken);
+
+    internal async Task<CompanyKnowledge> KnowledgeAsync(string company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
+        var parameters = new { company, asOf = asOf?.ToUniversalTime() };
         CommandDefinition Command(string sql)
         {
             return new(sql, parameters, cancellationToken: cancellationToken);

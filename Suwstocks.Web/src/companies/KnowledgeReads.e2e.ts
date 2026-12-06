@@ -1,0 +1,103 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import type { components } from "../api/openapi";
+import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
+import { done, fresh, OWNER } from "../../e2e/actions";
+
+type Schemas = components["schemas"];
+
+function source(): Schemas["SourceInput"] {
+    return { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" };
+}
+
+async function company(page: Page, name: string): Promise<string> {
+    const ticker = fresh();
+    await done(page, "add-company", { ticker, name }, OWNER);
+    return ticker;
+}
+
+function observe(page: Page, data: Omit<Schemas["RecordObservationInput"], "source">) {
+    return done(page, "record-observation", { source: source(), ...data });
+}
+
+async function read<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    const result = await asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
+    expect(result.isError, textOf(result)).not.toBe(true);
+    return JSON.parse(textOf(result)) as T;
+}
+
+function sourcesOf(slots: Schemas["Slot"][]): string[] {
+    return slots.flatMap((slot) => slot.observations.flatMap((observation) => observation.sources.map((one) => one.url)));
+}
+
+test("AC-company-knowledge-20: Claude reads every fact of one company in one read, with its observations, sources and the one that holds", async ({
+    page,
+}) => {
+    const ticker = await company(page, "Axon Enterprise");
+    await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
+    await observe(page, { company: ticker, indicator: "leader", value: { text: "Brittany Bagley" } });
+
+    const known = await read<Schemas["CompanyKnowledge"]>("company-knowledge", { ticker });
+
+    const leader = known.management.find((slot) => slot.indicator === "leader");
+    expect(leader?.observations.map((observation) => [observation.value.text, observation.status])).toEqual([
+        ["Rick Smith", "superseded"],
+        ["Brittany Bagley", "current"],
+    ]);
+    expect(sourcesOf(leader ? [leader] : [])).toHaveLength(2);
+});
+
+test("AC-company-knowledge-21: Claude reads, from every company at once, the facts that name a company as a competitor, before it is researched", async ({
+    page,
+}) => {
+    const first = await company(page, "Axon Enterprise");
+    const second = await company(page, "Digital Ally");
+    const rival = fresh();
+    await observe(page, {
+        company: first,
+        indicator: "competitor-strength",
+        subject: { name: "Motorola Solutions", ticker: rival },
+        value: { text: "szersza oferta radiowa" },
+    });
+    await observe(page, {
+        company: second,
+        indicator: "competitor-weakness",
+        subject: { name: "Motorola Solutions", ticker: rival },
+        value: { text: "słabsza chmura" },
+    });
+
+    const named = await read<Schemas["NamedIn"][]>("company-named-in", { ticker: rival });
+
+    expect(named.map((one) => one.company.ticker).sort()).toEqual([first, second].sort());
+    const texts = named.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map((observation) => observation.value.text)));
+    expect(texts.sort()).toEqual(["słabsza chmura", "szersza oferta radiowa"].sort());
+    expect(sourcesOf(named.flatMap((one) => one.slots))).toHaveLength(2);
+});
+
+test("AC-company-knowledge-22: Claude finds facts and events of every company by a word in another form, each with its company and source", async ({
+    page,
+}) => {
+    const stem = fresh(9).toLowerCase();
+    const first = await company(page, "Axon Enterprise");
+    const second = await company(page, "Digital Ally");
+    await observe(page, {
+        company: first,
+        indicator: "revenue-engine-offering",
+        subject: { name: "Abonament" },
+        value: { text: `abonament na ${stem}y dowodów` },
+    });
+    await done(page, "record-event", {
+        company: second,
+        kind: "contract",
+        title: `Kontrakt na ${stem}ę dla policji`,
+        occurredOn: "2025-10-01",
+        source: source(),
+    });
+
+    const found = await read<Schemas["KnowledgeFound"]>("search-knowledge", { text: `${stem}a` });
+
+    expect(found.facts.map((fact) => [fact.company.ticker, fact.subject])).toEqual([[first, "Abonament"]]);
+    expect(sourcesOf(found.facts.map((fact) => fact.slot))).toHaveLength(1);
+    expect(found.events.map((one) => [one.company.ticker, one.event.title])).toEqual([[second, `Kontrakt na ${stem}ę dla policji`]]);
+    expect(found.events[0]?.event.sources).toHaveLength(1);
+});

@@ -22,6 +22,18 @@ internal static class KnowledgeEndpoints
             "Reads the events of a company, newest first, each with its sources and whether a primary source confirms it: the current ones, and the ones merged into another with when they were merged; as known at asOf when given (an ISO 8601 moment; without an offset it is UTC). Null for a ticker that is not a US ticker.",
             EventsReadAsync
         ),
+        new(
+            "company-named-in",
+            "/api/companies/{ticker}/named-in",
+            "Reads the facts that point at a company from every other company at once: each company that recorded it as its competitor, with those facts, their observations, sources and which one holds; known even before the company itself is researched. Null for a ticker that is not a US ticker.",
+            NamedInReadAsync
+        ),
+        new(
+            "search-knowledge",
+            "/api/knowledge/search",
+            "Searches the facts and events of every company by their words, a word's other forms included (chmura finds chmury): the best matches first, at most 20 facts and 20 events, each fact with its company, what it is about, its observations and sources, each event with its company and sources.",
+            SearchReadAsync
+        ),
     ];
 
     public static void MapKnowledge(this IEndpointRouteBuilder routes)
@@ -29,7 +41,27 @@ internal static class KnowledgeEndpoints
         var company = routes.MapGroup("/companies/{ticker}");
         company.MapGet("/knowledge", Knowledge);
         company.MapGet("/events", Events);
+        company.MapGet("/named-in", NamedIn);
+        routes.MapGet("/knowledge/search", Search);
     }
+
+    private static async Task<Results<Ok<IReadOnlyList<NamedIn>>, NotFound>> NamedIn(
+        string ticker,
+        KnowledgeSearch search,
+        CancellationToken cancellationToken
+    ) => await NamedInReadAsync(ticker, search, cancellationToken) is { } named ? TypedResults.Ok(named) : TypedResults.NotFound();
+
+    private static async Task<IReadOnlyList<NamedIn>?> NamedInReadAsync(
+        string ticker,
+        KnowledgeSearch search,
+        CancellationToken cancellationToken
+    ) => Ticker.Parse(ticker) is { } known ? await search.NamedInAsync(known, cancellationToken) : null;
+
+    private static async Task<Ok<KnowledgeFound>> Search(string text, KnowledgeSearch search, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await search.FindAsync(text, cancellationToken));
+
+    private static Task<KnowledgeFound> SearchReadAsync(string text, KnowledgeSearch search, CancellationToken cancellationToken) =>
+        search.FindAsync(text, cancellationToken);
 
     private static async Task<Results<Ok<CompanyKnowledge>, NotFound>> Knowledge(
         string ticker,

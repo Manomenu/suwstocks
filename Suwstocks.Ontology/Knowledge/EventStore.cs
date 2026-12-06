@@ -28,10 +28,13 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         ORDER BY src.published_on, src.id
         """;
 
-    public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken) =>
+        EventsAsync(company.Value, asOf, cancellationToken);
+
+    internal async Task<IReadOnlyList<CompanyEvent>> EventsAsync(string company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
+        var parameters = new { company, asOf = asOf?.ToUniversalTime() };
         var events = await connection.QueryAsync<ListedEventRow>(
             new CommandDefinition(SelectEvents, parameters, cancellationToken: cancellationToken)
         );

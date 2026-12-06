@@ -14,6 +14,8 @@ process.env["E2E_TWIN_URL"] = TWIN;
 export default defineConfig(
     e2eTests({
         outputDir: "../../.artifacts/e2e/test-results",
+        fullyParallel: true,
+        workers: 2,
         use: { baseURL: `http://127.0.0.1:${WEB_PORT}` },
         webServer: [
             {

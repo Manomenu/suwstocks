@@ -10,3 +10,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-06 |
 | Relacje między spółkami | [2026-12-06-company-relations.html](2026-12-06-company-relations.html) | <https://claude.ai/artifact/XUjC7VFQFjYwn4st7cvHGf> | 2026-12-06 |
 | Newsy bez wydawania pieniędzy | [2026-12-06-news-sources.html](2026-12-06-news-sources.html) | <https://claude.ai/artifact/HHLcWtxY3QWLk2hm4eb1wq> | 2026-12-06 |
+| Szybsze testy e2e | [2026-12-06-szybkie-testy-e2e.html](2026-12-06-szybkie-testy-e2e.html) | <https://claude.ai/artifact/Cttxm28tyRa8PPMXKTi5TG> | 2026-12-06 |

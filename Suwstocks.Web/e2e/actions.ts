@@ -26,3 +26,8 @@ export async function done(
     expect(response.ok(), await response.text()).toBe(true);
     return (await response.json()) as Schemas["JournalEntry"];
 }
+
+export async function readEverything(page: Page): Promise<void> {
+    const entries = (await (await page.request.get("/api/reading-list")).json()) as Schemas["ReadingEntry"][];
+    for (const { kind, id } of entries) await done(page, "mark-as-read", { kind, id }, OWNER);
+}

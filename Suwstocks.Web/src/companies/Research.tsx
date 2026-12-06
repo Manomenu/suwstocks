@@ -52,7 +52,7 @@ export function ResearchRunning({ research: shown }: { research: Research }) {
     const { run, start } = shown;
     const since = start.isPending || run === undefined ? new Date() : run.startedAt;
     return (
-        <Badge variant="warning" className="gap-1.5 tracking-normal normal-case tabular-nums">
+        <Badge variant="warning" className="gap-1.5 tracking-normal normal-case">
             <ResearchIcon className="size-3.5" />
             {research.running(formatTime(since))}
         </Badge>
@@ -78,7 +78,7 @@ export function ResearchButton({ research: shown }: { research: Research }) {
 function Ended({ run, known, events }: { run: ResearchRun; known: CompanyKnowledge; events: CompanyEvent[] }) {
     if (run.failure !== null) return <Alert variant="destructive">{research.failed(research.failures[run.failure])}</Alert>;
     return (
-        <p className="text-muted-foreground tabular-nums">
+        <p className="text-muted-foreground">
             {research.finished(
                 ENDED.format(new Date(run.endedAt ?? run.startedAt)),
                 Number(run.facts),

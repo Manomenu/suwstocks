@@ -35,7 +35,7 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
         <>
             <p className="text-sm text-muted-foreground">{assumption}</p>
             <p>{thread.summary}</p>
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground">
                 {[thread.verdict === null ? null : threads.verdicts[thread.verdict], threads.sources(Number(thread.sources))]
                     .filter((part) => part !== null)
                     .join(" · ")}
@@ -48,7 +48,7 @@ function ResearchLine({ entry }: { entry: ReadingEntry }) {
     const run = entry.research;
     if (run === null) return null;
     return (
-        <p className="tabular-nums">
+        <p>
             {run.failure === null
                 ? reading.knowledgeReady(Number(run.facts), Number(run.documents))
                 : `${reading.researchFailed}: ${text.research.failures[run.failure]}`}
@@ -224,7 +224,7 @@ function EntryList({ entries, gone, setGone }: { entries: ReadingEntry[]; gone: 
     return (
         <>
             {entries.length === 0 && <p className="text-muted-foreground">{reading.empty}</p>}
-            <ol aria-label={reading.entries} className="flex flex-col gap-3 tabular-nums">
+            <ol aria-label={reading.entries} className="flex flex-col gap-3">
                 {shown.map((item) =>
                     "note" in item ? (
                         <GoneItem

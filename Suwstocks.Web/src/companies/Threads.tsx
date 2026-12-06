@@ -60,7 +60,7 @@ function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
                 )}
             />
             <span className="flex flex-wrap items-baseline gap-x-2">
-                <time className="text-sm text-muted-foreground tabular-nums">{formatDate(entry.occurredOn)}</time>
+                <time className="text-sm text-muted-foreground">{formatDate(entry.occurredOn)}</time>
                 <span className="font-medium">{entry.title}</span>
                 {entry.verdict !== null && <span className={cn("text-sm", VERDICT_TEXT[verdict])}>{words.verdicts[entry.verdict]}</span>}
             </span>

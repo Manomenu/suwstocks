@@ -159,7 +159,11 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 )
         );
         entries.AddRange(
-            runs.Where(run => run is { State: not ResearchState.Running, EndedAt: not null } && !readRuns.Contains(run.Id))
+            runs.Where(run =>
+                    run is { State: not ResearchState.Running, EndedAt: not null }
+                    && run.StartedBy != Actor.MorningRun
+                    && !readRuns.Contains(run.Id)
+                )
                 .Select(run =>
                     (
                         false,

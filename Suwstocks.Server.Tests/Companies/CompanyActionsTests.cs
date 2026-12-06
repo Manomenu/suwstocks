@@ -63,7 +63,7 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
         await Calls.FollowAsync(client, ticker);
         await Calls.RunAsync(client, "stop-following-company", new { ticker, reason = "thesis broken" });
 
-        var history = await Calls.HistoryAsync(client, ticker);
+        var history = await Calls.HistoryWithoutResearchAsync(client, ticker);
 
         Assert.Equal(
             [ActionName.StopFollowingCompany, ActionName.ChangeThesis, ActionName.AddCompany],

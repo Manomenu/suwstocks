@@ -1,8 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
-import { historyOf } from "../../e2e/history";
+import { historyWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
+import { addCompany } from "../../e2e/research";
 
 function callTool(name: string, args: Record<string, unknown>) {
     return asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
@@ -31,8 +32,7 @@ function thesisThroughClaude(ticker: string, ownerAsked: boolean) {
 }
 
 async function add(page: Page, ticker: string) {
-    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name: `Spółka ${ticker}` } });
-    expect(response.ok()).toBe(true);
+    await addCompany(page, ticker, `Spółka ${ticker}`);
 }
 
 function share(ticker: string, number: number, withSource = true) {
@@ -66,7 +66,7 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    const history = await historyOf(page);
+    const history = await historyWithoutResearch(page);
     await expect(history).toHaveCount(2);
     await expect(history.first()).toContainText("Ty, przez Claude'a");
     await expect(history.first()).toContainText("Zmieniono tezę");
@@ -86,7 +86,7 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
     await expect(
         page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
     ).toBeVisible();
-    await expect(await historyOf(page)).toHaveCount(1);
+    await expect(await historyWithoutResearch(page)).toHaveCount(1);
 });
 
 test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and its history line says Claude", async ({
@@ -101,7 +101,7 @@ test("AC-ontology-actions-11: a fact Claude records is the same action as an age
     await page.goto(`/spolki/${ticker}`);
 
     expect(byClaude.isError).not.toBe(true);
-    const history = await historyOf(page);
+    const history = await historyWithoutResearch(page);
     await expect(history).toHaveCount(3);
     await expect(history.nth(0)).toContainText("Claude");
     await expect(history.nth(0)).not.toContainText("Ty");
@@ -121,6 +121,6 @@ test("AC-ontology-actions-10: a fact Claude records without a source is refused 
 
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("source-missing");
-    await expect(await historyOf(page)).toHaveCount(1);
+    await expect(await historyWithoutResearch(page)).toHaveCount(1);
     await expect(page.getByRole("region", { name: "Wiedza", exact: true }).locator("[data-fact]")).toHaveCount(0);
 });

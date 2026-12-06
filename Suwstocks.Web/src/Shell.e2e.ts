@@ -7,7 +7,8 @@ import { SCREENS, type ScreenName } from "./screen/screens";
 import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
-import { historyOf } from "../e2e/history";
+import { historyWithoutResearch } from "../e2e/history";
+import { addCompany } from "../e2e/research";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
@@ -22,8 +23,7 @@ function freshTicker(): string {
 }
 
 async function follow(page: Page, ticker: string, name: string) {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
-    expect(added.ok()).toBe(true);
+    await addCompany(page, ticker, name);
     const thesis = await page.request.post("/api/actions/change-thesis", {
         data: {
             company: ticker,
@@ -340,7 +340,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     expect(response.ok()).toBe(true);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(await historyOf(page)).toHaveCount(3);
+    await expect(await historyWithoutResearch(page)).toHaveCount(3);
 });
 
 test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({

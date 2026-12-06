@@ -13,7 +13,7 @@ import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
-import { ResearchButton, ResearchRunning, ResearchStatus, useResearch } from "./Research";
+import { ResearchRunning, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
 import { Threads } from "./Threads";
@@ -77,7 +77,6 @@ function CompanyView({
             actions={
                 <div className="flex items-center gap-2">
                     <ResearchRunning research={research} />
-                    <ResearchButton research={research} />
                     {(followed || hasThesis) && (
                         <Button
                             type="button"

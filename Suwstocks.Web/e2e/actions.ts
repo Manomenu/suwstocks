@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
+import { researchRead } from "./research";
 
 type Schemas = components["schemas"];
 type Headers = Record<string, string>;
@@ -24,5 +25,7 @@ export async function done(
 ): Promise<Schemas["JournalEntry"]> {
     const response = await act(page, action, data, headers);
     expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
+    const entry = (await response.json()) as Schemas["JournalEntry"];
+    if (action === "add-company") await researchRead(page, entry.company);
+    return entry;
 }

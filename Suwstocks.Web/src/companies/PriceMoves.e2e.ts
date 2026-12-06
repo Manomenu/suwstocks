@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { claudeResearches, researchEnded } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 
@@ -59,6 +60,7 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
 
 async function withThesis(page: Page, ticker: string, name: string): Promise<void> {
     await done(page, "add-company", { ticker, name });
+    await researchEnded(page, ticker);
     await done(page, "change-thesis", {
         company: ticker,
         sentence: `${name} sprzedaje narzędzia sieciom budowlanym.`,
@@ -77,8 +79,8 @@ async function withThesis(page: Page, ticker: string, name: string): Promise<voi
     });
 }
 
-async function researched(page: Page, ticker: string, button: string): Promise<void> {
-    await page.getByRole("button", { name: button, exact: true }).click();
+async function researched(page: Page, ticker: string): Promise<void> {
+    await claudeResearches(ticker);
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: string }[];
@@ -128,7 +130,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     );
     await page.goto("/spolki/MRRW");
 
-    await researched(page, "MRRW", "Zbadaj spółkę");
+    await researched(page, "MRRW");
 
     await expect(moveThreads(page)).toHaveCount(2);
     for (const day of [DROP_DAY, RISE_DAY]) {
@@ -141,7 +143,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     const rise = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs +5,0%" });
     await expect(rise).toContainText(text.knowledge.noCause);
 
-    await researched(page, "MRRW", "Zbadaj ponownie");
+    await researched(page, "MRRW");
 
     await page.reload();
     await expect(moveThreads(page)).toHaveCount(2);
@@ -156,7 +158,7 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await withThesis(page, "KSTL", "Kestrel Labs");
     await page.goto("/spolki/KSTL");
 
-    await researched(page, "KSTL", "Zbadaj spółkę");
+    await researched(page, "KSTL");
 
     await page.reload();
     await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
@@ -180,7 +182,7 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
     await withThesis(page, "TRNW", "Tern Works");
     await page.goto("/spolki/TRNW");
 
-    await researched(page, "TRNW", "Zbadaj spółkę");
+    await researched(page, "TRNW");
 
     await page.reload();
     await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();

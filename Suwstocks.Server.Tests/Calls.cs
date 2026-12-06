@@ -1,9 +1,13 @@
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Api;
+using Suwstocks.Server.Mcp;
 
 namespace Suwstocks.Server.Tests;
 
@@ -21,8 +25,29 @@ internal static class Calls
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    public static Task<HttpResponseMessage> AddAsync(HttpClient client, string ticker, string? actor = null) =>
-        RunAsync(client, "add-company", new { ticker, name = $"Company {ticker}" }, actor);
+    public static async Task<HttpResponseMessage> AddAsync(HttpClient client, string ticker, string? actor = null)
+    {
+        var added = await RunAsync(client, "add-company", new { ticker, name = $"Company {ticker}" }, actor);
+        if (added.IsSuccessStatusCode)
+        {
+            await ResearchEndedAsync(client, ticker);
+        }
+        return added;
+    }
+
+    public static async Task<ResearchRun> ResearchEndedAsync(HttpClient client, string ticker)
+    {
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            var runs = await client.GetFromJsonAsync<ResearchRun[]>("/api/research/", TestContext.Current.CancellationToken) ?? [];
+            if (runs.SingleOrDefault(run => run.Ticker == ticker) is { State: not ResearchState.Running } run)
+            {
+                return run;
+            }
+            await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
+        }
+        throw new TimeoutException($"The research of {ticker} did not end within 10 seconds.");
+    }
 
     public static object Assumption(string claim = "Cloud grows faster than hardware") =>
         new
@@ -61,6 +86,35 @@ internal static class Calls
     public static async Task<JournalEntry[]> HistoryAsync(HttpClient client, string ticker) =>
         await client.GetFromJsonAsync<JournalEntry[]>($"/api/companies/{ticker}/history", TestContext.Current.CancellationToken) ?? [];
 
+    public static async Task<JournalEntry[]> HistoryWithoutResearchAsync(HttpClient client, string ticker) =>
+        [
+            .. (await HistoryAsync(client, ticker)).Where(entry =>
+                entry.Action is not (ActionName.ResearchCompany or ActionName.FinishResearch)
+            ),
+        ];
+
     public static Task<Company?> CompanyAsync(HttpClient client, string ticker) =>
         client.GetFromJsonAsync<Company?>($"/api/companies/{ticker}", TestContext.Current.CancellationToken);
+
+    public static async Task<CallToolResult> OwnerAsksClaudeAsync(WebApplicationFactory<Program> app, ActionName action, object input)
+    {
+        await using var transport = new HttpClientTransport(
+            new HttpClientTransportOptions
+            {
+                Endpoint = new Uri(app.Server.BaseAddress, McpDoor.Route),
+                TransportMode = HttpTransportMode.StreamableHttp,
+            },
+            app.CreateClient(),
+            ownsHttpClient: true
+        );
+        await using var claude = await McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
+        return await claude.CallToolAsync(
+            KebabCase.Of(action),
+            new Dictionary<string, object?> { ["ownerAsked"] = true, ["input"] = input },
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+    }
+
+    public static string TextOf(CallToolResult result) =>
+        string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
 }

@@ -50,6 +50,35 @@ internal static class ResearchPrompt
            unless it is noise, a thread as in step 6, whose sentence names the cause or says that none was found.
         """;
 
+    public const string LookingBack = """
+
+        This is the first research since the thesis was accepted, so it looks back over the period the task names, not only
+        at what is new: the thesis must not start blind.
+        8. Read the filings filed in that period and record their events as in step 3, then give verdicts and threads as in
+           steps 5 and 6 to those events and to the events the task lists as known from the period without a verdict.
+        9. Build the threads in the order things happened, so a story's later events extend its thread. When a story ended
+           within the period and no longer bears on the thesis, close its thread with close_thread as resolved, with a reason.
+        """;
+
+    public static string Back(int days, DateOnly since, IReadOnlyList<CompanyEvent> unjudged) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"The period to look back over: the last {days} days, since {since:yyyy-MM-dd}."
+                ),
+                "The company's events known from this period without a verdict:",
+                .. unjudged.Select(one =>
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"- event {one.Id} ({one.OccurredOn:yyyy-MM-dd}, {KebabCase.Of(one.Kind)}): {one.Title}"
+                    )
+                ),
+            ]
+        );
+
     public static string Thesis(CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
         string.Join(
             '\n',

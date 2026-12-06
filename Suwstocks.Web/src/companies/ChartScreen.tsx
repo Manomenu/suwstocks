@@ -6,7 +6,7 @@ import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
 import { type Company, chartQuery } from "./api";
-import { type DailyClose, type Marker, markers, pricePath, share, type Shown, yearBefore } from "./chart";
+import { type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearBefore } from "./chart";
 import { companyPath } from "./paths";
 import { ThreadTimeline, VERDICT_DOT } from "./Threads";
 
@@ -38,7 +38,7 @@ function MarkerLabel({ marker }: { marker: Marker }) {
 function PriceLine({ closes, from, to }: { closes: DailyClose[]; from: string; to: string }) {
     if (closes.length === 0) return <p className="text-muted-foreground">{words.noPrices}</p>;
     return (
-        <svg aria-hidden viewBox={VIEW_BOX} preserveAspectRatio="none" className="h-48 w-full">
+        <svg aria-hidden viewBox={VIEW_BOX} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             <path
                 d={pricePath(closes, from, to, WIDTH, HEIGHT)}
                 fill="none"
@@ -115,15 +115,21 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
                 >
                     {text.buttons.showIrrelevant}
                 </Button>
-                <PriceLine closes={shown.closes} from={from} to={to} />
-                <div aria-hidden className="relative h-4 border-t border-border">
+                <div aria-hidden className="relative h-48 border-b border-border">
+                    <PriceLine closes={shown.closes} from={from} to={to} />
                     {shownMarkers.map((marker) => (
                         <button
                             key={marker.key}
                             type="button"
                             tabIndex={-1}
-                            className="absolute top-0.5 -translate-x-1/2 cursor-pointer"
-                            style={{ left: `${(share(marker.day, from, to) * 100).toFixed(2)}%` }}
+                            className={cn(
+                                "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-card p-0.5",
+                                marker.key === picked && "ring-2 ring-primary",
+                            )}
+                            style={{
+                                left: `${(share(marker.day, from, to) * 100).toFixed(2)}%`,
+                                top: `${((1 - level(shown.closes, marker.day)) * 100).toFixed(2)}%`,
+                            }}
                             onClick={() => {
                                 setPicked(marker.key);
                             }}

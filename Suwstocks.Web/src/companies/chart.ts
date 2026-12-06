@@ -93,3 +93,11 @@ export function pricePath(closes: DailyClose[], from: string, to: string, width:
         })
         .join(" ");
 }
+
+export function level(closes: DailyClose[], day: string): number {
+    const values = closes.map((close) => Number(close.adjClose));
+    const low = Math.min(...values);
+    const range = Math.max(...values) - low || 1;
+    const at = closes.filter((close) => close.day <= day).at(-1) ?? closes[0];
+    return at === undefined ? 0 : (Number(at.adjClose) - low) / range;
+}

@@ -411,7 +411,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span>2026-12-06</span></div>
   <ul class="marks">
     <li class="mark">4 obawy, każda z odpowiedzią</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
@@ -419,10 +419,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Podejście</h2>
   <p>Cel ma dwie części, obie Twoje: badacz ma wiedzieć, o co pytać przy konkurencie, i ma mieć gdzie zapisać to, co o tej relacji ustalił. Stałe: każdy fakt zapisany raz, ze źródłem; fakty, nie oceny.</p>
   <ol class="leads">
-    <li><b>Konkurent to spółka, a nie napis.</b> Motorola istnieje w ontologii raz, czy ją śledzisz, czy nie. Tak jest już dziś.</li>
-    <li><b>Fakt o relacji leży między dwiema spółkami.</b> „Axon i Motorola ścierają się o chmurę dowodów” to jeden zapis, który wskazuje obie.</li>
-    <li><b>Rama jest sztywna, treść swobodna.</b> Sztywne jest tylko: kto, o kim, jakiego rodzaju fakt, kiedy i skąd. To, co badacz ustalił, jest zwykłym tekstem.</li>
-    <li><b>Na to, co nie pasuje do żadnego rodzaju, jest jeden rodzaj otwarty: „ustalenie”.</b> Gdy podobne ustalenia zaczną się powtarzać, dostają własny rodzaj. Struktura rośnie z użycia, a nie z góry.</li>
+    <li><b>Konkurent to spółka, a nie napis.</b> Motorola istnieje w ontologii raz, czy ją śledzisz, czy nie. Tak jest już dziś.<span class="note">Dla celu: badacz pyta o konkretną spółkę, a jej newsy bierze po tickerze.</span></li>
+    <li><b>Fakt o relacji leży między dwiema spółkami.</b> „Axon i Motorola ścierają się o chmurę dowodów” to jeden zapis, który wskazuje obie.<span class="note">Dla celu: ustalenie ma jedno miejsce, więc nie ma dwóch wersji tej samej relacji.</span></li>
+    <li><b>Rama jest sztywna, treść swobodna.</b> Sztywne jest tylko: kto, o kim, jakiego rodzaju fakt, kiedy i skąd. To, co badacz ustalił, jest zwykłym tekstem.<span class="note">Dla celu: z rodzaju faktu powstaje pytanie badania, a tekst nie ogranicza tego, co da się zapisać.</span></li>
+    <li><b>Na to, co nie pasuje do żadnego rodzaju, jest jeden rodzaj otwarty: „ustalenie”.</b> Gdy podobne ustalenia zaczną się powtarzać, dostają własny rodzaj. Struktura rośnie z użycia, a nie z góry.<span class="note">Dla celu: żadne ustalenie nie przepada, a my nie zgadujemy na zapas, jakie rodzaje będą potrzebne.</span></li>
   </ol>
 </section>
 
@@ -472,7 +472,7 @@ flowchart LR
     <tr><td>Kto z moich spółek ma Motorolę za konkurenta?</td><td>fakty, które wskazują Motorolę, ze wszystkich spółek naraz</td></tr>
     <tr><td>Gdzie pada słowo „chmura dowodów”?</td><td>szukanie po tekście faktów i zdarzeń</td></tr>
   </table>
-  <div class="callout assumption"><p>Osobna baza grafowa albo wyszukiwanie po znaczeniu nie są dziś potrzebne: przy 20 spółkach to kilkaset faktów. To moja ocena z tego, co wiem, i z wczorajszego przeglądu gotowych narzędzi, bez nowego badania; jeśli chcesz, osobny wątek sprawdzi techniki dynamicznych ontologii.</p></div>
+  <div class="callout assumption"><p>Osobna baza grafowa albo wyszukiwanie po znaczeniu nie są dziś potrzebne: przy 20 spółkach to kilkaset faktów. Wrócimy do tego, gdy własny kod zapytań zacznie rosnąć szybciej niż wiedza. To moja ocena z tego, co wiem, i z wczorajszego przeglądu gotowych narzędzi, bez nowego badania; jeśli chcesz, osobny wątek sprawdzi techniki dynamicznych ontologii.</p></div>
 </section>
 
 <section data-role="choices">
@@ -484,17 +484,14 @@ flowchart LR
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Co dopisać do wiedzy o konkurencie?</legend>
-      <p class="why">Od tego zależy, o co badacz pyta przy konkurencie i czy ma gdzie zapisać ustalenie, które nie pasuje do gotowego rodzaju.</p>
-      <label data-recommended><input type="radio" name="q1" value="both"><span><b>„W czym konkuruje” i otwarte „ustalenie o konkurencie”</b><small>pytanie dla badacza i miejsce na wszystko, co ustali; nowe rodzaje faktów wyrastają z powtarzających się ustaleń</small></span></label>
-      <label><input type="radio" name="q1" value="one"><span><b>Tylko „w czym konkuruje”</b><small>najmniej; ustalenie, które nie pasuje, przepada albo trafia na siłę do mocnej strony</small></span></label>
-      <label><input type="radio" name="q1" value="none"><span><b>Nic, zostaje mocna i słaba strona</b><small>badacz pyta ogólnie „co zrobił konkurent”</small></span></label>
-    </fieldset>
-  </form>
+<section data-role="decided">
+  <h2>Ustalone</h2>
+  <ul class="leads">
+    <li><b>Dochodzą „w czym konkuruje” i otwarte „ustalenie o konkurencie”.</b> Twój wybór z 6 grudnia; obietnice są w specyfikacji wiedzy o spółce.</li>
+    <li><b>Lista pytań badacza to minimum, nie sufit.</b> Stałe pytania pilnują, żeby o niczym nie zapomniał; własne zadaje, gdy coś go do nich prowadzi.</li>
+    <li><b>Badacz i Claude pytają wiedzę swobodnie.</b> Trzy odczyty z tej strony są ich narzędziami, nie zamkniętą listą pytań.</li>
+    <li><b>Porządkowanie wiedzy i kalendarz wyników są w „Na później”.</b> Nie budujemy ich na zapas.</li>
+  </ul>
 </section>
 
 <p class="muted">Szczegóły na pytanie: jak dokładnie dziś zapisany jest konkurent, czym „ustalenie” różni się od zdarzenia, kiedy ustalenie awansuje na własny rodzaj faktu, co zmieni się na stronie spółki.</p>

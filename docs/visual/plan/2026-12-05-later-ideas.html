@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Siedem pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
+  <h1>Osiem pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
   <div class="doc-meta"><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">7 pomysłów</li>
+    <li class="mark">8 pomysłów</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -480,7 +480,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
         </ol><figcaption>Później: badanie z porządnego schematu</figcaption></figure>
       </div>
     </li>
-    <li><b>Monitoring kwartalny: przed wynikami wiesz, na co czekasz, a po wynikach, czy to dostałeś.</b> Obok codziennych sygnałów spółka ma drugi rytm, wyniki kwartalne. Tydzień przed wynikami dostajesz analizę przedwynikową: które wątki powinny zostać na wynikach rozwiązane, poruszone, wyjaśnione albo obronione i co spółka sama zapowiedziała, na poprzednich wynikach albo przy innych wydarzeniach, że wtedy wyjaśni. Po wynikach dostajesz analizę powynikową: dogłębne przejście przez raport, konferencję i pozostałe źródła związane z wynikami, które odnosi się punkt po punkcie do analizy przedwynikowej, czyli mówi, na co padła odpowiedź i który wątek poszedł dalej.<span class="note">Po co: żeby wiedzieć, na co w ogóle czekamy na wynikach. Stąd bierze się sygnał z ciszy: temat, który miał być wytłumaczony albo obroniony na wynikach, a nie został poruszony, jest sygnałem negatywnym, potencjalnie zagrożeniem tezy albo propozycją jej zmiany, żeby zacząć ten wątek śledzić, bo staje się groźny. Przy dodaniu spółki: 4 kwartały wstecz obok 90 dni codziennych sygnałów. Do rozstrzygnięcia przy specyfikacji: skąd brać datę wyników i zapis konferencji oraz jak „zapowiedziano, że wyjaśnią” zapisać raz, tak by obie analizy tylko to pokazywały.</span>
+    <li><b>Monitoring kwartalny: przed wynikami wiesz, na co czekasz, a po wynikach, czy to dostałeś.</b> Obok codziennych sygnałów spółka ma drugi rytm, wyniki kwartalne. Tydzień przed wynikami dostajesz analizę przedwynikową: które wątki powinny zostać na wynikach rozwiązane, poruszone, wyjaśnione albo obronione i co spółka sama zapowiedziała, na poprzednich wynikach albo przy innych wydarzeniach, że wtedy wyjaśni. Po wynikach dostajesz analizę powynikową: dogłębne przejście przez raport, konferencję i pozostałe źródła związane z wynikami, które odnosi się punkt po punkcie do analizy przedwynikowej, czyli mówi, na co padła odpowiedź i który wątek poszedł dalej.<span class="note">Po co: żeby wiedzieć, na co w ogóle czekamy na wynikach. Stąd bierze się sygnał z ciszy: temat, który miał być wytłumaczony albo obroniony na wynikach, a nie został poruszony, jest sygnałem negatywnym, potencjalnie zagrożeniem tezy albo propozycją jej zmiany, żeby zacząć ten wątek śledzić, bo staje się groźny. Przy dodaniu spółki: 4 kwartały wstecz obok 90 dni codziennych sygnałów. Potrzebny będzie kalendarz wyników każdej spółki w jej ontologii, bo to on uruchamia obie analizy. Do rozstrzygnięcia przy specyfikacji: skąd brać daty do kalendarza i zapis konferencji oraz jak „zapowiedziano, że wyjaśnią” zapisać raz, tak by obie analizy tylko to pokazywały.</span>
       <div class="media-pair">
         <figure class="media before"><ol class="seq">
           <li><span class="who">Spółka</span>publikuje wyniki</li>
@@ -504,6 +504,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
             <div class="wf-muted">Dzień bez zmiany stanu założenia to dzień bez e-maila.</div>
           </div>
         </div><figcaption>Szkic, nie wygląd: e-mail prowadzi do wątku (przykład jest ilustracją)</figcaption></figure>
+      </div>
+    </li>
+    <li><b>Porządkowanie wiedzy: przegląd, który scala to samo zapisane dwa razy.</b> Co jakiś czas produkt przechodzi po tym, co zebrał o spółce, i wskazuje ustalenia i zdarzenia, które mówią to samo innymi słowami, żeby je scalić. Nie co tydzień, bo wiedza nie puchnie tak szybko: naturalny moment to kilka dni przed analizą przedwynikową (na przykład 9 dni przed wynikami), żeby grubsze badanie startowało z uporządkowanej wiedzy.<span class="note">Po co: żeby badacz i Ty nie czytali tego samego dwa razy i żeby pytania badania nie mnożyły się od powtórzeń. Dziś powtórzeniom zapobiega rama faktów (fakt danego rodzaju o danym przedmiocie istnieje raz), a zdarzenia scala akcja „Scal zdarzenia”; otwarte „ustalenia o konkurencie” są pierwszym miejscem, gdzie powtórzenia mogą się pojawić. Do rozstrzygnięcia przy specyfikacji: czy scala model sam, czy tylko proponuje, a Ty zatwierdzasz, i po czym poznać, że już warto to budować (ile powtórzeń widać w wiedzy).</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Badacz</span>w marcu: „Motorola sprzedaje kamery w pakiecie z radiami”</li>
+          <li class="bad"><span class="who">Badacz</span>w maju: „kamery Motoroli tylko razem z radiami”</li>
+        </ol><figcaption>Bez porządkowania: to samo ustalenie dwa razy</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Produkt</span>9 dni przed wynikami przegląda wiedzę o spółce</li>
+          <li><span class="who">Produkt</span>wskazuje dwa ustalenia o tym samym</li>
+          <li class="ok"><span class="who">Ty</span>masz jedno ustalenie z dwoma źródłami</li>
+        </ol><figcaption>Z porządkowaniem: jedno ustalenie, oba źródła</figcaption></figure>
       </div>
     </li>
   </ol>

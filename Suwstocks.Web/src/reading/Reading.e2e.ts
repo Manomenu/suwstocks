@@ -211,14 +211,17 @@ test("AC-thesis-threads-34: an entry tells every change since you last read it, 
         proposal: draft("Marża przetrwa obniżkę konkurenta"),
     });
     await done(page, "extend-thread", { thread: rival, event: price, summary: "Konkurent obniżył ceny o 10%." });
-    const unseen = await story(page, "Nowa linia produktów");
+    const launch = await happened(page, told.ticker, "Nowa linia produktów");
+    await judged(page, launch, "supports", second(told));
+    const unseenSummary = "Spółka pokazała nową linię produktów.";
+    await threaded(page, told.ticker, launch, "Nowa linia produktów", unseenSummary, second(told));
 
     await page.goto("/");
     const rivalShown = entry(page, told.ticker, "Konkurent");
     await expect(rivalShown).toContainText(`${text.reading.sinceRead} Konkurent obniżył ceny o 10%.`);
     await expect(rivalShown).not.toContainText("Krąży plotka o cenach konkurenta.");
-    const unseenShown = entry(page, unseen.ticker, unseen.title);
-    await expect(unseenShown).toContainText(unseen.summary);
+    const unseenShown = entry(page, told.ticker, "Nowa linia produktów");
+    await expect(unseenShown).toContainText(unseenSummary);
     await expect(unseenShown).not.toContainText(text.reading.sinceRead);
 });
 

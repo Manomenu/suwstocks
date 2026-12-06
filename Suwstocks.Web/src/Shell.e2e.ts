@@ -156,14 +156,15 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 });
 
 for (const screen of SCREEN_NAMES) {
-    test(`AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the company field, the keys and the profile`, async ({
+    test(`AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the company field, the keys and the profile, besides the mark of a research going on`, async ({
         page,
     }) => {
         await open(page, screen);
         const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
 
         const bar = page.getByRole("banner");
-        await expect(bar.getByRole("link")).toHaveText([`${text.bar.readingList}${text.bar.count(unread)}`]);
+        const notResearchMark = new RegExp(`^(?!${text.bar.researching("")})`, "u");
+        await expect(bar.getByRole("link", { name: notResearchMark })).toHaveText([`${text.bar.readingList}${text.bar.count(unread)}`]);
         await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
         await expect(bar.getByRole("button")).toHaveCount(4);
         await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.bar.back);

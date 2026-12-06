@@ -51,6 +51,36 @@ function capital(page: Page, indicator: string): Locator {
         .locator("[data-fact]");
 }
 
+function researchMark(page: Page, tickers: string): Locator {
+    return page.getByRole("banner").getByRole("link", { name: `Badam ${tickers}`, exact: true });
+}
+
+async function shownAsGoing(page: Page, ticker: string): Promise<void> {
+    await expect(researchMark(page, ticker)).toBeVisible();
+    await expect(page.getByRole("banner").getByText(/Badam/u)).toHaveCount(0);
+    await expect(page.getByText(/^Badanie trwa od \d\d:\d\d$/u)).toBeVisible();
+}
+
+async function namedOnHoverAndFocus(page: Page, ticker: string): Promise<void> {
+    const mark = researchMark(page, ticker);
+    const tooltip = page.getByRole("tooltip");
+    await page.mouse.move(10, 500);
+    await mark.hover();
+    await expect(tooltip).toHaveText(`Badam ${ticker}`);
+    await page.mouse.move(10, 500, { steps: 10 });
+    await expect(tooltip).toHaveCount(0);
+    await mark.blur();
+    await mark.focus();
+    await expect(tooltip).toHaveText(`Badam ${ticker}`);
+    await mark.blur();
+    await expect(tooltip).toHaveCount(0);
+}
+
+async function shownAsEnded(page: Page): Promise<void> {
+    await expect(page.getByRole("banner").getByRole("link", { name: /^Badam/u })).toHaveCount(0);
+    await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
+}
+
 function researchButton(page: Page, name: string | RegExp = /^Zbadaj (spółkę|ponownie)$/u): Locator {
     return page.getByRole("button", { name, exact: true });
 }
@@ -64,8 +94,7 @@ test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts
 
     await researchButton(page, "Zbadaj spółkę").click();
 
-    await expect(page.getByRole("banner").getByText("Badam HLVD…", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^Badanie trwa od \d\d:\d\d\.$/u)).toBeVisible();
+    await shownAsGoing(page, "HLVD");
     await expect(researchButton(page, "Zbadaj spółkę")).toBeDisabled();
     const second = await page.request.post("/api/actions/research-company", { data: { ticker: "HLVD" } });
     expect(second.status()).toBe(422);
@@ -75,16 +104,17 @@ test("AC-interface-29 AC-interface-30 AC-interface-31: the primary button starts
     await expect(summary).toBeVisible(WHILE_RESEARCHING);
     const empty = await knowledgeOf(page).getByText("brak danych", { exact: true }).count();
     await expect(summary).toContainText(`dokumentów, ${empty} `);
-    await expect(page.getByRole("banner").getByText(/^Badam/u)).toHaveCount(0);
+    await shownAsEnded(page);
     await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();
     await expect(researchButton(page, "Zbadaj ponownie")).toHaveAttribute("data-variant", "outline");
 
     await researchButton(page, "Zbadaj ponownie").click();
 
-    await expect(page.getByRole("banner").getByText("Badam HLVD…", { exact: true })).toBeVisible();
+    await expect(researchMark(page, "HLVD")).toBeVisible();
     await expect(researchButton(page, "Zbadaj ponownie")).toBeDisabled();
     await ended(page, "HLVD");
     await expect(researchButton(page, "Zbadaj ponownie")).toBeEnabled();
+    await shownAsEnded(page);
 });
 
 test("AC-ontology-actions-12: the researcher records knowledge as the agent on the owner's request, and a correction in the conversation is Claude's", async ({
@@ -127,18 +157,24 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent on t
     await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
 });
 
-test("AC-interface-29: research Claude starts on the owner's word shows in the bar and on the page", async ({ page }) => {
+test("AC-interface-29: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip", async ({
+    page,
+}) => {
     await known(page, "QRNT", "Quarant Bio");
-    await script(page, [{ kind: "Says", text: "Gotowe.", delayMs: 6000 }]);
+    await script(page, [{ kind: "Says", text: "Gotowe.", delayMs: 10_000 }]);
 
     await claudeResearches("QRNT");
-    await page.goto("/spolki/QRNT");
+    await page.goto("/");
 
-    await expect(page.getByRole("banner").getByText("Badam QRNT…", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^Badanie trwa od \d\d:\d\d\.$/u)).toBeVisible();
+    await researchMark(page, "QRNT").click();
+
+    await expect(page).toHaveURL("/spolki/QRNT");
+    await shownAsGoing(page, "QRNT");
+    await namedOnHoverAndFocus(page, "QRNT");
     await expect(researchButton(page)).toBeDisabled();
     await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
     await ended(page, "QRNT");
+    await shownAsEnded(page);
 });
 
 test("AC-interface-32: a failed research says why in Polish, offers to research again and keeps what it recorded", async ({ page }) => {

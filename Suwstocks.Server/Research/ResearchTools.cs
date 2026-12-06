@@ -146,11 +146,11 @@ internal sealed class ResearchTools(
             ListFilings => await ListAsync(cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
-            ReadKnowledge => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, async ticker =>
-                await knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
+            ReadKnowledge => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, ticker =>
+                knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
             ),
-            ReadRelations => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, async ticker =>
-                await search.RelationsAsync(ticker, cancellationToken)
+            ReadRelations => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, ticker =>
+                search.RelationsAsync(ticker, cancellationToken)
             ),
             SearchKnowledge => ToolOutcome.Answer(
                 JsonSerializer.Serialize(
@@ -234,7 +234,7 @@ internal sealed class ResearchTools(
         return ToolOutcome.Ends(ResearchEnd.Finished(summary));
     }
 
-    private async Task<ToolOutcome> ReadAsync(string? ticker, Func<Ticker, Task<object>> read) =>
+    private async Task<ToolOutcome> ReadAsync<T>(string? ticker, Func<Ticker, Task<T>> read) =>
         Ticker.Parse(ticker) is { } known
             ? ToolOutcome.Answer(JsonSerializer.Serialize(await read(known), json))
             : ToolOutcome.Answer($"\"{ticker}\" is not a US ticker: send one such as AAPL.");

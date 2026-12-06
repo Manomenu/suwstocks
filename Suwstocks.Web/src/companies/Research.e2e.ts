@@ -9,8 +9,8 @@ const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
-async function known(page: Page, ticker: string, name: string): Promise<void> {
-    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
+async function known(page: Page, ticker: string): Promise<void> {
+    const response = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(response.ok() || response.status() === 422).toBe(true);
     await researchEnded(page, ticker);
 }
@@ -66,7 +66,6 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
     page,
 }) => {
     await page.goto("/spolki/HLVD");
-    await page.getByLabel("Nazwa", { exact: true }).fill("Halvard Instruments");
 
     await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
 
@@ -86,7 +85,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
 test("AC-ontology-actions-12: the researcher records knowledge as the agent after the company is added, and a correction in the conversation is Claude's", async ({
     page,
 }) => {
-    await known(page, "HLVD", "Halvard Instruments");
+    await known(page, "HLVD");
     await page.goto("/spolki/HLVD");
 
     const correction = await asClaude(MCP_DOOR, (claude) =>
@@ -122,7 +121,7 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent afte
 test("AC-interface-54: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip", async ({
     page,
 }) => {
-    await known(page, "QRNT", "Quarant Bio");
+    await known(page, "QRNT");
     await script(page, [{ kind: "Says", text: "Gotowe.", delayMs: 10_000 }]);
 
     await claudeResearches("QRNT");
@@ -139,7 +138,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
 });
 
 test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
-    await known(page, "QRNT", "Quarant Bio");
+    await known(page, "QRNT");
     const followed = await page.request.post("/api/actions/change-thesis", {
         data: {
             company: "QRNT",
@@ -196,7 +195,7 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
 test("AC-interface-41: with a thesis the researcher judges the buy-back toward an assumption and opens its thread, and the finished research reaches the list", async ({
     page,
 }) => {
-    await known(page, "HLVD", "Halvard Instruments");
+    await known(page, "HLVD");
     const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as { sentence: string | null };
     if (thesis.sentence === null) {
         const accepted = await page.request.post("/api/actions/change-thesis", {

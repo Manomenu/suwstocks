@@ -1,6 +1,6 @@
-import { Alert, Anchor, Badge, Button, Field, Input, Page, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, Page, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
@@ -10,7 +10,7 @@ import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { addCompany, type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
 import { CompanyLogo } from "./CompanyLogo";
-import { EMPTY_NEW_COMPANY, refusalText, submitNewCompany } from "./follow";
+import { refusalText } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import { chartPath } from "./paths";
 import { Knowledge } from "./Knowledge";
@@ -120,41 +120,29 @@ function CompanyView({
     );
 }
 
-function valueOf(data: FormData, name: string): string {
-    const value = data.get(name);
-    return typeof value === "string" ? value : "";
-}
-
 function UnknownCompany({ ticker }: { ticker: string }) {
     const client = useQueryClient();
-    const [form, add, adding] = useActionState(
-        (_previous: unknown, data: FormData) =>
-            submitNewCompany(valueOf(data, "name"), async (name) => {
-                await addCompany(ticker, name);
-                await client.invalidateQueries();
-            }),
-        EMPTY_NEW_COMPANY,
-    );
+    const add = useMutation({
+        mutationFn: () => addCompany(ticker),
+        onSuccess: () => client.invalidateQueries(),
+    });
 
     return (
         <Page title={ticker} width="reading" titleLead={<CompanyLogo key={ticker} ticker={ticker} size="large" />}>
             <BackToList />
             <p className="text-muted-foreground">{text.companies.unknown}</p>
-            <form action={add} className="flex items-end gap-3">
-                <Field
-                    prefix="add"
-                    name="name"
-                    label={text.companies.name}
-                    hint={text.companies.nameHint}
-                    errors={form.nameMistake === null ? [] : [form.nameMistake]}
+            <div>
+                <Button
+                    type="button"
+                    disabled={add.isPending}
+                    onClick={() => {
+                        add.mutate();
+                    }}
                 >
-                    {(field) => <Input {...field} name="name" defaultValue={form.name} autoComplete="off" />}
-                </Field>
-                <Button type="submit" disabled={adding}>
                     {text.buttons.addCompany}
                 </Button>
-            </form>
-            {form.failure !== null && <Alert variant="destructive">{form.failure}</Alert>}
+            </div>
+            {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}
         </Page>
     );
 }

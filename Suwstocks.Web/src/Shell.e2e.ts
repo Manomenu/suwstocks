@@ -11,7 +11,7 @@ import { historyWithoutResearch } from "../e2e/history";
 import { addCompany, researchRead } from "../e2e/research";
 import { readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
-import { SOLO } from "../e2e/tags";
+import { RESEARCH, SOLO } from "../e2e/tags";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
@@ -25,8 +25,8 @@ function freshTicker(): string {
     return letters(5);
 }
 
-async function follow(page: Page, ticker: string, name: string) {
-    await addCompany(page, ticker, name);
+async function follow(page: Page, ticker: string) {
+    await addCompany(page, ticker);
     const thesis = await page.request.post("/api/actions/change-thesis", {
         data: {
             company: ticker,
@@ -71,8 +71,8 @@ async function withEntry(page: Page): Promise<string> {
     return ticker;
 }
 
-async function followed(page: Page, ticker = freshTicker(), name = `Spółka ${ticker}`): Promise<{ ticker: string; name: string }> {
-    await follow(page, ticker, name);
+async function followed(page: Page, ticker = freshTicker(), name = ticker): Promise<{ ticker: string; name: string }> {
+    await follow(page, ticker);
     return { ticker, name };
 }
 
@@ -334,13 +334,13 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await expect(await historyWithoutResearch(page)).toHaveCount(3);
 });
 
-test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({
+test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", RESEARCH, async ({
     page,
 }) => {
-    const word = letters(7);
-    const gapped = await followed(page, freshTicker(), `Grupa ${word}`);
+    const word = "Pellam";
+    const gapped = await followed(page, "PLLM", "Pellam Signal Corp.");
     const exact = await followed(page, letters(4, "N", "Z"));
-    const looser = await followed(page, `A${letters(4)}`, `Holding ${exact.ticker}`);
+    const looser = await followed(page, `A${exact.ticker}`);
     await page.goto("/");
     const field = page.getByLabel(text.bar.goToCompany, { exact: true });
     const offered = page.getByRole("list", { name: text.bar.targets }).getByRole("link");

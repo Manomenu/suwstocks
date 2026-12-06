@@ -23,7 +23,7 @@ interface Covered {
 
 async function covered(page: Page): Promise<Covered> {
     const ticker = fresh();
-    await done(page, "add-company", { ticker, name: `Spółka ${ticker}` }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     await done(
         page,
         "change-thesis",
@@ -454,7 +454,7 @@ test("AC-interface-40: the company page keeps one order, and an empty part says 
 
     await expect(threadsRegion(page).getByText(text.threads.empty, { exact: true })).toBeVisible();
     const parts = await page.locator("main").getByRole("heading").allTextContents();
-    const order = [`Spółka ${company.ticker}`, text.thesis.title, text.threads.title, "Wiedza", text.journal.title].map((part) =>
+    const order = [company.ticker, text.thesis.title, text.threads.title, "Wiedza", text.journal.title].map((part) =>
         parts.indexOf(part),
     );
     expect(order.every((at) => at >= 0)).toBe(true);
@@ -516,9 +516,9 @@ test("AC-interface-46: the last shown list stays on screen when the server stops
     await page.goto("/");
     const shown = entry(page, told.ticker, told.title);
     await expect(shown).toBeVisible();
-    await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(`Spółka ${other.ticker}`);
+    await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(other.ticker);
     await page.getByRole("list", { name: text.bar.targets }).getByRole("link").click();
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${other.ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: other.ticker, exact: true })).toBeVisible();
     await page.route(
         (url) => url.pathname.startsWith("/api/"),
         (route) => route.abort(),

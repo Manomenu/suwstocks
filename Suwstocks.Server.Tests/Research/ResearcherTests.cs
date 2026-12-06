@@ -608,7 +608,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
 
         Assert.Contains(
-            "- question 2: What did the competitor Condor Glass (CNDR) do in soczewki do aparatów?",
+            "- question 2: What did the competitor Condor Glass Inc. (CNDR) do in soczewki do aparatów?",
             task,
             StringComparison.Ordinal
         );
@@ -633,7 +633,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             new ResearchAnswer(QuestionKind.Legal, null, true, "Znaleziono pozew."),
             answered.Questions.Single(question => question.Found)
         );
-        Assert.Equal("Condor Glass (CNDR)", answered.Questions[1].Subject);
+        Assert.Equal("Condor Glass Inc. (CNDR)", answered.Questions[1].Subject);
         Assert.Equal((ResearchState.Finished, 7), (refusedFirst.State, refusedFirst.Questions.Count));
         Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
         Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (foundWithoutAnswer.State, foundWithoutAnswer.Failure));

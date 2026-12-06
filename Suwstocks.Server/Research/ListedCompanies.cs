@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
@@ -31,6 +32,18 @@ internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimePro
                 .Take(MostOffered)
                 .Select(match => match.company.Listed),
         ];
+    }
+
+    public async Task<ListedName> NameOfAsync(Ticker ticker, CancellationToken cancellationToken)
+    {
+        var all = await AllAsync(cancellationToken);
+        if (all.Count == 0)
+        {
+            return ListedName.Unreadable;
+        }
+        return all.FirstOrDefault(company => company.Listed.Ticker == ticker.Value) is { } found
+            ? ListedName.Of(found.Listed.Name)
+            : ListedName.NotListed;
     }
 
     private async Task<IReadOnlyList<Searchable>> AllAsync(CancellationToken cancellationToken)

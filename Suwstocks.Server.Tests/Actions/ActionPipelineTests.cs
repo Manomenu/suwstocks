@@ -30,16 +30,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        var response = await Calls.RunAsync(
-            client,
-            "add-company",
-            new
-            {
-                ticker,
-                name = "Acme",
-                reason = "a moat worth watching",
-            }
-        );
+        var response = await Calls.RunAsync(client, "add-company", new { ticker, reason = "a moat worth watching" });
         var history = await Calls.HistoryWithoutResearchAsync(client, ticker);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -97,7 +88,7 @@ public sealed class ActionPipelineTests(TestDatabase database, ClassServer serve
         var pipeline = App.Services.GetRequiredService<ActionPipeline>();
         var action = App.Services.GetRequiredService<ActionRegistry>().Actions.OfType<AddCompany>().Single();
         var ticker = Calls.FreshTicker();
-        var input = new AddCompanyInput(ticker, "Acme");
+        var input = new AddCompanyInput(ticker);
         var cancellation = TestContext.Current.CancellationToken;
 
         var asClaude = await pipeline.RunAsync(action, Actor.Claude, input, cancellation);

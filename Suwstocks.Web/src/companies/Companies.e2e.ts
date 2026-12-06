@@ -56,6 +56,7 @@ test(
         const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
         await expect(added).toHaveCount(1);
         await expect(added).toContainText("Ty");
+        await researchRead(page, "OSPR");
     },
 );
 
@@ -101,6 +102,7 @@ test(
     RESEARCH,
     async ({ page }) => {
         await followed(page, "ELMR");
+        await researchRead(page, "ELMR");
         await page.goto("/");
 
         await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");

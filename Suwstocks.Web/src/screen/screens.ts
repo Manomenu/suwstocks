@@ -25,10 +25,10 @@ export const COMPANY_ANCHORS = {
 } as const;
 
 export type CompanyTab = "overview" | "threads" | "knowledge";
-export type ThreadsView = "list" | "chart";
+type ThreadsView = "list" | "chart";
 
-export const TAB_PARAM = "zakladka";
-export const VIEW_PARAM = "widok";
+const TAB_PARAM = "zakladka";
+const VIEW_PARAM = "widok";
 
 const TAB_WORDS: Record<CompanyTab, string> = { overview: "przeglad", threads: "watki", knowledge: "wiedza" };
 const VIEW_WORDS: Record<ThreadsView, string> = { list: "lista", chart: "wykres" };

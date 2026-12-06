@@ -77,8 +77,7 @@ export function markers(shown: Shown, from: string, withIrrelevant: boolean): Ma
 }
 
 export function share(day: string, from: string, to: string): number {
-    const span = Date.parse(to) - Date.parse(from);
-    return span <= 0 ? 0 : Math.min(1, Math.max(0, (Date.parse(day) - Date.parse(from)) / span));
+    return Math.min(1, Math.max(0, (Date.parse(day) - Date.parse(from)) / (Date.parse(to) - Date.parse(from))));
 }
 
 export function pricePath(closes: DailyClose[], from: string, to: string, width: number, height: number): string {

@@ -764,9 +764,9 @@ test("AC-thesis-threads-30: an empty list says how many followed companies were 
     const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
     const nextCheckAt = new Date(now + 12 * 3_600_000).toISOString();
     const checks: Schemas["CompanyCheck"][] = [
-        { ticker: "CHKD", name: "Sprawdzona", checkedAt: hoursAgo(0), overdue: false, nextCheckAt },
-        { ticker: "STLE", name: "Zaległa", checkedAt: hoursAgo(30), overdue: true, nextCheckAt },
-        { ticker: "NEVR", name: "Nowa", checkedAt: null, overdue: true, nextCheckAt },
+        { ticker: "CHKD", name: "Sprawdzona", checkedAt: hoursAgo(0), overdue: false, checkedThisMorning: true, nextCheckAt },
+        { ticker: "STLE", name: "Zaległa", checkedAt: hoursAgo(30), overdue: true, checkedThisMorning: false, nextCheckAt },
+        { ticker: "NEVR", name: "Nowa", checkedAt: null, overdue: true, checkedThisMorning: false, nextCheckAt },
     ];
     await page.route(/\/api\/reading-list\/?$/u, (route) => route.fulfill({ json: [] }));
     await page.route(/\/api\/research\/checks$/u, (route) => route.fulfill({ json: checks }));
@@ -781,4 +781,30 @@ test("AC-thesis-threads-30: an empty list says how many followed companies were 
     await expect(unchecked.filter({ hasText: "NEVR" })).toContainText(text.reading.neverChecked);
     await unchecked.filter({ hasText: "NEVR" }).getByRole("link", { name: "Nowa", exact: true }).click();
     await expect(page).toHaveURL("/spolki/NEVR");
+});
+
+test("AC-thesis-threads-38: until every followed company is checked since this morning, the list says how many are, and says nothing once all are", async ({
+    page,
+}) => {
+    const now = new Date().toISOString();
+    const check = (ticker: string, checkedThisMorning: boolean): Schemas["CompanyCheck"] => ({
+        ticker,
+        name: `Spółka ${ticker}`,
+        checkedAt: now,
+        overdue: false,
+        checkedThisMorning,
+        nextCheckAt: now,
+    });
+    let checks = [check("MRNA", true), check("MRNB", true), check("MRNC", false)];
+    await page.route(/\/api\/research\/checks$/u, (route) => route.fulfill({ json: checks }));
+
+    await page.goto("/");
+
+    await expect(page.getByText("Od rana sprawdzono 2 z 3 spółek.", { exact: true })).toBeVisible();
+
+    checks = [check("MRNA", true), check("MRNB", true), check("MRNC", true)];
+    await page.reload();
+
+    await expect(page.getByRole("heading", { name: text.reading.title, exact: true })).toBeVisible();
+    await expect(page.getByText(/^Od rana sprawdzono/u)).toHaveCount(0);
 });

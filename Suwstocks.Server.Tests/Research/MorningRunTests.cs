@@ -153,7 +153,22 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
             return new("ABCD", "Abcd", now - ago, now - ago);
         }
 
-        Assert.False(CompanyCheck.Of(Checked(TimeSpan.FromHours(24)), now, now).Overdue);
-        Assert.True(CompanyCheck.Of(Checked(TimeSpan.FromHours(24.1)), now, now).Overdue);
+        Assert.False(CompanyCheck.Of(Checked(TimeSpan.FromHours(24)), now, now, now).Overdue);
+        Assert.True(CompanyCheck.Of(Checked(TimeSpan.FromHours(24.1)), now, now, now).Overdue);
+    }
+
+    [Fact]
+    public void A_company_counts_as_checked_this_morning_only_when_its_research_finished_at_or_after_the_morning_run_time()
+    {
+        var morning = new DateTimeOffset(2026, 12, 6, 5, 0, 0, TimeSpan.Zero);
+        var now = morning.AddHours(2);
+        static FollowedResearch Checked(DateTimeOffset? at)
+        {
+            return new("ABCD", "Abcd", at, at);
+        }
+
+        Assert.True(CompanyCheck.Of(Checked(morning), now, morning, now).CheckedThisMorning);
+        Assert.False(CompanyCheck.Of(Checked(morning.AddMinutes(-1)), now, morning, now).CheckedThisMorning);
+        Assert.False(CompanyCheck.Of(Checked(null), now, morning, now).CheckedThisMorning);
     }
 }

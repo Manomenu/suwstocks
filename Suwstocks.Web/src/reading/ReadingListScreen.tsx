@@ -170,6 +170,12 @@ function EntryItem({
     );
 }
 
+function MorningProgress({ checks }: { checks: CompanyCheck[] }) {
+    const checked = checks.filter((check) => check.checkedThisMorning).length;
+    if (checked === checks.length) return null;
+    return <p className="text-muted-foreground">{reading.checkedThisMorning(checked, checks.length)}</p>;
+}
+
 function Unchecked({ checks }: { checks: CompanyCheck[] }) {
     const overdue = checks.filter((check) => check.overdue);
     if (overdue.length === 0) return null;
@@ -332,6 +338,7 @@ export function ReadingListScreen() {
     const [gone, setGone] = useState<Gone | null>(null);
     return (
         <Page title={reading.title} width="reading">
+            <MorningProgress checks={checks} />
             <Unchecked checks={checks} />
             <ScreenState
                 query={entries}

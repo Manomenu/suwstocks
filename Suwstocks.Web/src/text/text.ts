@@ -107,6 +107,8 @@ const pl = {
             `Ostatnie ${days} dni: ${counted(open, "wątek wciąż otwarty", "wątki wciąż otwarte", "wątków wciąż otwartych")}, ${counted(closed, "zamknięty", "zamknięte", "zamkniętych")}.`,
         checked: (count: number, when: string) =>
             `${counted(count, "spółka sprawdzona", "spółki sprawdzone", "spółek sprawdzonych")} ${when}.`,
+        checkedThisMorning: (checked: number, followed: number) =>
+            `Od rana sprawdzono ${checked} z ${followed} ${followed === 1 ? "spółki" : "spółek"}.`,
         uncheckedSince: (when: string) => `niesprawdzona od ${when}`,
         neverChecked: "jeszcze niesprawdzona",
         unchecked: "Niesprawdzone spółki",

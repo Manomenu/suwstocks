@@ -1,0 +1,36 @@
+{
+  "cik": "9000010",
+  "entityType": "operating",
+  "sic": "3669",
+  "sicDescription": "Communications Equipment, NEC",
+  "name": "Pellam Signal Corp.",
+  "tickers": [
+    "PLLM"
+  ],
+  "exchanges": [
+    "Nasdaq"
+  ],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": [],
+      "filingDate": [],
+      "reportDate": [],
+      "acceptanceDateTime": [],
+      "act": [],
+      "form": [],
+      "fileNumber": [],
+      "filmNumber": [],
+      "items": [],
+      "core_type": [],
+      "size": [],
+      "isXBRL": [],
+      "isInlineXBRL": [],
+      "primaryDocument": [],
+      "primaryDocDescription": []
+    },
+    "files": []
+  }
+}

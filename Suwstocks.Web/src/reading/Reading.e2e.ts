@@ -454,9 +454,7 @@ test("AC-interface-40: the company page keeps one order, and an empty part says 
 
     await expect(threadsRegion(page).getByText(text.threads.empty, { exact: true })).toBeVisible();
     const parts = await page.locator("main").getByRole("heading").allTextContents();
-    const order = [company.ticker, text.thesis.title, text.threads.title, "Wiedza", text.journal.title].map((part) =>
-        parts.indexOf(part),
-    );
+    const order = [company.ticker, text.thesis.title, text.threads.title, "Wiedza", text.journal.title].map((part) => parts.indexOf(part));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     const followed = page.getByText(text.companies.followed, { exact: true });

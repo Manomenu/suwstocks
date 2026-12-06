@@ -36,26 +36,28 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
 });
 
-test("AC-interface-3 AC-interface-11 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and adding it there gives it its official name and records who added it", RESEARCH, async ({
-    page,
-}) => {
-    await page.goto("/");
+test(
+    "AC-interface-3 AC-interface-11 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and adding it there gives it its official name and records who added it",
+    RESEARCH,
+    async ({ page }) => {
+        await page.goto("/");
 
-    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("ospr");
-    await page.keyboard.press("Enter");
-    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Nazwa" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
+        await page.getByLabel("Przejdź do spółki", { exact: true }).fill("ospr");
+        await page.keyboard.press("Enter");
+        await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
+        await expect(page.getByRole("textbox", { name: "Nazwa" })).toHaveCount(0);
+        await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
 
-    await expect(page.getByRole("heading", { level: 1, name: "Osprey Harbor Corp.", exact: true })).toBeVisible();
-    await expect(
-        page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
-    const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
-    await expect(added).toHaveCount(1);
-    await expect(added).toContainText("Ty");
-});
+        await expect(page.getByRole("heading", { level: 1, name: "Osprey Harbor Corp.", exact: true })).toBeVisible();
+        await expect(
+            page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
+        ).toBeVisible();
+        await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
+        const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
+        await expect(added).toHaveCount(1);
+        await expect(added).toContainText("Ty");
+    },
+);
 
 test("AC-ontology-actions-20 a name sent by Claude or with a competitor's fact never becomes a company's name", async ({ page }) => {
     const ticker = fresh();
@@ -94,15 +96,19 @@ test("AC-interface-53 a US company that is not here yet is found by a part of it
     await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
 });
 
-test("AC-interface-53 a fragment from the middle of a name offers the followed companies first, then the listed ones", RESEARCH, async ({ page }) => {
-    await followed(page, "ELMR");
-    await page.goto("/");
+test(
+    "AC-interface-53 a fragment from the middle of a name offers the followed companies first, then the listed ones",
+    RESEARCH,
+    async ({ page }) => {
+        await followed(page, "ELMR");
+        await page.goto("/");
 
-    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");
-    const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
+        await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");
+        const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
 
-    await expect(offered).toHaveText(["ELMRElmora Systems Corp.", "VLMRVelmora Foods Corp.nie śledzisz"]);
-});
+        await expect(offered).toHaveText(["ELMRElmora Systems Corp.", "VLMRVelmora Foods Corp.nie śledzisz"]);
+    },
+);
 
 test("AC-interface-55 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
     page,

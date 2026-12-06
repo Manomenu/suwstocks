@@ -35,3 +35,8 @@ export async function readEverything(page: Page): Promise<void> {
     const entries = (await (await page.request.get("/api/reading-list")).json()) as Schemas["ReadingEntry"][];
     for (const { kind, id } of entries) await done(page, "mark-as-read", { kind, id }, OWNER);
 }
+
+export async function followNothing(page: Page): Promise<void> {
+    const companies = (await (await page.request.get("/api/companies")).json()) as Schemas["Company"][];
+    for (const { ticker, followed } of companies) if (followed) await done(page, "stop-following-company", { ticker }, OWNER);
+}

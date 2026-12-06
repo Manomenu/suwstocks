@@ -51,6 +51,7 @@ const pl = {
     },
     bar: {
         readingList: "Do przeczytania",
+        followed: "Śledzone",
         count: (count: number) => ` · ${count}`,
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
@@ -144,6 +145,11 @@ const pl = {
         notFollowed: "Nie śledzisz tej spółki.",
         known: "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.",
         back: "Wróć do listy",
+    },
+    followed: {
+        title: "Śledzone spółki",
+        companies: "Śledzone spółki",
+        empty: "Nie śledzisz jeszcze żadnej spółki.",
     },
     chart: {
         link: "Wykres",

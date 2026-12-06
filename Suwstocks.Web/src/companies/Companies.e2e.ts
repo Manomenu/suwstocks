@@ -1,11 +1,11 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { historyOf } from "../../e2e/history";
+import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { fresh, readEverything } from "../../e2e/actions";
+import { addCompany } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
 async function followed(page: Page, ticker: string, name: string) {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
-    expect(added.ok()).toBe(true);
+    await addCompany(page, ticker, name);
     const thesis = await page.request.post("/api/actions/change-thesis", {
         data: {
             company: ticker,
@@ -53,10 +53,9 @@ test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from
         page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
-    const history = await historyOf(page);
-    await expect(history).toHaveCount(1);
-    await expect(history.first()).toContainText("Ty");
-    await expect(history.first()).toContainText("Dodano spółkę");
+    const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
+    await expect(added).toHaveCount(1);
+    await expect(added).toContainText("Ty");
 });
 
 test("AC-interface-53 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({
@@ -141,7 +140,7 @@ test("stopping following shows before the server answers and is recorded first i
 
     await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
     answer();
-    const history = await historyOf(page);
+    const history = await historyWithoutResearch(page);
     await expect(history).toHaveCount(3);
     await expect(history.first()).toContainText("Zakończono śledzenie spółki");
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
@@ -155,7 +154,9 @@ test("a follow change the server never answers goes back to what it was and says
 
     await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
 
-    await expect(page.getByRole("alert")).toHaveText("Nie udało się zapisać. Spróbuj ponownie.");
+    await expect(page.getByRole("alert").filter({ hasText: "Nie udało się zapisać" })).toHaveText(
+        "Nie udało się zapisać. Spróbuj ponownie.",
+    );
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Przestań śledzić", exact: true })).toBeVisible();
 });

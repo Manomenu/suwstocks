@@ -12,6 +12,7 @@ type Schemas = components["schemas"];
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
 export type ResearchRun = Schemas["ResearchRun"];
+export type CompanyCheck = Schemas["CompanyCheck"];
 export type ListedCompany = Schemas["ListedCompany"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
@@ -118,9 +119,10 @@ export const researchQuery = queryOptions({
     queryFn: () => dataOf(api.GET("/api/research")),
 });
 
-export function startResearch(ticker: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/research-company", { body: { ticker } }));
-}
+export const checksQuery = queryOptions({
+    queryKey: ["research", "checks"],
+    queryFn: () => dataOf(api.GET("/api/research/checks")),
+});
 
 export function closeAsNoise(thread: number | string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/close-thread", { body: { thread, as: "noise" } }));

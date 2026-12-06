@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, cn, Page } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, cn, Page } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
@@ -8,9 +8,20 @@ import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { useShortcuts } from "../screen/useShortcuts";
+import { when } from "../screen/when";
 import { editText, text } from "../text/text";
-import { closeAsNoise, decide, markAsRead, markAsUnread, type ReadingEntry, readingListQuery, reopen } from "./api";
-import { addressOf, entryKey, type Gone, goneKey, type ListChange, refusalText, useListChange } from "./readingList";
+import {
+    checksQuery,
+    closeAsNoise,
+    type CompanyCheck,
+    decide,
+    markAsRead,
+    markAsUnread,
+    type ReadingEntry,
+    readingListQuery,
+    reopen,
+} from "./api";
+import { addressOf, companyAddress, entryKey, type Gone, goneKey, type ListChange, refusalText, useListChange } from "./readingList";
 
 const { reading, threads } = text;
 
@@ -148,6 +159,40 @@ function EntryItem({
     );
 }
 
+function Unchecked({ checks }: { checks: CompanyCheck[] }) {
+    const overdue = checks.filter((check) => check.overdue);
+    if (overdue.length === 0) return null;
+    return (
+        <ul aria-label={reading.unchecked} className="flex flex-col gap-3">
+            {overdue.map((check) => (
+                <li key={check.ticker} className="flex items-baseline gap-2 rounded-md border border-warning p-3">
+                    <Badge variant="neutral">{check.ticker}</Badge>
+                    <Anchor href={companyAddress(check.ticker)} className="font-medium hover:underline">
+                        {check.name}
+                    </Anchor>
+                    <span className="text-muted-foreground">
+                        {check.checkedAt === null ? reading.neverChecked : reading.uncheckedSince(when(check.checkedAt))}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Quiet({ checks }: { checks: CompanyCheck[] }) {
+    const fresh = checks.filter((check) => !check.overdue && check.checkedAt !== null);
+    const latest = fresh
+        .map((check) => String(check.checkedAt))
+        .sort()
+        .at(-1);
+    return (
+        <div className="flex flex-col gap-1 text-muted-foreground">
+            <p>{reading.empty}</p>
+            {latest !== undefined && <p>{reading.checked(fresh.length, when(latest))}</p>}
+        </div>
+    );
+}
+
 function GoneItem({ gone, onUndo }: { gone: Gone; onUndo: () => void }) {
     return (
         <li className="flex items-center gap-3 rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
@@ -161,7 +206,17 @@ function GoneItem({ gone, onUndo }: { gone: Gone; onUndo: () => void }) {
     );
 }
 
-function EntryList({ entries, gone, setGone }: { entries: ReadingEntry[]; gone: Gone | null; setGone: (gone: Gone | null) => void }) {
+function EntryList({
+    entries,
+    checks,
+    gone,
+    setGone,
+}: {
+    entries: ReadingEntry[];
+    checks: CompanyCheck[];
+    gone: Gone | null;
+    setGone: (gone: Gone | null) => void;
+}) {
     const [, navigate] = useLocation();
     const [chosen, choose] = useState<string | null>(null);
     const [failure, setFailure] = useState<{ key: string; text: string } | null>(null);
@@ -223,7 +278,7 @@ function EntryList({ entries, gone, setGone }: { entries: ReadingEntry[]; gone: 
 
     return (
         <>
-            {entries.length === 0 && <p className="text-muted-foreground">{reading.empty}</p>}
+            {entries.length === 0 && <Quiet checks={checks} />}
             <ol aria-label={reading.entries} className="flex flex-col gap-3">
                 {shown.map((item) =>
                     "note" in item ? (
@@ -262,16 +317,18 @@ function EntryList({ entries, gone, setGone }: { entries: ReadingEntry[]; gone: 
 
 export function ReadingListScreen() {
     const entries = useQuery(readingListQuery);
+    const checks = useQuery(checksQuery).data ?? [];
     const [gone, setGone] = useState<Gone | null>(null);
     return (
         <Page title={reading.title} width="reading">
+            <Unchecked checks={checks} />
             <ScreenState
                 query={entries}
                 skeleton={<Bone className="h-6 w-2/3" />}
                 isEmpty={(entries): entries is [] => entries.length === 0 && gone === null}
-                empty={<p className="text-muted-foreground">{reading.empty}</p>}
+                empty={<Quiet checks={checks} />}
             >
-                {(entries) => <EntryList entries={entries} gone={gone} setGone={setGone} />}
+                {(entries) => <EntryList entries={entries} checks={checks} gone={gone} setGone={setGone} />}
             </ScreenState>
         </Page>
     );

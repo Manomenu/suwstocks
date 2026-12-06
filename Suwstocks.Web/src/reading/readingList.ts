@@ -29,8 +29,12 @@ function anchorOf(entry: ReadingEntry): string {
     return COMPANY_ANCHORS[entry.kind](entry.id);
 }
 
+export function companyAddress(ticker: string): string {
+    return `/spolki/${ticker}`;
+}
+
 export function addressOf(entry: ReadingEntry): string {
-    return `/spolki/${entry.company}#${anchorOf(entry)}`;
+    return `${companyAddress(entry.company)}#${anchorOf(entry)}`;
 }
 
 export function refusalText(error: unknown): string {

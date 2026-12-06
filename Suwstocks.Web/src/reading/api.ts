@@ -8,12 +8,18 @@ type Schemas = components["schemas"];
 
 export type ReadingEntry = Schemas["ReadingEntry"];
 export type JournalEntry = Schemas["JournalEntry"];
+export type CompanyCheck = Schemas["CompanyCheck"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
 export const readingListQuery = queryOptions({
     queryKey: ["reading-list"],
     queryFn: () => dataOf(api.GET("/api/reading-list")),
+});
+
+export const checksQuery = queryOptions({
+    queryKey: ["research", "checks"],
+    queryFn: () => dataOf(api.GET("/api/research/checks")),
 });
 
 type Mark = "/api/actions/mark-as-read" | "/api/actions/mark-as-unread";

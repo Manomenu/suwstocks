@@ -29,13 +29,20 @@ internal static class ResearchServices
         services.AddOptions<TiingoOptions>().BindConfiguration("Tiingo").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
+        services
+            .AddOptions<MorningRunOptions>()
+            .BindConfiguration("MorningRun")
+            .Validate(morning => TimeZoneInfo.TryFindSystemTimeZoneById(morning.TimeZone, out _), "MorningRun:TimeZone names no time zone")
+            .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<MorningClock>();
         services.AddTransient<Researcher>();
         services.AddMemoryCache();
         services.AddTransient<ListedCompanies>();
         if (!ServerDefaults.WritingOpenApiDocument)
         {
             services.AddHostedService<ResearchWorker>();
+            services.AddHostedService<MorningRun>();
         }
         return services;
     }

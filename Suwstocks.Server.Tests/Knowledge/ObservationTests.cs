@@ -30,7 +30,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal("source-missing", await Calls.RefusalOf(response));
         Assert.Empty((await Facts.KnowledgeAsync(client, ticker)).RevenueEngines);
-        Assert.Single(await Calls.HistoryAsync(client, ticker));
+        Assert.Single(await Calls.HistoryWithoutResearchAsync(client, ticker));
     }
 
     [Theory]

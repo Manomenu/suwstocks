@@ -536,10 +536,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy badasz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-interface-29</code> <b>Badanie zaczynasz jednym przyciskiem, który mówi, czy spółkę już badano.</b> Spółka jeszcze niebadana ma na swojej stronie główny przycisk „Zbadaj spółkę”, a spółka już zbadana, także gdy badanie się przerwało, przycisk drugorzędny „Zbadaj ponownie”. Przycisk uruchamia badanie; dopóki trwa, strona spółki ma obok przycisku bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude; dopóki badanie trwa, drugiego nie da się zacząć.</li>
-    <li><code>AC-interface-30</code> <b>Badania nie da się zacząć drugi raz w trakcie.</b> Podczas badania przycisk jest niedostępny z dopiskiem „Badanie trwa od” i godziną startu.</li>
+    <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
     <li><code>AC-interface-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
-    <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i przycisk „Zbadaj ponownie”, a wiedza zapisana przed przerwaniem zostaje.</li>
+    <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego, kiedy będzie następne, i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i tym, kiedy aplikacja spróbuje znowu, a wiedza zapisana przed przerwaniem zostaje.</li>
     <li><code>AC-interface-41</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>
   </ul>
   <h3>Na każdym ekranie</h3>
@@ -564,7 +563,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
-    <li><b>Badanie zaczyna się samo, bez przycisku.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Trwające badanie nadal pokazuje znacznik „Badanie trwa od” na stronie spółki i ikonę w pasku, a przerwane mówi „Badanie przerwane” z powodem i tym, kiedy aplikacja spróbuje znowu. Z tą zmianą odchodzą AC-interface-29 i 30 (przycisk), a AC-interface-32 traci przycisk; znacznik i ikona z AC-interface-29 dostają nowe kryterium. <i>Zbuduje i przypilnuje: kawałek „codzienny przebieg”.</i></li>
     <li><b>Wątek mówi, do czego jest przypięty.</b> Na liście i na stronie spółki przy wątku stoi jego założenie albo „propozycja zmiany tezy” z tą propozycją i jej „Przyjmij” i „Odrzuć” obok. <i>Zbuduje i przypilnuje: kawałek „wątek przypięty do propozycji”.</i></li>
     <li><b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
     <li><b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty. <i>Zbuduje i przypilnuje: kawałek „wykres”.</i></li>
@@ -601,7 +599,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
     <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
     <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
-    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę (29, 31) i „Wiedza gotowa” na liście (41); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
+    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: badanie zaczyna się samo po dodaniu spółki (31) i „Wiedza gotowa” na liście (41); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
     <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (45), cold start (23), eventual consistency (43)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
   </table>

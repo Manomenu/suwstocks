@@ -1,10 +1,10 @@
 import { Alert, Anchor, Badge, Button, cn, formatTime, Tooltip } from "@maniumek/suwfrontkit";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ScanSearch } from "lucide-react";
 
+import { when } from "../screen/when";
 import { text } from "../text/text";
-import { researchQuery, type ResearchRun, startResearch } from "./api";
-import { refusalText } from "./follow";
+import { checksQuery, type CompanyCheck, researchQuery, type ResearchRun } from "./api";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
 import { companyPath } from "./paths";
 
@@ -12,20 +12,12 @@ const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
 
 export function useResearch(ticker: string) {
-    const client = useQueryClient();
     const run = useQuery(researchQuery).data?.find((one) => one.ticker === ticker);
-    const start = useMutation({
-        mutationFn: () => startResearch(ticker),
-        onSettled: () => client.invalidateQueries(),
-    });
-    return { run, start };
+    const check = useQuery(checksQuery).data?.find((one) => one.ticker === ticker);
+    return { run, check };
 }
 
 type Research = ReturnType<typeof useResearch>;
-
-function isRunning({ run, start }: Research): boolean {
-    return start.isPending || run?.state === "running";
-}
 
 function ResearchIcon({ className }: { className: string }) {
     return <ScanSearch aria-hidden className={cn("motion-safe:animate-pulse", className)} />;
@@ -47,36 +39,38 @@ export function ResearchMark() {
     );
 }
 
-export function ResearchRunning({ research: shown }: { research: Research }) {
-    if (!isRunning(shown)) return null;
-    const { run, start } = shown;
-    const since = start.isPending || run === undefined ? new Date() : run.startedAt;
+export function ResearchRunning({ research: { run } }: { research: Research }) {
+    if (run?.state !== "running") return null;
     return (
         <Badge variant="warning" className="gap-1.5 tracking-normal normal-case">
             <ResearchIcon className="size-3.5" />
-            {research.running(formatTime(since))}
+            {research.running(formatTime(run.startedAt))}
         </Badge>
     );
 }
 
-export function ResearchButton({ research: shown }: { research: Research }) {
-    const researched = shown.run?.everEnded === true;
+function Failed({ run, check }: { run: ResearchRun; check: CompanyCheck | undefined }) {
+    if (run.failure === null) return null;
+    const reason = research.failures[run.failure];
     return (
-        <Button
-            type="button"
-            variant={researched ? "outline" : "default"}
-            disabled={isRunning(shown)}
-            onClick={() => {
-                shown.start.mutate();
-            }}
-        >
-            {researched ? text.buttons.researchAgain : text.buttons.research}
-        </Button>
+        <Alert variant="destructive">
+            {check === undefined ? research.failed(reason) : research.failedRetry(reason, when(check.nextCheckAt))}
+        </Alert>
     );
 }
 
-function Ended({ run, known, events }: { run: ResearchRun; known: CompanyKnowledge; events: CompanyEvent[] }) {
-    if (run.failure !== null) return <Alert variant="destructive">{research.failed(research.failures[run.failure])}</Alert>;
+function Ended({
+    run,
+    check,
+    known,
+    events,
+}: {
+    run: ResearchRun;
+    check: CompanyCheck | undefined;
+    known: CompanyKnowledge;
+    events: CompanyEvent[];
+}) {
+    if (run.failure !== null) return <Failed run={run} check={check} />;
     return (
         <p className="text-muted-foreground">
             {research.finished(
@@ -91,7 +85,7 @@ function Ended({ run, known, events }: { run: ResearchRun; known: CompanyKnowled
 }
 
 export function ResearchStatus({
-    research: shown,
+    research: { run, check },
     known,
     events,
 }: {
@@ -99,8 +93,6 @@ export function ResearchStatus({
     known: CompanyKnowledge;
     events: CompanyEvent[];
 }) {
-    const { run, start } = shown;
-    if (start.isError) return <Alert variant="destructive">{refusalText(start.error)}</Alert>;
-    if (isRunning(shown) || run === undefined) return null;
-    return <Ended run={run} known={known} events={events} />;
+    if (run === undefined || run.state === "running") return null;
+    return <Ended run={run} check={check} known={known} events={events} />;
 }

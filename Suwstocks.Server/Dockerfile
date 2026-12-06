@@ -9,6 +9,7 @@ COPY Suwstocks.Server/ Suwstocks.Server/
 RUN dotnet publish Suwstocks.Server/Suwstocks.Server.csproj -c Release --no-restore -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.12-alpine3.23
+RUN apk add --no-cache tzdata
 WORKDIR /app
 COPY --from=build /out ./
 ENV ASPNETCORE_URLS=http://+:6370

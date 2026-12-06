@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
+  <h1>Cztery ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz, lista i wykres; badanie bez przycisku czeka</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">35 kryteriów z testem, 1 obietnica czeka na etap codziennych sygnałów</li>
+    <li class="mark">37 kryteriów z testem, 1 obietnica czeka na etap codziennych sygnałów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -423,16 +423,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Pokazuje: AC-interface-1, 3.</p>
+  <p>Cztery ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Z paska jednym kliknięciem przechodzisz między listą do przeczytania a listą śledzonych spółek. Pokazuje: AC-interface-1, 3, 61.</p>
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
     <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">teza, wątki, wiedza, historia</p><ul><li>„Wykres” → wykres</li></ul></div>
     <div><span class="tag accent">ekran 3</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div><span class="tag accent">z paska</span><h4>Śledzone</h4><p class="when">wszystkie śledzone spółki, po nazwie</p><ul><li>spółka → jej strona</li></ul></div>
   </div>
 
   <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-interface-3, 29, 47.</p>
   <div class="wire after"><span class="wf-label">Szkic: pasek i lista do przeczytania</span>
-    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-grow"></span><span class="wf-muted" title="Badam MSFT">⌕</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span><span class="wf-muted">⌨ ?</span><span class="wf-btn">profil</span></div>
+    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-muted">Śledzone</span><span class="wf-grow"></span><span class="wf-muted" title="Badam MSFT">⌕</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span><span class="wf-muted">⌨ ?</span><span class="wf-btn">profil</span></div>
     <div class="wf-body">
       <div class="wf-card">
         <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
@@ -452,6 +453,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
       <div><b>Nic nie wymaga uwagi.</b></div>
       <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
+    </div>
+  </div>
+
+  <p>Szkic listy śledzonych spółek: jeden wiersz na spółkę, bez liczb i kafelków, bo stan spółki i to, co się zmieniło, mówią lista do przeczytania i strona spółki. Pokazuje: AC-interface-61, 62.</p>
+  <div class="wire after"><span class="wf-label">Szkic: śledzone spółki</span>
+    <div class="wf-bar"><span class="wf-muted">Do przeczytania · 3</span><b>Śledzone</b><span class="wf-grow"></span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span></div>
+    <div class="wf-body">
+      <div><b>Śledzone spółki</b></div>
+      <div class="wf-row"><span class="wf-muted">▣</span><b>ASML Holding</b><span class="wf-muted">ASML</span></div>
+      <div class="wf-row"><span class="wf-muted">▣</span><b>Axon Enterprise</b><span class="wf-muted">AXON</span></div>
+      <div class="wf-row"><span class="wf-muted">▣</span><b>Microsoft</b><span class="wf-muted">MSFT</span></div>
     </div>
   </div>
 
@@ -517,6 +529,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-53</code> <b>Każdą spółkę notowaną w USA znajdziesz po nazwie, nawet gdy nie znasz jej tickera.</b> Gdy wpiszesz początek albo fragment nazwy lub tickera, na przykład „nvidia”, pole podpowiada pasujące spółki z listy spółek notowanych w USA, także tych, których jeszcze tu nie ma, każdą z tickerem, nazwą i dopiskiem „nie śledzisz”; śledzone są przed nimi, a Enter otwiera stronę wybranej.</li>
     <li><code>AC-interface-55</code> <b>Spółkę rozpoznajesz po logo, zanim przeczytasz nazwę.</b> Logo spółki stoi po lewej od jej nazwy na stronie spółki i przy każdej podpowiedzi pola „Przejdź do spółki”; spółka, której logo nie da się znaleźć, ma w tym miejscu pierwszą literę tickera, więc nazwy zawsze zaczynają się w tej samej linii.</li>
   </ul>
+  <h3>Gdy przeglądasz śledzone spółki</h3>
+  <ul class="checks">
+    <li><code>AC-interface-61</code> <b>Między listą do przeczytania a śledzonymi spółkami przechodzisz jednym kliknięciem.</b> Pasek ma obok „Do przeczytania” odnośnik „Śledzone”, który otwiera listę śledzonych spółek, a „Do przeczytania” wraca na listę wpisów; odnośnik otwartego z tych dwóch ekranów jest pogrubiony.</li>
+    <li><code>AC-interface-62</code> <b>Lista śledzonych pokazuje każdą śledzoną spółkę i tylko je.</b> Każda śledzona spółka stoi raz, w porządku nazw, z logo, nazwą i tickerem, a kliknięcie otwiera jej stronę; spółki, której przestałeś śledzić albo jeszcze nie zacząłeś, na niej nie ma, a gdy nie śledzisz żadnej, lista mówi „Nie śledzisz jeszcze żadnej spółki.”.</li>
+  </ul>
   <h3>Gdy czytasz listę</h3>
   <ul class="checks">
     <li><code>AC-interface-33</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania.</li>
@@ -553,7 +570,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-25</code> <b>Pasek nie skacze, gdy ekran się wczytuje.</b> Na każdym ekranie wynik przesunięć układu (CLS) mierzony w przeglądarce od otwarcia do wczytania jest poniżej 0,1, więc pasek stoi w miejscu, gdy w miejsce kształtu ekranu wchodzi treść.</li>
     <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
     <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a ikona klawiatury w pasku pokazuje ściągę tylko dla otwartego ekranu, gdy wskaźnik jest nad nią albo ma ona fokus z klawiatury; „?” i kliknięcie ikony pokazują ją i chowają, a Esc zamyka. Pozycja ściągi to ikona, klawisz i najwyżej dwa słowa.</li>
-    <li><code>AC-interface-42</code> <b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma strzałki „Wstecz” i „Dalej”, odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, pole „Przejdź do spółki”, ikonę klawiatury i profil, a nic więcej poza ikoną trwającego badania, która nie ma żadnego słowa.</li>
+    <li><code>AC-interface-42</code> <b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma strzałki „Wstecz” i „Dalej”, odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, odnośnik „Śledzone”, pole „Przejdź do spółki”, ikonę klawiatury i profil, a nic więcej poza ikoną trwającego badania, która nie ma żadnego słowa.</li>
     <li><code>AC-interface-43</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
     <li><code>AC-interface-44</code> <b>Wynik akcji widać od razu.</b> Po „Przyjmij”, „Odrzuć” albo „Zamknij jako szum” wpis znika, zanim serwer odpowie.</li>
     <li><code>AC-interface-45</code> <b>Odrzucona albo nieudana akcja nic nie gubi.</b> Gdy serwer akcję odrzuci albo nie odpowie, wpis wraca na swoje miejsce z powodem po polsku, a liczba w pasku jest taka jak przed kliknięciem.</li>

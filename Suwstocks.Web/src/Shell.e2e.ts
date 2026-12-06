@@ -8,8 +8,7 @@ import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyWithoutResearch } from "../e2e/history";
-import { addCompany, researchRead } from "../e2e/research";
-import { readEverything } from "../e2e/actions";
+import { follow, followNothing, readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { RESEARCH, SOLO } from "../e2e/tags";
 
@@ -23,30 +22,6 @@ function letters(length: number, from = "A", to = "Z"): string {
 
 function freshTicker(): string {
     return letters(5);
-}
-
-async function follow(page: Page, ticker: string) {
-    await addCompany(page, ticker);
-    const thesis = await page.request.post("/api/actions/change-thesis", {
-        data: {
-            company: ticker,
-            sentence: "Spółka zamienia klientów w abonament.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Abonament rośnie szybciej niż sprzęt",
-                        watch: { event: "results" },
-                        threshold: "dwa kwartały wolniej",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-    });
-    expect(thesis.ok()).toBe(true);
-    await researchRead(page, ticker);
 }
 
 async function agent(page: Page, action: string, data: object): Promise<number | string> {
@@ -87,6 +62,10 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
         await withEntry(page);
         return { path: "/", readsServer: true, ready: (shown) => shown.getByRole("list", { name: text.reading.entries, exact: true }) };
     },
+    followed: async (page) => {
+        const { name } = await followed(page);
+        return { path: "/spolki", readsServer: true, ready: (shown) => shown.getByRole("link", { name: new RegExp(name, "u") }) };
+    },
     company: async (page) => {
         const { ticker, name } = await followed(page);
         return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
@@ -101,6 +80,10 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
     "reading-list": async (page) => {
         await readEverything(page);
         return { path: "/", sentence: text.reading.empty };
+    },
+    followed: async (page) => {
+        await followNothing(page);
+        return { path: "/spolki", sentence: text.followed.empty };
     },
     company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
     chart: () => Promise.resolve({ path: `/spolki/${freshTicker()}/wykres`, sentence: text.companies.unknown }),
@@ -158,7 +141,7 @@ test("AC-interface-1 an address the app does not know leads to the reading list"
 
 for (const screen of SCREEN_NAMES) {
     test(
-        `AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the company field, the keys and the profile, besides the mark of a research going on`,
+        `AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the followed companies, the company field, the keys and the profile, besides the mark of a research going on`,
         SOLO,
         async ({ page }) => {
             await open(page, screen);
@@ -168,6 +151,7 @@ for (const screen of SCREEN_NAMES) {
             const notResearchMark = new RegExp(`^(?!${text.bar.researching("")})`, "u");
             await expect(bar.getByRole("link", { name: notResearchMark })).toHaveText([
                 unread === 0 ? text.bar.readingList : `${text.bar.readingList}${text.bar.count(unread)}`,
+                text.bar.followed,
             ]);
             await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
             await expect(bar.getByRole("button")).toHaveCount(4);

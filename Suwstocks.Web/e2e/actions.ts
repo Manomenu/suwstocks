@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
-import { researchRead, researchStartedBy } from "./research";
+import { addCompany, researchRead, researchStartedBy } from "./research";
 
 type Schemas = components["schemas"];
 type Headers = Record<string, string>;
@@ -34,4 +34,34 @@ export async function done(
 export async function readEverything(page: Page): Promise<void> {
     const entries = (await (await page.request.get("/api/reading-list")).json()) as Schemas["ReadingEntry"][];
     for (const { kind, id } of entries) await done(page, "mark-as-read", { kind, id }, OWNER);
+}
+
+export async function followNothing(page: Page): Promise<void> {
+    const companies = (await (await page.request.get("/api/companies")).json()) as Schemas["Company"][];
+    for (const { ticker, followed } of companies) if (followed) await done(page, "stop-following-company", { ticker }, OWNER);
+}
+
+export async function follow(page: Page, ticker: string): Promise<void> {
+    await addCompany(page, ticker);
+    await done(
+        page,
+        "change-thesis",
+        {
+            company: ticker,
+            sentence: "Spółka zamienia klientów w abonament.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Abonament rośnie szybciej niż sprzęt",
+                        watch: { event: "results" },
+                        threshold: "dwa kwartały wolniej",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+        OWNER,
+    );
 }

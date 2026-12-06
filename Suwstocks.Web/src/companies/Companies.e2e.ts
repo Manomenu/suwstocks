@@ -1,32 +1,9 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { historyOf, historyWithoutResearch } from "../../e2e/history";
-import { done, fresh, readEverything } from "../../e2e/actions";
+import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { addCompany, researchRead } from "../../e2e/research";
+import { researchRead } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
-
-async function followed(page: Page, ticker: string) {
-    await addCompany(page, ticker);
-    const thesis = await page.request.post("/api/actions/change-thesis", {
-        data: {
-            company: ticker,
-            sentence: "Spółka zamienia klientów w abonament.",
-            assumptions: [
-                {
-                    change: "add",
-                    draft: {
-                        kind: "must-happen",
-                        claim: "Abonament rośnie szybciej niż sprzęt",
-                        watch: { event: "results" },
-                        threshold: "dwa kwartały wolniej",
-                        horizon: "do końca 2027",
-                    },
-                },
-            ],
-        },
-    });
-    expect(thesis.ok()).toBe(true);
-}
 
 test("the reading list names itself in the tab and says that nothing needs attention", SOLO, async ({ page }) => {
     await readEverything(page);
@@ -101,8 +78,7 @@ test(
     "AC-interface-53 a fragment from the middle of a name offers the followed companies first, then the listed ones",
     RESEARCH,
     async ({ page }) => {
-        await followed(page, "ELMR");
-        await researchRead(page, "ELMR");
+        await follow(page, "ELMR");
         await page.goto("/");
 
         await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");
@@ -116,7 +92,7 @@ test("AC-interface-55 a company's logo stands left of its name on its page and i
     page,
 }) => {
     const ticker = fresh();
-    await followed(page, ticker);
+    await follow(page, ticker);
     const leadOf = (title: string) =>
         page.getByRole("heading", { level: 1, name: title, exact: true }).locator("xpath=preceding-sibling::*[1]");
     const firstIn = (row: Locator) => row.locator("xpath=*[1]");
@@ -151,7 +127,7 @@ test("a refused addition says why in Polish", async ({ page }) => {
 
 test("stopping following shows before the server answers and is recorded first in the history", async ({ page }) => {
     const ticker = fresh();
-    await followed(page, ticker);
+    await follow(page, ticker);
     await page.goto(`/spolki/${ticker}`);
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
     let answer: () => void = () => undefined;
@@ -175,7 +151,7 @@ test("stopping following shows before the server answers and is recorded first i
 
 test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {
     const ticker = fresh();
-    await followed(page, ticker);
+    await follow(page, ticker);
     await page.goto(`/spolki/${ticker}`);
     await page.route("**/api/actions/stop-following-company", (route) => route.abort());
 

@@ -83,6 +83,7 @@ async function story(page: Page): Promise<string> {
     const settled = await threaded(page, ticker, "Pozew o rynek kamer", daysAgo(150), "pressures", growth ?? 0);
     await done(page, "close-thread", { thread: settled, as: "resolved", reason: "Ugoda." });
     await threaded(page, ticker, "Nowy kontrakt abonamentowy", daysAgo(30), "supports", growth ?? 0);
+    await threaded(page, ticker, "Spór sprzed roku", daysAgo(400), "supports", growth ?? 0);
     const noise = await threaded(page, ticker, "Plotka o przejęciu", daysAgo(60), "supports", growth ?? 0);
     await done(page, "close-thread", { thread: noise, as: "noise" }, OWNER);
     await threaded(page, ticker, "Regulator kamer", daysAgo(90), "pressures", cameras ?? 0);
@@ -110,6 +111,7 @@ test("AC-interface-56 AC-thesis-threads-27: the company page and the chart lead 
     await expect(markers(page).filter({ hasText: "Zmiana tezy" })).toHaveCount(2);
     await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
+    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
     await page.getByRole("link", { name: text.chart.company, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/spolki/${ticker}$`, "u"));
 });

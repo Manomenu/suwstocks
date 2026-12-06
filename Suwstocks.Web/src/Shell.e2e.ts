@@ -7,6 +7,7 @@ import { SCREENS, type ScreenName } from "./screen/screens";
 import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
+import { historyOf } from "../e2e/history";
 
 const SCREEN_NAMES = Object.keys(SCREENS) as ScreenName[];
 
@@ -339,7 +340,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     expect(response.ok()).toBe(true);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem")).toHaveCount(3);
+    await expect(await historyOf(page)).toHaveCount(3);
 });
 
 test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({

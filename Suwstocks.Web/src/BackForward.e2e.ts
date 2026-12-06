@@ -1,13 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { fresh } from "../e2e/actions";
 import { text } from "./text/text";
 
-function freshTicker(): string {
-    return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
 async function added(page: Page): Promise<{ ticker: string; name: string }> {
-    const ticker = freshTicker();
+    const ticker = fresh();
     const name = `Spółka ${ticker}`;
     const response = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
     expect(response.ok()).toBe(true);

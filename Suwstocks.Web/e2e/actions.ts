@@ -1,0 +1,28 @@
+import { expect, type Page } from "@playwright/test";
+
+import type { components } from "../src/api/openapi";
+
+type Schemas = components["schemas"];
+type Headers = Record<string, string>;
+
+export const AGENT: Headers = { Actor: "agent" };
+export const OWNER: Headers = {};
+
+export function fresh(length = 5): string {
+    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
+}
+
+export function act(page: Page, action: Schemas["ActionName"], data: object, headers: Headers = AGENT) {
+    return page.request.post(`/api/actions/${action}`, { data, headers });
+}
+
+export async function done(
+    page: Page,
+    action: Schemas["ActionName"],
+    data: object,
+    headers: Headers = AGENT,
+): Promise<Schemas["JournalEntry"]> {
+    const response = await act(page, action, data, headers);
+    expect(response.ok(), await response.text()).toBe(true);
+    return (await response.json()) as Schemas["JournalEntry"];
+}

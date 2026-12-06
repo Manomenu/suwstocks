@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -15,6 +16,7 @@ using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Research;
 using Suwstocks.Server.Tests.Knowledge;
 using Suwstocks.Twins.Api;
+using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Tiingo;
 
@@ -65,6 +67,34 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") => new("finish", Arguments(new { summary }));
 
+    private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
+        new(
+            "finish",
+            Arguments(
+                new
+                {
+                    summary,
+                    answers = Enumerable
+                        .Range(1, 30)
+                        .Select(question => new
+                        {
+                            question,
+                            found = question == found,
+                            answer = question == found ? foundAnswer : "Nic nowego.",
+                        }),
+                    ownQuestions = new[]
+                    {
+                        new
+                        {
+                            question = "Czy spółka zmieniła biegłego rewidenta?",
+                            found = false,
+                            answer = "Nie.",
+                        },
+                    },
+                }
+            )
+        );
+
     private async Task<HttpClient> CompanyAsync(WebApplicationFactory<Program> app, string ticker)
     {
         database.SkipWhenUnavailable();
@@ -109,6 +139,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         return await EndedAsync(client, ticker);
     }
 
+    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
     private static async Task QuietAsync(HttpClient client, string ticker)
     {
         if (await RunOfAsync(client, ticker) is not null)
@@ -126,6 +158,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task Each_tool_call_of_the_model_reaches_the_sec_or_an_action_run_by_the_agent_and_a_refusal_goes_back_to_the_model()
     {
+        await ResearchedAsync(App, Halvard);
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
@@ -160,9 +193,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("source-missing", ToolMessage(requests[4]), StringComparison.Ordinal);
         Assert.StartsWith("Done: observation ", ToolMessage(requests[5]), StringComparison.Ordinal);
         Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
-        Assert.Equal([ActionName.FinishResearch, ActionName.RecordObservation], history.Take(2).Select(entry => entry.Action));
-        Assert.Contains(history[2].Action, (ActionName[])[ActionName.ResearchCompany, ActionName.AddCompany]);
-        Assert.Equal([Actor.Agent, Actor.Agent], history.Take(2).Select(entry => entry.Actor));
+        Assert.Equal(
+            [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
+            history.Take(3).Select(entry => entry.Action)
+        );
+        Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }
 
@@ -235,7 +270,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     )
                 )
             ),
-            ModelTurn.CallsTools(Finish("Oceniono emisję."))
+            ModelTurn.CallsTools(FinishAnswering("Oceniono emisję."))
         );
         var request = App.Twin.OpenRouter.Received.Skip(before).First();
         var thread = Assert.Single(
@@ -326,14 +361,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task A_second_request_while_the_company_is_researched_is_refused_and_a_company_not_in_the_ontology_cannot_be_researched()
     {
-        var client = await CompanyAsync(App, Quarant);
-        await QuietAsync(client, Quarant);
+        const string Velmora = "VLMR";
+        var client = await CompanyAsync(App, Velmora);
+        await QuietAsync(client, Velmora);
         App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
 
-        var first = await ResearchAsync(App, Quarant);
-        var second = await ResearchAsync(App, Quarant);
+        var first = await ResearchAsync(App, Velmora);
+        var second = await ResearchAsync(App, Velmora);
         var unknown = await ResearchAsync(App, Calls.FreshTicker());
-        var run = await EndedAsync(client, Quarant);
+        var run = await EndedAsync(client, Velmora);
 
         Assert.NotEqual(true, first.IsError);
         Assert.Contains("research-running", Calls.TextOf(second), StringComparison.Ordinal);
@@ -378,28 +414,60 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         return days;
     }
 
-    private static DateOnly SeedDrop(TestApp app, string ticker)
+    private static DateOnly SeedDrop(TestApp app, string ticker, int sessionsAgo = 5)
     {
-        var days = Weekdays(90);
+        var days = Weekdays(160);
         var close = 100m;
         List<TwinClose> closes = [];
         foreach (var (day, index) in days.Select((day, index) => (day, index)))
         {
             close *=
-                index == days.Count - 5 ? 0.9m
+                index == days.Count - sessionsAgo ? 0.9m
                 : index % 2 == 0 ? 1.003m
                 : 0.997m;
             closes.Add(new TwinClose(day, close));
         }
         app.Twin.Tiingo.Seed(new TwinPrices(ticker, closes));
         app.Twin.Tiingo.Seed(new TwinPrices("SPY", [.. days.Select(day => new TwinClose(day, 100m))]));
-        return days[^5];
+        return days[^sessionsAgo];
     }
 
     private static bool Asks(ReceivedCompletion request, DateOnly day) =>
         request.Messages.Any(message =>
             message.GetProperty("content").GetString()?.Contains($"\"day\":\"{day:yyyy-MM-dd}\"", StringComparison.Ordinal) == true
         );
+
+    [Fact]
+    public async Task The_first_research_after_the_first_thesis_starts_by_itself_and_looks_back_90_days_and_a_later_one_a_month()
+    {
+        database.SkipWhenUnavailable();
+        const string ticker = "TRNW";
+        var old = SeedDrop(App, ticker, sessionsAgo: 50);
+        await using var onTheDay = OnTheDay(App);
+        using var client = onTheDay.CreateClient();
+        await Calls.AddAsync(client, ticker);
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        await Calls.FollowAsync(client, ticker);
+        var back = await Calls.ResearchEndedAsync(client, ticker);
+        var lookingBack = App.Twin.OpenRouter.Received.Skip(before).First();
+        var history = await Calls.HistoryAsync(client, ticker);
+        var later = SeedDrop(App, ticker, sessionsAgo: 40);
+        var monthly = App.Twin.OpenRouter.Received.Count;
+        var again = await ResearchedAsync(onTheDay, ticker, ModelTurn.CallsTools(Finish("Nic.")));
+        var aMonth = App.Twin.OpenRouter.Received.Skip(monthly).First();
+        App.Twin.Tiingo.Forget();
+
+        Assert.Equal(2, history.Count(entry => entry.Action == ActionName.ResearchCompany));
+        Assert.Contains(history, entry => entry is { Action: ActionName.ResearchCompany, Actor: Actor.OwnerViaAgent });
+        Assert.True(Asks(lookingBack, old));
+        Assert.Contains("close_thread", lookingBack.ToolNames);
+        Assert.Equal(ResearchState.Finished, back.State);
+        Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack);
+        Assert.False(Asks(aMonth, later));
+        Assert.DoesNotContain("close_thread", aMonth.ToolNames);
+        Assert.Null(again.LookedBack);
+    }
 
     [Fact]
     public async Task An_unusual_price_move_is_listed_for_the_model_the_run_fails_until_it_is_judged_and_once_judged_it_is_not_listed_again()
@@ -415,7 +483,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         await using var onTheDay = OnTheDay(App);
         var before = App.Twin.OpenRouter.Received.Count;
 
-        var unjudged = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var unjudged = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(FinishAnswering("Nic.")));
         var listed = App.Twin.OpenRouter.Received.Skip(before).First();
         var recorded = await Calls.RunAsync(
             client,
@@ -449,11 +517,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     )
                 )
             ),
-            ModelTurn.CallsTools(Finish("Oceniono ruch."))
+            ModelTurn.CallsTools(FinishAnswering("Oceniono ruch."))
         );
         var namesTheEvent = App.Twin.OpenRouter.Received.Skip(judging).First();
         var afterJudged = App.Twin.OpenRouter.Received.Count;
-        var again = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(Finish("Nic.")));
+        var again = await ResearchedAsync(onTheDay, Merrow, ModelTurn.CallsTools(FinishAnswering("Nic.")));
         var notListed = App.Twin.OpenRouter.Received.Skip(afterJudged).First();
         App.Twin.Tiingo.Forget();
 
@@ -476,8 +544,127 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         await Calls.FollowAsync(client, Kestrel);
         await using var noKey = With(App, new() { ["Tiingo:ApiKey"] = "" });
 
-        var run = await ResearchedAsync(noKey, Kestrel, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
+        var run = await ResearchedAsync(
+            noKey,
+            Kestrel,
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
+        );
 
         Assert.Equal((ResearchState.Failed, ResearchFailure.PricesNotConfigured, 1), (run.State, run.Failure, run.Facts));
+    }
+
+    [Fact]
+    public async Task With_a_thesis_the_task_holds_the_news_of_the_company_and_its_competitor_since_the_last_research_and_a_question_for_each_part_of_its_ontology()
+    {
+        const string Brannock = "BRNK";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        var today = App.Twin.Finnhub.Today;
+        var askedBeforeTheThesis = App.Twin.Finnhub.Asked.Count;
+        await Calls.FollowAsync(client, Brannock);
+        await EndedAsync(client, Brannock);
+        var askedAfterTheThesis = App.Twin.Finnhub.Asked.Skip(askedBeforeTheThesis).ToList();
+        Assert.True(
+            (
+                await Facts.ObserveAsync(
+                    client,
+                    new
+                    {
+                        company = Brannock,
+                        indicator = "competitor-arena",
+                        subject = new { name = "Condor Glass", ticker = "CNDR" },
+                        value = new { text = "soczewki do aparatów" },
+                        source = Facts.Press("Condor"),
+                    }
+                )
+            ).IsSuccessStatusCode
+        );
+        var before = App.Twin.OpenRouter.Received.Count;
+        var askedBeforeTheNext = App.Twin.Finnhub.Asked.Count;
+
+        var answered = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.", found: 3)));
+        var askedInTheNext = App.Twin.Finnhub.Asked.Skip(askedBeforeTheNext).ToList();
+        var task = string.Join(
+            '\n',
+            App.Twin.OpenRouter.Received.Skip(before)
+                .First()
+                .Messages.Where(message => message.GetProperty("role").GetString() == "user")
+                .Select(message => message.GetProperty("content").GetString())
+        );
+        var beforeTheRefusal = App.Twin.OpenRouter.Received.Count;
+        var refusedFirst = await ResearchedAsync(
+            App,
+            Brannock,
+            ModelTurn.CallsTools(Finish("Bez odpowiedzi.")),
+            ModelTurn.CallsTools(FinishAnswering("Odpowiedziano po odmowie."))
+        );
+        var refusal = ToolMessage(App.Twin.OpenRouter.Received.Skip(beforeTheRefusal).Last());
+        await using var oneTurn = With(App, new() { ["Research:MaxTurns"] = "1" });
+        var foundWithoutAnswer = await ResearchedAsync(
+            oneTurn,
+            Brannock,
+            ModelTurn.CallsTools(FinishAnswering("Znaleziono, ale bez treści.", found: 3, foundAnswer: "  "))
+        );
+
+        Assert.Contains(
+            "- question 2: What did the competitor Condor Glass (CNDR) do in soczewki do aparatów?",
+            task,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("- question 6: Did anything important happen that no assumption covers?", task, StringComparison.Ordinal);
+        Assert.DoesNotContain("- question 7:", task, StringComparison.Ordinal);
+        Assert.Contains("Brannock Optics faces a patent suit over its lens coating", task, StringComparison.Ordinal);
+        Assert.Contains("Condor Glass cuts prices of camera lenses", task, StringComparison.Ordinal);
+        Assert.Equal((ResearchState.Finished, 3), (answered.State, answered.News));
+        Assert.Equal(
+            [
+                QuestionKind.Assumption,
+                QuestionKind.Competitor,
+                QuestionKind.Legal,
+                QuestionKind.Announcement,
+                QuestionKind.PriceMove,
+                QuestionKind.OutsideThesis,
+                QuestionKind.Own,
+            ],
+            answered.Questions.Select(question => question.Kind)
+        );
+        Assert.Equal(
+            new ResearchAnswer(QuestionKind.Legal, null, true, "Znaleziono pozew."),
+            answered.Questions.Single(question => question.Found)
+        );
+        Assert.Equal("Condor Glass (CNDR)", answered.Questions[1].Subject);
+        Assert.Equal((ResearchState.Finished, 7), (refusedFirst.State, refusedFirst.Questions.Count));
+        Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
+        Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (foundWithoutAnswer.State, foundWithoutAnswer.Failure));
+        Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
+        Assert.Equal(
+            [new FinnhubAsked(Brannock, Day(today.AddDays(-1))), new FinnhubAsked("CNDR", Day(today.AddDays(-1)))],
+            askedInTheNext
+        );
+    }
+
+    [Fact]
+    public async Task With_a_thesis_and_no_news_key_the_run_fails_as_not_configured_and_keeps_what_it_recorded()
+    {
+        const string Kestrel = "KSTL";
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        if ((await client.GetAsync($"/api/companies/{Kestrel}", Cancellation)).StatusCode == HttpStatusCode.NotFound)
+        {
+            await Calls.FollowAsync(client, Kestrel);
+        }
+        await using var noKey = With(App, new() { ["Finnhub:ApiKey"] = "" });
+        var asked = App.Twin.Finnhub.Asked.Count;
+
+        var run = await ResearchedAsync(
+            noKey,
+            Kestrel,
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
+        );
+
+        Assert.Equal((ResearchState.Failed, ResearchFailure.NewsNotConfigured, 1), (run.State, run.Failure, run.Facts));
+        Assert.Equal(asked, App.Twin.Finnhub.Asked.Count);
     }
 }

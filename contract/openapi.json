@@ -24,6 +24,35 @@
         }
       }
     },
+    "/api/knowledge/search": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "text",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeFound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/connection": {
       "get": {
         "tags": [
@@ -232,6 +261,41 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CompanyEvent"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/relations": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Relation"
                   }
                 }
               }
@@ -2506,6 +2570,81 @@
               "null",
               "string"
             ]
+          },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
+          },
+          "backDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FoundEvent": {
+        "required": [
+          "company",
+          "event"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "event": {
+            "$ref": "#/components/schemas/CompanyEvent"
+          }
+        }
+      },
+      "FoundFact": {
+        "required": [
+          "company",
+          "subject",
+          "competitor",
+          "slot"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "competitor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Company"
+              }
+            ]
+          },
+          "slot": {
+            "$ref": "#/components/schemas/Slot"
           }
         }
       },
@@ -2560,6 +2699,8 @@
           "revenue-engine-growth",
           "competitor-strength",
           "competitor-weakness",
+          "competitor-arena",
+          "competitor-finding",
           "initiative-stage",
           "shares-outstanding",
           "net-debt",
@@ -2668,6 +2809,27 @@
           "thread-entry"
         ]
       },
+      "KnowledgeFound": {
+        "required": [
+          "facts",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundFact"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundEvent"
+            }
+          }
+        }
+      },
       "ListedCompany": {
         "required": [
           "ticker",
@@ -2680,6 +2842,40 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "LookedBack": {
+        "required": [
+          "days",
+          "openThreads",
+          "closedThreads"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "openThreads": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "closedThreads": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -2884,6 +3080,19 @@
             ]
           }
         }
+      },
+      "QuestionKind": {
+        "enum": [
+          "assumption",
+          "competitor",
+          "revenue-engine",
+          "initiative",
+          "legal",
+          "announcement",
+          "price-move",
+          "outside-thesis",
+          "own"
+        ]
       },
       "ReadingEntry": {
         "required": [
@@ -3237,6 +3446,24 @@
           }
         }
       },
+      "Relation": {
+        "required": [
+          "recordedBy",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "recordedBy": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          }
+        }
+      },
       "ReportNoThesisInput": {
         "required": [
           "company",
@@ -3248,6 +3475,35 @@
             "type": "string"
           },
           "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ResearchAnswer": {
+        "required": [
+          "kind",
+          "subject",
+          "found",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "answer": {
             "type": [
               "null",
               "string"
@@ -3288,7 +3544,11 @@
           "prices-unknown-company",
           "prices-rate-limited",
           "prices-unavailable",
+          "news-not-configured",
+          "news-rate-limited",
+          "news-unavailable",
           "move-not-judged",
+          "question-skipped",
           "turn-limit",
           "interrupted",
           "unexpected"
@@ -3306,7 +3566,10 @@
           "facts",
           "events",
           "documents",
-          "everEnded"
+          "news",
+          "questions",
+          "everEnded",
+          "lookedBack"
         ],
         "type": "object",
         "properties": {
@@ -3372,8 +3635,32 @@
             ],
             "format": "int32"
           },
+          "news": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnswer"
+            }
+          },
           "everEnded": {
             "type": "boolean"
+          },
+          "lookedBack": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LookedBack"
+              }
+            ]
           }
         }
       },
@@ -3967,6 +4254,9 @@
       "name": "HealthEndpoints"
     },
     {
+      "name": "KnowledgeEndpoints"
+    },
+    {
       "name": "ConnectionEndpoints"
     },
     {
@@ -3974,9 +4264,6 @@
     },
     {
       "name": "ListedCompanyEndpoints"
-    },
-    {
-      "name": "KnowledgeEndpoints"
     },
     {
       "name": "ThesisEndpoints"

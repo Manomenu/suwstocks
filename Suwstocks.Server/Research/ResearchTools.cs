@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Threads;
 
@@ -16,7 +17,8 @@ internal sealed class ResearchTools(
     ThreadStore threads,
     JsonSerializerOptions json,
     ResearchOptions limits,
-    ResearchTally tally
+    ResearchTally tally,
+    IReadOnlyList<ResearchQuestion> questions
 )
 {
     public const string ListFilings = "list_filings";
@@ -27,18 +29,27 @@ internal sealed class ResearchTools(
     public const string Judge = "assign_verdict";
     public const string Open = "open_thread";
     public const string Extend = "extend_thread";
+    public const string Close = "close_thread";
     public const string Finish = "finish";
 
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
+    private const int MaxAnswer = 500;
 
     private IReadOnlyList<SecFiling>? filings;
 
-    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges) =>
+    public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
             .. Knowing(json),
             .. judges ? Judging(json) : [],
-            ChatTool.Of(Finish, "Ends the research with a short summary, in Polish, of what was recorded.", Schema<FinishArguments>(json)),
+            .. looksBack ? Closing(json) : [],
+            ChatTool.Of(
+                Finish,
+                judges
+                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
+                    : "Ends the research with a short summary, in Polish, of what was recorded.",
+                Schema<FinishArguments>(json)
+            ),
         ];
 
     private static IReadOnlyList<ChatTool> Judging(JsonSerializerOptions json) =>
@@ -57,6 +68,15 @@ internal sealed class ResearchTools(
                 Extend,
                 "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
                 Schema<ExtendThreadInput>(json)
+            ),
+        ];
+
+    private static IReadOnlyList<ChatTool> Closing(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                Close,
+                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in Polish.",
+                Schema<CloseThreadInput>(json)
             ),
         ];
 
@@ -136,10 +156,56 @@ internal sealed class ResearchTools(
                 input => (input.Event, input.Thread),
                 cancellationToken
             ),
-            Finish => ToolOutcome.Ends(ResearchEnd.Finished(Parsed<FinishArguments>(arguments)?.Summary)),
+            Close => await RecordAsync(
+                registry.Actions.OfType<CloseThread>().Single(),
+                arguments,
+                _ => { },
+                cancellationToken,
+                input => OwnThreadAsync(input.Thread, cancellationToken)
+            ),
+            Finish => Finished(Parsed<FinishArguments>(arguments)),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
+
+    public bool FinishRefused { get; private set; }
+
+    public ToolOutcome Finished(FinishArguments? arguments)
+    {
+        var summary = arguments?.Summary;
+        var answers = (arguments?.Answers ?? [])
+            .GroupBy(answer => answer.Question)
+            .ToDictionary(group => group.Key, group => group.First());
+        var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
+        if (unanswered.Count > 0)
+        {
+            FinishRefused = true;
+            return ToolOutcome.Answer(
+                $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
+                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
+            );
+        }
+        tally.Answers =
+        [
+            .. questions.Select(question => new ResearchAnswer(
+                question.Kind,
+                question.Subject,
+                answers[question.Number].Found,
+                Trimmed(answers[question.Number].Answer)
+            )),
+            .. questions.Count == 0
+                ? []
+                : (arguments?.OwnQuestions ?? [])
+                    .Where(own => Trimmed(own.Question) is not null)
+                    .Select(own => new ResearchAnswer(QuestionKind.Own, Trimmed(own.Question), own.Found, Trimmed(own.Answer))),
+        ];
+        return ToolOutcome.Ends(ResearchEnd.Finished(summary));
+    }
+
+    private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);
+
+    private static string? Trimmed(string? text) =>
+        text?.Trim() is { Length: > 0 } trimmed ? trimmed[..Math.Min(trimmed.Length, MaxAnswer)] : null;
 
     private static JsonElement Schema<T>(JsonSerializerOptions json)
     {
@@ -308,6 +374,11 @@ internal sealed class ResearchTools(
         return null;
     }
 
+    private async Task<ActionRefusal?> OwnThreadAsync(long thread, CancellationToken cancellationToken) =>
+        (await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.Any(one => one.Id == thread)
+            ? null
+            : ActionRefusal.ThreadUnknown;
+
     private async Task<ToolOutcome> RecordAsync<TInput>(
         ActionDefinition<TInput> action,
         JsonObject arguments,
@@ -336,15 +407,28 @@ internal sealed class ResearchTools(
             return Refused(refusal);
         }
         var outcome = await pipeline.RunAsync(action, Actor.Agent, input, cancellationToken);
-        return outcome.Match(
-            entry =>
+        return await outcome.Match(
+            async entry =>
             {
                 recorded(input);
-                return ToolOutcome.Answer(entry.Subject is { } subject ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}." : "Done.");
+                return ToolOutcome.Answer(
+                    entry.Subject is { } subject
+                        ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}{await ThreadOfAsync(subject, cancellationToken)}."
+                        : "Done."
+                );
             },
-            Refused
+            reason => Task.FromResult(Refused(reason))
         );
     }
+
+    private async Task<string> ThreadOfAsync(JournalSubject subject, CancellationToken cancellationToken) =>
+        subject.Kind == JournalSubjectKind.ThreadEntry
+        && (await threads.ThreadsAsync(company.Ticker, cancellationToken)).Threads.FirstOrDefault(thread =>
+            thread.Timeline.Any(one => one.Id == subject.Id)
+        )
+            is { } thread
+            ? $" in thread {thread.Id}"
+            : "";
 
     private static ToolOutcome Refused(ActionRefusal reason) =>
         ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");

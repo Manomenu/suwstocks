@@ -4,7 +4,7 @@ using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kind, PeriodShape Period)
+internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kind, PeriodShape Period, bool Accumulates = false)
 {
     public static IndicatorRule Of(Indicator indicator) =>
         indicator switch
@@ -15,6 +15,8 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
             Indicator.RevenueEngineGrowth => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter),
             Indicator.CompetitorStrength => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorWeakness => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
+            Indicator.CompetitorArena => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
+            Indicator.CompetitorFinding => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None, Accumulates: true),
             Indicator.InitiativeStage => new(FundamentalPart.Initiative, ValueKind.Stage, PeriodShape.Year),
             Indicator.SharesOutstanding => new(FundamentalPart.Capital, ValueKind.Count, PeriodShape.YearOrQuarter),
             Indicator.NetDebt => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),

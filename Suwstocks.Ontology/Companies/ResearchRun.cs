@@ -13,5 +13,8 @@ public sealed record ResearchRun(
     int Facts,
     int Events,
     int Documents,
-    bool EverEnded
+    int News,
+    IReadOnlyList<ResearchAnswer> Questions,
+    bool EverEnded,
+    LookedBack? LookedBack
 );

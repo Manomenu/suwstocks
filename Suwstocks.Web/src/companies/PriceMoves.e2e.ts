@@ -1,14 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { claudeResearches, researchEnded } from "../../e2e/research";
+import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
+import { claudeResearches, researchEnded, researchFinished } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { RESEARCH } from "../../e2e/tags";
 
 type Schemas = components["schemas"];
 
-const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
-const WHILE_RESEARCHING = { timeout: 30_000 };
 const SESSIONS = 95;
 const CALM = 0.3;
 const CALM_DROP = -4;
@@ -24,18 +23,8 @@ const MARKET_FALL = -5;
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
-function weekdays(count: number): string[] {
-    const days: string[] = [];
-    const day = new Date();
-    day.setUTCHours(0, 0, 0, 0);
-    while (days.length < count) {
-        day.setUTCDate(day.getUTCDate() - 1);
-        if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days.unshift(day.toISOString().slice(0, 10));
-    }
-    return days;
-}
-
 const DAYS = weekdays(SESSIONS);
+const seed = (page: Page, ticker: string, changes: (day: string, index: number) => number) => seedPrices(page, ticker, DAYS, changes);
 const DROP_DAY = DAYS[SESSIONS - 15] ?? "";
 const RISE_DAY = DAYS[SESSIONS - 5] ?? "";
 const JUMPY_DAY = DAYS[SESSIONS - 8] ?? "";
@@ -43,25 +32,18 @@ const ABOVE_DAY = DAYS[SESSIONS - 12] ?? "";
 const BELOW_DAY = DAYS[SESSIONS - 8] ?? "";
 const MARKET_DAY = DAYS[SESSIONS - 4] ?? "";
 
-async function seed(page: Page, ticker: string, changes: (day: string, index: number) => number): Promise<void> {
-    let close = 100;
-    const closes = DAYS.map((date, index) => {
-        close = close * (1 + changes(date, index) / 100);
-        return { date, adjClose: Number(close.toFixed(4)) };
-    });
-    const response = await page.request.post(`${TWIN}/tiingo/twin/prices`, { data: { ticker, closes } });
-    expect(response.ok()).toBe(true);
-}
-
 async function done(page: Page, action: Schemas["ActionName"], data: object, agent = false): Promise<Schemas["JournalEntry"]> {
     const response = await page.request.post(`/api/actions/${action}`, { data, headers: agent ? { Actor: "agent" } : {} });
     expect(response.ok(), await response.text()).toBe(true);
     return (await response.json()) as Schemas["JournalEntry"];
 }
 
-async function withThesis(page: Page, ticker: string, name: string): Promise<void> {
+async function added(page: Page, ticker: string, name: string): Promise<void> {
     await done(page, "add-company", { ticker, name });
     await researchEnded(page, ticker);
+}
+
+async function withThesis(page: Page, ticker: string, name: string): Promise<void> {
     await done(page, "change-thesis", {
         company: ticker,
         sentence: `${name} sprzedaje narzędzia sieciom budowlanym.`,
@@ -78,16 +60,12 @@ async function withThesis(page: Page, ticker: string, name: string): Promise<voi
             },
         ],
     });
+    await researchFinished(page, ticker);
 }
 
 async function researched(page: Page, ticker: string): Promise<void> {
     await claudeResearches(ticker);
-    await expect
-        .poll(async () => {
-            const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: string }[];
-            return runs.find((run) => run.ticker === ticker)?.state;
-        }, WHILE_RESEARCHING)
-        .toBe("finished");
+    await researchFinished(page, ticker);
 }
 
 function events(page: Page): Locator {
@@ -99,7 +77,7 @@ function moveThreads(page: Page): Locator {
 }
 
 test.afterAll(async ({ request }) => {
-    await request.delete(`${TWIN}/tiingo/twin/prices`);
+    await clearPrices(request);
 });
 
 test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research of a company with a thesis turns each unusual price move into a judged event with its cause or none, and does not judge it again", async ({
@@ -111,7 +89,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
         if (day === RISE_DAY) return LATER_RISE;
         return index % 2 === 0 ? CALM : -CALM;
     });
-    await withThesis(page, "MRRW", "Merrow Tools");
+    await added(page, "MRRW", "Merrow Tools");
     await done(
         page,
         "record-event",
@@ -129,9 +107,9 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
         },
         true,
     );
-    await page.goto("/spolki/MRRW?zakladka=watki");
 
-    await researched(page, "MRRW");
+    await withThesis(page, "MRRW", "Merrow Tools");
+    await page.goto("/spolki/MRRW?zakladka=watki");
 
     await expect(moveThreads(page)).toHaveCount(2);
     for (const day of [DROP_DAY, RISE_DAY]) {
@@ -157,10 +135,10 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
 }) => {
     await seed(page, "SPY", () => 0);
     await seed(page, "KSTL", (day, index) => (day === JUMPY_DAY ? JUMPY_DROP : index % 2 === 0 ? JUMPY : -JUMPY));
+    await added(page, "KSTL", "Kestrel Labs");
+
     await withThesis(page, "KSTL", "Kestrel Labs");
     await page.goto("/spolki/KSTL");
-
-    await researched(page, "KSTL");
 
     await page.reload();
     await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
@@ -181,10 +159,10 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
         if (day === MARKET_DAY) return BETA * MARKET_FALL;
         return BETA * market(day, index) + own(index);
     });
+    await added(page, "TRNW", "Tern Works");
+
     await withThesis(page, "TRNW", "Tern Works");
     await page.goto("/spolki/TRNW");
-
-    await researched(page, "TRNW");
 
     await page.reload();
     await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();

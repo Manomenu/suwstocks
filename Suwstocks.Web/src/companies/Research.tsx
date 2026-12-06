@@ -4,7 +4,7 @@ import { ScanSearch } from "lucide-react";
 
 import { when } from "../screen/when";
 import { text } from "../text/text";
-import { checksQuery, type CompanyCheck, researchQuery, type ResearchRun } from "./api";
+import { checksQuery, type CompanyCheck, type ResearchAnswer, researchQuery, type ResearchRun } from "./api";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
 import { companyPath } from "../screen/screens";
 
@@ -72,15 +72,57 @@ function Ended({
 }) {
     if (run.failure !== null) return <Failed run={run} check={check} />;
     return (
-        <p className="text-muted-foreground">
-            {research.finished(
-                ENDED.format(new Date(run.endedAt ?? run.startedAt)),
-                Number(run.facts),
-                Number(run.events),
-                Number(run.documents),
-                emptyFields(known, events),
+        <div className="flex flex-col gap-2 text-muted-foreground">
+            <p>
+                {research.finished(
+                    ENDED.format(new Date(run.endedAt ?? run.startedAt)),
+                    Number(run.facts),
+                    Number(run.events),
+                    Number(run.documents),
+                    emptyFields(known, events),
+                )}
+            </p>
+            <Questions run={run} />
+        </div>
+    );
+}
+
+function asked(question: ResearchAnswer): string {
+    return research.questionKinds[question.kind](question.subject ?? "");
+}
+
+function Questions({ run }: { run: ResearchRun }) {
+    if (run.questions.length === 0) return null;
+    const found = run.questions.filter((question) => question.found);
+    return (
+        <>
+            <p>
+                {research.news(Number(run.news))} {research.questions(run.questions.length, found.length)}
+            </p>
+            {found.length > 0 && (
+                <ul aria-label={research.questions(run.questions.length, found.length)} className="flex flex-col gap-1">
+                    {found.map((question, index) => (
+                        <li key={index}>
+                            <span className="text-foreground">{asked(question)}</span> {question.answer}
+                        </li>
+                    ))}
+                </ul>
             )}
-        </p>
+            <details className="text-sm">
+                <summary className="cursor-pointer">{research.allQuestions}</summary>
+                <ul aria-label={research.allQuestions} className="mt-1 flex flex-col gap-1">
+                    {run.questions.map((question, index) => (
+                        <li key={index} className="flex flex-wrap items-baseline gap-x-2">
+                            <Badge variant={question.found ? "warning" : "neutral"}>
+                                {question.found ? research.foundMark : research.nothingMark}
+                            </Badge>
+                            <span>{asked(question)}</span>
+                            {question.answer !== null && <span>{question.answer}</span>}
+                        </li>
+                    ))}
+                </ul>
+            </details>
+        </>
     );
 }
 

@@ -17,14 +17,21 @@ internal sealed class ActionScope(NpgsqlConnection connection, NpgsqlTransaction
     public CommandDefinition Command(string sql, object parameters, CancellationToken cancellationToken) =>
         new(sql, parameters, transaction, cancellationToken: cancellationToken);
 
-    public async Task<ActionOutcome<ActionEffect>> RunAlongAsync<TInput>(
+    public Task<ActionOutcome<ActionEffect>> RunAlongAsync<TInput>(
         ActionDefinition<TInput> action,
         TInput input,
         CancellationToken cancellationToken
     )
+        where TInput : IActionInput => RunAlongAsync(action, input, AlongActor(action.Actors), cancellationToken);
+
+    public async Task<ActionOutcome<ActionEffect>> RunAlongAsync<TInput>(
+        ActionDefinition<TInput> action,
+        TInput input,
+        Actor by,
+        CancellationToken cancellationToken
+    )
         where TInput : IActionInput
     {
-        var by = AlongActor(action.Actors);
         if (!action.Actors.Contains(by))
         {
             return ActionOutcome<ActionEffect>.Of(ActionRefusal.ActorNotAllowed);

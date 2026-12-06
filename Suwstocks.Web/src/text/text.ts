@@ -34,7 +34,6 @@ const pl = {
         connectClaude: "Podłącz Claude Desktop",
         copy: "Skopiuj",
         close: "Zamknij",
-        showIrrelevant: "Pokaż też to, co nieistotne dla tezy",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -100,6 +99,8 @@ const pl = {
         knowledgeReady: (facts: number, documents: number) =>
             `Wiedza gotowa: ${counted(facts, "fakt", "fakty", "faktów")} z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
         researchFailed: "Badanie przerwane",
+        lookedBack: (days: number, open: number, closed: number) =>
+            `Ostatnie ${days} dni: ${counted(open, "wątek wciąż otwarty", "wątki wciąż otwarte", "wątków wciąż otwartych")}, ${counted(closed, "zamknięty", "zamknięte", "zamkniętych")}.`,
         checked: (count: number, when: string) =>
             `${counted(count, "spółka sprawdzona", "spółki sprawdzone", "spółek sprawdzonych")} ${when}.`,
         uncheckedSince: (when: string) => `niesprawdzona od ${when}`,
@@ -149,7 +150,11 @@ const pl = {
     chart: {
         views: "Widok wątków",
         viewNames: { list: "Lista", chart: "Wykres" },
-        price: "Kurs, 12 miesięcy",
+        price: { 1: "Kurs, 12 miesięcy", 2: "Kurs, 2 lata" },
+        range: "Zakres",
+        ranges: { 1: "12 miesięcy", 2: "2 lata" },
+        irrelevant: "Nieistotne dla tezy",
+        irrelevantStates: { hidden: "Ukryte", shown: "Widoczne" },
         noPrices: "Kursu nie da się teraz pobrać. Znaczniki są niżej.",
         markers: "Znaczniki",
         empty: "Przez ostatnie 12 miesięcy teza się nie zmieniła i nie było żadnego wątku.",
@@ -158,6 +163,8 @@ const pl = {
         moveOf: (title: string) => `${title}: szum dla tezy`,
         thesisChangeOf: (change: string) => `Zmiana tezy: ${change}`,
         inThread: " · wątek ",
+        group: (count: number, day: string) => `Złączone znaczniki: ${count}, od ${day}`,
+        grouped: "Zdarzenia blisko siebie",
         removed: "założenie usunięte",
         closedAs: (closure: string) => `zamknięty, ${closure}`,
     },
@@ -299,6 +306,23 @@ const pl = {
                 ` z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
                 empty > 0 ? `, ${counted(empty, "pole", "pola", "pól")} bez danych.` : ".",
             ].join(""),
+        news: (count: number) => `Przeczytano ${counted(count, "news", "newsy", "newsów")} o spółce i jej konkurentach.`,
+        questions: (total: number, found: number) =>
+            `Badacz przeszedł ${counted(total, "pytanie", "pytania", "pytań")} i coś znalazł przy ${found}.`,
+        allQuestions: "Wszystkie pytania badacza",
+        foundMark: "znalazł",
+        nothingMark: "nic",
+        questionKinds: {
+            assumption: (subject: string) => `Czy coś dotknęło założenia „${subject}”?`,
+            competitor: (subject: string) => `Co zrobił konkurent ${subject}?`,
+            "revenue-engine": (subject: string) => `Co się zmieniło w silniku przychodu „${subject}”?`,
+            initiative: (subject: string) => `Jak posunęła się inicjatywa „${subject}”?`,
+            legal: () => "Czy ktoś pozwał spółkę albo wszczął postępowanie?",
+            announcement: () => "Co spółka ogłosiła?",
+            "price-move": () => "Czy kurs ruszył się nietypowo i dlaczego?",
+            "outside-thesis": () => "Czy stało się coś ważnego poza tezą?",
+            own: (subject: string) => `Własne pytanie: ${subject}`,
+        } satisfies Record<Schemas["QuestionKind"], (subject: string) => string>,
         failed: (reason: string) => `Badanie przerwane. ${reason}`,
         failedRetry: (reason: string, when: string) => `Badanie przerwane. ${reason} Aplikacja spróbuje znowu ${when}.`,
         failures: {
@@ -316,7 +340,13 @@ const pl = {
             "prices-unknown-company": "W notowaniach kursu nie ma spółki o tym tickerze.",
             "prices-rate-limited": "Notowania kursu chwilowo wstrzymały zapytania.",
             "prices-unavailable": "Notowania kursu chwilowo nie odpowiadają.",
+            "news-not-configured":
+                "Badacz nie jest jeszcze podłączony do newsów, więc nie przeczytał, co piszą o spółce i jej konkurentach.",
+            "news-rate-limited": "Źródło newsów chwilowo wstrzymało zapytania.",
+            "news-unavailable": "Źródło newsów chwilowo nie odpowiada.",
             "move-not-judged": "Badacz nie ocenił każdego nietypowego ruchu kursu.",
+            "question-skipped":
+                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
             "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",
             unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",
@@ -358,6 +388,8 @@ const pl = {
             "revenue-engine-growth": "Tempo wzrostu",
             "competitor-strength": "Czym wygrywa",
             "competitor-weakness": "Czym przegrywa",
+            "competitor-arena": "W czym konkuruje",
+            "competitor-finding": "Ustalenie",
             "initiative-stage": "Stan",
             "shares-outstanding": "Liczba akcji",
             "net-debt": "Dług netto",

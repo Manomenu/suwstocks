@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { historyOf } from "../../e2e/history";
+import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { text } from "../text/text";
 import { AGENT, OWNER, done, fresh } from "../../e2e/actions";
 
@@ -67,7 +67,7 @@ test("AC-interface-49: every history on the company page starts folded to its ti
 
     const entries = await historyOf(page);
     await expect(entries).toHaveCount(15);
-    await expect(entries.first()).toContainText(text.journal.actions["change-thesis"]);
+    await expect((await historyWithoutResearch(page)).first()).toContainText(text.journal.actions["change-thesis"]);
     await page.getByRole("button", { name: text.journal.next, exact: true }).click();
     await expect(entries.filter({ hasText: text.journal.actions["add-company"] })).toHaveCount(1);
 });

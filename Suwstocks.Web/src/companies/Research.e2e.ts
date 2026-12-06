@@ -223,7 +223,7 @@ test("AC-interface-41: with a thesis the researcher judges the buy-back toward a
     }
     await page.goto("/spolki/HLVD?zakladka=watki");
 
-    await claudeResearches("HLVD");
+    if (thesis.sentence !== null) await claudeResearches("HLVD");
 
     const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
     await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);

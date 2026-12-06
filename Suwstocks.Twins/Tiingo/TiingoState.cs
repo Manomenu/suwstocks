@@ -8,7 +8,7 @@ internal sealed class TiingoState(TimeProvider clock)
 
     private static readonly DateOnly FirstDay = new(2025, 1, 1);
 
-    private static readonly HashSet<string> Listed = ["HLVD", "QRNT", "MRRW", "KSTL", "SPY", "AAPL"];
+    private static readonly HashSet<string> Listed = ["HLVD", "QRNT", "MRRW", "KSTL", "BRNK", "SPY", "AAPL"];
 
     private readonly ConcurrentDictionary<string, IReadOnlyList<TwinClose>> seeded = new(StringComparer.OrdinalIgnoreCase);
 

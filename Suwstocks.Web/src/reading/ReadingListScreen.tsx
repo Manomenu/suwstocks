@@ -59,12 +59,20 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
 function ResearchLine({ entry }: { entry: ReadingEntry }) {
     const run = entry.research;
     if (run === null) return null;
+    const back = run.failure === null ? run.lookedBack : null;
     return (
-        <p>
-            {run.failure === null
-                ? reading.knowledgeReady(Number(run.facts), Number(run.documents))
-                : `${reading.researchFailed}: ${text.research.failures[run.failure]}`}
-        </p>
+        <>
+            <p>
+                {run.failure === null
+                    ? reading.knowledgeReady(Number(run.facts), Number(run.documents))
+                    : `${reading.researchFailed}: ${text.research.failures[run.failure]}`}
+            </p>
+            {back === null ? null : (
+                <p className="text-sm text-muted-foreground">
+                    {reading.lookedBack(Number(back.days), Number(back.openThreads), Number(back.closedThreads))}
+                </p>
+            )}
+        </>
     );
 }
 

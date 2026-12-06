@@ -48,7 +48,44 @@ internal static class ResearchPrompt
            source the move names and cause: the id of the event that explains it, or no cause when nothing does. A move
            that names its event is recorded already: skip recording it. Then give every move a verdict as in step 5 and,
            unless it is noise, a thread as in step 6, whose sentence names the cause or says that none was found.
+        8. The task lists the news about the company and its competitors since the last research. A news item that matters
+           for the thesis becomes an event with record_event: source kind press, the item's url, its headline as the title
+           and the day it was published; then a verdict and a thread as in steps 5 and 6. Leave the rest without a trace:
+           no event, no verdict, no thread.
+        9. The task lists the questions you must answer. Finish with an answer to each, by its number: found is true when
+           you found something new about it in this run, and the answer is one sentence in Polish on what you found or that
+           nothing was found. Ask yourself more questions when something leads you to them, and list them in ownQuestions
+           with what you found. A finish that leaves a question out is refused: nothing found is an answer too.
         """;
+
+    public const string LookingBack = """
+
+        This is the first research since the thesis was accepted, so it looks back over the period the task names, not only
+        at what is new: the thesis must not start blind.
+        8. Read the filings filed in that period and record their events as in step 3, then give verdicts and threads as in
+           steps 5 and 6 to those events and to the events the task lists as known from the period without a verdict.
+        9. Build the threads in the order things happened, so a story's later events extend its thread. When a story ended
+           within the period and no longer bears on the thesis, close its thread with close_thread as resolved, with a reason.
+        """;
+
+    public static string Back(int days, DateOnly since, IReadOnlyList<CompanyEvent> unjudged) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"The period to look back over: the last {days} days, since {since:yyyy-MM-dd}."
+                ),
+                "The company's events known from this period without a verdict:",
+                .. unjudged.Select(one =>
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"- event {one.Id} ({one.OccurredOn:yyyy-MM-dd}, {KebabCase.Of(one.Kind)}): {one.Title}"
+                    )
+                ),
+            ]
+        );
 
     public static string Thesis(CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
         string.Join(
@@ -103,6 +140,49 @@ internal static class ResearchPrompt
                         CultureInfo.InvariantCulture,
                         $"- event {one.Id} ({one.OccurredOn:yyyy-MM-dd}, {KebabCase.Of(one.Kind)}): {one.Title}"
                     )
+                ),
+            ]
+        );
+
+    private const int SummaryLength = 300;
+
+    public static string Questions(IReadOnlyList<ResearchQuestion> questions) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                "Questions to answer in finish, each by its number:",
+                .. questions.Select(one => string.Create(CultureInfo.InvariantCulture, $"- question {one.Number}: {one.Asked}")),
+            ]
+        );
+
+    public static string News(DateOnly since, IReadOnlyList<NewsAbout> news) =>
+        string.Join(
+            '\n',
+            [
+                "",
+                string.Create(CultureInfo.InvariantCulture, $"News since {since:yyyy-MM-dd}, newest first:"),
+                .. news.SelectMany(about =>
+                    (IEnumerable<string>)
+                        [
+                            $"About {about.Name} ({about.Ticker}):",
+                            .. about.Items.Count == 0
+                                ? ["- none"]
+                                : about.Items.Select(item =>
+                                    "- news "
+                                    + JsonSerializer.Serialize(
+                                        new
+                                        {
+                                            publishedOn = DateOnly.FromDateTime(item.PublishedAt.UtcDateTime),
+                                            headline = item.Headline,
+                                            summary = item.Summary.Length > SummaryLength ? item.Summary[..SummaryLength] : item.Summary,
+                                            publisher = item.Source,
+                                            url = item.Url,
+                                        },
+                                        JsonSerializerOptions.Web
+                                    )
+                                ),
+                        ]
                 ),
             ]
         );

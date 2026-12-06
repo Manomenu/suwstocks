@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Dwa ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz, lista i wykres; badanie bez przycisku czeka</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">31 kryteriów z testem, 2 obietnice czekają na etap codziennych sygnałów</li>
+    <li class="mark">36 kryteriów z testem, 1 obietnica czeka na etap codziennych sygnałów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -475,7 +475,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="wf-body">
       <div class="wf-row"><span class="wf-muted">Przegląd</span><b>Wątki · 2</b><span class="wf-muted">Wiedza</span></div>
       <div class="wf-row"><span class="wf-btn">Lista</span><span class="wf-btn primary">Wykres</span></div>
-      <div class="wf-row"><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
+      <div class="wf-row"><span class="wf-btn">Zakres: 12 miesięcy · 2 lata</span><span class="wf-btn">Nieistotne dla tezy: Ukryte · Widoczne</span></div>
       <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy · czerwiec ● sygnał · wrzesień ● sygnał</span></div>
       <div class="wf-card">
         <div><b>Wybrany znacznik: Pozew o rynek kamer</b> <span class="wf-muted">zamknięty, rozstrzygnięty</span></div>
@@ -525,12 +525,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy oglądasz wątki</h3>
   <ul class="checks">
-    <li><code>AC-interface-56</code> <b>Wątki zobaczysz jako listę albo na wykresie kursu.</b> Zakładka „Wątki” ma przełącznik „Lista” i „Wykres”; wykres pokazuje kurs z 12 miesięcy ze znacznikami zmian tezy i wątków.</li>
+    <li><code>AC-interface-56</code> <b>Wątki zobaczysz jako listę albo na wykresie kursu.</b> Zakładka „Wątki” ma przełącznik „Lista” i „Wykres”; wykres pokazuje kurs z 12 miesięcy ze znacznikami zmian tezy i wątków, a przełącznik „Zakres” wydłuża go do 2 lat.</li>
     <li><code>AC-interface-57</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
+    <li><code>AC-interface-59</code> <b>Bliskie znaczniki łączą się w jeden z liczbą.</b> Znaczniki, które na wykresie stałyby prawie w tym samym miejscu, są jednym kółkiem z ich liczbą; kliknięcie pokazuje pod wykresem listę ich zdarzeń, a wybrane zdarzenie otwiera swój wątek.</li>
   </ul>
   <h3>Gdy badasz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
+    <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
     <li><code>AC-interface-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
     <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego, kiedy będzie następne, i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i tym, kiedy aplikacja spróbuje znowu, a wiedza zapisana przed przerwaniem zostaje.</li>
     <li><code>AC-interface-41</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>

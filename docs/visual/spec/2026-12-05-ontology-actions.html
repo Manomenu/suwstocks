@@ -434,7 +434,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Claude, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
     <tr><td>Otwórz albo rozwiń wątek</td><td>agent, Claude</td><td>wątek i jego oś czasu; wątek otwiera się przypięty do założenia albo do propozycji zmiany tezy</td></tr>
     <tr><td>Przypisz werdykt</td><td>agent, Claude, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
-    <tr><td>Przejrzyj raport kwartalny</td><td>agent, Claude</td><td>stany wszystkich założeń naraz</td></tr>
     <tr><td>Zmień stan założenia</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu</td><td>stan jednego założenia, z powodem</td></tr>
     <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu „ważne, poza tezą”</td><td>propozycja, która czeka na Ciebie</td></tr>
     <tr><td>Powiedz „Nie widzę tezy”</td><td>agent, Claude</td><td>wynik bez tezy, z powodem</td></tr>
@@ -473,6 +472,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, z wpisem „Automatycznie, po Twojej decyzji”, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
     <li><code>AC-ontology-actions-18</code> <b>Badanie zaczyna aplikacja sama, a wpis mówi dlaczego.</b> Co rano aplikacja uruchamia „Zbadaj spółkę” dla każdej śledzonej spółki z wpisem „Poranny przebieg”. Z ekranu badania nie zaczynasz, ani przyciskiem, ani przez API ekranów; przez Claude'a nadal możesz.</li>
+    <li><code>AC-ontology-actions-19</code> <b>Przyjęcie pierwszej tezy bada 90 dni wstecz.</b> Przyjęcie pierwszej tezy spółki, wprost albo przez przyjęcie propozycji, uruchamia „Zbadaj spółkę” od razu, z wpisem „Automatycznie, po Twojej decyzji”, a to badanie patrzy 90 dni wstecz (liczba dni jest ustawieniem).</li>
   </ul>
   <h3>Gdy działa Claude</h3>
   <ul class="checks">
@@ -489,7 +489,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo strażnik nie powstał. Przy każdej stoi, na co czeka.</p>
   <ul class="leads">
-    <li><b>Przyjęcie pierwszej tezy bada 90 dni wstecz.</b> Przyjęcie pierwszej tezy spółki uruchamia badanie od razu, z wpisem „Automatycznie, po Twojej decyzji”, które patrzy 90 dni wstecz. <i>Czeka na: kawałek „wątki wstecz”.</i></li>
     <li><b>Decyzja o propozycji rozstrzyga też jej wątek.</b> „Przyjmij propozycję” przenosi wątek przypięty do propozycji na założenie, które ona dodała, a „Odrzuć propozycję” zamyka go jako szum dla tezy; oba skutki mają wpis „Automatycznie, po Twojej decyzji”. <i>Czeka na: wpisy skutków w historii wątku; same skutki pilnuje już specyfikacja wątków tezy.</i></li>
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>

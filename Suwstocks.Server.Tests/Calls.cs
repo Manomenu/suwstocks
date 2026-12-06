@@ -75,6 +75,7 @@ internal static class Calls
             }
         );
         Assert.True(thesis.IsSuccessStatusCode, await thesis.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        await ResearchEndedAsync(client, ticker);
     }
 
     public static async Task<string?> RefusalOf(HttpResponseMessage response)

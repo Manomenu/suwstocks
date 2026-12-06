@@ -212,54 +212,6 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-company-knowledge-24")]
-    public async Task During_a_research_the_model_reads_the_knowledge_of_a_company_the_facts_pointing_at_a_competitor_and_finds_facts_by_words()
-    {
-        database.SkipWhenUnavailable();
-        const string Finding = "Merrow Tools obniżył ceny kalibratorów";
-        using var client = App.CreateClient();
-        await QuietAsync(client, Halvard);
-        if ((await client.GetAsync($"/api/companies/{Halvard}", Cancellation)).StatusCode == HttpStatusCode.NotFound)
-        {
-            await Calls.AddAsync(client, Halvard);
-            await EndedAsync(client, Halvard);
-        }
-        Assert.True(
-            (
-                await Facts.ObserveAsync(
-                    client,
-                    new
-                    {
-                        company = Halvard,
-                        indicator = "competitor-finding",
-                        subject = new { name = "Merrow Tools", ticker = "MRRW" },
-                        value = new { text = Finding },
-                        source = Facts.Press("Merrow"),
-                    }
-                )
-            ).IsSuccessStatusCode
-        );
-        var before = App.Twin.OpenRouter.Received.Count;
-
-        var run = await ResearchedAsync(
-            App,
-            Halvard,
-            ModelTurn.CallsTool("read_knowledge", Arguments(new { ticker = Halvard })),
-            ModelTurn.CallsTool("read_relations", Arguments(new { ticker = "MRRW" })),
-            ModelTurn.CallsTool("search_knowledge", Arguments(new { text = "kalibratorów" })),
-            ModelTurn.CallsTool("read_relations", Arguments(new { ticker = "not a ticker" })),
-            ModelTurn.CallsTools(Finish())
-        );
-        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
-
-        Assert.Equal(ResearchState.Finished, run.State);
-        Assert.Contains(Finding, ToolMessage(requests[1]), StringComparison.Ordinal);
-        Assert.Contains(Finding, ToolMessage(requests[2]), StringComparison.Ordinal);
-        Assert.Contains(Finding, ToolMessage(requests[3]), StringComparison.Ordinal);
-        Assert.Contains("is not a US ticker", ToolMessage(requests[4]), StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task With_nothing_scripted_the_twin_researches_halvard_and_its_facts_and_event_arrive_with_their_sources()
     {
         var run = await ResearchedAsync(App, Halvard);

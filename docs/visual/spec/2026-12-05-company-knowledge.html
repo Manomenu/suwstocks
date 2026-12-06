@@ -487,7 +487,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-company-knowledge-20</code> <b>Fakty jednej spółki czyta się jednym odczytem.</b> Claude dostaje wszystko, co wiadomo o fundamentach spółki: każdy fakt z obserwacjami, źródłami i tym, która obowiązuje.</li>
     <li><code>AC-company-knowledge-21</code> <b>Fakty o relacjach z daną spółką czyta się jednym odczytem.</b> Fakt o relacji dwóch spółek leży raz, pomiędzy nimi, a nie w wiedzy którejś z nich. Jeden odczyt podaje wszystkie fakty o relacjach, które wskazują daną spółkę jako konkurenta, z tym, kto je zapisał, i ze źródłami, także zanim ta spółka zostanie zbadana; własnej wiedzy tamtych spółek nie podaje.</li>
     <li><code>AC-company-knowledge-22</code> <b>Fakty i zdarzenia wszystkich spółek da się znaleźć po słowach.</b> Szukanie po tekście znajduje fakt albo zdarzenie także po innej formie słowa („chmura” znajduje „chmury”), najlepsze trafienia najpierw, a przy każdym trafieniu widać spółkę i źródło.</li>
-    <li><code>AC-company-knowledge-24</code> <b>Badacz czyta wiedzę w czasie badania.</b> Te same trzy odczyty ma badacz jako swoje narzędzia: wiedzę dowolnej spółki po tickerze, fakty, które inne spółki zapisały o danej jako o konkurencie, i szukanie po słowach. Ticker, który nie jest tickerem z USA, dostaje odpowiedź, co poprawić. Odczyt nie jest źródłem: fakt nadal wskazuje dokument, z którego pochodzi.</li>
+    <li><code>AC-company-knowledge-24</code> <b>Badacz czyta wiedzę w czasie badania.</b> Te same trzy odczyty ma badacz jako swoje narzędzia: wiedzę dowolnej spółki po tickerze, fakty, które inne spółki zapisały o danej jako o konkurencie, i szukanie po słowach. Ticker, który nie jest tickerem z USA, dostaje odpowiedź, co poprawić.</li>
   </ul>
 </section>
 
@@ -510,6 +510,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
     <li><b>Nie ma listy zakazanych adresów.</b> Zaufanie bierze się z widocznego źródła i z pierwszeństwa dokumentów pierwotnych, więc wpis na forum jest po prostu źródłem niepierwotnym.</li>
+    <li><b>Odczyt wiedzy nie jest źródłem.</b> Badacz czyta wiedzę, żeby nie szukać drugi raz tego, co już wiadomo, ale fakt, który potem zapisze, nadal wskazuje dokument, z którego pochodzi, bo obserwacja bez źródła nie istnieje (AC-company-knowledge-2).</li>
     <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">

@@ -105,12 +105,12 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 ReadKnowledge,
                 "Reads what is already known about the fundamentals of any company by its ticker (this one or a competitor): every expected fact with its observations, sources and which one holds.",
-                Schema<ReadKnowledgeArguments>(json)
+                Schema<TickerArguments>(json)
             ),
             ChatTool.Of(
                 ReadRelations,
                 "Reads the facts other companies recorded about a company as their competitor (by its ticker): what it wins and loses with, what they compete in and the findings, each with the company that recorded it and its sources.",
-                Schema<ReadKnowledgeArguments>(json)
+                Schema<TickerArguments>(json)
             ),
             ChatTool.Of(
                 SearchKnowledge,
@@ -146,10 +146,10 @@ internal sealed class ResearchTools(
             ListFilings => await ListAsync(cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
-            ReadKnowledge => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, ticker =>
+            ReadKnowledge => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
                 knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
             ),
-            ReadRelations => await ReadAsync(Parsed<ReadKnowledgeArguments>(arguments)?.Ticker, ticker =>
+            ReadRelations => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
                 search.RelationsAsync(ticker, cancellationToken)
             ),
             SearchKnowledge => ToolOutcome.Answer(
@@ -234,7 +234,7 @@ internal sealed class ResearchTools(
         return ToolOutcome.Ends(ResearchEnd.Finished(summary));
     }
 
-    private async Task<ToolOutcome> ReadAsync<T>(string? ticker, Func<Ticker, Task<T>> read) =>
+    private async Task<ToolOutcome> ByTickerAsync<T>(string? ticker, Func<Ticker, Task<T>> read) =>
         Ticker.Parse(ticker) is { } known
             ? ToolOutcome.Answer(JsonSerializer.Serialize(await read(known), json))
             : ToolOutcome.Answer($"\"{ticker}\" is not a US ticker: send one such as AAPL.");

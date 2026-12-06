@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -407,24 +406,30 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Trait("criterion", "AC-thesis-threads-39")]
     public async Task The_model_may_search_the_web_one_search_a_question_and_three_more_and_never_past_the_limit_of_the_day()
     {
+        const string Ashford = "ASHF";
         database.SkipWhenUnavailable();
         await using var roomy = OnDay(new DateOnly(2031, 3, 3), searchesPerDay: 200);
         await using var tight = OnDay(new DateOnly(2031, 3, 4), searchesPerDay: 2);
+        using var roomyClient = roomy.CreateClient();
+        await Calls.FollowAsync(roomyClient, Ashford);
+        var thesis = await roomyClient.GetFromJsonAsync<CompanyThesis>($"/api/companies/{Ashford}/thesis", Cancellation);
+        const int FixedQuestions = 4;
+        var questions = (thesis?.Assumptions.Count ?? 0) + FixedQuestions;
         var before = App.Twin.OpenRouter.Received.Count;
 
-        await ResearchedAsync(roomy, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")));
-        var offered = HalvardsFirst(before);
+        await ResearchedAsync(roomy, Ashford, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")));
+        var offered = FirstOf(before, Ashford);
         var beforeTheTight = App.Twin.OpenRouter.Received.Count;
         var spending = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
-        var spendingOffered = HalvardsFirst(beforeTheTight);
+        var spendingOffered = FirstOf(beforeTheTight, Halvard);
         var beforeTheLast = App.Twin.OpenRouter.Received.Count;
         var spentOut = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
-        var spentOutOffered = HalvardsFirst(beforeTheLast);
+        var spentOutOffered = FirstOf(beforeTheLast, Halvard);
 
-        Assert.Equal(Regex.Count(TaskOf(offered), "^- question \\d+:", RegexOptions.Multiline) + 3, offered.SearchesOffered);
+        Assert.Equal(questions + 3, offered.SearchesOffered);
         Assert.Equal((2, 2), (spendingOffered.SearchesOffered, spending.Searches));
-        Assert.Equal((0, 0), (spentOutOffered.SearchesOffered, spentOut.Searches));
-        Assert.Contains("limit of searches is used up", TaskOf(spentOutOffered), StringComparison.Ordinal);
+        Assert.Equal((0, 0, ResearchState.Finished), (spentOutOffered.SearchesOffered, spentOut.Searches, spentOut.State));
+        Assert.Contains("You cannot search the web in this research.", TaskOf(spentOutOffered), StringComparison.Ordinal);
     }
 
     private WebApplicationFactory<Program> OnDay(DateOnly day, int searchesPerDay) =>
@@ -445,8 +450,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 .Select(message => message.GetProperty("content").GetString())
         );
 
-    private ReceivedCompletion HalvardsFirst(int before) =>
-        App.Twin.OpenRouter.Received.Skip(before).First(request => TaskOf(request).Contains($"({Halvard})", StringComparison.Ordinal));
+    private ReceivedCompletion FirstOf(int before, string ticker) =>
+        App.Twin.OpenRouter.Received.Skip(before).First(request => TaskOf(request).Contains($"({ticker})", StringComparison.Ordinal));
 
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 

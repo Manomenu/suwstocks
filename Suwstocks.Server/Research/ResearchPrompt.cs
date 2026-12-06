@@ -203,5 +203,5 @@ internal static class ResearchPrompt
                 CultureInfo.InvariantCulture,
                 $"\nYou may search the web {searches} times in this research: use them for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title."
             )
-            : "\nYou cannot search the web in this research: the day's limit of searches is used up.";
+            : "\nYou cannot search the web in this research.";
 }

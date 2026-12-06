@@ -115,30 +115,30 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
-        var searches = await searchBudget.TakeAsync(
-            (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
-            cancellationToken
-        );
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(searches);
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
         var newsCheck = known is not null
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
             : NewsCheck.None;
         tally.News = newsCheck.Read;
+        var ontology = judges
+            ? ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
+                + await MovesAsync(ticker, since, check, cancellationToken)
+                + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
+                + newsCheck.Prompt
+                + ResearchPrompt.Questions(questions)
+            : "";
+        var searches = await searchBudget.TakeAsync(
+            (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
+            cancellationToken
+        );
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(searches);
         List<ChatMessage> conversation = judges
             ?
             [
                 ChatMessage.System(
                     ResearchPrompt.System + ResearchPrompt.Judging + (tally.BackDays is null ? "" : ResearchPrompt.LookingBack)
                 ),
-                ChatMessage.User(
-                    task
-                        + ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
-                        + await MovesAsync(ticker, since, check, cancellationToken)
-                        + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
-                        + newsCheck.Prompt
-                        + ResearchPrompt.Questions(questions)
-                ),
+                ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
         ResearchEnd end;

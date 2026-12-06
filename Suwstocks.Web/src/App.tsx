@@ -4,6 +4,7 @@ import { type DefaultParams, Redirect, useLocation, useRouter } from "wouter";
 
 import { ChartScreen } from "./companies/ChartScreen";
 import { CompanyScreen } from "./companies/CompanyScreen";
+import { FollowedScreen } from "./companies/FollowedScreen";
 import { ReadingListScreen } from "./reading/ReadingListScreen";
 import { openScreen, type ScreenName } from "./screen/screens";
 import { text } from "./text/text";
@@ -11,6 +12,7 @@ import { TopBar } from "./TopBar";
 
 const VIEWS: Record<ScreenName, (params: DefaultParams) => ReactNode> = {
     "reading-list": () => <ReadingListScreen />,
+    followed: () => <FollowedScreen />,
     company: (params) => <CompanyScreen ticker={params["ticker"] ?? ""} />,
     chart: (params) => <ChartScreen ticker={params["ticker"] ?? ""} />,
 };

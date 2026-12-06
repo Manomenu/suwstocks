@@ -133,8 +133,8 @@ the logos of about 6,500 US tickers; a logo is a trademark of its company and is
 - The server passes it on at `/api/logos/{ticker}` and keeps each answer, a logo or its absence, for a day, so the browser
   never talks to the service and a page full of suggestions asks it once a ticker a day. Without an answer the browser shows
   the ticker's first letter in the logo's place.
-- The twin (`Suwstocks.Twins/Logos/`) has logos for Halvard Instruments (`HLVD`) and Velmora Foods (`VLMR`) and answers 404
-  for every other ticker.
+- The twin (`Suwstocks.Twins/Logos/`) draws the logo of each sample company of the SEC twin as the first letter of its name
+  on a coloured square, and answers 404 for every other ticker, so the browser tests see both a logo and its absence.
 
 ### The unusual price move
 

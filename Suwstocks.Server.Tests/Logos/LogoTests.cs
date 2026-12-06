@@ -12,7 +12,7 @@ public sealed class LogoTests(TestDatabase database, ClassServer server) : IClas
         using var client = server.App.CreateClient();
 
         using var known = await client.GetAsync(new Uri("/api/logos/HLVD", UriKind.Relative), cancel);
-        using var unknown = await client.GetAsync(new Uri("/api/logos/QRNT", UriKind.Relative), cancel);
+        using var unknown = await client.GetAsync(new Uri("/api/logos/ZZZQ", UriKind.Relative), cancel);
         using var notATicker = await client.GetAsync(new Uri("/api/logos/NOT-A-TICKER", UriKind.Relative), cancel);
 
         Assert.Equal(HttpStatusCode.OK, known.StatusCode);

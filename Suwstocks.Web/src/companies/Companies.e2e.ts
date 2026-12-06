@@ -82,7 +82,7 @@ test("AC-interface-53 a fragment from the middle of a name offers the followed c
     await expect(offered).toHaveText([`${ticker}Elmora ${ticker}`, "VLMRVelmora Foods Corp.nie śledzisz"]);
 });
 
-test("AC-interface-54 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
+test("AC-interface-55 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
     page,
 }) => {
     const ticker = fresh();

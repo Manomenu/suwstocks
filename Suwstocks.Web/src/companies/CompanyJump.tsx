@@ -76,7 +76,7 @@ export function CompanyJump({ inputRef }: { inputRef: RefObject<HTMLInputElement
             {targets.length > 0 && (
                 <ul
                     aria-label={text.bar.targets}
-                    className="absolute top-full z-10 mt-1 flex w-full flex-col rounded-md border border-border bg-card p-1"
+                    className="absolute top-full right-0 z-10 mt-1 flex w-[30rem] flex-col rounded-md border border-border bg-card p-1"
                 >
                     {targets.map((target, index) => (
                         <li key={target.ticker}>

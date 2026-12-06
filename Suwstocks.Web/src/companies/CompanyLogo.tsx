@@ -4,7 +4,7 @@ import { useState } from "react";
 import { text } from "../text/text";
 import { logoPath } from "./paths";
 
-const SIZES = { small: "size-5 text-[11px]", large: "size-8 text-base" } as const;
+const SIZES = { small: "size-6 text-xs", large: "size-8 text-base" } as const;
 
 export function CompanyLogo({ ticker, size }: { ticker: string; size: keyof typeof SIZES }) {
     const [missing, setMissing] = useState(false);

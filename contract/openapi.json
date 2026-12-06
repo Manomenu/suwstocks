@@ -129,6 +129,37 @@
         }
       }
     },
+    "/api/listed-companies": {
+      "get": {
+        "tags": [
+          "ListedCompanyEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListedCompany"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies/{ticker}/knowledge": {
       "get": {
         "tags": [
@@ -2519,6 +2550,21 @@
           "thread-entry"
         ]
       },
+      "ListedCompany": {
+        "required": [
+          "ticker",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "MergeEventsInput": {
         "required": [
           "event",
@@ -3797,6 +3843,9 @@
     },
     {
       "name": "CompanyEndpoints"
+    },
+    {
+      "name": "ListedCompanyEndpoints"
     },
     {
       "name": "KnowledgeEndpoints"

@@ -7,21 +7,25 @@ namespace Suwstocks.Server.Research;
 
 internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> options, ILogger<SecClient> logger)
 {
-    public async Task<ServiceReply<SecCompany, SecFailure>> FindCompanyAsync(Ticker ticker, CancellationToken cancellationToken)
-    {
-        var rows = await GetAsync(
-            new Uri(new Uri(options.Value.BaseUrl), "files/company_tickers.json"),
-            (content, cancel) => content.ReadFromJsonAsync<Dictionary<string, SecTickerRow>>(JsonSerializerOptions.Web, cancel),
-            cancellationToken
-        );
-        return rows.Match(
-            found =>
-                found?.Values.FirstOrDefault(row => string.Equals(row.Ticker, ticker.Value, StringComparison.OrdinalIgnoreCase)) is { } row
+    public async Task<ServiceReply<SecCompany, SecFailure>> FindCompanyAsync(Ticker ticker, CancellationToken cancellationToken) =>
+        (await ListCompaniesAsync(cancellationToken)).Match(
+            rows =>
+                rows.FirstOrDefault(row => string.Equals(row.Ticker, ticker.Value, StringComparison.OrdinalIgnoreCase)) is { } row
                     ? ServiceReply<SecCompany, SecFailure>.Of(new SecCompany(new Cik(row.Cik), ticker, row.Title))
                     : ServiceReply<SecCompany, SecFailure>.Of(SecFailure.UnknownTicker),
             ServiceReply<SecCompany, SecFailure>.Of
         );
-    }
+
+    public async Task<ServiceReply<IReadOnlyList<SecTickerRow>, SecFailure>> ListCompaniesAsync(CancellationToken cancellationToken) =>
+        (
+            await GetJsonAsync<Dictionary<string, SecTickerRow>>(
+                new Uri(new Uri(options.Value.BaseUrl), "files/company_tickers.json"),
+                cancellationToken
+            )
+        ).Match(
+            found => ServiceReply<IReadOnlyList<SecTickerRow>, SecFailure>.Of([.. found.Values]),
+            ServiceReply<IReadOnlyList<SecTickerRow>, SecFailure>.Of
+        );
 
     public async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> ListFilingsAsync(Cik cik, CancellationToken cancellationToken) =>
         (

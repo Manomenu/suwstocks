@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; trzy obietnice o konkurentach czekają</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">18 kryteriów</li>
+    <li class="mark">18 kryteriów, 3 obietnice czekają na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -483,9 +483,23 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </section>
 
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Te obietnice obowiązują, ale ich części aplikacji jeszcze nie ma; dostaną identyfikatory i testy, gdy powstaną. Cel: badacz ma wiedzieć, o co pytać przy konkurencie, i ma mieć gdzie zapisać to, co o tej relacji ustalił.</p>
+  <ul class="leads">
+    <li><b>O konkurencie zapisujesz też, w czym konkuruje, i dowolne ustalenie.</b> Obok „czym wygrywa” i „czym przegrywa” powiązanie z konkurentem ma fakt „w czym konkuruje” (o którego klienta albo który silnik przychodu spółki się ścierają) i fakt otwarty „ustalenie o konkurencie”: dowolny tekst na to, co nie pasuje do pozostałych. Oba mają źródło i okres jak każdy fakt, a ustaleń o jednym konkurencie może być wiele. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
+    <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
+    <li><b>Badacz i Claude pytają wiedzę o to, o co chcą.</b> Mają trzy odczyty: fakty jednej spółki, fakty, które wskazują daną spółkę ze wszystkich spółek naraz, i szukanie po tekście faktów i zdarzeń. Nie są ograniczeni do pytań, które przewidzieliśmy. <i>Czeka na: kawałek „newsy i lista pytań”.</i></li>
+  </ul>
+</section>
+
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
+    <li><b>Nie ma „relatywnej siły” konkurenta.</b> To ocena, a wiedza trzyma fakty ze źródłem; kto w czym jest mocniejszy, mówią fakty, wniosek wyciągasz Ty.</li>
+    <li><b>Rodzaje faktów są zamknięte, a treść swobodna.</b> Sztywna jest rama (kto, o kim, rodzaj, kiedy, skąd), bo z niej badacz układa pytania i dzięki niej fakt nie trafia do wiedzy dwa razy pod różnymi nazwami. Gdy podobne „ustalenia” zaczną się powtarzać, dostają własny rodzaj faktu przez zmianę tej specyfikacji.</li>
+    <li><b>Nie ma osobnej bazy grafowej.</b> Spółki i fakty wskazujące dwie spółki są już grafem w zwykłej bazie, a trzy odczyty wyżej to całe przeszukiwanie, jakiego dziś trzeba. Wrócimy do tego, gdy własny kod zapytań zacznie rosnąć szybciej niż wiedza.</li>
+    <li><b>Wiedza nie porządkuje się jeszcze sama.</b> Scalanie powtórzonych ustaleń jest w „Na później”; dziś powtórzeniom zapobiega rama, a zdarzenia scalasz akcją.</li>
     <li><b>To nie jest pełny raport analityczny.</b> Fundamenty mają tylko te części, z których powstają założenia tezy, a konkurenta opisujemy tylko w takim zakresie, jakiego potrzebuje teza.</li>
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
     <li><b>Nie ma listy zakazanych adresów.</b> Zaufanie bierze się z widocznego źródła i z pierwszeństwa dokumentów pierwotnych, więc wpis na forum jest po prostu źródłem niepierwotnym.</li>

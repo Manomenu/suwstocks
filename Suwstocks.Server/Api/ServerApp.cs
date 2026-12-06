@@ -10,6 +10,7 @@ internal static class ServerApp
     public static readonly IReadOnlyList<ReadTool> Reads =
     [
         .. CompanyEndpoints.Reads,
+        .. ListedCompanyEndpoints.Reads,
         .. KnowledgeEndpoints.Reads,
         .. ThesisEndpoints.Reads,
         .. ResearchEndpoints.Reads,
@@ -37,6 +38,7 @@ internal static class ServerApp
         var api = app.MapGroup("/api");
         api.MapHealthStatus();
         api.MapCompanies();
+        api.MapListedCompanies();
         api.MapKnowledge();
         api.MapThesis();
         api.MapResearch();

@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Suwbackkit.Server;
@@ -17,12 +18,21 @@ internal static class ResearchServices
                 client.Timeout = TimeSpan.FromMinutes(2);
             }
         );
-        services.AddHttpClient<SecClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<SecPace>();
+        services.AddTransient<SecPaceHandler>();
+        services
+            .AddHttpClient<SecClient>(client => client.Timeout = TimeSpan.FromSeconds(30))
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate }
+            )
+            .AddHttpMessageHandler<SecPaceHandler>();
         services.AddOptions<TiingoOptions>().BindConfiguration("Tiingo").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddTransient<Researcher>();
+        services.AddMemoryCache();
+        services.AddTransient<ListedCompanies>();
         if (!ServerDefaults.WritingOpenApiDocument)
         {
             services.AddHostedService<ResearchWorker>();

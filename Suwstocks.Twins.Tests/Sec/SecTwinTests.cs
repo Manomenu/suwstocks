@@ -1,5 +1,7 @@
 using System.Net;
+using Microsoft.Extensions.Time.Testing;
 using Suwstocks.Twins.Api;
+using Suwstocks.Twins.Sec;
 
 namespace Suwstocks.Twins.Tests.Sec;
 
@@ -11,7 +13,7 @@ public sealed class SecTwinTests
     [Trait("criterion", "AC-service-twin-4")]
     public async Task Every_sample_company_has_its_submissions_and_every_filing_listed_there_has_its_document()
     {
-        await using var twin = RunningTwin.Start([]);
+        await using var twin = RunningTwin.Start(["--Sec:RequestsPerSecond=0"]);
         var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "", 0);
 
         var tickers = (await SecWire.TickersAsync(target, UserAgent)).Json.EnumerateObject().Select(entry => entry.Value).ToList();
@@ -78,5 +80,56 @@ public sealed class SecTwinTests
         Assert.Contains("Undeclared Automated Tool", undeclared.Text, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, noFacts.Status);
         Assert.Equal(HttpStatusCode.NotFound, noDocument.Status);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-12")]
+    public async Task More_than_ten_requests_in_a_second_get_the_rate_page_for_ten_minutes_as_the_SEC_does()
+    {
+        var clock = new FakeTimeProvider();
+        await using var twin = RunningTwin.Start([], clock: clock);
+        var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "HLVD", 9000001);
+
+        List<HttpStatusCode> withinTheLimit = [];
+        for (var request = 0; request < 20; request++)
+        {
+            withinTheLimit.Add((await SecWire.TickersAsync(target, UserAgent)).Status);
+            clock.Advance(TimeSpan.FromMilliseconds(100));
+        }
+        clock.Advance(TimeSpan.FromSeconds(1));
+        List<HttpStatusCode> inOneInstant = [];
+        for (var request = 0; request < 11; request++)
+        {
+            inOneInstant.Add((await SecWire.TickersAsync(target, UserAgent)).Status);
+        }
+        clock.Advance(SecState.Block - TimeSpan.FromSeconds(1));
+        var stillBlocked = await SecWire.TickersAsync(target, UserAgent);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        var released = await SecWire.TickersAsync(target, UserAgent);
+
+        Assert.All(withinTheLimit, status => Assert.Equal(HttpStatusCode.OK, status));
+        Assert.All(inOneInstant[..10], status => Assert.Equal(HttpStatusCode.OK, status));
+        Assert.Equal(HttpStatusCode.Forbidden, inOneInstant[10]);
+        Assert.Contains("Request Rate Threshold Exceeded", stillBlocked.Text, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, released.Status);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-service-twin-4")]
+    public async Task A_burst_over_the_limit_does_not_lift_a_throttle()
+    {
+        var clock = new FakeTimeProvider();
+        await using var twin = RunningTwin.Start([], clock: clock);
+        var target = new SecTarget(twin.SecBaseAddress, twin.SecDataAddress, UserAgent, "HLVD", 9000001);
+
+        twin.Sec.Throttle();
+        for (var request = 0; request < 11; request++)
+        {
+            await SecWire.TickersAsync(target, UserAgent);
+        }
+        clock.Advance(SecState.Block);
+        var afterTheBlock = await SecWire.TickersAsync(target, UserAgent);
+
+        Assert.Equal(HttpStatusCode.Forbidden, afterTheBlock.Status);
     }
 }

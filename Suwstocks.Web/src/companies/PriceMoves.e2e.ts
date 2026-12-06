@@ -129,7 +129,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
         },
         true,
     );
-    await page.goto("/spolki/MRRW");
+    await page.goto("/spolki/MRRW?zakladka=watki");
 
     await researched(page, "MRRW");
 
@@ -139,6 +139,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
     }
     await expect(page.getByRole("article", { name: `Ruch kursu ${DROP_DAY}`, exact: true })).toContainText(text.threads.verdicts.pressures);
     await expect(page.getByRole("article", { name: `Ruch kursu ${RISE_DAY}`, exact: true })).toContainText(text.threads.verdicts.supports);
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     const drop = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs -4,0%" });
     await expect(drop).toContainText(text.knowledge.cause("Sieć Hartwell rezygnuje z narzędzi Merrow"));
     const rise = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs +5,0%" });

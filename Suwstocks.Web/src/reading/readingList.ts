@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { COMPANY_ANCHORS } from "../screen/screens";
+import { COMPANY_ANCHORS, type CompanyTab, companyPath } from "../screen/screens";
 import { text } from "../text/text";
 import { codeOf, type ReadingEntry, readingListQuery } from "./api";
 
@@ -24,17 +24,15 @@ export function goneKey(gone: Gone): string {
     return `gone:${entryKey(gone.entry)}`;
 }
 
-function anchorOf(entry: ReadingEntry): string {
-    if (entry.kind === "research") return COMPANY_ANCHORS.research;
-    return COMPANY_ANCHORS[entry.kind](entry.id);
-}
-
-export function companyAddress(ticker: string): string {
-    return `/spolki/${ticker}`;
-}
+const PLACES: Record<ReadingEntry["kind"], (id: ReadingEntry["id"]) => { tab: CompanyTab; anchor: string }> = {
+    thread: (id) => ({ tab: "threads", anchor: COMPANY_ANCHORS.thread(id) }),
+    proposal: (id) => ({ tab: "overview", anchor: COMPANY_ANCHORS.proposal(id) }),
+    research: () => ({ tab: "overview", anchor: COMPANY_ANCHORS.research }),
+};
 
 export function addressOf(entry: ReadingEntry): string {
-    return `${companyAddress(entry.company)}#${anchorOf(entry)}`;
+    const { tab, anchor } = PLACES[entry.kind](entry.id);
+    return companyPath(entry.company, tab, anchor);
 }
 
 export function refusalText(error: unknown): string {

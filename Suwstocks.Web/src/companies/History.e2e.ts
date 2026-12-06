@@ -56,10 +56,13 @@ test("AC-interface-49: every history on the company page starts folded to its ti
     await expect(page.getByRole("heading", { level: 1, name: `Spółka ${ticker}` })).toBeVisible();
 
     const toggles = page.locator("summary").filter({ hasText: /^Historia/u });
-    await expect(toggles).toHaveCount(3);
+    await expect(toggles).toHaveCount(2);
     for (const toggle of await toggles.all()) {
         await expect(toggle.locator("..")).not.toHaveAttribute("open");
     }
+    await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
+    await expect(toggles).toHaveCount(1);
+    await expect(toggles.locator("..")).not.toHaveAttribute("open");
     await expect(page.getByRole("list", { name: /^Historia/u })).toHaveCount(0);
 
     const entries = await historyOf(page);

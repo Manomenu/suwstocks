@@ -16,7 +16,6 @@ function companyName(params: DefaultParams, companies: Company[]): string {
 const PAGE_NAMES: Record<ScreenName, (params: DefaultParams, companies: Company[]) => string> = {
     "reading-list": () => text.bar.readingList,
     company: companyName,
-    chart: (params, companies) => text.chart.pageName(companyName(params, companies)),
 };
 
 function usePageName(needed: boolean): (path: string) => string {

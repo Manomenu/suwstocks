@@ -1,13 +1,12 @@
-import { Anchor, Badge, Button, cn, formatDate, Page, Paper } from "@maniumek/suwfrontkit";
+import { Button, cn, formatDate, Paper } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Bone, ScreenState } from "../screen/ScreenState";
+import { Bone } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
-import { type Company, chartQuery } from "./api";
+import { pricesQuery } from "./api";
 import { type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearBefore } from "./chart";
-import { companyPath } from "./paths";
 import { ThreadTimeline, VERDICT_DOT } from "./Threads";
 
 const { chart: words } = text;
@@ -86,22 +85,18 @@ function Selected({ marker }: { marker: Marker }) {
     );
 }
 
-function ChartView({ shown }: { shown: Shown & { company: Company; closes: DailyClose[] } }) {
+export function ThreadsChart({ ticker, shown }: { ticker: string; shown: Shown }) {
     const [withIrrelevant, setWithIrrelevant] = useState(false);
     const [picked, setPicked] = useState<string | null>(null);
+    const prices = useQuery(pricesQuery(ticker));
+    const closes = prices.data ?? [];
     const to = new Date().toISOString().slice(0, 10);
     const from = yearBefore(to);
     const shownMarkers = markers(shown, from, withIrrelevant);
     const selected = shownMarkers.find((marker) => marker.key === picked) ?? null;
-    const { company } = shown;
 
     return (
-        <Page
-            title={company.name}
-            width="reading"
-            titleAside={<Badge variant="neutral">{company.ticker}</Badge>}
-            actions={<Anchor href={companyPath(company.ticker)}>{words.company}</Anchor>}
-        >
+        <>
             <Paper title={words.price} className="gap-4">
                 <Button
                     type="button"
@@ -115,29 +110,33 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
                 >
                     {text.buttons.showIrrelevant}
                 </Button>
-                <div aria-hidden className="relative h-48 border-b border-border">
-                    <PriceLine closes={shown.closes} from={from} to={to} />
-                    {shownMarkers.map((marker) => (
-                        <button
-                            key={marker.key}
-                            type="button"
-                            tabIndex={-1}
-                            className={cn(
-                                "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-card p-0.5",
-                                marker.key === picked && "ring-2 ring-primary",
-                            )}
-                            style={{
-                                left: `${(share(marker.day, from, to) * 100).toFixed(2)}%`,
-                                top: `${((1 - level(shown.closes, marker.day)) * 100).toFixed(2)}%`,
-                            }}
-                            onClick={() => {
-                                setPicked(marker.key);
-                            }}
-                        >
-                            <MarkerShape marker={marker} />
-                        </button>
-                    ))}
-                </div>
+                {prices.isPending ? (
+                    <Bone className="h-48 w-full" />
+                ) : (
+                    <div aria-hidden className="relative h-48 border-b border-border">
+                        <PriceLine closes={closes} from={from} to={to} />
+                        {shownMarkers.map((marker) => (
+                            <button
+                                key={marker.key}
+                                type="button"
+                                tabIndex={-1}
+                                className={cn(
+                                    "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-card p-0.5",
+                                    marker.key === picked && "ring-2 ring-primary",
+                                )}
+                                style={{
+                                    left: `${(share(marker.day, from, to) * 100).toFixed(2)}%`,
+                                    top: `${((1 - level(closes, marker.day)) * 100).toFixed(2)}%`,
+                                }}
+                                onClick={() => {
+                                    setPicked(marker.key);
+                                }}
+                            >
+                                <MarkerShape marker={marker} />
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
                     <time>{formatDate(from)}</time>
                     <time>{formatDate(to)}</time>
@@ -179,29 +178,6 @@ function ChartView({ shown }: { shown: Shown & { company: Company; closes: Daily
                     <Selected marker={selected} />
                 </Paper>
             )}
-        </Page>
-    );
-}
-
-function ChartSkeleton() {
-    return (
-        <div className="flex max-w-reading flex-col gap-4">
-            <Bone className="h-[35px] w-72" />
-            <Bone className="h-80 w-full" />
-        </div>
-    );
-}
-
-export function ChartScreen({ ticker }: { ticker: string }) {
-    const loaded = useQuery(chartQuery(ticker));
-    return (
-        <ScreenState
-            query={loaded}
-            skeleton={<ChartSkeleton />}
-            isEmpty={(data) => data === null}
-            empty={<p className="text-muted-foreground">{text.companies.unknown}</p>}
-        >
-            {(data) => <ChartView shown={data} />}
-        </ScreenState>
+        </>
     );
 }

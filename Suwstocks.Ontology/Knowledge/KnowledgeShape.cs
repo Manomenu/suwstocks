@@ -53,16 +53,17 @@ internal static class KnowledgeShape
             .ToList();
         var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Sources.Any(source => source.Primary))));
         var indicator = KebabCase.Parse<Indicator>(row.Indicator);
+        var rule = IndicatorRule.Of(indicator);
         return new Slot(
             row.Id,
             indicator,
-            IndicatorRule.Of(indicator).Kind,
+            rule.Kind,
             row.Period,
             [
                 .. claims.Select(claim => new Observation(
                     claim.Row.Id,
                     claim.Row.Value,
-                    CurrentObservation.StatusOf(claim.Row.Id, current ?? claim.Row.Id),
+                    rule.Accumulates ? ObservationStatus.Current : CurrentObservation.StatusOf(claim.Row.Id, current ?? claim.Row.Id),
                     new DateTimeOffset(claim.Row.RecordedAt),
                     claim.Sources
                 )),

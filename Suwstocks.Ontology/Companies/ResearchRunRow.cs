@@ -12,13 +12,14 @@ public sealed record ResearchRunRow(
     int Facts,
     int Events,
     int Documents,
+    int News,
     bool EverEnded,
     int? BackDays,
     int OpenThreads,
     int ClosedThreads
 )
 {
-    internal ResearchRun ToRun()
+    internal ResearchRun ToRun(IReadOnlyList<ResearchAnswer> questions)
     {
         var failure = Failure is null ? (ResearchFailure?)null : KebabCase.Parse<ResearchFailure>(Failure);
         return new(
@@ -34,6 +35,8 @@ public sealed record ResearchRunRow(
             Facts,
             Events,
             Documents,
+            News,
+            questions,
             EverEnded,
             BackDays is { } days ? new LookedBack(days, OpenThreads, ClosedThreads) : null
         );

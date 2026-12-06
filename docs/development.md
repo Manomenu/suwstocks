@@ -29,7 +29,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
   `master` (oasdiff), a change needs a higher version, a breaking change a higher major.
 - `suwgate dev db up|down|reset|psql|status`: the local PostgreSQL of `compose.yaml` (port 5603). `suwgate dev server`: the server
   under `dotnet watch` on port 6370. The owner's `just tmux-dev start` runs both and the web app (port 3370) in tmux.
-- `just twin`: the twins of OpenRouter, the SEC and Tiingo on http://127.0.0.1:6770, which `appsettings.Development.json` points the
+- `just twin`: the twins of OpenRouter, the SEC, Tiingo and Finnhub on http://127.0.0.1:6770, which `appsettings.Development.json` points the
   server at; `just tmux-dev start` runs them in their own pane unless the owner chooses the real services. Script the model
   twin there with `POST /openrouter/twin/script` (a JSON array of turns: `{"kind": "Says", "text": "..."}`,
   `{"kind": "CallsTools", "calls": [{"name": "...", "arguments": "{...}"}]}`, `Refuses`, `Fails` with `status`,
@@ -57,12 +57,13 @@ twin and now and then, so a twin that drifts from its service shows as a red tes
 - OpenRouter: `OPENROUTER_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (a few tokens;
   `OPENROUTER_CONFORMANCE_MODEL` tests another model than the default).
 - Tiingo: `TIINGO_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's October 2025 prices).
+- Finnhub: `FINNHUB_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's news of the last week).
 - Logos: `LOGOS_CONFORMANCE_URL=https://logoapi.sh/ dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's logo).
 - The SEC: `SEC_CONFORMANCE_USER_AGENT="<name> <contact e-mail>" dotnet test --project Suwstocks.Twins.Tests` (free; it
   reads Apple's filings, and one request goes without a `User-Agent` on purpose).
 
-Without the variables those tests are skipped with the reason. The owner's own `.env` holds `OpenRouter__ApiKey` and
-`Sec__UserAgent` for the app; the quality of what a model writes is checked by quality tests outside the gate.
+Without the variables those tests are skipped with the reason. The owner's own `.env` holds `OpenRouter__ApiKey`,
+`Sec__UserAgent`, `Tiingo__ApiKey` and `Finnhub__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.
 
 ## Worktrees
 

@@ -43,6 +43,8 @@ export default defineConfig(
                     Sec__UserAgent: "Suwstocks browser tests",
                     Tiingo__BaseUrl: `${TWIN}/tiingo/`,
                     Tiingo__ApiKey: TWIN_KEY,
+                    Finnhub__BaseUrl: `${TWIN}/finnhub/api/v1/`,
+                    Finnhub__ApiKey: TWIN_KEY,
                     Logos__BaseUrl: `${TWIN}/logos/`,
                 },
                 reuseExistingServer: false,

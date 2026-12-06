@@ -16,9 +16,9 @@ function source(kind: Schemas["SourceKind"] = "filing", title = "Raport 10-Q"): 
     return { url: `https://example.com/${fresh(12)}`, kind, title, publishedOn: DAY };
 }
 
-async function company(page: Page, name = "Axon Enterprise"): Promise<string> {
+async function company(page: Page): Promise<string> {
     const ticker = fresh();
-    await addCompany(page, ticker, name);
+    await addCompany(page, ticker);
     return ticker;
 }
 
@@ -318,8 +318,8 @@ test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its sha
 });
 
 test("AC-company-knowledge-6: a competitor is another company, the same one for two followed companies", async ({ page }) => {
-    const first = await company(page, "Axon Enterprise");
-    const second = await company(page, "Digital Ally");
+    const first = await company(page);
+    const second = await company(page);
     const rival = fresh();
     for (const ticker of [first, second]) {
         await observe(page, {
@@ -331,19 +331,19 @@ test("AC-company-knowledge-6: a competitor is another company, the same one for 
     }
 
     await page.goto(`/spolki/${first}?zakladka=wiedza`);
-    await part(page, "Konkurenci").getByRole("link", { name: "Motorola Solutions", exact: true }).click();
+    await part(page, "Konkurenci").getByRole("link", { name: rival, exact: true }).click();
 
-    await expect(page.getByRole("heading", { level: 1, name: "Motorola Solutions" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: rival, exact: true })).toBeVisible();
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     const competes = part(page, "Konkurenci");
-    await expect(competes.getByRole("link", { name: "Axon Enterprise", exact: true })).toHaveAttribute("href", `/spolki/${first}`);
-    await expect(competes.getByRole("link", { name: "Digital Ally", exact: true })).toHaveAttribute("href", `/spolki/${second}`);
+    await expect(competes.getByRole("link", { name: first, exact: true })).toHaveAttribute("href", `/spolki/${first}`);
+    await expect(competes.getByRole("link", { name: second, exact: true })).toHaveAttribute("href", `/spolki/${second}`);
 });
 
 test("AC-company-knowledge-23: a competitor also has what it competes in and any number of findings, each holding beside the others", async ({
     page,
 }) => {
-    const ticker = await company(page, "Axon Enterprise");
+    const ticker = await company(page);
     const rival = fresh();
     const subject = { name: "Motorola Solutions", ticker: rival };
     await observe(page, { company: ticker, indicator: "competitor-arena", subject, value: { text: "kontrakty policji stanowej" } });
@@ -352,7 +352,7 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
-    const motorola = part(page, "Konkurenci").getByRole("region", { name: "Motorola Solutions" });
+    const motorola = part(page, "Konkurenci").getByRole("region", { name: rival });
     await expect(row(motorola, "W czym konkuruje")).toContainText("kontrakty policji stanowej");
     const findings = row(motorola, "Ustalenie");
     await expect(findings.locator("[data-fact]")).toHaveCount(2);

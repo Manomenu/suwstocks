@@ -8,7 +8,7 @@ const QUARTERS = ["2022", "2023", "2024", "2025"].flatMap((year) => ["Q1", "Q2",
 
 async function busyCompany(page: Page): Promise<string> {
     const ticker = fresh();
-    await done(page, "add-company", { ticker, name: `Spółka ${ticker}` }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     for (const period of QUARTERS) {
         await done(
             page,
@@ -53,7 +53,7 @@ test("AC-interface-49: every history on the company page starts folded to its ti
 }) => {
     const ticker = await busyCompany(page);
     await page.goto(`/spolki/${ticker}`);
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: ticker, exact: true })).toBeVisible();
 
     const toggles = page.locator("summary").filter({ hasText: /^Historia/u });
     await expect(toggles).toHaveCount(2);

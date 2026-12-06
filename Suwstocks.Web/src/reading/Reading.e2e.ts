@@ -23,7 +23,7 @@ interface Covered {
 
 async function covered(page: Page): Promise<Covered> {
     const ticker = fresh();
-    await done(page, "add-company", { ticker, name: `Spółka ${ticker}` }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     await done(
         page,
         "change-thesis",
@@ -528,7 +528,7 @@ test("AC-interface-40: the company page has three tabs under a fixed header, ope
     await tabs.nth(2).click();
     await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Wiedza", exact: true })).toBeVisible();
     await expect(page.getByRole("tabpanel").getByRole("heading", { name: text.journal.title, exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${company.ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: company.ticker })).toBeVisible();
 
     const seen = await happened(page, told.ticker, "Nowa fabryka");
     await judged(page, seen, "supports", first(told));
@@ -593,9 +593,9 @@ test("AC-interface-46: the last shown list stays on screen when the server stops
     await page.goto("/");
     const shown = entry(page, told.ticker, told.title);
     await expect(shown).toBeVisible();
-    await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(`Spółka ${other.ticker}`);
+    await page.getByLabel(text.bar.goToCompany, { exact: true }).fill(other.ticker);
     await page.getByRole("list", { name: text.bar.targets }).getByRole("link").click();
-    await expect(page.getByRole("heading", { level: 1, name: `Spółka ${other.ticker}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: other.ticker, exact: true })).toBeVisible();
     await page.route(
         (url) => url.pathname.startsWith("/api/"),
         (route) => route.abort(),

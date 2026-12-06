@@ -10,9 +10,9 @@ function source(): Schemas["SourceInput"] {
     return { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" };
 }
 
-async function company(page: Page, name: string): Promise<string> {
+async function company(page: Page): Promise<string> {
     const ticker = fresh();
-    await done(page, "add-company", { ticker, name }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     return ticker;
 }
 
@@ -33,7 +33,7 @@ function sourcesOf(slots: Schemas["Slot"][]): string[] {
 test("AC-company-knowledge-20: Claude reads every fact of one company in one read, with its observations, sources and the one that holds", async ({
     page,
 }) => {
-    const ticker = await company(page, "Axon Enterprise");
+    const ticker = await company(page);
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Brittany Bagley" } });
     await observe(page, { company: ticker, indicator: "revenue-engine-payer", subject: { name: "Kamery" }, value: { text: "policja" } });
@@ -78,8 +78,8 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
 test("AC-company-knowledge-21: Claude reads the relation facts that point at a company, with who recorded them, before it is researched and without their own facts", async ({
     page,
 }) => {
-    const first = await company(page, "Axon Enterprise");
-    const second = await company(page, "Digital Ally");
+    const first = await company(page);
+    const second = await company(page);
     const rival = fresh();
     await observe(page, {
         company: first,
@@ -113,8 +113,8 @@ test("AC-company-knowledge-22: Claude finds facts and events of every company by
     page,
 }) => {
     const stem = fresh(9).toLowerCase();
-    const first = await company(page, "Axon Enterprise");
-    const second = await company(page, "Digital Ally");
+    const first = await company(page);
+    const second = await company(page);
     await observe(page, {
         company: first,
         indicator: "revenue-engine-offering",

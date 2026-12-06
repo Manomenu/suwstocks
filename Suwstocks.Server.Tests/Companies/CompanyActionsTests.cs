@@ -10,17 +10,56 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     private TestApp App => server.App;
 
     [Fact]
-    public async Task A_company_added_with_its_name_is_known_and_listed_but_not_followed()
+    public async Task A_company_added_by_its_ticker_has_its_official_name_whatever_name_is_sent_and_is_listed_but_not_followed()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+
+        await Calls.RunAsync(client, "add-company", new { ticker = "pllm", name = "xd" });
+        var listed = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
+
+        Assert.Equal(new Company("PLLM", "Pellam Signal Corp.", Followed: false), await Calls.CompanyAsync(client, "pllm"));
+        Assert.Contains(new Company("PLLM", "Pellam Signal Corp.", Followed: false), listed ?? []);
+    }
+
+    [Fact]
+    public async Task A_class_ticker_written_with_a_dot_has_the_official_name_the_list_writes_with_a_dash()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+
+        await Calls.RunAsync(client, "add-company", new { ticker = "PLLM.B" });
+
+        Assert.Equal(new Company("PLLM.B", "Pellam Signal Corp.", Followed: false), await Calls.CompanyAsync(client, "PLLM.B"));
+    }
+
+    [Fact]
+    public async Task A_company_missing_from_the_list_of_listed_companies_is_named_by_its_ticker()
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
 
-        await Calls.RunAsync(client, "add-company", new { ticker = ticker.ToLowerInvariant(), name = "  Acme Corp  " });
-        var listed = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
+        await Calls.RunAsync(client, "add-company", new { ticker });
 
-        Assert.Equal(new Company(ticker, "Acme Corp", Followed: false), await Calls.CompanyAsync(client, ticker.ToLowerInvariant()));
-        Assert.Contains(new Company(ticker, "Acme Corp", Followed: false), listed ?? []);
+        Assert.Equal(new Company(ticker, ticker, Followed: false), await Calls.CompanyAsync(client, ticker));
+    }
+
+    [Fact]
+    public async Task A_company_is_not_added_while_the_list_of_listed_companies_cannot_be_read()
+    {
+        database.SkipWhenUnavailable();
+        await using var refusing = new TestApp();
+        refusing.Twin.Sec.Throttle();
+        using var client = refusing.CreateClient();
+        var ticker = Calls.FreshTicker();
+
+        var response = await Calls.RunAsync(client, "add-company", new { ticker });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("company-name-unavailable", await Calls.RefusalOf(response));
+        var listed = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(listed ?? [], company => company.Ticker == ticker);
     }
 
     [Fact]
@@ -73,17 +112,16 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     }
 
     [Theory]
-    [InlineData("add-company", "NOT A TICKER", "Acme", "ticker-invalid")]
-    [InlineData("add-company", "NEWCO", null, "company-name-missing")]
-    [InlineData("start-following-company", "NEWCO", null, "company-unknown")]
-    [InlineData("stop-following-company", "NEWCO", null, "company-unknown")]
-    public async Task An_action_whose_conditions_fail_is_refused_with_its_reason(string action, string ticker, string? name, string reason)
+    [InlineData("add-company", "NOT A TICKER", "ticker-invalid")]
+    [InlineData("start-following-company", "NEWCO", "company-unknown")]
+    [InlineData("stop-following-company", "NEWCO", "company-unknown")]
+    public async Task An_action_whose_conditions_fail_is_refused_with_its_reason(string action, string ticker, string reason)
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var unknown = ticker == "NEWCO" ? Calls.FreshTicker() : ticker;
 
-        var response = await Calls.RunAsync(client, action, new { ticker = unknown, name });
+        var response = await Calls.RunAsync(client, action, new { ticker = unknown });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal(reason, await Calls.RefusalOf(response));

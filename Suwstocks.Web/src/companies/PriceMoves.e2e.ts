@@ -38,8 +38,8 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
     return (await response.json()) as Schemas["JournalEntry"];
 }
 
-async function added(page: Page, ticker: string, name: string): Promise<void> {
-    await done(page, "add-company", { ticker, name });
+async function added(page: Page, ticker: string): Promise<void> {
+    await done(page, "add-company", { ticker });
     await researchEnded(page, ticker);
 }
 
@@ -89,7 +89,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
         if (day === RISE_DAY) return LATER_RISE;
         return index % 2 === 0 ? CALM : -CALM;
     });
-    await added(page, "MRRW", "Merrow Tools");
+    await added(page, "MRRW");
     await done(
         page,
         "record-event",
@@ -136,7 +136,7 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
 }) => {
     await seed(page, "SPY", () => 0);
     await seed(page, "KSTL", (day, index) => (day === JUMPY_DAY ? JUMPY_DROP : index % 2 === 0 ? JUMPY : -JUMPY));
-    await added(page, "KSTL", "Kestrel Labs");
+    await added(page, "KSTL");
 
     await withThesis(page, "KSTL", "Kestrel Labs");
     await page.goto("/spolki/KSTL?zakladka=wiedza");
@@ -161,7 +161,7 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
         if (day === MARKET_DAY) return BETA * MARKET_FALL;
         return BETA * market(day, index) + own(index);
     });
-    await added(page, "TRNW", "Tern Works");
+    await added(page, "TRNW");
 
     await withThesis(page, "TRNW", "Tern Works");
     await page.goto("/spolki/TRNW?zakladka=watki");

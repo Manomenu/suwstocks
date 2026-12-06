@@ -64,7 +64,7 @@ async function threaded(
 async function story(page: Page): Promise<string> {
     const ticker = fresh();
     await seedPrices(page, ticker);
-    await done(page, "add-company", { ticker, name: `Spółka ${ticker}` }, OWNER);
+    await done(page, "add-company", { ticker }, OWNER);
     await done(
         page,
         "change-thesis",

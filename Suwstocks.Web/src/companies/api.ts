@@ -110,8 +110,8 @@ export function pricesQuery(ticker: string) {
     });
 }
 
-export function addCompany(ticker: string, name: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, name } }));
+export function addCompany(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker } }));
 }
 
 export function startFollowing(ticker: string): Promise<JournalEntry> {

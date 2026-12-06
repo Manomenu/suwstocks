@@ -1,23 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { historyOf } from "../../e2e/history";
-import type { components } from "../api/openapi";
 import { text } from "../text/text";
+import { AGENT, OWNER, done, fresh } from "../../e2e/actions";
 
-type Schemas = components["schemas"];
-
-const AGENT = { Actor: "agent" };
-const OWNER = {};
 const QUARTERS = ["2022", "2023", "2024", "2025"].flatMap((year) => ["Q1", "Q2", "Q3", "Q4"].map((quarter) => `${year}-${quarter}`));
-
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
-    const response = await page.request.post(`/api/actions/${action}`, { data, headers });
-    expect(response.ok(), await response.text()).toBe(true);
-}
 
 async function busyCompany(page: Page): Promise<string> {
     const ticker = fresh();

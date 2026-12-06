@@ -5,28 +5,12 @@ import type { components } from "../api/openapi";
 import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
+import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 type Id = number | string;
-type Headers = Record<string, string>;
 
-const AGENT = { Actor: "agent" };
-const OWNER = {};
 const LIVE = { timeout: 10_000 };
-
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
-function act(page: Page, action: Schemas["ActionName"], data: object, headers: Headers = AGENT) {
-    return page.request.post(`/api/actions/${action}`, { data, headers });
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object, headers: Headers = AGENT) {
-    const response = await act(page, action, data, headers);
-    expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
-}
 
 function draft(claim: string): Schemas["AssumptionDraft"] {
     return { kind: "must-happen", claim, watch: { event: "results" }, threshold: "dwa kwartały wolniej", horizon: "do końca 2027" };
@@ -81,7 +65,7 @@ function judged(
     event: Id,
     verdict: Schemas["VerdictKind"],
     assumption: Id,
-    headers: Headers = AGENT,
+    headers: Record<string, string> = AGENT,
     reason = "Dotyczy założenia.",
 ) {
     return done(page, "assign-verdict", { event, verdict, assumption, reason }, headers);

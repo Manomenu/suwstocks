@@ -102,13 +102,15 @@ function CompanyView({
             <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />
             {hasThesis && <Threads shown={threads} assumptions={thesis.assumptions} />}
             <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
-            <Paper>
-                <JournalHistory
-                    entries={history}
-                    words={words}
-                    summary={<h2 className="inline text-base font-semibold text-foreground">{text.journal.title}</h2>}
-                />
-            </Paper>
+            <section aria-label={text.journal.title}>
+                <Paper>
+                    <JournalHistory
+                        entries={history}
+                        words={words}
+                        summary={<h2 className="inline text-base font-semibold text-foreground">{text.journal.title}</h2>}
+                    />
+                </Paper>
+            </section>
         </Page>
     );
 }

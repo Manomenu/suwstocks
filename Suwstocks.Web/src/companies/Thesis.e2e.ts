@@ -3,28 +3,13 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
+import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
 
-const AGENT = { Actor: "agent" };
-const OWNER = {};
 const KNOWN = "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.";
 const FOLLOWED = "Śledzisz tę spółkę.";
-
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
-async function act(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
-    return page.request.post(`/api/actions/${action}`, { data, headers });
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
-    const response = await act(page, action, data, headers);
-    expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
-}
 
 async function refused(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
     const response = await act(page, action, data, headers);

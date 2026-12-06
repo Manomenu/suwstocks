@@ -1,9 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { historyOf } from "../../e2e/history";
-
-function freshTicker(): string {
-    return Array.from({ length: 5 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
+import { fresh } from "../../e2e/actions";
 
 async function followed(page: Page, ticker: string, name: string) {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
@@ -39,7 +36,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
 test("AC-interface-3 AC-interface-11 a ticker nobody follows opens its page from the bar, and adding it there records who added it", async ({
     page,
 }) => {
-    const ticker = freshTicker();
+    const ticker = fresh();
     const name = `Spółka ${ticker}`;
     await page.goto("/");
 
@@ -71,7 +68,7 @@ test("a refused addition says why in Polish and keeps the typed name", async ({ 
 });
 
 test("stopping following shows before the server answers and is recorded first in the history", async ({ page }) => {
-    const ticker = freshTicker();
+    const ticker = fresh();
     await followed(page, ticker, `Spółka ${ticker}`);
     await page.goto(`/spolki/${ticker}`);
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
@@ -95,7 +92,7 @@ test("stopping following shows before the server answers and is recorded first i
 });
 
 test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {
-    const ticker = freshTicker();
+    const ticker = fresh();
     await followed(page, ticker, `Spółka ${ticker}`);
     await page.goto(`/spolki/${ticker}`);
     await page.route("**/api/actions/stop-following-company", (route) => route.abort());

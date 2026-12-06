@@ -2,30 +2,16 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { historyOf } from "../../e2e/history";
+import { act, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 type Indicator = Schemas["Indicator"];
 
-const AGENT = { Actor: "agent" };
 const DAY = "2025-10-28";
 const SHARE = "Udział w przychodach · III kw. 2025";
 
-function fresh(length = 5): string {
-    return Array.from({ length }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
-}
-
 function source(kind: Schemas["SourceKind"] = "filing", title = "Raport 10-Q"): Schemas["SourceInput"] {
     return { url: `https://example.com/${fresh(12)}`, kind, title, publishedOn: DAY };
-}
-
-async function act(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string> = AGENT) {
-    return page.request.post(`/api/actions/${action}`, { data, headers });
-}
-
-async function done(page: Page, action: Schemas["ActionName"], data: object): Promise<Schemas["JournalEntry"]> {
-    const response = await act(page, action, data);
-    expect(response.ok(), await response.text()).toBe(true);
-    return (await response.json()) as Schemas["JournalEntry"];
 }
 
 async function company(page: Page, name = "Axon Enterprise"): Promise<string> {

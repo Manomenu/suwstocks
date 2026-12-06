@@ -4,7 +4,9 @@ namespace Suwstocks.Ontology.Threads;
 
 public sealed record ReadingThread(
     string Title,
-    string Summary,
+    IReadOnlyList<string> Changes,
+    int Earlier,
+    bool ReadBefore,
     VerdictKind? Verdict,
     long? Assumption,
     long? Proposal,

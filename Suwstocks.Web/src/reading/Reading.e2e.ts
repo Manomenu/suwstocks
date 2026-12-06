@@ -164,10 +164,72 @@ test(
     },
 );
 
+test("AC-thesis-threads-37: an entry tells every change since you last read it, the three newest at most, and noise brings no thread back", async ({
+    page,
+}) => {
+    const told = await story(page, "Pozew o patent");
+    await done(page, "mark-as-read", { kind: "thread", id: told.thread }, OWNER);
+    const changes = ["Sąd przyjął pozew.", "Spółka złożyła odpowiedź.", "Sąd wyznaczył termin.", "Strony podjęły mediację."];
+    for (const change of changes) {
+        const event = await happened(page, told.ticker, change);
+        await judged(page, event, "supports", first(told));
+        await done(page, "extend-thread", { thread: told.thread, event, summary: change });
+    }
+
+    const outside = await happened(page, told.ticker, "Konkurent wchodzi na rynek");
+    await done(page, "assign-verdict", {
+        event: outside,
+        verdict: "outside-thesis",
+        reason: "Nowe zagrożenie.",
+        proposal: draft("Konkurent nie przejmie klientów"),
+    });
+    const rival = await threaded(page, told.ticker, outside, "Konkurent", "Konkurent ogłosił wejście.", null);
+    await done(page, "mark-as-read", { kind: "thread", id: rival }, OWNER);
+    const rumour = await happened(page, told.ticker, "Plotka o konkurencie");
+    await done(page, "assign-verdict", {
+        event: rumour,
+        verdict: "outside-thesis",
+        reason: "Może zagrozić.",
+        proposal: draft("Konkurent nie obniży cen"),
+    });
+    await done(page, "extend-thread", { thread: rival, event: rumour, summary: "Krąży plotka o cenach konkurenta." });
+    await done(page, "assign-verdict", { event: rumour, verdict: "noise", reason: "To jednak szum." }, OWNER);
+
+    await page.goto("/");
+    const shown = entry(page, told.ticker, told.title);
+    await expect(shown).toContainText(`${text.reading.sinceRead} ${changes.slice(1).join(" ")}`);
+    await expect(shown).not.toContainText(changes[0] ?? "");
+    await expect(shown).not.toContainText(told.summary);
+    await expect(shown).toContainText(text.reading.earlierChanges(1));
+    await expect(entry(page, told.ticker, "Konkurent")).toHaveCount(0);
+
+    const price = await happened(page, told.ticker, "Konkurent obniżył ceny");
+    await done(page, "assign-verdict", {
+        event: price,
+        verdict: "outside-thesis",
+        reason: "Zagraża marży.",
+        proposal: draft("Marża przetrwa obniżkę konkurenta"),
+    });
+    await done(page, "extend-thread", { thread: rival, event: price, summary: "Konkurent obniżył ceny o 10%." });
+    const launch = await happened(page, told.ticker, "Nowa linia produktów");
+    await judged(page, launch, "supports", second(told));
+    const unseenSummary = "Spółka pokazała nową linię produktów.";
+    await threaded(page, told.ticker, launch, "Nowa linia produktów", unseenSummary, second(told));
+
+    await page.goto("/");
+    const rivalShown = entry(page, told.ticker, "Konkurent");
+    await expect(rivalShown).toContainText(`${text.reading.sinceRead} Konkurent obniżył ceny o 10%.`);
+    await expect(rivalShown).not.toContainText("Krąży plotka o cenach konkurenta.");
+    const unseenShown = entry(page, told.ticker, "Nowa linia produktów");
+    await expect(unseenShown).toContainText(unseenSummary);
+    await expect(unseenShown).not.toContainText(text.reading.sinceRead);
+});
+
 test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one, at the top of a timeline under „teraz”", async ({
     page,
 }) => {
     const told = await story(page, "Proces o patent");
+    await done(page, "mark-as-read", { kind: "thread", id: told.thread }, OWNER);
     const next = await happened(page, told.ticker, "Sąd oddalił pozew");
     await judged(page, next, "supports", first(told));
 
@@ -538,9 +600,9 @@ test("AC-ontology-actions-13: Claude reads the same threads and reading list the
     const read = threads.threads[0];
     const listed = list.find((one) => one.kind === "thread" && String(one.id) === String(told.thread));
     expect(read?.title).toBe(told.title);
-    expect(listed?.thread?.summary).toBe(told.summary);
+    expect(listed?.thread?.changes).toEqual([told.summary]);
     await page.goto("/");
-    await expect(entry(page, told.ticker, listed?.thread?.title ?? "")).toContainText(listed?.thread?.summary ?? "");
+    await expect(entry(page, told.ticker, listed?.thread?.title ?? "")).toContainText(listed?.thread?.changes.join(" ") ?? "");
     await page.goto(`/spolki/${told.ticker}`);
     const shown = threadsRegion(page).getByRole("article", { name: read?.title ?? "", exact: true });
     await expect(timelineOf(shown)).toHaveCount(read?.timeline.length ?? 0);

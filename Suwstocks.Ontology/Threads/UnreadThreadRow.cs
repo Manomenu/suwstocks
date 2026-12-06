@@ -12,16 +12,20 @@ public sealed record UnreadThreadRow(
     long? Proposal,
     string? Claim,
     string? State,
-    string Summary,
     DateTime At,
+    bool ReadBefore,
     string? Verdict,
     int Sources
 )
 {
-    internal ReadingThread ToThread() =>
+    private const int ShownChanges = 3;
+
+    internal ReadingThread ToThread(IReadOnlyList<string> changes) =>
         new(
             Title,
-            Summary,
+            [.. changes.TakeLast(ShownChanges)],
+            Math.Max(changes.Count - ShownChanges, 0),
+            ReadBefore,
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
             Assumption,
             Proposal,

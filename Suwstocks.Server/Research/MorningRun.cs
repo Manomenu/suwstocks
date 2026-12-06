@@ -1,4 +1,4 @@
-using System.Data.Common;
+using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 
@@ -6,6 +6,7 @@ namespace Suwstocks.Server.Research;
 
 internal sealed partial class MorningRun(
     MorningClock mornings,
+    IOptions<MorningRunOptions> options,
     TimeProvider clock,
     ActionPipeline pipeline,
     ActionRegistry registry,
@@ -15,7 +16,7 @@ internal sealed partial class MorningRun(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        while (options.Value.Enabled && !stoppingToken.IsCancellationRequested)
         {
             var now = mornings.Now;
             await StartDueAsync(mornings.Last(now), stoppingToken);
@@ -37,12 +38,12 @@ internal sealed partial class MorningRun(
                 await pipeline.RunAsync(research, Actor.MorningRun, new ResearchCompanyInput(company.Ticker), cancellationToken);
             }
         }
-        catch (DbException error)
+        catch (Exception error) when (error is not OperationCanceledException)
         {
-            LogNoDatabase(error.Message);
+            LogNotStarted(error.Message);
         }
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The morning run could not start the research of followed companies: {Error}")]
-    private partial void LogNoDatabase(string error);
+    private partial void LogNotStarted(string error);
 }

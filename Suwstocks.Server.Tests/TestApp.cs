@@ -40,6 +40,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["OpenRouter:Model"] = Model,
                             ["Sec:UserAgent"] = "Suwstocks tests",
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
+                            ["MorningRun:Enabled"] = "false",
                         }
                     )
                     .AddInMemoryCollection(PointedAt(Twin))

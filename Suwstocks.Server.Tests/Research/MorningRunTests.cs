@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Suwstocks.Ontology.Actions;
@@ -21,7 +22,14 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     private readonly FakeTimeProvider clock = new(AfterEveryRunOfTheDatabase) { AutoAdvanceAmount = SecPace.Gap };
 
     private WebApplicationFactory<Program> Clocked() =>
-        server.App.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock)));
+        server.App.WithWebHostBuilder(builder =>
+            builder
+                .ConfigureAppConfiguration(
+                    (_, configuration) =>
+                        configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["MorningRun:Enabled"] = "true" })
+                )
+                .ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock))
+        );
 
     private static async Task<ResearchRun[]> RunsAsync(HttpClient client) =>
         await client.GetFromJsonAsync<ResearchRun[]>("/api/research/", Cancellation) ?? [];
@@ -76,6 +84,24 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         Assert.Contains(history, entry => entry is { Action: ActionName.ResearchCompany, Actor: Actor.MorningRun });
         Assert.DoesNotContain(list, entry => entry.Kind == ReadingEntryKind.Research && entry.Id == morning.Id);
         Assert.Contains(list, entry => entry.Kind == ReadingEntryKind.Research && entry.Company == known);
+    }
+
+    [Fact]
+    [Trait("criterion", "AC-thesis-threads-25")]
+    public async Task An_app_started_after_the_morning_hour_researches_a_followed_company_right_away()
+    {
+        database.SkipWhenUnavailable();
+        using var before = server.App.CreateClient();
+        var ticker = Calls.FreshTicker();
+        await Calls.FollowAsync(before, ticker);
+        await UntilAsync(before, ticker, run => run.State != ResearchState.Running);
+        await AllEndedAsync(before);
+
+        await using var app = Clocked();
+        using var client = app.CreateClient();
+
+        await UntilAsync(client, ticker, run => run.StartedBy == Actor.MorningRun && run.State != ResearchState.Running);
+        await AllEndedAsync(client);
     }
 
     [Fact]

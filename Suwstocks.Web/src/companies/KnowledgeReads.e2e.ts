@@ -75,7 +75,7 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
     });
 });
 
-test("AC-company-knowledge-21: Claude reads, from every company at once, the facts that name a company as a competitor, before it is researched", async ({
+test("AC-company-knowledge-21: Claude reads the relation facts that point at a company, with who recorded them, before it is researched and without their own facts", async ({
     page,
 }) => {
     const first = await company(page, "Axon Enterprise");
@@ -93,6 +93,7 @@ test("AC-company-knowledge-21: Claude reads, from every company at once, the fac
         subject: { name: "Wrap Technologies", ticker: fresh() },
         value: { text: "tańsze paralizatory" },
     });
+    await observe(page, { company: first, indicator: "leader", value: { text: "Rick Smith" } });
     await observe(page, {
         company: second,
         indicator: "competitor-weakness",
@@ -100,12 +101,12 @@ test("AC-company-knowledge-21: Claude reads, from every company at once, the fac
         value: { text: "słabsza chmura" },
     });
 
-    const named = await read<Schemas["NamedIn"][]>("company-named-in", { ticker: rival });
+    const relations = await read<Schemas["Relation"][]>("company-relations", { ticker: rival });
 
-    expect(named.map((one) => one.company.ticker).sort()).toEqual([first, second].sort());
-    const texts = named.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map((observation) => observation.value.text)));
+    expect(relations.map((one) => one.recordedBy.ticker).sort()).toEqual([first, second].sort());
+    const texts = relations.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map((observation) => observation.value.text)));
     expect(texts.sort()).toEqual(["słabsza chmura", "szersza oferta radiowa"].sort());
-    expect(sourcesOf(named.flatMap((one) => one.slots))).toHaveLength(2);
+    expect(sourcesOf(relations.flatMap((one) => one.slots))).toHaveLength(2);
 });
 
 test("AC-company-knowledge-22: Claude finds facts and events of every company by a word in another form, the best match first, each with its company and source", async ({

@@ -36,17 +36,17 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
         LIMIT @mostHits
         """;
 
-    public async Task<IReadOnlyList<NamedIn>> NamedInAsync(Ticker company, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Relation>> RelationsAsync(Ticker company, CancellationToken cancellationToken)
     {
         var named = await knowledge.KnowledgeAsync(company, asOf: null, cancellationToken);
-        var found = new List<NamedIn>();
+        var found = new List<Relation>();
         foreach (var recorder in named.CompetitorOf)
         {
             var known = await knowledge.KnowledgeAsync(Stored(recorder.Ticker), asOf: null, cancellationToken);
             found.AddRange(
                 known
                     .Competitors.Where(competitor => competitor.Competitor?.Ticker == company.Value)
-                    .Select(competitor => new NamedIn(recorder, [.. competitor.Slots.Where(slot => slot.Id is not null)]))
+                    .Select(competitor => new Relation(recorder, [.. competitor.Slots.Where(slot => slot.Id is not null)]))
             );
         }
         return found;

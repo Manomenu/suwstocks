@@ -23,10 +23,10 @@ internal static class KnowledgeEndpoints
             EventsReadAsync
         ),
         new(
-            "company-named-in",
-            "/api/companies/{ticker}/named-in",
-            "Reads the facts that point at a company from every other company at once: each company that recorded it as its competitor, with those facts, their observations, sources and which one holds; known even before the company itself is researched. Null for a ticker that is not a US ticker.",
-            NamedInReadAsync
+            "company-relations",
+            "/api/companies/{ticker}/relations",
+            "Reads the relation facts that point at a company: a fact about two companies (a competitor's strength or weakness) is stored once, between them, in neither company's own knowledge; each comes with the company that recorded it, its observations, sources and which one holds, known even before the company itself is researched. Nothing of the other companies' own knowledge. Null for a ticker that is not a US ticker.",
+            RelationsReadAsync
         ),
         new(
             "search-knowledge",
@@ -41,21 +41,22 @@ internal static class KnowledgeEndpoints
         var company = routes.MapGroup("/companies/{ticker}");
         company.MapGet("/knowledge", Knowledge);
         company.MapGet("/events", Events);
-        company.MapGet("/named-in", NamedIn);
+        company.MapGet("/relations", Relations);
         routes.MapGet("/knowledge/search", Search);
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<NamedIn>>, NotFound>> NamedIn(
+    private static async Task<Results<Ok<IReadOnlyList<Relation>>, NotFound>> Relations(
         string ticker,
         KnowledgeSearch search,
         CancellationToken cancellationToken
-    ) => await NamedInReadAsync(ticker, search, cancellationToken) is { } named ? TypedResults.Ok(named) : TypedResults.NotFound();
+    ) =>
+        await RelationsReadAsync(ticker, search, cancellationToken) is { } relations ? TypedResults.Ok(relations) : TypedResults.NotFound();
 
-    private static async Task<IReadOnlyList<NamedIn>?> NamedInReadAsync(
+    private static async Task<IReadOnlyList<Relation>?> RelationsReadAsync(
         string ticker,
         KnowledgeSearch search,
         CancellationToken cancellationToken
-    ) => Ticker.Parse(ticker) is { } known ? await search.NamedInAsync(known, cancellationToken) : null;
+    ) => Ticker.Parse(ticker) is { } known ? await search.RelationsAsync(known, cancellationToken) : null;
 
     private static async Task<Ok<KnowledgeFound>> Search(string text, KnowledgeSearch search, CancellationToken cancellationToken) =>
         TypedResults.Ok(await search.FindAsync(text, cancellationToken));

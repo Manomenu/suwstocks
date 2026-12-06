@@ -272,7 +272,7 @@
         }
       }
     },
-    "/api/companies/{ticker}/named-in": {
+    "/api/companies/{ticker}/relations": {
       "get": {
         "tags": [
           "KnowledgeEndpoints"
@@ -295,7 +295,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/NamedIn"
+                    "$ref": "#/components/schemas/Relation"
                   }
                 }
               }
@@ -2819,24 +2819,6 @@
           }
         }
       },
-      "NamedIn": {
-        "required": [
-          "company",
-          "slots"
-        ],
-        "type": "object",
-        "properties": {
-          "company": {
-            "$ref": "#/components/schemas/Company"
-          },
-          "slots": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Slot"
-            }
-          }
-        }
-      },
       "Observation": {
         "required": [
           "id",
@@ -3331,6 +3313,24 @@
             ],
             "items": {
               "$ref": "#/components/schemas/MistakeOfActionRefusal"
+            }
+          }
+        }
+      },
+      "Relation": {
+        "required": [
+          "recordedBy",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "recordedBy": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
             }
           }
         }

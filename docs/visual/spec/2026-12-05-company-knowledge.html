@@ -484,7 +484,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy badacz albo Claude pytają wiedzę</h3>
   <ul class="checks">
     <li><code>AC-company-knowledge-20</code> <b>Fakty jednej spółki czyta się jednym odczytem.</b> Claude dostaje wszystko, co wiadomo o fundamentach spółki: każdy fakt z obserwacjami, źródłami i tym, która obowiązuje.</li>
-    <li><code>AC-company-knowledge-21</code> <b>Fakty, które wskazują spółkę, czyta się ze wszystkich spółek naraz.</b> Jeden odczyt podaje każdą spółkę, która zapisała daną spółkę jako konkurenta, razem z tymi faktami i ich źródłami, także zanim ta spółka sama zostanie zbadana.</li>
+    <li><code>AC-company-knowledge-21</code> <b>Fakty o relacjach z daną spółką czyta się jednym odczytem.</b> Fakt o relacji dwóch spółek leży raz, pomiędzy nimi, a nie w wiedzy którejś z nich. Jeden odczyt podaje wszystkie fakty o relacjach, które wskazują daną spółkę jako konkurenta, z tym, kto je zapisał, i ze źródłami, także zanim ta spółka zostanie zbadana; własnej wiedzy tamtych spółek nie podaje.</li>
     <li><code>AC-company-knowledge-22</code> <b>Fakty i zdarzenia wszystkich spółek da się znaleźć po słowach.</b> Szukanie po tekście znajduje fakt albo zdarzenie także po innej formie słowa („chmura” znajduje „chmury”), najlepsze trafienia najpierw, a przy każdym trafieniu widać spółkę i źródło.</li>
   </ul>
 </section>

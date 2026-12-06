@@ -112,8 +112,8 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
 
         Assert.NotEqual(true, result.IsError);
         Assert.NotNull(await Calls.CompanyAsync(client, ticker));
-        var entry = Assert.Single(await Calls.HistoryAsync(client, ticker));
-        Assert.Equal((Actor.OwnerViaClaude, ActionName.AddCompany), (entry.Actor, entry.Action));
+        var entry = Assert.Single(await Calls.HistoryAsync(client, ticker), entry => entry.Action == ActionName.AddCompany);
+        Assert.Equal(Actor.OwnerViaClaude, entry.Actor);
     }
 
     [Fact]

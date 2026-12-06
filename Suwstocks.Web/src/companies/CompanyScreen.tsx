@@ -15,7 +15,7 @@ import { JournalHistory } from "./JournalHistory";
 import { chartPath } from "./paths";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
-import { ResearchButton, ResearchRunning, ResearchStatus, useResearch } from "./Research";
+import { ResearchRunning, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
 import { Threads } from "./Threads";
@@ -81,7 +81,6 @@ function CompanyView({
                 <div className="flex items-center gap-2">
                     <Anchor href={chartPath(company.ticker)}>{text.chart.link}</Anchor>
                     <ResearchRunning research={research} />
-                    <ResearchButton research={research} />
                     {(followed || hasThesis) && (
                         <Button
                             type="button"

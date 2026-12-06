@@ -691,3 +691,29 @@ test("AC-living-thesis-17: rewording an assumption keeps its threads, which show
     await expect(thread).toContainText("Abonament rośnie dwa razy szybciej");
     await expect(timelineOf(thread)).toHaveCount(1);
 });
+
+test("AC-thesis-threads-30: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({
+    page,
+}) => {
+    const now = Date.now();
+    const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
+    const nextCheckAt = new Date(now + 12 * 3_600_000).toISOString();
+    const checks: Schemas["CompanyCheck"][] = [
+        { ticker: "CHKD", name: "Sprawdzona", checkedAt: hoursAgo(0), overdue: false, nextCheckAt },
+        { ticker: "STLE", name: "Zaległa", checkedAt: hoursAgo(30), overdue: true, nextCheckAt },
+        { ticker: "NEVR", name: "Nowa", checkedAt: null, overdue: true, nextCheckAt },
+    ];
+    await page.route(/\/api\/reading-list\/?$/u, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/api\/research\/checks$/u, (route) => route.fulfill({ json: checks }));
+
+    await page.goto("/");
+
+    await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
+    await expect(page.getByText(/^1 spółka sprawdzona dziś o \d\d:\d\d\.$/u)).toBeVisible();
+    const unchecked = page.getByRole("list", { name: text.reading.unchecked, exact: true }).getByRole("listitem");
+    await expect(unchecked).toHaveCount(2);
+    await expect(unchecked.filter({ hasText: "STLE" })).toContainText(/niesprawdzona od .+ o \d\d:\d\d/u);
+    await expect(unchecked.filter({ hasText: "NEVR" })).toContainText(text.reading.neverChecked);
+    await unchecked.filter({ hasText: "NEVR" }).getByRole("link", { name: "Nowa", exact: true }).click();
+    await expect(page).toHaveURL("/spolki/NEVR");
+});

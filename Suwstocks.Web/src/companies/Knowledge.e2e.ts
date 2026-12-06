@@ -1,8 +1,9 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
-import { historyOf } from "../../e2e/history";
+import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { act, done, fresh } from "../../e2e/actions";
+import { addCompany } from "../../e2e/research";
 
 type Schemas = components["schemas"];
 type Indicator = Schemas["Indicator"];
@@ -16,8 +17,7 @@ function source(kind: Schemas["SourceKind"] = "filing", title = "Raport 10-Q"): 
 
 async function company(page: Page, name = "Axon Enterprise"): Promise<string> {
     const ticker = fresh();
-    const response = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
-    expect(response.ok()).toBe(true);
+    await addCompany(page, ticker, name);
     return ticker;
 }
 
@@ -290,7 +290,7 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
 
     for (const shown of [`/spolki/${ticker}`, `/spolki/${ticker}?na=${encodeURIComponent(kept.at)}`]) {
         await page.goto(shown);
-        const history = await historyOf(page);
+        const history = await historyWithoutResearch(page);
         await expect(history).toHaveCount(5);
         for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
     }

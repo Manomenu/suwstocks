@@ -102,7 +102,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
     private static async Task<ReadingEntry[]> ListOf(HttpClient client, string ticker) =>
         [
             .. (await client.GetFromJsonAsync<ReadingEntry[]>("/api/reading-list/", Cancellation) ?? []).Where(entry =>
-                entry.Company == ticker
+                entry.Company == ticker && entry.Kind != ReadingEntryKind.Research
             ),
         ];
 

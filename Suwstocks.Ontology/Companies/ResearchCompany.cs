@@ -7,9 +7,9 @@ public sealed class ResearchCompany : ActionDefinition<ResearchCompanyInput>
     public override ActionName Name => ActionName.ResearchCompany;
 
     public override string Description =>
-        "Starts the product's researcher on a company already in the ontology, followed or not: an agent inside the app reads the company's SEC filings and records what they say as observations and events, each with its source, as the actor agent; list-research shows the run. Refused while a run of the company is going.";
+        "Starts the product's researcher on a company already in the ontology, followed or not: an agent inside the app reads the company's SEC filings and records what they say as observations and events, each with its source, as the actor agent; list-research shows the run. The app starts it by itself when the owner adds a company and every morning for each followed company; the owner starts it only through Claude. Refused while a run of the company is going.";
 
-    public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
+    public override IReadOnlySet<Actor> Actors => AllowedActors.ResearchStarters;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(
         ResearchCompanyInput input,

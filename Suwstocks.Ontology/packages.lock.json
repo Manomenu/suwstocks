@@ -10,9 +10,9 @@
       },
       "Suwbackkit.Postgres": {
         "type": "Direct",
-        "requested": "[0.5.2, )",
-        "resolved": "0.5.2",
-        "contentHash": "qYT+NHlNM8lmpqKerPymuyfkvt/RQJ1vHTaH0E1SV8drBFs1o17QCoMTmI3EFUN1qdLzyDTR7xoq5hz2jhMbvA==",
+        "requested": "[0.6.0, )",
+        "resolved": "0.6.0",
+        "contentHash": "/jrMNNyYr64orSnaQcM9bgkjzlwdHAlree3ER+rw88CKJjFwFGZVgt4YrcHcsUPsxJV8QOSIvUo1PZSepp8xZw==",
         "dependencies": {
           "Npgsql": "11.0.0",
           "grate.postgresql": "2.3.0"

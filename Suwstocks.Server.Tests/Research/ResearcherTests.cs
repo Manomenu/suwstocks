@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
@@ -72,8 +73,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         return client;
     }
 
-    private static Task<HttpResponseMessage> ResearchAsync(HttpClient client, string ticker) =>
-        Calls.RunAsync(client, "research-company", new { ticker });
+    private static Task<CallToolResult> ResearchAsync(WebApplicationFactory<Program> app, string ticker) =>
+        Calls.OwnerAsksClaudeAsync(app, ActionName.ResearchCompany, new { ticker });
 
     private static async Task<ResearchRun?> RunOfAsync(HttpClient client, string ticker) =>
         (await client.GetFromJsonAsync<ResearchRun[]>("/api/research/", Cancellation) ?? []).SingleOrDefault(run => run.Ticker == ticker);
@@ -93,11 +94,27 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private async Task<ResearchRun> ResearchedAsync(WebApplicationFactory<Program> app, string ticker, params ModelTurn[] script)
     {
-        var client = await CompanyAsync(app, ticker);
+        database.SkipWhenUnavailable();
+        using var client = app.CreateClient();
+        await QuietAsync(client, ticker);
         App.Twin.OpenRouter.Script(script);
-        var started = await ResearchAsync(client, ticker);
-        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+        if ((await client.GetAsync($"/api/companies/{ticker}", Cancellation)).StatusCode == HttpStatusCode.NotFound)
+        {
+            Assert.True((await Calls.AddAsync(client, ticker)).IsSuccessStatusCode);
+        }
+        else
+        {
+            Assert.NotEqual(true, (await ResearchAsync(app, ticker)).IsError);
+        }
         return await EndedAsync(client, ticker);
+    }
+
+    private static async Task QuietAsync(HttpClient client, string ticker)
+    {
+        if (await RunOfAsync(client, ticker) is not null)
+        {
+            await EndedAsync(client, ticker);
+        }
     }
 
     private static string ToolMessage(ReceivedCompletion request, int index = -1)
@@ -129,7 +146,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
 
         Assert.Equal((ResearchState.Finished, 1, 0, 1), (run.State, run.Facts, run.Events, run.Documents));
-        Assert.Equal(Actor.Owner, run.StartedBy);
+        Assert.Contains(run.StartedBy, new[] { Actor.OwnerViaAgent, Actor.OwnerViaClaude });
         Assert.Equal(6, requests.Count);
         Assert.Equal(
             ["list_filings", "read_filing", "read_company_facts", "record_observation", "record_event", "finish"],
@@ -147,7 +164,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
             history.Take(3).Select(entry => entry.Action)
         );
-        Assert.Equal([Actor.Agent, Actor.Agent, Actor.Owner], history.Take(3).Select(entry => entry.Actor));
+        Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }
 
@@ -312,16 +329,17 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     public async Task A_second_request_while_the_company_is_researched_is_refused_and_a_company_not_in_the_ontology_cannot_be_researched()
     {
         var client = await CompanyAsync(App, Quarant);
+        await QuietAsync(client, Quarant);
         App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
 
-        var first = await ResearchAsync(client, Quarant);
-        var second = await ResearchAsync(client, Quarant);
-        var unknown = await ResearchAsync(client, Calls.FreshTicker());
+        var first = await ResearchAsync(App, Quarant);
+        var second = await ResearchAsync(App, Quarant);
+        var unknown = await ResearchAsync(App, Calls.FreshTicker());
         var run = await EndedAsync(client, Quarant);
 
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal("research-running", await Calls.RefusalOf(second));
-        Assert.Equal("company-unknown", await Calls.RefusalOf(unknown));
+        Assert.NotEqual(true, first.IsError);
+        Assert.Contains("research-running", Calls.TextOf(second), StringComparison.Ordinal);
+        Assert.Contains("company-unknown", Calls.TextOf(unknown), StringComparison.Ordinal);
         Assert.Equal(ResearchState.Finished, run.State);
     }
 
@@ -329,8 +347,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     public async Task A_run_left_going_by_a_stopped_server_ends_as_interrupted_when_the_server_starts()
     {
         var client = await CompanyAsync(App, Quarant);
+        await QuietAsync(client, Quarant);
         App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
-        await ResearchAsync(client, Quarant);
+        await ResearchAsync(App, Quarant);
 
         await using var restarted = With(App, []);
         using var restartedClient = restarted.CreateClient();

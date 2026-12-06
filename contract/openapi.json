@@ -332,6 +332,28 @@
         }
       }
     },
+    "/api/research/checks": {
+      "get": {
+        "tags": [
+          "ResearchEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyCheck"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reading-list": {
       "get": {
         "tags": [
@@ -1596,7 +1618,8 @@
           "agent",
           "claude",
           "owner-via-claude",
-          "owner-via-agent"
+          "owner-via-agent",
+          "morning-run"
         ]
       },
       "AddCompanyInput": {
@@ -2056,6 +2079,38 @@
           },
           "followed": {
             "type": "boolean"
+          }
+        }
+      },
+      "CompanyCheck": {
+        "required": [
+          "ticker",
+          "name",
+          "checkedAt",
+          "overdue",
+          "nextCheckAt"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "nextCheckAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

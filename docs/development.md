@@ -34,7 +34,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
   twin there with `POST /openrouter/twin/script` (a JSON array of turns: `{"kind": "Says", "text": "..."}`,
   `{"kind": "CallsTools", "calls": [{"name": "...", "arguments": "{...}"}]}`, `Refuses`, `Fails` with `status`,
   `FailsDuringGeneration`; any turn takes `"delayMs"`) and read what it received with `GET /openrouter/twin/requests`.
-  Unscripted, it researches Halvard (`HLVD`) by itself when the researcher asks, so "Zbadaj spółkę" shows something; when
+  Unscripted, it researches Halvard (`HLVD`) by itself when the researcher asks, so adding a company shows something; when
   HLVD has a thesis, it also judges the buy-back as supporting the first assumption and opens the thread "Skup akcji".
 - `suwgate dev logs [--trace <traceId>] [--all] [-n N] [--compose]`: the last warnings and errors of the newest server log
   (the local server's or the browser tests'); every error response carries its `traceId`.

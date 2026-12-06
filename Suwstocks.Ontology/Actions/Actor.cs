@@ -10,4 +10,5 @@ public enum Actor
     Claude,
     OwnerViaClaude,
     OwnerViaAgent,
+    MorningRun,
 }

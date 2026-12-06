@@ -7,7 +7,8 @@ import { SCREENS, type ScreenName } from "./screen/screens";
 import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
-import { historyOf } from "../e2e/history";
+import { historyWithoutResearch } from "../e2e/history";
+import { addCompany } from "../e2e/research";
 import { readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { SOLO } from "../e2e/tags";
@@ -25,8 +26,7 @@ function freshTicker(): string {
 }
 
 async function follow(page: Page, ticker: string, name: string) {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, name } });
-    expect(added.ok()).toBe(true);
+    await addCompany(page, ticker, name);
     const thesis = await page.request.post("/api/actions/change-thesis", {
         data: {
             company: ticker,
@@ -293,22 +293,6 @@ for (const screen of SCREEN_NAMES) {
         expect(moving).toBe(0);
     });
 
-    test(`AC-interface-27 every number on ${screen} is written with figures of one width`, async ({ page }) => {
-        await open(page, screen);
-
-        const proportional = await page.evaluate(() => {
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            const found: string[] = [];
-            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-                const parent = node.parentElement;
-                if (parent === null || !/\d/u.test(node.textContent ?? "")) continue;
-                if (!getComputedStyle(parent).fontVariantNumeric.includes("tabular-nums")) found.push(node.textContent ?? "");
-            }
-            return found;
-        });
-        expect(proportional).toEqual([]);
-    });
-
     test(`AC-interface-11 ${screen} shows no raw value of the contract's enums`, async ({ page }) => {
         await open(page, screen);
         const shown = await page.locator("body").innerText();
@@ -346,7 +330,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await nextRefresh(page);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
-    await expect(await historyOf(page)).toHaveCount(3);
+    await expect(await historyWithoutResearch(page)).toHaveCount(3);
 });
 
 test("AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first", async ({

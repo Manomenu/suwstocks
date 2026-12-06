@@ -610,7 +610,7 @@
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.1.100, )",
-          "Suwbackkit.Postgres": "[0.5.2, )"
+          "Suwbackkit.Postgres": "[0.6.0, )"
         }
       },
       "suwstocks.server": {
@@ -618,7 +618,7 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "ModelContextProtocol.AspNetCore": "[2.4.1, )",
-          "Suwbackkit.Server": "[0.5.2, )",
+          "Suwbackkit.Server": "[0.6.0, )",
           "Suwstocks.Ontology": "[1.0.0, )"
         }
       },
@@ -651,9 +651,9 @@
       },
       "Suwbackkit.Postgres": {
         "type": "CentralTransitive",
-        "requested": "[0.5.2, )",
-        "resolved": "0.5.2",
-        "contentHash": "qYT+NHlNM8lmpqKerPymuyfkvt/RQJ1vHTaH0E1SV8drBFs1o17QCoMTmI3EFUN1qdLzyDTR7xoq5hz2jhMbvA==",
+        "requested": "[0.6.0, )",
+        "resolved": "0.6.0",
+        "contentHash": "/jrMNNyYr64orSnaQcM9bgkjzlwdHAlree3ER+rw88CKJjFwFGZVgt4YrcHcsUPsxJV8QOSIvUo1PZSepp8xZw==",
         "dependencies": {
           "Npgsql": "11.0.0",
           "grate.postgresql": "2.3.0"
@@ -661,9 +661,9 @@
       },
       "Suwbackkit.Server": {
         "type": "CentralTransitive",
-        "requested": "[0.5.2, )",
-        "resolved": "0.5.2",
-        "contentHash": "DckPd6nrLc+ly8Xg9MN4MOVAVuRM74B5YmJCLQBbBLC7q3AWZoIeaOJz026aCg/5rCu6a/35p0KsfJU2PNxVBw==",
+        "requested": "[0.6.0, )",
+        "resolved": "0.6.0",
+        "contentHash": "C/e+ksiADnRCN5l2sZ21e0UNUiMqU1lPVmuV1KTwC3gzT5poJ2s0VyEwSwV4bEvCzbON7AZ/0EBMkOHUp+UCAQ==",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "10.0.15"
         }

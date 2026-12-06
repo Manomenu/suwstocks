@@ -541,10 +541,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy badasz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-interface-29</code> <b>Badanie zaczynasz jednym przyciskiem, który mówi, czy spółkę już badano.</b> Spółka jeszcze niebadana ma na swojej stronie główny przycisk „Zbadaj spółkę”, a spółka już zbadana, także gdy badanie się przerwało, przycisk drugorzędny „Zbadaj ponownie”. Przycisk uruchamia badanie; dopóki trwa, strona spółki ma obok przycisku bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude; dopóki badanie trwa, drugiego nie da się zacząć.</li>
-    <li><code>AC-interface-30</code> <b>Badania nie da się zacząć drugi raz w trakcie.</b> Podczas badania przycisk jest niedostępny z dopiskiem „Badanie trwa od” i godziną startu.</li>
+    <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
     <li><code>AC-interface-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
-    <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i przycisk „Zbadaj ponownie”, a wiedza zapisana przed przerwaniem zostaje.</li>
+    <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego, kiedy będzie następne, i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i tym, kiedy aplikacja spróbuje znowu, a wiedza zapisana przed przerwaniem zostaje.</li>
     <li><code>AC-interface-41</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>
   </ul>
   <h3>Na każdym ekranie</h3>
@@ -552,7 +551,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-interface-23</code> <b>Każdy ekran ma stan wczytywania, pusty i błędu.</b> Wczytywanie pokazuje kształt ekranu bez kręcącego się wskaźnika, pusty stan mówi jednym zdaniem, czego brak, a błąd mówi, co się stało, słowami użytkownika, bez nazw usług, ustawień i plików, i ma „Spróbuj ponownie”.</li>
     <li><code>AC-interface-25</code> <b>Pasek nie skacze, gdy ekran się wczytuje.</b> Na każdym ekranie wynik przesunięć układu (CLS) mierzony w przeglądarce od otwarcia do wczytania jest poniżej 0,1, więc pasek stoi w miejscu, gdy w miejsce kształtu ekranu wchodzi treść.</li>
     <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
-    <li><code>AC-interface-27</code> <b>Liczby mają cyfry równej szerokości.</b> Każda liczba w wiedzy, w historii i na liście jest pisana cyframi tabelarycznymi.</li>
     <li><code>AC-interface-28</code> <b>Klawiszy nie musisz pamiętać.</b> Przy każdej akcji, która ma klawisz, widać ten klawisz, a ikona klawiatury w pasku pokazuje ściągę tylko dla otwartego ekranu, gdy wskaźnik jest nad nią albo ma ona fokus z klawiatury; „?” i kliknięcie ikony pokazują ją i chowają, a Esc zamyka. Pozycja ściągi to ikona, klawisz i najwyżej dwa słowa.</li>
     <li><code>AC-interface-42</code> <b>Pasek u góry jest na każdym ekranie taki sam.</b> Ma strzałki „Wstecz” i „Dalej”, odnośnik „Do przeczytania” z liczbą nieprzeczytanych wpisów, pole „Przejdź do spółki”, ikonę klawiatury i profil, a nic więcej poza ikoną trwającego badania, która nie ma żadnego słowa.</li>
     <li><code>AC-interface-43</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
@@ -570,7 +568,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
   <ul class="leads">
-    <li><b>Badanie zaczyna się samo, bez przycisku.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Trwające badanie nadal pokazuje znacznik „Badanie trwa od” na stronie spółki i ikonę w pasku, a przerwane mówi „Badanie przerwane” z powodem i tym, kiedy aplikacja spróbuje znowu. Z tą zmianą odchodzą AC-interface-29 i 30 (przycisk), a AC-interface-32 traci przycisk; znacznik i ikona z AC-interface-29 dostają nowe kryterium. <i>Zbuduje i przypilnuje: kawałek „codzienny przebieg”.</i></li>
     <li><b>Wątek mówi, do czego jest przypięty.</b> Na liście i na stronie spółki przy wątku stoi jego założenie albo „propozycja zmiany tezy” z tą propozycją i jej „Przyjmij” i „Odrzuć” obok. <i>Zbuduje i przypilnuje: kawałek „wątek przypięty do propozycji”.</i></li>
   </ul>
 </section>
@@ -581,10 +578,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
     <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
     <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
+    <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je dziedziczy, a żaden ekran nie ustawia ich sam. Test w przeglądarce kosztowałby przy każdym przebiegu, a chroniłby tylko przed tym, że ktoś celowo wyłączy je w jednym miejscu.</li>
     <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
     <li><b>Co jest na liście i w jakiej kolejności, mówi specyfikacja wątków.</b> Pusta lista, „sprawdzone” i język tekstów to jej kryteria; ta specyfikacja mówi tylko, jak się po nich poruszasz.</li>
   </ul>
-  <p><b>Każde z 57 pojęć z notatek o interfejsie ma jedno miejsce.</b> Kryterium z testem, gdy to widać; strażnik bramki, gdy to zasada budowy ekranów; „nie dotyczy” albo „po co”, gdy to sposób oceniania.</p>
+  <p><b>Każde z 57 pojęć z notatek o interfejsie ma jedno miejsce.</b> Kryterium z testem, gdy to widać; strażnik bramki, gdy to zasada budowy ekranów; styl aplikacji, gdy ustawia to raz cała aplikacja; „nie dotyczy” albo „po co”, gdy to sposób oceniania.</p>
   <table>
     <tr><th>Grupa</th><th>Miejsce</th><th>Pojęcia i co je trzyma</th></tr>
     <tr><td>Szybkość odczuwana</td><td>kryterium</td><td>optimistic UI (44), skeleton screen i animate the result, not the wait (23), stale-while-revalidate (46)</td></tr>
@@ -597,13 +595,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (39), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
     <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (36, 37), poka-yoke i idempotency (30), error prevention / recovery i autosave / no lost work (45), complete state coverage (23), graceful degradation (46)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
-    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (40), tabular numerals (27)</td></tr>
+    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (40)</td></tr>
+    <tr><td></td><td>styl aplikacji</td><td>tabular numerals: ustawione raz dla całej aplikacji, ekrany je dziedziczą</td></tr>
     <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
     <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
     <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
     <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
     <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
-    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: Zbadaj spółkę (29, 31) i „Wiedza gotowa” na liście (41); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
+    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: badanie zaczyna się samo po dodaniu spółki (31) i „Wiedza gotowa” na liście (41); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
     <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (45), cold start (23), eventual consistency (43)</td></tr>
     <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
   </table>

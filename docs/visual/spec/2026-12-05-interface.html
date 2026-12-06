@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
+  <h1>Dwa ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz, lista i wykres; badanie bez przycisku czeka</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">30 kryteriów z testem, 2 obietnice czekają na etap codziennych sygnałów</li>
+    <li class="mark">31 kryteriów z testem, 2 obietnice czekają na etap codziennych sygnałów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -423,11 +423,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Pokazuje: AC-interface-1, 3.</p>
+  <p>Dwa ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Strona spółki dzieli się na trzy zakładki, a wykres jest drugim widokiem zakładki „Wątki”. Pokazuje: AC-interface-1, 3, 40.</p>
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
-    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">teza, wątki, wiedza, historia</p><ul><li>„Wykres” → wykres</li></ul></div>
-    <div><span class="tag accent">ekran 3</span><h4>Wykres</h4><p class="when">kurs ze zmianami tezy i sygnałami</p><ul><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">zakładki: Przegląd, Wątki, Wiedza</p><ul><li>Wątki: lista albo wykres</li><li>znacznik → wątek pod wykresem</li></ul></div>
   </div>
 
   <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-interface-3, 29, 47.</p>
@@ -455,39 +454,28 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
   </div>
 
-  <p>Szkic strony spółki: zawsze ten sam porządek od góry, a pusta część mówi jednym zdaniem, czego brakuje.</p>
-  <div class="wire after"><span class="wf-label">Szkic: strona spółki</span>
+  <p>Szkic strony spółki: nad zakładkami zawsze nazwa, stan śledzenia i wynik badania; pusta część mówi jednym zdaniem, czego brakuje. Układ wybrany z trzech wersji pokazanych w aplikacji. Pokazuje: AC-interface-40, 56, 58.</p>
+  <div class="wire after"><span class="wf-label">Szkic: strona spółki, zakładka Przegląd</span>
     <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
     <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Wykres</span><span class="wf-btn">Przestań śledzić</span></div>
+      <div class="wf-row"><span class="wf-btn">Przestań śledzić</span></div>
       <div class="wf-muted">Zbadano 5 gru, 14:20: 18 faktów z 6 dokumentów, 3 pola bez danych.</div>
+      <div class="wf-row"><b>Przegląd</b><span class="wf-muted">Wątki · 2</span><span class="wf-muted">Wiedza</span></div>
       <div class="wf-card">
         <div><b>Teza.</b> Axon zamienia sprzęt dla policji w abonament na chmurę dowodów.</div>
         <div class="wf-row"><span class="wf-grow">1. Chmura rośnie szybciej niż sprzęt</span><span class="wf-muted">trzyma się</span></div>
         <div class="wf-row"><span class="wf-grow">3. Pakiet kamera + chmura nie zostanie zakazany</span><span class="wf-muted">pod presją</span></div>
         <div class="wf-row"><span class="wf-grow">Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”</span><span class="wf-btn primary">Przyjmij</span><span class="wf-btn">Odrzuć</span></div>
-      </div>
-      <div class="wf-card">
-        <div><b>Wątki</b></div>
-        <div class="wf-row"><span class="wf-grow">Pozew o rynek kamer · założenie 3 · osłabia</span><span class="wf-btn">Zamknij jako szum</span></div>
-        <div class="wf-muted">5 gru: sąd dopuścił pozew zbiorowy · 3 źródła</div>
-      </div>
-      <div class="wf-card">
-        <div><b>Wiedza</b></div>
-        <div class="wf-row"><span class="wf-grow">Silniki przychodu · Konkurenci · Inicjatywy · Kapitał i ludzie</span><span class="wf-muted">każdy fakt ze źródłem</span></div>
-      </div>
-      <div class="wf-card">
-        <div><b>Historia</b></div>
-        <div class="wf-row"><span class="wf-muted">5 gru, 14:31</span><b>Claude</b><span class="wf-grow">Poprawiono przychód z chmury za III kwartał</span></div>
+        <div class="wf-muted">▸ Historia tezy</div>
       </div>
     </div>
   </div>
-
-  <p>Szkic wykresu.</p>
-  <div class="wire after"><span class="wf-label">Szkic: AXON, wykres</span>
-    <div class="wf-bar"><b>AXON · kurs, 12 miesięcy</b></div>
+  <div class="wire after"><span class="wf-label">Szkic: zakładka Wątki, widok wykresu</span>
+    <div class="wf-bar"><b>Axon Enterprise · AXON</b></div>
     <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span><span class="wf-btn">Strona spółki</span></div>
+      <div class="wf-row"><span class="wf-muted">Przegląd</span><b>Wątki · 2</b><span class="wf-muted">Wiedza</span></div>
+      <div class="wf-row"><span class="wf-btn">Lista</span><span class="wf-btn primary">Wykres</span></div>
+      <div class="wf-row"><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
       <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy · czerwiec ● sygnał · wrzesień ● sygnał</span></div>
       <div class="wf-card">
         <div><b>Wybrany znacznik: Pozew o rynek kamer</b> <span class="wf-muted">zamknięty, rozstrzygnięty</span></div>
@@ -495,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </div>
   </div>
-
+  <p>Zakładka „Wątki” w widoku listy pokazuje otwarte wątki z osią czasu i „Zamknij jako szum”, a „Wiedza” fakty z badania ze źródłami i historię spółki.</p>
   <p>Na ekranie są tylko akcje, które robisz codziennie w sekundy; resztę mówisz Claude'owi, który wykonuje te same akcje.</p>
   <table>
     <tr><th>Akcja</th><th>Na ekranie</th><th>Przez Claude'a</th></tr>
@@ -519,7 +507,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy czytasz listę</h3>
   <ul class="checks">
-    <li><code>AC-interface-33</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki przewiniętą do tego wątku, propozycji albo wyniku badania.</li>
+    <li><code>AC-interface-33</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki na zakładce, w której jest ten wątek albo propozycja, przewiniętą do niego, a wynik badania nad zakładkami.</li>
     <li><code>AC-interface-34</code> <b>Otwarty wpis jest przeczytany.</b> Po powrocie na listę otwartego wpisu już na niej nie ma, a liczba w pasku jest o jeden mniejsza.</li>
     <li><code>AC-interface-35</code> <b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania.</li>
     <li><code>AC-interface-36</code> <b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce.</li>
@@ -530,13 +518,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy jesteś na stronie spółki</h3>
   <ul class="checks">
     <li><code>AC-interface-11</code> <b>Ekran nie pokazuje surowych nazw z ontologii.</b> Na żadnym ekranie nie widać wartości wyliczeń z kontraktu API, takich jak nazwa akcji, wykonawcy albo powodu odmowy, a wpis historii po Twojej akcji mówi „Ty” i zdanie po polsku.</li>
-    <li><code>AC-interface-40</code> <b>Strona spółki ma zawsze ten sam porządek.</b> Od góry: nazwa z tickerem i stanem śledzenia, wynik badania, gdy było, teza z założeniami i ich stanami, otwarte wątki, wiedza, historia, a pusta część mówi jednym zdaniem, czego brakuje.</li>
+    <li><code>AC-interface-40</code> <b>Strona spółki ma trzy zakładki pod stałym nagłówkiem.</b> Nad zakładkami zawsze stoi nazwa z tickerem i stanem śledzenia oraz wynik badania, gdy było; „Przegląd” ma tezę z założeniami, ich stanami i historią tezy, „Wątki” otwarte wątki, a „Wiedza” wiedzę i historię spółki. Strona otwiera się na „Przeglądzie”, przy „Wątkach” stoi liczba nieprzeczytanych wątków, a pusta część mówi jednym zdaniem, czego brakuje.</li>
+    <li><code>AC-interface-58</code> <b>Zakładka zostaje, gdy wracasz.</b> Wybrana zakładka i widok wątków są w adresie, więc przeładowanie, „Wstecz” i odnośnik do strony prowadzą do tej samej zakładki i tego samego widoku.</li>
     <li><code>AC-interface-48</code> <b>Przeczytany wątek wygląda inaczej niż nieprzeczytany, gdziekolwiek wątki są wypisane.</b> Na liście do przeczytania i na stronie spółki nieprzeczytany wątek ma przed tytułem kropkę „nieprzeczytany” i pogrubiony tytuł, a przeczytany tytuł zwykły i przygaszony.</li>
     <li><code>AC-interface-49</code> <b>Historia nie zajmuje miejsca, dopóki jej nie otworzysz.</b> Każda historia na stronie spółki (spółki, tezy i każdego założenia) jest po otwarciu strony zwinięta do samego tytułu; rozwinięta pokazuje 15 najnowszych wpisów, a starsze na kolejnych stronach.</li>
   </ul>
-  <h3>Gdy oglądasz wykres</h3>
+  <h3>Gdy oglądasz wątki</h3>
   <ul class="checks">
-    <li><code>AC-interface-56</code> <b>Wykres i strona spółki prowadzą do siebie.</b> Strona spółki ma odnośnik „Wykres”, a wykres odnośnik „Strona spółki”.</li>
+    <li><code>AC-interface-56</code> <b>Wątki zobaczysz jako listę albo na wykresie kursu.</b> Zakładka „Wątki” ma przełącznik „Lista” i „Wykres”; wykres pokazuje kurs z 12 miesięcy ze znacznikami zmian tezy i wątków.</li>
     <li><code>AC-interface-57</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
   </ul>
   <h3>Gdy badasz spółkę</h3>
@@ -575,6 +564,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
+    <li><b>Wszystko jedno pod drugim i „najpierw zmiana” odpadły.</b> Z trzech wersji pokazanych w aplikacji wybrałeś zakładki: to, co ruszyło tezę, jest o jeden klik dalej, ale każda zakładka mieści się na ekranie.</li>
     <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
     <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
     <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>

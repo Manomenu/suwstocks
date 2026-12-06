@@ -280,7 +280,6 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
         done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id }),
     );
     await share(page, ticker, 34.5);
-    const history = page.getByRole("list", { name: "Historia" }).getByRole("listitem");
     const worded = [
         "Zapisano zdarzenie: Spór prawny: Pozew o rynek kamer",
         "Zapisano zdarzenie: Regulacje: Dochodzenie urzędu",
@@ -290,6 +289,7 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
 
     for (const shown of [`/spolki/${ticker}`, `/spolki/${ticker}?na=${encodeURIComponent(kept.at)}`]) {
         await page.goto(shown);
+        const history = await historyOf(page);
         await expect(history).toHaveCount(5);
         for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
     }

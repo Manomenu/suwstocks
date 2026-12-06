@@ -167,7 +167,8 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
 test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company's beta, a move of more than three typical swings is unusual, one of less is not, and a fall twice the market's in a company that moves twice as much is not", async ({
     page,
 }) => {
-    const market = (day: string, index: number): number => (day === MARKET_DAY ? MARKET_FALL : index % 2 === 0 ? MARKET_SWING : -MARKET_SWING);
+    const market = (day: string, index: number): number =>
+        day === MARKET_DAY ? MARKET_FALL : index % 2 === 0 ? MARKET_SWING : -MARKET_SWING;
     const own = (index: number): number => (index % 4 < 2 ? OWN_SWING : -OWN_SWING);
     await seed(page, "SPY", market);
     await seed(page, "TRNW", (day, index) => {

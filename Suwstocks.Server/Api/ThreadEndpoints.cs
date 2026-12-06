@@ -18,7 +18,7 @@ internal static class ThreadEndpoints
         new(
             "company-threads",
             "/api/companies/{ticker}/threads",
-            "Reads a company's threads, newest first: each with its assumption (none: outside the thesis), title, whether it is closed (resolved or noise) or its assumption was removed, whether the owner has unread events in it, and its timeline of events (newest first) with their sources, the current verdict toward the thread's assumption, the summary written when the event was added and who wrote it. Also every current verdict of the company's events (noise included) with its reason and author. Null for a ticker that is not a US ticker.",
+            "Reads a company's threads, newest first: each with its assumption (none: outside the thesis), title, whether it is closed (resolved or noise) or its assumption was removed, whether the owner has unread events in it, and its timeline of events (newest first) with their sources, the current verdict toward the thread's assumption, the summary written when the event was added and who wrote it. Also every verdict of the company's events (noise included) with its reason and author: the current ones, and the replaced ones with when they were replaced. Null for a ticker that is not a US ticker.",
             ThreadsAsync
         ),
     ];

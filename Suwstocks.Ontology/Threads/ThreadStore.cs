@@ -42,16 +42,28 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         $"SELECT {VerdictRow.Columns} WHERE e.company = @company ORDER BY e.occurred_on DESC, v.id DESC";
 
     private static readonly string SelectUnreadThreads = $"""
-        SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, t.proposal, a.claim, st.state, latest.summary, latest.added_at AS At,
-            v.verdict, (SELECT count(*)::int FROM event_sources es WHERE es.event = latest.event AND es.removed_at IS NULL) AS Sources
+        SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, t.proposal, a.claim, st.state, latest.at,
+            m.up_to IS NOT NULL AS ReadBefore, v.verdict, sources.count AS Sources
         FROM threads t
         JOIN companies c ON c.ticker = t.company
         LEFT JOIN assumptions a ON a.id = t.assumption
         LEFT JOIN LATERAL (SELECT s.state FROM assumption_states s WHERE s.assumption = t.assumption ORDER BY s.id DESC LIMIT 1) st ON true
-        JOIN LATERAL (SELECT te.id, te.event, te.summary, te.added_at FROM thread_events te WHERE te.thread = t.id ORDER BY te.id DESC LIMIT 1) latest ON true
-        {VerdictJoin("latest.event")}
         {ThreadRow.ReadMarkJoin}
-        WHERE t.closed_as IS NULL AND a.removed_at IS NULL AND {ThreadRow.IsUnread}
+        JOIN LATERAL (
+            SELECT max(u.added_at) AS at, (array_agg(u.event ORDER BY u.id DESC))[1] AS event
+            FROM ({ThreadRow.UnreadEntries}) u
+        ) latest ON latest.event IS NOT NULL
+        JOIN LATERAL (
+            SELECT count(DISTINCT es.source)::int AS count
+            FROM ({ThreadRow.UnreadEntries}) u JOIN event_sources es ON es.event = u.event AND es.removed_at IS NULL
+        ) sources ON true
+        {VerdictJoin("latest.event")}
+        WHERE t.closed_as IS NULL AND a.removed_at IS NULL
+        """;
+
+    private static readonly string SelectUnreadChanges = $"""
+        SELECT t.id AS Thread, u.summary FROM threads t {ThreadRow.ReadMarkJoin} CROSS JOIN LATERAL ({ThreadRow.UnreadEntries}) u
+        WHERE t.closed_as IS NULL ORDER BY u.id
         """;
 
     private static readonly string SelectUnreadProposals = $"""
@@ -92,6 +104,10 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             return new(sql, cancellationToken: cancellationToken);
         }
         var threads = (await connection.QueryAsync<UnreadThreadRow>(Command(SelectUnreadThreads))).ToList();
+        var changes = (await connection.QueryAsync<(long Thread, string Summary)>(Command(SelectUnreadChanges))).ToLookup(
+            row => row.Thread,
+            row => row.Summary
+        );
         var proposals = (await connection.QueryAsync<UnreadProposalRow>(Command(SelectUnreadProposals)))
             .Select(row => (row, proposal: new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), ThesisStore.EditOf(row.Edit))))
             .ToList();
@@ -119,7 +135,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         entries.AddRange(
             threads.Select(row =>
             {
-                var thread = row.ToThread();
+                var thread = row.ToThread([.. changes[row.Id]]);
                 return (
                     attached.ContainsKey(row.Id) || (thread.Verdict is { } verdict && Weighty.Contains(verdict)),
                     new ReadingEntry(

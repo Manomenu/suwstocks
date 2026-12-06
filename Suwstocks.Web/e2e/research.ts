@@ -18,6 +18,12 @@ export async function researchEnded(page: Page, ticker: string): Promise<void> {
         .not.toBe("running");
 }
 
+export async function researchStartedBy(page: Page, entry: { company: string; at: string }): Promise<boolean> {
+    const runs = (await (await page.request.get("/api/research")).json()) as (Run & { startedAt: string })[];
+    const run = runs.find((one) => one.ticker === entry.company);
+    return run !== undefined && Date.parse(run.startedAt) >= Date.parse(entry.at);
+}
+
 export async function claudeResearches(ticker: string): Promise<void> {
     const result = await asClaude(MCP_DOOR, (claude) =>
         claude.callTool({ name: "research-company", arguments: { ownerAsked: true, input: { ticker } } }),

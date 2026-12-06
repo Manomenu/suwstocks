@@ -85,6 +85,7 @@ internal static class ThesisEditor
         if (plan.Before?.Sentence is null && Ticker.Parse(company) is { } ticker)
         {
             await CompanyStore.SetFollowedAsync(scope, ticker, followed: true, cancellationToken);
+            await scope.RunAlongAsync(new ResearchCompany(), new ResearchCompanyInput(ticker.Value), cancellationToken);
         }
         var next = plan.Current.Select(one => one.Position).DefaultIfEmpty(0).Max() + 1;
         var applied = new List<AssumptionEdit>();

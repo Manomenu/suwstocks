@@ -30,9 +30,9 @@ internal sealed class WebSearchBudget(ResearchStore runs, IOptions<ResearchOptio
         }
     }
 
-    public async Task SettleAsync(int granted, int spent, CancellationToken cancellationToken)
+    public async Task SettleAsync(int granted, int spent)
     {
-        await turn.WaitAsync(cancellationToken);
+        await turn.WaitAsync();
         try
         {
             taken = Math.Max(0, taken + spent - granted);

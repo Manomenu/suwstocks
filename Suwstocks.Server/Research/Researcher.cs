@@ -148,7 +148,7 @@ internal sealed partial class Researcher(
         }
         finally
         {
-            await searchBudget.SettleAsync(searches, tally.Searches, CancellationToken.None);
+            await searchBudget.SettleAsync(searches, tally.Searches);
         }
         if (end.Failure is not null)
         {

@@ -65,7 +65,7 @@ test("AC-interface-62 the followed companies show each followed company once by 
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
 
     await page.goto("/spolki");
-    const rows = page.getByRole("list", { name: text.followed.companies }).getByRole("listitem").filter({ hasText: run });
+    const rows = page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run });
 
     await expect(rows).toHaveText([`${first.name}${first.ticker}`, `${second.name}${second.ticker}`]);
     for (const company of [first, second]) {

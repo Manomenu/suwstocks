@@ -13,22 +13,6 @@ function byName(left: Company, right: Company): number {
     return left.name.localeCompare(right.name, "pl");
 }
 
-function FollowedList({ companies }: { companies: Company[] }) {
-    return (
-        <ul aria-label={followed.companies} className="flex flex-col">
-            {companies.map((company) => (
-                <li key={company.ticker} className="border-b border-border last:border-b-0">
-                    <Anchor href={companyPath(company.ticker)} className="flex items-center gap-3 py-2">
-                        <CompanyLogo ticker={company.ticker} size="small" />
-                        <span className="font-medium">{company.name}</span>
-                        <span className="text-muted-foreground">{company.ticker}</span>
-                    </Anchor>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
 export function FollowedScreen() {
     const companies = useQuery({ ...companiesQuery, select: (all) => all.filter((company) => company.followed).sort(byName) });
     return (
@@ -39,7 +23,19 @@ export function FollowedScreen() {
                 isEmpty={(companies): companies is [] => companies.length === 0}
                 empty={<p className="text-muted-foreground">{followed.empty}</p>}
             >
-                {(companies) => <FollowedList companies={companies} />}
+                {(companies) => (
+                    <ul aria-label={followed.title} className="flex flex-col">
+                        {companies.map((company) => (
+                            <li key={company.ticker} className="border-b border-border last:border-b-0">
+                                <Anchor href={companyPath(company.ticker)} className="flex items-center gap-3 py-2">
+                                    <CompanyLogo ticker={company.ticker} size="small" />
+                                    <span className="font-medium">{company.name}</span>
+                                    <span className="text-muted-foreground">{company.ticker}</span>
+                                </Anchor>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </ScreenState>
         </Page>
     );

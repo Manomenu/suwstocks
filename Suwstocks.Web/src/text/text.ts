@@ -148,7 +148,6 @@ const pl = {
     },
     followed: {
         title: "Śledzone spółki",
-        companies: "Śledzone spółki",
         empty: "Nie śledzisz jeszcze żadnej spółki.",
     },
     chart: {

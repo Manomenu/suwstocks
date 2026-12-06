@@ -418,7 +418,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Wiedzę, tezę i wątki zmieniają trzy strony. Ty, na ekranach albo przez Claude'a. Badacz, czyli agent wewnątrz aplikacji na tanim modelu, który wypełnia wiedzę o spółce. Claude w rozmowie, który buduje z Tobą tezę i poprawia wiedzę. Gdy Twoja decyzja pociąga za sobą akcję, którą wykonuje tylko agent, na przykład Twój werdykt „łamie” zmienia stan założenia, aplikacja wykonuje ją w Twoim imieniu, a wpis mówi „w Twoim imieniu”. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
+  <p>Wiedzę, tezę i wątki zmieniają trzy strony. Ty, na ekranach albo przez Claude'a. Badacz, czyli agent wewnątrz aplikacji na tanim modelu, który wypełnia wiedzę o spółce. Claude w rozmowie, który buduje z Tobą tezę i poprawia wiedzę. Gdy Twoja decyzja pociąga za sobą akcję, którą wykonuje tylko agent, na przykład Twój werdykt „łamie” zmienia stan założenia, aplikacja wykonuje ją sama, a wpis mówi „Automatycznie, po Twojej ocenie”. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
   <p>Przykład: „zamknij wątek jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie z Claude'em.</p>
 </section>
 
@@ -435,8 +435,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Otwórz albo rozwiń wątek</td><td>agent, Claude</td><td>wątek i jego oś czasu</td></tr>
     <tr><td>Przypisz werdykt</td><td>agent, Claude, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
     <tr><td>Przejrzyj raport kwartalny</td><td>agent, Claude</td><td>stany wszystkich założeń naraz</td></tr>
-    <tr><td>Zmień stan założenia</td><td>agent, Claude; w Twoim imieniu jako skutek Twojego werdyktu</td><td>stan jednego założenia, z powodem</td></tr>
-    <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude; w Twoim imieniu jako skutek Twojego werdyktu „ważne, poza tezą”</td><td>propozycja, która czeka na Ciebie</td></tr>
+    <tr><td>Zmień stan założenia</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu</td><td>stan jednego założenia, z powodem</td></tr>
+    <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu „ważne, poza tezą”</td><td>propozycja, która czeka na Ciebie</td></tr>
     <tr><td>Powiedz „Nie widzę tezy”</td><td>agent, Claude</td><td>wynik bez tezy, z powodem</td></tr>
     <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
     <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>tekst tezy i założenia</td></tr>
@@ -448,9 +448,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </table>
   <p>Jedna zmiana krok po kroku.</p>
   <ol class="seq">
-    <li><span class="who">Agent</span>wywołuje „Zapisz obserwację” bez źródła</li>
+    <li><span class="who">Badacz</span>wywołuje „Zapisz obserwację” bez źródła</li>
     <li class="bad"><span class="who">Akcja</span>odrzuca ją z powodem „brak źródła”</li>
-    <li><span class="who">Agent</span>wywołuje ją ponownie ze źródłem</li>
+    <li><span class="who">Badacz</span>wywołuje ją ponownie ze źródłem</li>
     <li class="ok"><span class="who">Dziennik</span>dostaje wpis: agent, kiedy, który slot, jaka wartość, dlaczego</li>
   </ol>
   <p>Claude Desktop podłączasz z profilu w pasku; to, gdzie działa aplikacja, decyduje, jak. Pokazuje: AC-ontology-actions-14, 15.</p>
@@ -467,7 +467,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy coś się zmienia</h3>
   <ul class="checks">
     <li><code>AC-ontology-actions-10</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
-    <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji jest wykonany w Twoim imieniu.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia pokazuje werdykt z wpisem „Ty” i zmianę stanu z wpisem „w Twoim imieniu”.</li>
+    <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia pokazuje werdykt z wpisem „Ty” i zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”.</li>
   </ul>
   <h3>Gdy działa badacz</h3>
   <ul class="checks">

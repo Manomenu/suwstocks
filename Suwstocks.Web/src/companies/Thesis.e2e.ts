@@ -302,7 +302,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await expect(history.nth(0)).toContainText("Zmieniono tezę");
     await expect(history.nth(1)).toContainText("Odrzucono propozycję");
     await expect(history.nth(2)).toContainText("Zaproponowano zmianę tezy");
-    await expect(history.nth(2)).toContainText("Agent");
+    await expect(history.nth(2)).toContainText("Badacz");
 });
 
 test("AC-living-thesis-7: every assumption has one of the four states, set by the product", async ({ page }) => {
@@ -405,7 +405,7 @@ test("AC-living-thesis-11: every change of the thesis and of a state shows what 
     await region(page).getByText(text.thesis.history, { exact: true }).click();
     const history = region(page).getByRole("list", { name: text.thesis.history, exact: true }).getByRole("listitem");
     await expect(history).toHaveCount(2);
-    await expect(history.nth(0)).toContainText("Agent");
+    await expect(history.nth(0)).toContainText("Badacz");
     await expect(history.nth(0)).toContainText(
         "Zmieniono stan założenia: „Pakiet kamera i chmura nie zostanie zakazany”: pod presją · zdarzenie: Sąd dopuścił pozew zbiorowy",
     );

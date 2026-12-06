@@ -41,7 +41,7 @@ internal sealed class ListedCompanies(SecClient sec, IMemoryCache cache, TimePro
         {
             return null;
         }
-        return all.FirstOrDefault(company => company.Listed.Ticker == ticker.Value)?.Listed.Name ?? ticker.Value;
+        return all.FirstOrDefault(company => ticker.IsListedAs(company.Listed.Ticker))?.Listed.Name ?? ticker.Value;
     }
 
     private async Task<IReadOnlyList<Searchable>> AllAsync(CancellationToken cancellationToken)

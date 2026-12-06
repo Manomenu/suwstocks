@@ -23,6 +23,17 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     }
 
     [Fact]
+    public async Task A_class_ticker_written_with_a_dot_has_the_official_name_the_list_writes_with_a_dash()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+
+        await Calls.RunAsync(client, "add-company", new { ticker = "PLLM.B" });
+
+        Assert.Equal(new Company("PLLM.B", "Pellam Signal Corp.", Followed: false), await Calls.CompanyAsync(client, "PLLM.B"));
+    }
+
+    [Fact]
     public async Task A_company_missing_from_the_list_of_listed_companies_is_named_by_its_ticker()
     {
         database.SkipWhenUnavailable();

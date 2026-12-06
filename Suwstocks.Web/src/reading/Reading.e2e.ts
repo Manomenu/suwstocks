@@ -202,6 +202,24 @@ test("AC-thesis-threads-34: an entry tells every change since you last read it, 
     await expect(shown).not.toContainText(told.summary);
     await expect(shown).toContainText(text.reading.earlierChanges(1));
     await expect(entry(page, told.ticker, "Konkurent")).toHaveCount(0);
+
+    const price = await happened(page, told.ticker, "Konkurent obniżył ceny");
+    await done(page, "assign-verdict", {
+        event: price,
+        verdict: "outside-thesis",
+        reason: "Zagraża marży.",
+        proposal: draft("Marża przetrwa obniżkę konkurenta"),
+    });
+    await done(page, "extend-thread", { thread: rival, event: price, summary: "Konkurent obniżył ceny o 10%." });
+    const unseen = await story(page, "Nowa linia produktów");
+
+    await page.goto("/");
+    const rivalShown = entry(page, told.ticker, "Konkurent");
+    await expect(rivalShown).toContainText(`${text.reading.sinceRead} Konkurent obniżył ceny o 10%.`);
+    await expect(rivalShown).not.toContainText("Krąży plotka o cenach konkurenta.");
+    const unseenShown = entry(page, unseen.ticker, unseen.title);
+    await expect(unseenShown).toContainText(unseen.summary);
+    await expect(unseenShown).not.toContainText(text.reading.sinceRead);
 });
 
 test("AC-thesis-threads-1: an event of an open thread grows that thread instead of opening a new one, at the top of a timeline under „teraz”", async ({

@@ -408,10 +408,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-06</span></div>
   <ul class="marks">
     <li class="mark">9 kryteriów</li>
-    <li class="mark">7 obietnic czeka na zbudowanie</li>
+    <li class="mark">9 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -427,18 +427,18 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Lista akcji na start; przybywa ich tyle, ile potrzeba.</p>
   <table>
     <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
-    <tr><td>Zbadaj spółkę</td><td>Ty, także przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę</td></tr>
+    <tr><td>Zbadaj spółkę</td><td>aplikacja sama: co rano jako „poranny przebieg”, a po dodaniu spółki i po pierwszej tezie automatycznie, po Twojej decyzji; Ty przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę i ocenia nowe zdarzenia; badanie wie, jak daleko wstecz patrzy</td></tr>
     <tr><td>Zakończ badanie</td><td>tylko badacz</td><td>wynik badania: ile faktów, zdarzeń i dokumentów zapisał albo dlaczego je przerwał</td></tr>
     <tr><td>Zapisz obserwację</td><td>agent, Claude, Ty</td><td>wartość slotu ze źródłem</td></tr>
     <tr><td>Zapisz zdarzenie</td><td>agent, Claude</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
     <tr><td>Scal albo rozdziel zdarzenia</td><td>agent, Claude, Ty</td><td>naprawia pomyłkę w rozpoznaniu zdarzenia</td></tr>
-    <tr><td>Otwórz albo rozwiń wątek</td><td>agent, Claude</td><td>wątek i jego oś czasu</td></tr>
+    <tr><td>Otwórz albo rozwiń wątek</td><td>agent, Claude</td><td>wątek i jego oś czasu; wątek otwiera się przypięty do założenia albo do propozycji zmiany tezy</td></tr>
     <tr><td>Przypisz werdykt</td><td>agent, Claude, Ty</td><td>werdykt zdarzenia: wobec założenia, „ważne, poza tezą” albo „szum dla tezy”</td></tr>
     <tr><td>Przejrzyj raport kwartalny</td><td>agent, Claude</td><td>stany wszystkich założeń naraz</td></tr>
     <tr><td>Zmień stan założenia</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu</td><td>stan jednego założenia, z powodem</td></tr>
     <tr><td>Zaproponuj zmianę tezy</td><td>agent, Claude; automatycznie, po Twojej ocenie, jako skutek Twojego werdyktu „ważne, poza tezą”</td><td>propozycja, która czeka na Ciebie</td></tr>
     <tr><td>Powiedz „Nie widzę tezy”</td><td>agent, Claude</td><td>wynik bez tezy, z powodem</td></tr>
-    <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy</td></tr>
+    <tr><td>Przyjmij albo odrzuć propozycję</td><td>tylko Ty, także przez Claude'a</td><td>treść tezy; wątek propozycji przechodzi na dodane założenie albo zamyka się jako szum</td></tr>
     <tr><td>Zmień tezę</td><td>tylko Ty, także przez Claude'a</td><td>tekst tezy i założenia</td></tr>
     <tr><td>Zamknij albo otwórz ponownie wątek</td><td>Ty; agent i Claude zamykają tylko jako rozstrzygnięty i nie otwierają ponownie</td><td>wątek</td></tr>
     <tr><td>Oznacz jako przeczytane</td><td>Ty</td><td>listę do przeczytania</td></tr>
@@ -488,6 +488,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo strażnik nie powstał. Przy każdej stoi, na co czeka.</p>
   <ul class="leads">
+    <li><b>Badanie zaczyna aplikacja sama, a wpis mówi dlaczego.</b> Co rano aplikacja uruchamia „Zbadaj spółkę” dla każdej śledzonej spółki, a historia pokazuje to z wpisem „Poranny przebieg”. Dodanie spółki i przyjęcie jej pierwszej tezy uruchamiają badanie od razu, z wpisem „Automatycznie, po Twojej decyzji”; badanie po pierwszej tezie patrzy 90 dni wstecz. Z ekranu badania nie zaczynasz; przez Claude'a nadal możesz. Z tą zmianą AC-ontology-actions-12 przestaje mówić „na Twoje żądanie”. <i>Czeka na: kawałki „codzienny przebieg” i „wątki wstecz”.</i></li>
+    <li><b>Decyzja o propozycji rozstrzyga też jej wątek.</b> „Przyjmij propozycję” przenosi wątek przypięty do propozycji na założenie, które ona dodała, a „Odrzuć propozycję” zamyka go jako szum dla tezy; oba skutki mają wpis „Automatycznie, po Twojej decyzji”. <i>Czeka na: kawałek „wątek przypięty do propozycji”.</i></li>
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>
     <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: test w przeglądarce, który naśle agenta na te akcje (teza i badacz już są).</i></li>

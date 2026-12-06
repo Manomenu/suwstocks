@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Pięć pomysłów czeka na później, a pierwsza wersja ich nie potrzebuje</h1>
-  <div class="doc-meta"><span>2026-12-05</span></div>
+  <h1>Siedem pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
+  <div class="doc-meta"><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">5 pomysłów</li>
+    <li class="mark">7 pomysłów</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -419,7 +419,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Pomysły</h2>
   <p>Każdy pomysł ma tu cel i szkic tego, jak mógłby działać. Własną specyfikację dostanie wtedy, gdy do niego wrócisz.</p>
   <ol class="leads">
-    <li><b>Uzupełnianie historii wstecz.</b> Produkt przechodzi po minionych dniach tak, jakby działał już wtedy.<span class="note">Po co: żeby ocenić jakość produktu na przeszłości i zacząć śledzenie spółki z kontekstem z poprzedniego roku.</span>
+    <li><b>Uzupełnianie historii wstecz.</b> Produkt przechodzi po minionych dniach tak, jakby działał już wtedy.<span class="note">Po co: żeby ocenić jakość produktu na przeszłości i zacząć śledzenie spółki z kontekstem z poprzedniego roku. Część już weszła do etapu codziennych sygnałów: po pierwszej tezie produkt buduje wątki z ostatnich 90 dni (liczba dni jest ustawieniem, więc rok też da się ustawić). Tu zostaje to, czego tamto nie robi: przejście dzień po dniu bez zaglądania w przyszłość i ocena jakości na przeszłości.</span>
       <div class="media-pair">
         <figure class="media before"><ol class="seq">
           <li><span class="who">Ty</span>zaczynasz śledzić Axona</li>
@@ -478,6 +478,32 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
           <li><span class="who">Badacz</span>przechodzi przez każde pytanie i mówi, czego nie znalazł</li>
           <li class="ok"><span class="who">Ty</span>widzisz, że badanie jest pełne, zanim zaczniesz tezę</li>
         </ol><figcaption>Później: badanie z porządnego schematu</figcaption></figure>
+      </div>
+    </li>
+    <li><b>Monitoring kwartalny: przed wynikami wiesz, na co czekasz, a po wynikach, czy to dostałeś.</b> Obok codziennych sygnałów spółka ma drugi rytm, wyniki kwartalne. Tydzień przed wynikami dostajesz analizę przedwynikową: które wątki powinny zostać na wynikach rozwiązane, poruszone, wyjaśnione albo obronione i co spółka sama zapowiedziała, na poprzednich wynikach albo przy innych wydarzeniach, że wtedy wyjaśni. Po wynikach dostajesz analizę powynikową: dogłębne przejście przez raport, konferencję i pozostałe źródła związane z wynikami, które odnosi się punkt po punkcie do analizy przedwynikowej, czyli mówi, na co padła odpowiedź i który wątek poszedł dalej.<span class="note">Po co: żeby wiedzieć, na co w ogóle czekamy na wynikach. Stąd bierze się sygnał z ciszy: temat, który miał być wytłumaczony albo obroniony na wynikach, a nie został poruszony, jest sygnałem negatywnym, potencjalnie zagrożeniem tezy albo propozycją jej zmiany, żeby zacząć ten wątek śledzić, bo staje się groźny. Przy dodaniu spółki: 4 kwartały wstecz obok 90 dni codziennych sygnałów. Do rozstrzygnięcia przy specyfikacji: skąd brać datę wyników i zapis konferencji oraz jak „zapowiedziano, że wyjaśnią” zapisać raz, tak by obie analizy tylko to pokazywały.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Spółka</span>publikuje wyniki</li>
+          <li class="bad"><span class="who">Ty</span>czytasz raport, nie pamiętając, co miało w nim być</li>
+          <li class="bad"><span class="who">Ty</span>nie zauważasz, że obiecanego wyjaśnienia nie było</li>
+        </ol><figcaption>Bez analizy przedwynikowej: cisza przechodzi niezauważona</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Produkt</span>tydzień wcześniej: „czekamy na 3 rzeczy, 1 spółka sama zapowiedziała”</li>
+          <li><span class="who">Spółka</span>publikuje wyniki i prowadzi konferencję</li>
+          <li><span class="who">Produkt</span>odnosi wyniki do tych 3 rzeczy: 2 wyjaśnione, 1 pominięta</li>
+          <li class="ok"><span class="who">Ty</span>dostajesz pominięty temat jako sygnał negatywny albo propozycję zmiany tezy</li>
+        </ol><figcaption>Z analizą przed i po: nawet brak informacji jest sygnałem</figcaption></figure>
+      </div>
+    </li>
+    <li><b>E-mail, gdy coś zmienia tezę.</b> Wszystko, co wpływa na tezę, czyli zmienia stan założenia albo proponuje zmianę tezy, wysyła Ci powiadomienie na maila.<span class="note">Po co: to są rzeczy istotne, więc nie powinny czekać, aż otworzysz aplikację. Do rozstrzygnięcia przy specyfikacji: czy e-mail idzie od razu, czy raz z porannym wydaniem, i jak nie zrobić z niego drugiej listy do czytania; e-mail tylko pokazuje to, co już stoi na liście.</span>
+      <div class="media-pair">
+        <figure class="media after"><div class="wire"><span class="wf-label">Szkic: e-mail</span>
+          <div class="wf-body">
+            <div class="wf-row"><b>AXON</b><span class="wf-grow">założenie 3 pod presją</span></div>
+            <div class="wf-muted">Pozew o rynek kamer: sąd dopuścił pozew zbiorowy. Otwórz wątek.</div>
+            <div class="wf-muted">Dzień bez zmiany stanu założenia to dzień bez e-maila.</div>
+          </div>
+        </div><figcaption>Szkic, nie wygląd: e-mail prowadzi do wątku (przykład jest ilustracją)</figcaption></figure>
       </div>
     </li>
   </ol>

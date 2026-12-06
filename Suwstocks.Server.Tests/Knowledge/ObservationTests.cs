@@ -16,7 +16,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         database.SkipWhenUnavailable();
         var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.FollowAsync(client, ticker);
+        await Calls.AddAsync(client, ticker);
         return (client, ticker);
     }
 
@@ -270,7 +270,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     {
         var (client, ticker) = await CompanyAsync();
         var other = Calls.FreshTicker();
-        await Calls.FollowAsync(client, other);
+        await Calls.AddAsync(client, other);
         var rival = Calls.FreshTicker();
 
         foreach (var company in new[] { ticker, other })

@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 
 import { type CallToolResult, Client, type FetchLike, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
-export const SERVER = `http://127.0.0.1:${process.env["E2E_SERVER_PORT"] ?? "6371"}`;
+export const SERVER = process.env["SUWGATE_STACK_URL"] ?? `http://127.0.0.1:${process.env["E2E_SERVER_PORT"] ?? "6371"}`;
 export const MCP_DOOR = `${SERVER}/mcp`;
 
 function resolvingTo(server: URL): FetchLike {

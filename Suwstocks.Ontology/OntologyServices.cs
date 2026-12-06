@@ -4,6 +4,8 @@ using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
+using Suwstocks.Ontology.Thesis;
+using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Ontology;
 
@@ -16,14 +18,33 @@ public static class OntologyServices
         services.AddSingleton<ActionRegistry>();
         services.AddSingleton<Journal>();
         services.AddSingleton<CompanyStore>();
-        services.AddSingleton<RegisteredAction, StartFollowingCompany>();
+        services.AddSingleton<RegisteredAction, AddCompany>();
         services.AddSingleton<RegisteredAction, StopFollowingCompany>();
+        services.AddSingleton<ResearchStore>();
+        services.AddSingleton<RegisteredAction, ResearchCompany>();
+        services.AddSingleton<RegisteredAction, FinishResearch>();
         services.AddSingleton<KnowledgeStore>();
         services.AddSingleton<EventStore>();
         services.AddSingleton<RegisteredAction, RecordObservation>();
         services.AddSingleton<RegisteredAction, RecordEvent>();
         services.AddSingleton<RegisteredAction, MergeEvents>();
         services.AddSingleton<RegisteredAction, SplitEvent>();
+        services.AddSingleton<ThesisStore>();
+        services.AddSingleton<RegisteredAction, StartFollowingCompany>();
+        services.AddSingleton<RegisteredAction, ProposeThesisChange>();
+        services.AddSingleton<RegisteredAction, ChangeThesis>();
+        services.AddSingleton<RegisteredAction, AcceptProposal>();
+        services.AddSingleton<RegisteredAction, RejectProposal>();
+        services.AddSingleton<RegisteredAction, ChangeAssumptionState>();
+        services.AddSingleton<RegisteredAction, ReportNoThesis>();
+        services.AddSingleton<ThreadStore>();
+        services.AddSingleton<RegisteredAction, AssignVerdict>();
+        services.AddSingleton<RegisteredAction, OpenThread>();
+        services.AddSingleton<RegisteredAction, ExtendThread>();
+        services.AddSingleton<RegisteredAction, CloseThread>();
+        services.AddSingleton<RegisteredAction, ReopenThread>();
+        services.AddSingleton<RegisteredAction, MarkAsRead>();
+        services.AddSingleton<RegisteredAction, MarkAsUnread>();
         return services;
     }
 }

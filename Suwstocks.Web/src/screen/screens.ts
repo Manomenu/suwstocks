@@ -17,3 +17,9 @@ export function openScreen(
     }
     return null;
 }
+
+export const COMPANY_ANCHORS = {
+    thread: (id: number | string) => `watek-${String(id)}`,
+    proposal: (id: number | string) => `propozycja-${String(id)}`,
+    research: "badanie",
+} as const;

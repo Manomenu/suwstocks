@@ -4,6 +4,13 @@ type Schemas = components["schemas"];
 
 const appName = "suwstocks";
 
+const PLURAL = new Intl.PluralRules("pl-PL");
+
+function counted(count: number, one: string, few: string, many: string): string {
+    const rule = PLURAL.select(count);
+    return `${count} ${rule === "one" ? one : rule === "few" ? few : many}`;
+}
+
 const pl = {
     locale: "pl-PL",
     app: {
@@ -12,11 +19,18 @@ const pl = {
         saveFailed: "Nie udało się zapisać. Spróbuj ponownie.",
     },
     buttons: {
+        addCompany: "Dodaj spółkę",
         follow: "Zacznij śledzić",
         stopFollowing: "Przestań śledzić",
         retry: "Spróbuj ponownie",
         showKeys: "Pokaż klawisze",
         showNow: "Pokaż stan obecny",
+        accept: "Przyjmij",
+        reject: "Odrzuć",
+        research: "Zbadaj spółkę",
+        researchAgain: "Zbadaj ponownie",
+        closeAsNoise: "Zamknij jako szum",
+        undo: "Cofnij",
         showProfile: "Pokaż profil",
         connectClaude: "Podłącz Claude Desktop",
         copy: "Skopiuj",
@@ -32,6 +46,9 @@ const pl = {
         goToCompany: "Znajdź spółkę",
         showKeys: "Pokaż klawisze",
         backToList: "Do listy",
+        nextEntry: "Następny wpis",
+        previousEntry: "Poprzedni wpis",
+        openEntry: "Otwórz wpis",
     },
     bar: {
         readingList: "Do przeczytania",
@@ -39,6 +56,7 @@ const pl = {
         goToCompany: "Przejdź do spółki",
         targets: "Pasujące spółki",
         notFollowed: "nie śledzisz",
+        researching: (tickers: string) => `Badam ${tickers}…`,
         history: "Historia przeglądania",
         back: "Wstecz",
         forward: "Dalej",
@@ -76,6 +94,36 @@ const pl = {
     reading: {
         title: "Do przeczytania",
         empty: "Nic nie wymaga uwagi.",
+        entries: "Wpisy",
+        entryLabel: (company: string, title: string) => `${company} ${title}`,
+        proposal: "Propozycja",
+        knowledgeReady: (facts: number, documents: number) =>
+            `Wiedza gotowa: ${counted(facts, "fakt", "fakty", "faktów")} z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
+        researchFailed: "Badanie przerwane",
+        research: "badanie",
+        read: "Przeczytane.",
+        closedAsNoise: "Zamknięte jako szum.",
+    },
+    threads: {
+        title: "Wątki",
+        empty: "Żaden wątek nie jest otwarty.",
+        outside: "poza tezą",
+        assumption: (claim: string, state: string) => `„${claim}” ${state}`,
+        sources: (count: number) => counted(count, "źródło", "źródła", "źródeł"),
+        timeline: "Oś czasu",
+        now: "teraz",
+        unread: "nieprzeczytany",
+        verdicts: {
+            supports: "wspiera",
+            pressures: "osłabia",
+            breaks: "łamie",
+            "outside-thesis": "ważne, poza tezą",
+            noise: "szum dla tezy",
+        } satisfies Record<Schemas["VerdictKind"], string>,
+        closures: {
+            resolved: "rozstrzygnięty",
+            noise: "zamknięty jako szum",
+        } satisfies Record<Schemas["ThreadClosure"], string>,
     },
     companies: {
         name: "Nazwa",
@@ -83,6 +131,7 @@ const pl = {
         unknown: "Tej spółki jeszcze tu nie ma.",
         followed: "Śledzisz tę spółkę.",
         notFollowed: "Nie śledzisz tej spółki.",
+        known: "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.",
         back: "Wróć do listy",
     },
     journal: {
@@ -100,6 +149,7 @@ const pl = {
             agent: "Agent",
             claude: "Claude",
             "owner-via-claude": "Ty, przez Claude'a",
+            "owner-via-agent": "w Twoim imieniu",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",
@@ -108,6 +158,22 @@ const pl = {
             "record-event": "Zapisano zdarzenie",
             "merge-events": "Scalono zdarzenia",
             "split-event": "Wydzielono zdarzenie",
+            "add-company": "Dodano spółkę",
+            "propose-thesis-change": "Zaproponowano zmianę tezy",
+            "accept-proposal": "Przyjęto propozycję",
+            "reject-proposal": "Odrzucono propozycję",
+            "change-thesis": "Zmieniono tezę",
+            "change-assumption-state": "Zmieniono stan założenia",
+            "report-no-thesis": "Nie widać tezy",
+            "research-company": "Zlecono badanie spółki",
+            "finish-research": "Zakończono badanie spółki",
+            "assign-verdict": "Oceniono zdarzenie",
+            "open-thread": "Otwarto wątek",
+            "extend-thread": "Rozwinięto wątek",
+            "close-thread": "Zamknięto wątek",
+            "reopen-thread": "Otwarto wątek ponownie",
+            "mark-as-read": "Oznaczono jako przeczytane",
+            "mark-as-unread": "Przywrócono do przeczytania",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -127,7 +193,100 @@ const pl = {
         "event-unknown": "Nie ma takiego zdarzenia.",
         "merge-invalid": "Scalić można dwa różne zdarzenia tej samej spółki.",
         "split-invalid": "Wydzielić można część źródeł zdarzenia, nie wszystkie.",
+        "company-already-known": "Ta spółka już tu jest.",
+        "thesis-missing": "Śledzenie zaczyna się po przyjęciu pierwszej tezy.",
+        "thesis-accepted": "Ta spółka ma już przyjętą tezę.",
+        "thesis-incomplete": "Teza to krótki tekst i co najmniej jedno założenie.",
+        "thesis-too-long": "Teza to kilka zdań, najwyżej 500 znaków: skróć ją.",
+        "change-empty": "Ta zmiana niczego nie zmienia.",
+        "assumption-incomplete": "Założenie potrzebuje rodzaju, twierdzenia, tego, na co patrzy, progu złamania i horyzontu.",
+        "watch-invalid": "Założenie musi patrzeć na fakt albo rodzaj zdarzenia z wiedzy o spółce.",
+        "assumption-unknown": "Teza zmieniła się od tej propozycji: tego założenia już nie ma.",
+        "basis-missing": "Propozycja musi podać fakty, z których wynika.",
+        "basis-unknown": "Propozycja podaje fakty innej spółki.",
+        "proposal-unknown": "Tej propozycji już nie ma.",
+        "state-missing": "Brakuje stanu założenia.",
+        "state-unchanged": "Założenie już jest w tym stanie.",
+        "reason-missing": "Brakuje powodu.",
+        "research-running": "Badanie tej spółki już trwa.",
+        "research-not-running": "Żadne badanie tej spółki nie trwa.",
+        "verdict-invalid": "Werdykt wobec założenia musi je wskazać, a „ważne, poza tezą” musi mieć propozycję założenia.",
+        "verdict-unchanged": "To zdarzenie ma już ten werdykt.",
+        "verdict-missing": "Wątek prowadzi tylko zdarzenia z werdyktem innym niż szum.",
+        "thread-incomplete": "Wątek potrzebuje tytułu i zdania o tym, co się zmieniło.",
+        "thread-unknown": "Tego wątku już nie ma.",
+        "thread-closed": "Ten wątek jest już zamknięty.",
+        "thread-not-closed": "Ten wątek jest otwarty.",
+        "event-in-thread": "To zdarzenie już jest w wątku tego założenia.",
+        "entry-unknown": "Tego wpisu już nie ma.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
+    thesis: {
+        title: "Teza",
+        empty: "Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.",
+        noThesis: "Nie widzę tezy",
+        marketBlind: "Rynek nie widzi, że:",
+        assumptions: "Założenia",
+        rethink: "teza do przemyślenia",
+        looksAt: "Patrzy na",
+        breaksWhen: "Złamane, gdy",
+        horizon: "Horyzont",
+        events: (kind: string) => `zdarzenia: ${kind}`,
+        proposals: "Propozycje",
+        proposal: "Propozycja",
+        followsFrom: "Wynika z",
+        history: "Historia tezy",
+        assumptionHistory: "Historia założenia",
+        quoted: (claim: string) => `„${claim}”`,
+        sentence: (sentence: string) => `tekst tezy „${sentence}”`,
+        marketBlindIs: (line: string) => `rynek nie widzi, że ${line}`,
+        marketBlindRemoved: "bez zdania, czego rynek nie widzi",
+        edits: {
+            add: (claim: string) => `nowe założenie „${claim}”`,
+            reword: (claim: string) => `nowe brzmienie założenia: „${claim}”`,
+            replace: (claim: string) => `założenie zastąpione przez „${claim}”`,
+            remove: (claim: string) => `bez założenia „${claim}”`,
+        } satisfies Record<Schemas["AssumptionChangeKind"], (claim: string) => string>,
+        stateChange: (claim: string, state: string) => `„${claim}”: ${state}`,
+        causedBy: (title: string) => `zdarzenie: ${title}`,
+        kinds: {
+            "must-happen": "Musi się wydarzyć",
+            "must-stay-true": "Musi pozostać prawdą",
+            "must-not-happen": "Nie może się wydarzyć",
+            "may-happen": "Może się wydarzyć",
+        } satisfies Record<Schemas["AssumptionKind"], string>,
+        states: {
+            holds: "trzyma się",
+            strengthened: "wzmocnione",
+            "under-pressure": "pod presją",
+            broken: "złamane",
+        } satisfies Record<Schemas["AssumptionState"], string>,
+    },
+    research: {
+        running: (time: string) => `Badanie trwa od ${time}.`,
+        finished: (when: string, facts: number, events: number, documents: number, empty: number) =>
+            [
+                `Zbadano ${when}: ${counted(facts, "fakt", "fakty", "faktów")}`,
+                events > 0 ? ` i ${counted(events, "zdarzenie", "zdarzenia", "zdarzeń")}` : "",
+                ` z ${counted(documents, "dokumentu", "dokumentów", "dokumentów")}`,
+                empty > 0 ? `, ${counted(empty, "pole", "pola", "pól")} bez danych.` : ".",
+            ].join(""),
+        failed: (reason: string) => `Badanie przerwane. ${reason}`,
+        failures: {
+            "model-not-configured": "Brakuje klucza OpenRouter: dopisz OpenRouter__ApiKey w pliku .env i uruchom aplikację ponownie.",
+            "model-out-of-credits": "Na koncie OpenRouter skończyły się środki: doładuj je i zbadaj ponownie.",
+            "model-rate-limited": "OpenRouter chwilowo ogranicza liczbę zapytań: zbadaj ponownie za kilka minut.",
+            "model-rejected": "OpenRouter odrzucił zapytanie, na przykład nie zna ustawionego modelu.",
+            "model-unavailable": "Model przez OpenRouter nie odpowiedział: zbadaj ponownie za chwilę.",
+            "model-refused": "Model odmówił pracy nad tą spółką.",
+            "sec-not-configured": "SEC wymaga przedstawienia się: dopisz Sec__UserAgent (nazwa i e-mail) w pliku .env.",
+            "sec-unknown-company": "SEC nie zna spółki o tym tickerze.",
+            "sec-refused": "SEC odmówiła dostępu, zwykle na 10 minut po zbyt wielu zapytaniach: zbadaj ponownie później.",
+            "sec-unavailable": "SEC nie odpowiada: zbadaj ponownie za chwilę.",
+            "turn-limit": "Badacz wykorzystał limit kroków, zanim skończył.",
+            interrupted: "Serwer zatrzymał się w trakcie badania.",
+            unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",
+        } satisfies Record<Schemas["ResearchFailure"], string>,
+    },
     knowledge: {
         title: "Wiedza",
         asOf: "Stan na dzień",
@@ -211,3 +370,13 @@ const pl = {
 };
 
 export const text = pl;
+
+export function editText(edit: Schemas["ThesisEdit"]): string {
+    const { thesis } = pl;
+    const parts = [
+        edit.sentence == null ? null : thesis.sentence(edit.sentence),
+        edit.marketBlind == null ? null : edit.marketBlind === "" ? thesis.marketBlindRemoved : thesis.marketBlindIs(edit.marketBlind),
+        ...edit.assumptions.map((one) => thesis.edits[one.change](one.claim)),
+    ];
+    return parts.filter((part) => part !== null).join("; ");
+}

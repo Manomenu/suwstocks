@@ -1,6 +1,12 @@
 namespace Suwstocks.Twins.OpenRouter;
 
-internal sealed record ModelTurn(ModelTurnKind Kind, string Text = "", IReadOnlyList<ScriptedCall>? Calls = null, int Status = 200)
+internal sealed record ModelTurn(
+    ModelTurnKind Kind,
+    string Text = "",
+    IReadOnlyList<ScriptedCall>? Calls = null,
+    int Status = 200,
+    int DelayMs = 0
+)
 {
     public static ModelTurn Says(string text) => new(ModelTurnKind.Says, text);
 

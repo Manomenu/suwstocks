@@ -14,6 +14,18 @@ export type Source = Schemas["Source"];
 type ObservationValue = Schemas["ObservationValue"];
 
 const { knowledge } = text;
+
+export type NamedPart = "engine" | "initiative" | "competitor";
+
+export const ANCHORS = { capital: "fact-capital", management: "fact-management", events: "fact-events" };
+
+export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): string {
+    const competitor = fundamental.competitor;
+    return competitor == null
+        ? `fact-${part}-${(fundamental.name ?? "").toLowerCase().replace(/\s+/gu, "-")}`
+        : `fact-competitor-${competitor.ticker}`;
+}
+
 const QUARTERS = ["I", "II", "III", "IV"];
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -79,6 +91,11 @@ function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] 
         fundamental.slots.map((slot) => ({ slot, of: fundamental.name ?? fundamental.competitor?.name ?? null })),
     );
     return [...named, ...[...known.capital, ...known.management].map((slot) => ({ slot, of: null }))];
+}
+
+export function emptyFields(known: CompanyKnowledge, events: CompanyEvent[]): number {
+    if (isEmpty(known, events)) return 0;
+    return allSlots(known).filter(({ slot }) => slot.observations.length === 0).length;
 }
 
 export function subjectWords(known: CompanyKnowledge, events: CompanyEvent[]): Map<string, string> {

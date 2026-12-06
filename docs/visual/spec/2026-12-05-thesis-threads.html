@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-05-living-thesis.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-thesis-threads.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Żywa teza spółki</title>
+<title>Wątki tezy</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -407,79 +407,101 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Teza to jedno zdanie i założenia, które da się obalić</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-05</span></div>
+  <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki i lista; kurs, wykres i poranny przebieg czekają</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">16 kryteriów</li>
+    <li class="mark">7 kryteriów z testem, 15 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="problem">
   <h2>Po co</h2>
-  <p>Sygnałem jest tylko to, co zmienia wiarę w założenie tezy, więc teza musi mieć założenia, które mogą się nie sprawdzić. Bez nich do każdej tezy pasuje każdy news.</p>
-  <p>Przykład: „Axon to świetna firma” niczego nie odsiewa. „Chmura rośnie szybciej niż sprzęt” odsiewa prawie wszystko.</p>
+  <p>Na 20 spółek masz kilka minut dziennie, więc dostajesz tylko to, co dotyczy Twojej tezy, zebrane w historie zamiast w nagłówki. Dzień bez sygnału to pusta lista.</p>
+  <p>Przykład: pozew o kamery Axona to jeden wątek przez pół roku, a nie trzydzieści newsów.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Cztery rodzaje założeń, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-living-thesis-2, 3.</p>
-  <table>
-    <tr><th>Rodzaj</th><th>Pytanie</th><th>Przykład</th><th>Złamane, gdy</th></tr>
-    <tr><td>Musi się wydarzyć</td><td>Co napędza wzrost?</td><td>Chmura rośnie szybciej niż sprzęt</td><td>dwa kwartały z rzędu rośnie wolniej</td></tr>
-    <tr><td>Musi pozostać prawdą</td><td>Co chroni biznes?</td><td>Policja nie ma równej alternatywy dla pakietu</td><td>duże miasto przechodzi do konkurenta</td></tr>
-    <tr><td>Nie może się wydarzyć</td><td>Co zabija tezę?</td><td>Zakaz sprzedaży kamer razem z chmurą</td><td>prawomocny wyrok albo ugoda z zakazem</td></tr>
-    <tr><td>Może się wydarzyć</td><td>Jaka jest darmowa opcja?</td><td>Drony stają się osobną linią przychodów</td><td>spółka zamyka ten zakład</td></tr>
-  </table>
-  <p>Szkic tezy na stronie spółki, nie wygląd. Pokazuje: AC-living-thesis-1, 7.</p>
-  <div class="wire"><span class="wf-label">Szkic: AXON</span>
-    <div class="wf-bar"><b>Teza:</b><span class="wf-grow">Axon zamienia relację z policją w kolejne linie przychodu.</span></div>
+  <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-9, 10, 19 oraz czekające obietnice o ruchu kursu, raporcie i ciszy.</p>
+  <div class="wire"><span class="wf-label">Szkic: do przeczytania 4</span>
     <div class="wf-body">
-      <div class="wf-muted">Rynek nie widzi, że: chmura dowodów wiąże klienta na lata. (pole nieobowiązkowe)</div>
-      <div class="wf-row"><span class="wf-grow">1. Chmura rośnie szybciej niż sprzęt</span><span class="wf-muted">wzmocnione</span></div>
-      <div class="wf-row"><span class="wf-grow">2. Policja nie ma równej alternatywy dla pakietu</span><span class="wf-muted">trzyma się</span></div>
-      <div class="wf-row"><span class="wf-grow">3. Zakaz sprzedaży kamer razem z chmurą nie nastąpi</span><span class="wf-muted">pod presją</span></div>
-      <div class="wf-row"><span class="wf-grow">4. Drony stają się osobną linią przychodów</span><span class="wf-muted">trzyma się</span></div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
+      <div class="wf-muted">Żadne założenie tego nie obejmuje. Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span></div>
+      <div class="wf-muted">Od ostatniego czytania: sąd dopuścił pozew zbiorowy. Osłabia · 3 źródła</div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Kurs −9% w jeden dzień</span><span class="wf-muted">szum dla tezy</span></div>
+      <div class="wf-muted">Przyczyna: wyprzedaż całego sektora po danych o budżetach miast. Żadne założenie nie jest dotknięte.</div>
+      <div class="wf-row"><b>ASML</b><span class="wf-grow">Raport za III kwartał</span><span class="wf-muted">4 z 5 założeń trzymają się</span></div>
+    </div>
+  </div>
+  <div class="wire"><span class="wf-label">Szkic: po przeczytaniu</span>
+    <div class="wf-body">
+      <div><b>Nic nie wymaga uwagi.</b></div>
+      <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
+    </div>
+  </div>
+  <p>Szkic wykresu spółki. Pokazuje czekające obietnice o wykresie.</p>
+  <div class="wire"><span class="wf-label">Szkic: AXON, kurs i teza</span>
+    <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Pokaż też to, co nieistotne dla tezy</span></div>
+    <div class="wf-body">
+      <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy: dodano założenie o zakazie pakietu</span></div>
+      <div class="wf-row"><span class="wf-muted">czerwiec</span><span class="wf-grow">● sygnał: sąd dopuścił pozew zbiorowy</span></div>
+      <div class="wf-row"><span class="wf-muted">wrzesień</span><span class="wf-grow">○ ruch −9%: wyprzedaż sektora, szum dla tezy</span><span class="wf-muted">widać po włączeniu</span></div>
     </div>
   </div>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy teza powstaje</h3>
+  <h3>Gdy coś się dzieje</h3>
   <ul class="checks">
-    <li><code>AC-living-thesis-1</code> <b>Teza to jedno zdanie i co najmniej jedno założenie.</b> Liczba założeń nie ma górnego limitu, a pierwszą wersję produkt proponuje krótką, z najważniejszymi założeniami, po zbudowaniu fundamentów spółki.</li>
-    <li><code>AC-living-thesis-2</code> <b>Założenie jest jednego z czterech rodzajów.</b> Rodzaje to: musi się wydarzyć, musi pozostać prawdą, nie może się wydarzyć, może się wydarzyć.</li>
-    <li><code>AC-living-thesis-3</code> <b>Każde założenie da się obalić.</b> Ma twierdzenie, to, na co patrzymy, próg złamania i horyzont czasu, i żadne z tych pól nie jest puste.</li>
-    <li><code>AC-living-thesis-4</code> <b>Założenie patrzy na wiedzę, nie na własny opis.</b> „To, na co patrzymy” wskazuje fakt albo rodzaj zdarzenia z wiedzy o spółce.</li>
-    <li><code>AC-living-thesis-5</code> <b>Brak tezy jest wynikiem.</b> Gdy nie da się ułożyć ani jednego obalalnego założenia, produkt mówi „Nie widzę tezy” i podaje powód.</li>
-    <li><code>AC-living-thesis-14</code> <b>Tezę wypracowujecie razem.</b> Produkt proponuje pierwszą wersję, a Ty ją poprawiasz albo zaczynasz od własnego zdania.</li>
-    <li><code>AC-living-thesis-15</code> <b>Propozycja tezy wynika z fundamentów, nie z cudzych opinii.</b> Każde proponowane założenie podaje fakty z wiedzy o spółce, z których wynika, a nie rekomendację analityka ani porównanie do innej spółki.</li>
-    <li><code>AC-living-thesis-16</code> <b>Pod tezą może stać zdanie, czego rynek nie widzi.</b> Pole „rynek nie widzi, że…” jest nieobowiązkowe i teza jest pełna także bez niego.</li>
-    <li><code>AC-living-thesis-6</code> <b>Teza obowiązuje od Twojej akceptacji.</b> Możesz zmienić zdanie tezy i każde założenie, a spółka jest śledzona dopiero po przyjęciu tezy.</li>
+    <li><code>AC-thesis-threads-1</code> <b>Rozwój historii aktualizuje wątek.</b> Zdarzenie należące do otwartego wątku nie tworzy nowego: opis wątku mówi o stanie bieżącym, a na jego osi czasu przybywa wpis. Oś czasu idzie od najnowszego wpisu: na jej górze stoi „teraz”, a każdy wpis ma kropkę w kolorze swojego werdyktu.</li>
+    <li><code>AC-thesis-threads-19</code> <b>Ważne zdarzenie spoza tezy nie jest szumem.</b> Zdarzenie z werdyktem „ważne, poza tezą” staje się propozycją zmiany tezy: czeka na Ciebie na liście i na stronie spółki, a nie znika jako szum.</li>
+    <li><code>AC-thesis-threads-16</code> <b>Werdykt łączy zdarzenie z założeniem.</b> Jedno zdarzenie może mieć osobne werdykty dla kilku założeń, każdy z kierunkiem, uzasadnieniem i autorem.</li>
+    <li><code>AC-thesis-threads-17</code> <b>Werdykt możesz zmienić.</b> Po Twojej zmianie obowiązuje Twój werdykt, a poprzedni zostaje w historii. Zmiana cofa to, co poprzedni werdykt zrobił ze stanem założenia: założenie wraca do stanu sprzed niego, a znak „teza do przemyślenia” znika, gdy żadne założenie nie jest już złamane. Gdy stan założenia zmieniło od tego czasu coś innego, zostaje taki, jaki jest.</li>
   </ul>
-  <h3>Gdy teza żyje</h3>
+  <h3>Gdy czytasz</h3>
   <ul class="checks">
-    <li><code>AC-living-thesis-7</code> <b>Każde założenie ma stan.</b> Stan jest jednym z czterech: trzyma się, wzmocnione, pod presją, złamane.</li>
-    <li><code>AC-living-thesis-13</code> <b>Założenie zachowuje tożsamość przy przeformułowaniu.</b> Poprawienie treści założenia zostawia jego historię i wątki, a zastąpienie go innym zaczyna nową historię.</li>
-    <li><code>AC-living-thesis-8</code> <b>Treść tezy zmieniasz tylko Ty.</b> Produkt sam zmienia wyłącznie stan założeń, a zmianę treści pokazuje jako propozycję do przyjęcia albo odrzucenia.</li>
-    <li><code>AC-living-thesis-9</code> <b>Ważne zdarzenie spoza tezy staje się propozycją założenia.</b> Zagrożenie albo szansa, której nie obejmuje żadne założenie, a która zmienia fundamenty spółki albo podważa zdanie tezy, pojawia się jako propozycja nowego założenia, np. „Dodać założenie: … nie nastąpi”.</li>
-    <li><code>AC-living-thesis-10</code> <b>Złamane założenie jest powiedziane wprost.</b> Spółka z założeniem w stanie „złamane” jest oznaczona „teza do przemyślenia”, dopóki nie zmienisz tezy albo nie przestaniesz jej śledzić.</li>
-    <li><code>AC-living-thesis-11</code> <b>Teza ma historię.</b> Przy każdej zmianie tezy i stanu założenia widać, co się zmieniło, kiedy, kto to zrobił i które zdarzenie było powodem.</li>
-    <li><code>AC-living-thesis-12</code> <b>Produkt nie mówi, co zrobić z akcjami.</b> Żaden tekst nie zawiera zalecenia kupna, sprzedaży ani trzymania, ceny docelowej ani wielkości pozycji.</li>
+    <li><code>AC-thesis-threads-9</code> <b>Kolejność wyznacza waga dla tezy.</b> Najpierw zmiany stanu założeń i propozycje zmiany tezy, potem reszta, nigdy według czasu ani spółek.</li>
+    <li><code>AC-thesis-threads-10</code> <b>Lista się kończy.</b> Przeczytany wpis znika i wraca dopiero, gdy wątek się rozwinie, a pusta lista mówi „Nic nie wymaga uwagi”.</li>
+    <li><code>AC-thesis-threads-12</code> <b>Szum wyrzucasz jednym ruchem.</b> Zamknięcie wątku jako szum da się cofnąć, a kolejne newsy o tej historii nie otwierają go ponownie.</li>
+  </ul>
+</section>
+
+<section data-role="waiting">
+  <h2>Czeka na zbudowanie</h2>
+  <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo to, co pisze model, sprawdzi dopiero test jakości. Przy każdej stoi, na co czeka.</p>
+  <ul class="leads">
+    <li><b>Szum nie zostawia śladu.</b> News, który nie dotyczy żadnego założenia, nie zmienia fundamentów spółki i nie jest wyzwalaczem, nie pojawia się na liście ani na stronie spółki. <i>Czeka na: poranny przebieg, który przyniesie newsy, i test jakości, który sprawdzi, że model nie robi z nich wpisów.</i></li>
+    <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa tezę, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
+    <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Nietypowy ruch kursu, raport kwartalny i oficjalny komunikat spółki dają wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: kurs i wykres (ruch kursu) i poranny przebieg (raport i komunikat).</i></li>
+    <li><b>Ruch kursu ma przyczynę albo „nie znalazłem przyczyny”.</b> Wpis o nietypowym ruchu wskazuje zdarzenie, które go wyjaśnia, albo mówi wprost, że go nie ma. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>Nietypowy znaczy nietypowy dla tej spółki.</b> Ruch dnia jest nietypowy, gdy ruch spółki minus ruch rynku (S&amp;P 500) tego dnia jest większy niż trzykrotność jej typowego dziennego ruchu, czyli odchylenia standardowego tej samej różnicy z ostatnich 60 dni sesyjnych. <i>Czeka na: kurs i wykres (druga wersja).</i></li>
+    <li><b>Raport kwartalny sprawdza całą tezę.</b> Po raporcie dostajesz jeden wpis, który przy każdym założeniu podaje wartość tego, na co patrzymy, wobec poprzedniego kwartału i stan. <i>Czeka na: poranny przebieg z akcją „Przejrzyj raport kwartalny”.</i></li>
+    <li><b>Wątpliwość działa na korzyść pokazania.</b> Zdarzenie, co do którego produkt nie jest pewien, czy osłabia założenie albo czy jest ważne poza tezą, pojawia się z oznaczeniem „niepewne”. <i>Czeka na: poranny przebieg (oznaczenie „niepewne”) i test jakości.</i></li>
+    <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, kierunek (wspiera, osłabia, niejasne) i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach) i poranny przebieg (kierunek „niejasne”); spółkę, tytuł, założenie, kierunek, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy.</i></li>
+    <li><b>Lista przychodzi raz dziennie, rano.</b> Nowe wpisy pojawiają się w jednym porannym wydaniu, a w ciągu dnia od razu trafia na listę tylko złamane założenie. <i>Czeka na: poranny przebieg.</i></li>
+    <li><b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale. <i>Czeka na: test jakości (teksty modelu); interfejs już bierze teksty tylko ze słownika po polsku.</i></li>
+    <li><b>Cisza znaczy „sprawdzone”.</b> Pusta lista podaje, ile spółek sprawdzono i kiedy, a spółka niesprawdzona od ponad 24 godzin jest na liście jako „niesprawdzona od …”. <i>Czeka na: poranny przebieg.</i></li>
+    <li><b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude. <i>Czeka na: poranny przebieg (sprawdzone); przeczytane już jest danymi, które czyta też Claude.</i></li>
+    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: kurs i wykres (zamknięty wątek z wykresu); z listy i ze strony spółki wątek już schodzi.</i></li>
+    <li><b>Wykres kursu pokazuje zmiany tezy i sygnały.</b> Na osi czasu kursu spółki są zaznaczone zmiany tezy i wątki dotyczące założeń, także już rozstrzygnięte, a każdy znacznik prowadzi do swojego wątku. <i>Czeka na: kurs i wykres.</i></li>
+    <li><b>To, co uznane za nieistotne, włącza przełącznik.</b> Ruchy kursu z werdyktem „szum dla tezy”, wątki zamknięte jako szum i wątki, których założenie usunięto, są domyślnie ukryte i pojawiają się po włączeniu przełącznika. <i>Czeka na: kurs i wykres.</i></li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Produkt nie zna portfela.</b> Śledzi tezę, nie pieniądze, więc można śledzić też spółkę, której się nie ma.</li>
-    <li><b>Trafności tezy nie mierzymy kursem.</b> Kurs miesza tezę z nastrojem rynku, a historia tezy pozwala ocenić ją samemu.</li>
-    <li><b>Kto i jak zmienia tezę, mówi specyfikacja akcji.</b> Przyjęcie tezy, propozycja i zmiana stanu to akcje z jej listy.</li>
+    <li><b>Nie ma alertów cenowych ani oglądania kursu.</b> Kurs służy tylko do tego, żeby nic głośnego nie przeszło bez oceny.</li>
+    <li><b>Wygląd i szybkość interfejsu mają własną specyfikację.</b> Miarą jest tam lista 57 pojęć z notatek.</li>
+    <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
+    <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
   </ul>
   <div class="cols">
-    <div class="rejected"><h4>Teza jako wolny tekst</h4><p>„Świetna firma z fosą” nie da się obalić, więc żaden news jej nie zmienia.</p></div>
-    <div class="rejected"><h4>Produkt sam przepisuje tezę</h4><p>Po miesiącu czytasz tezę, której nie podjąłeś, a skutki ponosisz Ty.</p></div>
+    <div class="rejected"><h4>Feed newsów z filtrem ważności</h4><p>Zmiana prezesa jest „ważna” dla każdej spółki i nieistotna dla tezy o chmurze; kończy się na 40 nagłówkach dziennie.</p></div>
+    <div class="rejected"><h4>Codzienne podsumowanie każdej spółki</h4><p>20 akapitów, z których 18 mówi „nic istotnego”, uczy pomijania, i ten jeden ważny ginie.</p></div>
   </div>
 </section>
 
@@ -488,7 +510,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Nic.</p>
 </section>
 
-<p class="muted">Szczegóły na pytanie: wyprowadzenie czterech rodzajów założeń, przykłady progów złamania, jak wygląda propozycja zmiany tezy.</p>
+<p class="muted">Szczegóły na pytanie: życie wątku krok po kroku, co dokładnie zawiera sprawdzenie po raporcie.</p>
 <!-- CONTENT END -->
 </main>
 </div>

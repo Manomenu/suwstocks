@@ -13,6 +13,9 @@ export const SHORTCUTS = {
     "go-to-company": { key: "/", scope: "everywhere", label: text.keys.goToCompany },
     "show-keys": { key: "?", scope: "everywhere", label: text.keys.showKeys },
     "back-to-list": { key: "Escape", scope: "company", label: text.keys.backToList },
+    "next-entry": { key: "j", scope: "reading-list", label: text.keys.nextEntry },
+    "previous-entry": { key: "k", scope: "reading-list", label: text.keys.previousEntry },
+    "open-entry": { key: "Enter", scope: "reading-list", label: text.keys.openEntry },
 } as const satisfies Record<string, Shortcut>;
 
 export type ShortcutId = keyof typeof SHORTCUTS;

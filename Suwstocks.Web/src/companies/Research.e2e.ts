@@ -28,13 +28,22 @@ interface ModelMessage {
     tool_calls?: { id: string; function: { name: string } }[];
 }
 
-async function toolRepliesWith(page: Page, marker: string): Promise<[string, string][]> {
-    const bodies = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as { messages: ModelMessage[] }[];
-    const messages = bodies.filter((body) => JSON.stringify(body).includes(marker)).at(-1)?.messages ?? [];
+interface ModelRequest {
+    messages: ModelMessage[];
+    tools?: { function: { name: string } }[];
+}
+
+async function researchSeen(page: Page, marker: string): Promise<{ offered: string[]; replies: [string, string][] }> {
+    const bodies = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const last = bodies.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
+    const messages = last?.messages ?? [];
     const names = new Map(messages.flatMap((message) => message.tool_calls ?? []).map((call) => [call.id, call.function.name]));
-    return messages
-        .filter((message) => message.role === "tool")
-        .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]);
+    return {
+        offered: (last?.tools ?? []).map((tool) => tool.function.name),
+        replies: messages
+            .filter((message) => message.role === "tool")
+            .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]),
+    };
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -278,11 +287,12 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     await claudeResearches("HLVD");
     await researchEnded(page, "HLVD");
 
-    const replies = await toolRepliesWith(page, marker);
+    const { offered, replies } = await researchSeen(page, marker);
+    expect(offered).toEqual(expect.arrayContaining(["read_knowledge", "read_relations", "search_knowledge"]));
     const reads = replies.filter(([name]) => name !== "finish");
     expect(reads.map(([name]) => name)).toEqual(["read_knowledge", "read_relations", "search_knowledge", "read_relations"]);
     expect(reads[0]?.[1]).toContain(finding);
     expect(reads[1]?.[1]).toContain(finding);
     expect(reads[2]?.[1]).toContain(finding);
-    expect(reads[3]?.[1]).toContain("is not a US ticker");
+    expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });

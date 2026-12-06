@@ -259,7 +259,13 @@ internal sealed partial class Researcher(
             conversation.Add(answer.Message);
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
-                return tools.Finished(new FinishArguments(answer.Message.Content));
+                var finished = tools.Finished(new FinishArguments(answer.Message.Content));
+                if (finished.End is { } ended)
+                {
+                    return ended;
+                }
+                conversation.Add(ChatMessage.User(finished.Result));
+                continue;
             }
             foreach (var call in calls)
             {
@@ -271,7 +277,7 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
         }
-        return ResearchEnd.Failed(ResearchFailure.TurnLimit);
+        return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The research of {Ticker} stopped on an unexpected error")]

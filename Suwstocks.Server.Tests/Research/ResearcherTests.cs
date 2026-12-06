@@ -591,9 +591,17 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 .Messages.Where(message => message.GetProperty("role").GetString() == "user")
                 .Select(message => message.GetProperty("content").GetString())
         );
-        var skipped = await ResearchedAsync(App, Brannock, ModelTurn.CallsTools(Finish("Bez odpowiedzi.")));
-        var foundWithoutAnswer = await ResearchedAsync(
+        var beforeTheRefusal = App.Twin.OpenRouter.Received.Count;
+        var refusedFirst = await ResearchedAsync(
             App,
+            Brannock,
+            ModelTurn.CallsTools(Finish("Bez odpowiedzi.")),
+            ModelTurn.CallsTools(FinishAnswering("Odpowiedziano po odmowie."))
+        );
+        var refusal = ToolMessage(App.Twin.OpenRouter.Received.Skip(beforeTheRefusal).Last());
+        await using var oneTurn = With(App, new() { ["Research:MaxTurns"] = "1" });
+        var foundWithoutAnswer = await ResearchedAsync(
+            oneTurn,
             Brannock,
             ModelTurn.CallsTools(FinishAnswering("Znaleziono, ale bez treści.", found: 3, foundAnswer: "  "))
         );
@@ -625,8 +633,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             answered.Questions.Single(question => question.Found)
         );
         Assert.Equal("Condor Glass (CNDR)", answered.Questions[1].Subject);
-        Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (skipped.State, skipped.Failure));
-        Assert.Empty(skipped.Questions);
+        Assert.Equal((ResearchState.Finished, 7), (refusedFirst.State, refusedFirst.Questions.Count));
+        Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
         Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (foundWithoutAnswer.State, foundWithoutAnswer.Failure));
         Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
         Assert.Equal(

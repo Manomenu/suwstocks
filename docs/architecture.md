@@ -144,13 +144,13 @@ need JavaScript): free with an account, for personal use.
 
 ### The researcher's questions and the news it reads
 
-With an accepted thesis, a research run asks a fixed list of questions built from the company's ontology as it is that
+With an accepted thesis, a research run asks a minimum list of questions built from the company's ontology as it is that
 day (`ResearchQuestions`): one for each assumption, each competitor in the knowledge (with what it competes in, when
 known), each revenue engine and each initiative, then four fixed ones: lawsuits, announcements, the price move and what
 no assumption covers. Before the model starts, the app reads the news of the company and of each competitor since the
 day before the last research that finished without failure (a week for the first, a month at most), up to 20 a ticker,
 and puts them into the task beside the questions. The model ends with `finish`, answering each question by its number
-(found, and one sentence) and listing its own questions; a question left out ends the run failed as `question-skipped`.
+(found, and one sentence) and listing its own questions; a finish that leaves one out is refused with the numbers missing and the model goes on ("nothing found" is an answer); only a run that reaches its turn limit after such a refusal fails as `question-skipped`.
 The answers and the number of news read are stored with the run and shown under its result on the company page. A
 failure of Finnhub ends the run failed with its reason after the model's work, which stays.
 

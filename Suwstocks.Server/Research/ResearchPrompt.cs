@@ -55,7 +55,7 @@ internal static class ResearchPrompt
         9. The task lists the questions you must answer. Finish with an answer to each, by its number: found is true when
            you found something new about it in this run, and the answer is one sentence in Polish on what you found or that
            nothing was found. Ask yourself more questions when something leads you to them, and list them in ownQuestions
-           with what you found. A question left out ends the research failed.
+           with what you found. A finish that leaves a question out is refused: nothing found is an answer too.
         """;
 
     public const string LookingBack = """

@@ -46,7 +46,7 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 Finish,
                 judges
-                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a question left out ends the research failed."
+                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
                     : "Ends the research with a short summary, in Polish, of what was recorded.",
                 Schema<FinishArguments>(json)
             ),
@@ -163,20 +163,27 @@ internal sealed class ResearchTools(
                 cancellationToken,
                 input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
-            Finish => ToolOutcome.Ends(Finished(Parsed<FinishArguments>(arguments))),
+            Finish => Finished(Parsed<FinishArguments>(arguments)),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
 
-    public ResearchEnd Finished(FinishArguments? arguments)
+    public bool FinishRefused { get; private set; }
+
+    public ToolOutcome Finished(FinishArguments? arguments)
     {
         var summary = arguments?.Summary;
         var answers = (arguments?.Answers ?? [])
             .GroupBy(answer => answer.Question)
             .ToDictionary(group => group.Key, group => group.First());
-        if (questions.Any(question => !Answered(answers.GetValueOrDefault(question.Number))))
+        var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
+        if (unanswered.Count > 0)
         {
-            return ResearchEnd.Failed(ResearchFailure.QuestionSkipped) with { Summary = summary };
+            FinishRefused = true;
+            return ToolOutcome.Answer(
+                $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
+                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
+            );
         }
         tally.Answers =
         [
@@ -192,7 +199,7 @@ internal sealed class ResearchTools(
                     .Where(own => Trimmed(own.Question) is not null)
                     .Select(own => new ResearchAnswer(QuestionKind.Own, Trimmed(own.Question), own.Found, Trimmed(own.Answer))),
         ];
-        return ResearchEnd.Finished(summary);
+        return ToolOutcome.Ends(ResearchEnd.Finished(summary));
     }
 
     private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);

@@ -86,17 +86,24 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass (CNDR)"));
 });
 
-test("AC-thesis-threads-36: a research that leaves a question of the list unanswered ends interrupted with the reason", async ({
+test("AC-thesis-threads-36: a finish that leaves a question unanswered is refused, and the research finishes once every question has an answer, nothing found included", async ({
     page,
 }) => {
     await followed(page);
+    const nothing = "Nic nie znaleziono w badanym okresie.";
+    const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: nothing }));
     const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
-        data: [{ kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] }],
+        data: [
+            { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
+            { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
+        ],
     });
     expect(scripted.ok()).toBe(true);
     await page.goto(`/spolki/${BRANNOCK}`);
 
-    await researched(page, "failed");
+    await researched(page, "finished");
 
-    await expect(page.getByText(research.failures["question-skipped"], { exact: false })).toBeVisible();
+    await page.getByText(research.allQuestions, { exact: true }).click();
+    await expect(allQuestions(page).first()).toContainText(nothing);
+    await expect(page.getByText(research.failures["question-skipped"], { exact: false })).toHaveCount(0);
 });

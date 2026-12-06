@@ -127,11 +127,11 @@ internal sealed partial class Researcher(
                 + newsCheck.Prompt
                 + ResearchPrompt.Questions(questions)
             : "";
-        var searches = await searchBudget.TakeAsync(
+        var grant = await searchBudget.TakeAsync(
             (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
             cancellationToken
         );
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(searches);
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(grant.Searches);
         List<ChatMessage> conversation = judges
             ?
             [
@@ -144,11 +144,11 @@ internal sealed partial class Researcher(
         ResearchEnd end;
         try
         {
-            end = await TalkAsync(conversation, definitions, tools, searches, tally, cancellationToken);
+            end = await TalkAsync(conversation, definitions, tools, grant.Searches, tally, cancellationToken);
         }
         finally
         {
-            await searchBudget.SettleAsync(searches, tally.Searches);
+            await searchBudget.SettleAsync(grant, tally.Searches);
         }
         if (end.Failure is not null)
         {

@@ -92,7 +92,7 @@ function asked(question: ResearchAnswer): string {
 }
 
 function Questions({ run }: { run: ResearchRun }) {
-    if (run.questions.length === 0) return null;
+    if (run.questions.length === 0) return <p>{research.searches(Number(run.searches))}</p>;
     const found = run.questions.filter((question) => question.found);
     return (
         <>

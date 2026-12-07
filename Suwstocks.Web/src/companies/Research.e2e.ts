@@ -322,7 +322,9 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
                 publishedOn: "2026-04-28",
             },
         }),
-        ...Array.from({ length: 16 }, () => call("read_filing", { accessionNumber: annual })),
+        ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
+        call("note_not_found", { indicators: ["net-debt"] }),
+        ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
         call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
     ]);
 
@@ -344,6 +346,9 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
     const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
     expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
     expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
+    expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
+    expect(reads[5]?.content).toMatch(/^Characters /u);
+    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: your last replies offer finish alone/u);
     expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
     const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
     expect(listed).toContain('"form":"20-F"');

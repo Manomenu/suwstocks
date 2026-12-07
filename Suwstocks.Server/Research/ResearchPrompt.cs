@@ -216,8 +216,10 @@ internal static class ResearchPrompt
     public static string FinishingTurns(int turns) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Your last {turns} replies offer finish alone: call finish now with a summary in Polish of what you recorded, and list in notFound every fact you did not record; if it is refused, the next reply corrects it."
+            $"Your last {turns} replies offer finish alone: call finish now with a summary in Polish of what you recorded, and list in notFound every fact you did not record, and an answer to every question of the task by its number; if it is refused, the next reply corrects it."
         );
+
+    public const string FinishOnly = "Refused, nothing run: your last replies offer finish alone, so call finish with what you recorded.";
 
     public static string TurnsLeft(int turns) =>
         string.Create(

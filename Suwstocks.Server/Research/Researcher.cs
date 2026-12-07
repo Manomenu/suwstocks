@@ -351,7 +351,10 @@ internal sealed partial class Researcher(
             }
             foreach (var call in calls)
             {
-                var outcome = await tools.CallAsync(call, cancellationToken);
+                var outcome =
+                    last && call.Function.Name != ResearchTools.Finish
+                        ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                        : await tools.CallAsync(call, cancellationToken);
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     var asked = Clipped(call.Function.Arguments);

@@ -301,19 +301,20 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task The_run_stops_at_the_turn_limit_and_a_read_is_cut_to_the_size_limit()
     {
-        await using var limited = With(App, new() { ["Research:MaxTurns"] = "2", ["Research:MaxCharactersPerRead"] = "1000" });
+        await using var limited = With(App, new() { ["Research:MaxTurns"] = "3", ["Research:MaxCharactersPerRead"] = "1000" });
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
             limited,
             Halvard,
             ModelTurn.CallsTool("read_filing", Arguments(new { accessionNumber = AnnualReport })),
+            ModelTurn.CallsTool("list_filings", "{}"),
             ModelTurn.CallsTool("list_filings", "{}")
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
         Assert.Equal(ResearchFailure.TurnLimit, run.Failure());
-        Assert.Equal(2, requests.Count);
+        Assert.Equal(3, requests.Count);
         var read = ToolMessage(requests[1]);
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
         Assert.Contains("with offset 1000", read, StringComparison.Ordinal);
@@ -365,18 +366,19 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     private static ScriptedCall ReadAt(int offset) => new("read_filing", Arguments(new { accessionNumber = AnnualReport, offset }));
 
     [Fact]
-    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turn_must_call_finish()
+    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turns_run_only_finish()
     {
         await using var limited = With(App, new() { ["Research:MaxTurns"] = "5" });
         var before = App.Twin.OpenRouter.Received.Count;
+        var noteNetDebt = new ScriptedCall("note_not_found", Arguments(new { indicators = NetDebt }));
 
         var run = await ResearchedAsync(
             limited,
             Halvard,
             ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)),
-            ModelTurn.CallsTools(new ScriptedCall("note_not_found", Arguments(new { indicators = NetDebt }))),
-            ModelTurn.CallsTools(ReadAt(30)),
-            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(noteNetDebt),
+            ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteNetDebt, ReadAt(60), Shares(Filing())),
+            ModelTurn.CallsTools(ReadAt(0)),
             ModelTurn.CallsTools(Finish())
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
@@ -386,7 +388,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.StartsWith("Refused, nothing read", ToolMessage(requests[1], 3), StringComparison.Ordinal);
         Assert.Contains("Not recorded yet: ", ToolMessage(requests[1], 3), StringComparison.Ordinal);
         Assert.StartsWith("Noted as not found: net-debt", ToolMessage(requests[2]), StringComparison.Ordinal);
-        Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3]), StringComparison.Ordinal);
+        Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3], -6), StringComparison.Ordinal);
+        Assert.StartsWith("Refused, nothing read", ToolMessage(requests[3], -2), StringComparison.Ordinal);
+        Assert.Equal(ResearchPrompt.FinishOnly, ToolMessage(requests[4]));
         Assert.All(requests.SkipLast(2), request => Assert.False(request.Body.TryGetProperty("tool_choice", out _)));
         Assert.Equal("finish", requests[^1].Body.GetProperty("tool_choice").GetProperty("function").GetProperty("name").GetString());
     }

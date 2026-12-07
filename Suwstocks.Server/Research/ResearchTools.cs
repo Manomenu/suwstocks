@@ -212,7 +212,7 @@ internal sealed class ResearchTools(
             _ => false,
         };
 
-    private ToolOutcome Note(NotFoundArguments? arguments)
+    private async Task<ToolOutcome> NoteAsync(NotFoundArguments? arguments, CancellationToken cancellationToken)
     {
         var required = RequiredFacts.All.Select(KebabCase.Of).ToList();
         var named = (arguments?.Indicators ?? []).Select(indicator => indicator.Trim()).ToList();
@@ -223,8 +223,12 @@ internal sealed class ResearchTools(
                 $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}."
             );
         }
+        var missingBefore = (await MissingAsync([], cancellationToken)).Count;
         notedNotFound.UnionWith(named);
-        readsSinceRecord = 0;
+        if ((await MissingAsync([], cancellationToken)).Count < missingBefore)
+        {
+            readsSinceRecord = 0;
+        }
         return ToolOutcome.Answer($"Noted as not found: {string.Join(", ", named)}. Finish counts them as not found; read on.");
     }
 
@@ -288,7 +292,7 @@ internal sealed class ResearchTools(
                 input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
             Finish => await FinishedAsync(Parsed<FinishArguments>(arguments), cancellationToken),
-            NoteNotFound when requiresFacts => Note(Parsed<NotFoundArguments>(arguments)),
+            NoteNotFound when requiresFacts => await NoteAsync(Parsed<NotFoundArguments>(arguments), cancellationToken),
             _ => ToolOutcome.Answer($"There is no tool {tool}: use one of the tools this request lists."),
         };
 

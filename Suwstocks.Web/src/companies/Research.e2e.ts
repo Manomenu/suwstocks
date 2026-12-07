@@ -91,7 +91,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
 }) => {
     await page.goto("/spolki/HLVD");
 
-    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);

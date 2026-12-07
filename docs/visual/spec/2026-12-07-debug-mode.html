@@ -435,10 +435,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>W trybie debug badanie spółki uruchamiasz jednym przyciskiem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-07</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-07</span></div>
   <ul class="marks">
     <li class="mark">2 kryteria</li>
-    <li class="mark waits">czeka na Twoją akceptację</li>
+    
   </ul>
 </header>
 
@@ -456,7 +456,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>„Wyczyścić bazę? [t/N]”</li><li>„Włączyć tryb debug? [T/n]”</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>„Włączyć tryb debug? [T/n]”</li><li>„Wyczyścić bazę? [t/N]”</li></ul></div>
     <div><span class="tag accent">aplikacja</span><h4>Ikonka</h4><p class="when">prawy dolny róg</p><ul><li>na każdej stronie</li></ul></div>
     <div class="alt"><span class="tag note">Ty</span><h4>Przycisk</h4><p class="when">strona spółki</p><ul><li>Wygeneruj wiedzę ponownie</li></ul></div>
     <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">jak poranne</p><ul><li>widać je na stronie spółki</li></ul></div>
@@ -475,7 +475,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <ul class="checks">
-    <li><code>AC-debug-mode-7</code> <b>W trybie debug przycisk bada spółkę.</b> Na stronie spółki ikonka w prawym dolnym rogu pokazuje „Wygeneruj wiedzę ponownie” z opisem obok, a kliknięcie uruchamia badanie, które strona pokazuje jako trwające.</li>
+    <li><code>AC-debug-mode-7</code> <b>W trybie debug przycisk bada spółkę.</b> Na stronie spółki ikonka w prawym dolnym rogu pokazuje „Wygeneruj wiedzę ponownie” z opisem obok, a kliknięcie uruchamia badanie, które historia spółki podpisuje „Ty, w trybie debug”.</li>
     <li><code>AC-debug-mode-4</code> <b>Bez trybu debug przeglądarka badania nie uruchomi.</b> Serwer bez trybu debug odmawia uruchomienia badania z przeglądarki, a strona nie pokazuje ikonki.</li>
   </ul>
 </section>
@@ -483,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Pytania przy starcie bez testu.</b> „Wyczyścić bazę? [t/N]” i „Włączyć tryb debug? [T/n]”; bez terminala start bierze odpowiedzi domyślne. Sprawdzasz je sam przy każdym starcie, więc test byłby kosztem bez zysku.</li>
+    <li><b>Pytania przy starcie bez testu.</b> „Włączyć tryb debug? [T/n]” i „Wyczyścić bazę? [t/N]”; bez terminala start bierze odpowiedzi domyślne. Sprawdzasz je sam przy każdym starcie, więc test byłby kosztem bez zysku.</li>
     <li><b>„Ponownie” znaczy na tym, co już jest.</b> Badanie od zera daje wyczyszczenie bazy przy starcie; w działającej aplikacji wiedza spółki nie znika.</li>
     <li><b>Autor „Ty, w trybie debug”.</b> Zwykły „Ty” otworzyłby badanie z przeglądarki także w produkcie, wbrew decyzji o braku przycisku.</li>
   </ul>

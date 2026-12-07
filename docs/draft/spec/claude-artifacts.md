@@ -5,4 +5,3 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
-| Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |

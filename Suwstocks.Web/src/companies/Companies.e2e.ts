@@ -15,7 +15,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
 });
 
 test(
-    "AC-interface-3 AC-interface-11 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and adding it there gives it its official name and records who added it",
+    "AC-interface-3 AC-interface-11 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and following it there gives it its official name and records who added it",
     RESEARCH,
     async ({ page }) => {
         await page.goto("/");
@@ -24,13 +24,10 @@ test(
         await page.keyboard.press("Enter");
         await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
         await expect(page.getByRole("textbox", { name: "Nazwa" })).toHaveCount(0);
-        await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
+        await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 
         await expect(page.getByRole("heading", { level: 1, name: "Osprey Harbor Corp.", exact: true })).toBeVisible();
-        await expect(
-            page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
-        ).toBeVisible();
-        await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toHaveCount(0);
+        await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
         const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
         await expect(added).toHaveCount(1);
         await expect(added).toContainText("Ty");
@@ -122,7 +119,7 @@ test("AC-interface-55 a company's logo stands left of its name on its page and i
 test("a refused addition says why in Polish", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 
-    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 
     await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
 });

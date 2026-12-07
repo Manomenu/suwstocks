@@ -68,6 +68,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         var known = Calls.FreshTicker();
         await Calls.FollowAsync(client, followed);
         await Calls.AddAsync(client, known);
+        await Calls.RunAsync(client, "stop-following-company", new { ticker = known });
         await UntilAsync(client, followed, run => run.State != ResearchState.Running);
         await UntilAsync(client, known, run => run.State != ResearchState.Running);
         await AllEndedAsync(client);
@@ -116,6 +117,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         var known = Calls.FreshTicker();
         await Calls.FollowAsync(client, followed);
         await Calls.AddAsync(client, known);
+        await Calls.RunAsync(client, "stop-following-company", new { ticker = known });
         await UntilAsync(client, followed, run => run.State != ResearchState.Running);
         await AllEndedAsync(client);
 

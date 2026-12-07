@@ -91,7 +91,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
 }) => {
     await page.goto("/spolki/HLVD");
 
-    await page.getByRole("button", { name: "Dodaj spółkę", exact: true }).click();
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
@@ -99,8 +99,8 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
     await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-02-24", WHILE_RESEARCHING);
     const summary = page.getByText(/^Zbadano .+: 3 fakty i 1 zdarzenie z 2 dokumentów, \d+ (pole|pola|pól) bez danych\.$/u);
     await expect(summary).toBeVisible(WHILE_RESEARCHING);
-    const empty = await knowledgeOf(page).getByText("brak danych", { exact: true }).count();
-    await expect(summary).toContainText(`dokumentów, ${empty} `);
+    const empty = knowledgeOf(page).getByText("brak danych", { exact: true });
+    await expect.poll(async () => (await summary.textContent())?.includes(`dokumentów, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     const history = await historyOf(page);

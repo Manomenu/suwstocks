@@ -73,7 +73,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
         );
 
     [Fact]
-    public async Task A_proposal_changes_nothing_until_the_owner_accepts_it_and_the_first_accepted_thesis_makes_the_company_followed()
+    public async Task A_proposal_changes_nothing_until_the_owner_accepts_it()
     {
         var (client, ticker, fact) = await KnownAsync();
 
@@ -87,17 +87,35 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
             }
         );
         var waiting = await ThesisAsync(client, ticker);
-        var followedWhileWaiting = (await Calls.CompanyAsync(client, ticker))?.Followed;
         await Calls.RunAsync(client, "accept-proposal", new { proposal });
         var accepted = await ThesisAsync(client, ticker);
 
         Assert.Null(waiting.Sentence);
         Assert.Equal([fact], Assert.Single(Assert.Single(waiting.Proposals).Edit.Assumptions).Facts);
-        Assert.False(followedWhileWaiting);
         Assert.Equal("Axon sells the cloud", accepted.Sentence);
         Assert.Equal(AssumptionState.Holds, Assert.Single(accepted.Assumptions).State);
         Assert.Empty(accepted.Proposals);
-        Assert.True((await Calls.CompanyAsync(client, ticker))?.Followed);
+    }
+
+    [Fact]
+    public async Task Accepting_the_first_thesis_of_a_company_no_longer_followed_leaves_it_not_followed()
+    {
+        var (client, ticker, fact) = await KnownAsync();
+        await Calls.RunAsync(client, "stop-following-company", new { ticker });
+        var proposal = await ProposeAsync(
+            client,
+            new
+            {
+                company = ticker,
+                sentence = "Axon sells the cloud",
+                assumptions = new[] { Proposed(fact) },
+            }
+        );
+
+        await Calls.RunAsync(client, "accept-proposal", new { proposal });
+
+        Assert.Equal("Axon sells the cloud", (await ThesisAsync(client, ticker)).Sentence);
+        Assert.False((await Calls.CompanyAsync(client, ticker))?.Followed);
     }
 
     [Fact]

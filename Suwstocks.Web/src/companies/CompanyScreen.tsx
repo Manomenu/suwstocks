@@ -72,7 +72,6 @@ function CompanyView({
         onSettled: () => client.invalidateQueries(),
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
-    const hasThesis = thesis.sentence != null;
     const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
     const unread = openThreads(threads).filter((thread) => thread.unread).length;
@@ -91,25 +90,21 @@ function CompanyView({
             actions={
                 <div className="flex items-center gap-2">
                     <ResearchRunning research={research} />
-                    {(followed || hasThesis) && (
-                        <Button
-                            type="button"
-                            variant={followed ? "outline" : "default"}
-                            disabled={toggle.isPending}
-                            onClick={() => {
-                                toggle.mutate(!followed);
-                            }}
-                        >
-                            {followed ? text.buttons.stopFollowing : text.buttons.follow}
-                        </Button>
-                    )}
+                    <Button
+                        type="button"
+                        variant={followed ? "outline" : "default"}
+                        disabled={toggle.isPending}
+                        onClick={() => {
+                            toggle.mutate(!followed);
+                        }}
+                    >
+                        {followed ? text.buttons.stopFollowing : text.buttons.follow}
+                    </Button>
                 </div>
             }
         >
             <BackToList />
-            <p className="text-muted-foreground">
-                {followed ? text.companies.followed : hasThesis ? text.companies.notFollowed : text.companies.known}
-            </p>
+            <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
                 <ResearchStatus research={research} known={known} events={events} />
@@ -185,7 +180,7 @@ function UnknownCompany({ ticker }: { ticker: string }) {
                         add.mutate();
                     }}
                 >
-                    {text.buttons.addCompany}
+                    {text.buttons.follow}
                 </Button>
             </div>
             {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}

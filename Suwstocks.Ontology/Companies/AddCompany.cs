@@ -7,7 +7,7 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
     public override ActionName Name => ActionName.AddCompany;
 
     public override string Description =>
-        "Adds a US-listed company by its ticker so the owner gets to know it: its knowledge can be gathered and a thesis worked out. It is not followed yet: following starts when the owner accepts its first thesis. Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts its research at once.";
+        "Adds a US-listed company by its ticker and follows it from that moment: it is in the owner's followed companies, its knowledge is gathered and a thesis worked out, and the morning run researches it every day. Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts its research at once.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
@@ -29,7 +29,7 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
         {
             return Refuse(ActionRefusal.CompanyNameUnavailable);
         }
-        await CompanyStore.AddAsync(scope, new Company(ticker.Value, name, Followed: false), cancellationToken);
+        await CompanyStore.AddAsync(scope, new Company(ticker.Value, name, Followed: true), cancellationToken);
         var research = await scope.RunAlongAsync(new ResearchCompany(), new ResearchCompanyInput(ticker.Value), cancellationToken);
         return research.IsRefused(out _, out var refused) ? Refuse(refused) : Done(ticker.Value);
     }

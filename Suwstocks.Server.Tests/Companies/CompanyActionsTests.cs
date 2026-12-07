@@ -10,7 +10,7 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     private TestApp App => server.App;
 
     [Fact]
-    public async Task A_company_added_by_its_ticker_has_its_official_name_whatever_name_is_sent_and_is_listed_but_not_followed()
+    public async Task A_company_added_by_its_ticker_has_its_official_name_whatever_name_is_sent_and_is_listed_and_is_followed_from_that_moment()
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
@@ -18,8 +18,8 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
         await Calls.RunAsync(client, "add-company", new { ticker = "pllm", name = "xd" });
         var listed = await client.GetFromJsonAsync<Company[]>("/api/companies", TestContext.Current.CancellationToken);
 
-        Assert.Equal(new Company("PLLM", "Pellam Signal Corp.", Followed: false), await Calls.CompanyAsync(client, "pllm"));
-        Assert.Contains(new Company("PLLM", "Pellam Signal Corp.", Followed: false), listed ?? []);
+        Assert.Equal(new Company("PLLM", "Pellam Signal Corp.", Followed: true), await Calls.CompanyAsync(client, "pllm"));
+        Assert.Contains(new Company("PLLM", "Pellam Signal Corp.", Followed: true), listed ?? []);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
 
         await Calls.RunAsync(client, "add-company", new { ticker = "PLLM.B" });
 
-        Assert.Equal(new Company("PLLM.B", "Pellam Signal Corp.", Followed: false), await Calls.CompanyAsync(client, "PLLM.B"));
+        Assert.Equal(new Company("PLLM.B", "Pellam Signal Corp.", Followed: true), await Calls.CompanyAsync(client, "PLLM.B"));
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
 
         await Calls.RunAsync(client, "add-company", new { ticker });
 
-        Assert.Equal(new Company(ticker, ticker, Followed: false), await Calls.CompanyAsync(client, ticker));
+        Assert.Equal(new Company(ticker, ticker, Followed: true), await Calls.CompanyAsync(client, ticker));
     }
 
     [Fact]
@@ -63,17 +63,18 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     }
 
     [Fact]
-    public async Task A_company_without_an_accepted_thesis_cannot_be_followed()
+    public async Task A_company_without_an_accepted_thesis_can_be_followed_again()
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
         await Calls.AddAsync(client, ticker);
+        await Calls.RunAsync(client, "stop-following-company", new { ticker });
 
         var response = await Calls.RunAsync(client, "start-following-company", new { ticker });
 
-        Assert.Equal("thesis-missing", await Calls.RefusalOf(response));
-        Assert.False((await Calls.CompanyAsync(client, ticker))?.Followed);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True((await Calls.CompanyAsync(client, ticker))?.Followed);
     }
 
     [Fact]

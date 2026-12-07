@@ -8,7 +8,7 @@ public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompa
     public override ActionName Name => ActionName.StartFollowingCompany;
 
     public override string Description =>
-        "Follows again, by its ticker, a company the owner stopped following, so its thesis is monitored again. A company is followed by itself when the owner accepts its first thesis; one without an accepted thesis cannot be followed.";
+        "Follows, by its ticker, a company in the ontology the owner does not follow: one he stopped following or one known only as another company's competitor. From then on it is in his followed companies and the morning run researches it, with or without an accepted thesis.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
@@ -30,10 +30,6 @@ public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompa
         if (company.Followed)
         {
             return Refuse(ActionRefusal.CompanyAlreadyFollowed);
-        }
-        if (await ThesisStore.ThesisForChangeAsync(scope, ticker.Value, cancellationToken) is not { Sentence: not null })
-        {
-            return Refuse(ActionRefusal.ThesisMissing);
         }
         await CompanyStore.SetFollowedAsync(scope, ticker, followed: true, cancellationToken);
         return Done(ticker.Value);

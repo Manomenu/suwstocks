@@ -192,6 +192,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "search_knowledge",
                 "record_observation",
                 "record_event",
+                "note_not_found",
                 "finish",
             ],
             requests[0].ToolNames
@@ -357,6 +358,37 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("a percentage from -100 to 10000, never an amount", ToolMessage(requests[2]), StringComparison.Ordinal);
         Assert.Equal("user", afterText.GetProperty("role").GetString());
         Assert.Equal(ResearchPrompt.CallsAsText, afterText.GetProperty("content").GetString());
+    }
+
+    private static readonly string[] NetDebt = ["net-debt"];
+
+    private static ScriptedCall ReadAt(int offset) => new("read_filing", Arguments(new { accessionNumber = AnnualReport, offset }));
+
+    [Fact]
+    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turn_must_call_finish()
+    {
+        await using var limited = With(App, new() { ["Research:MaxTurns"] = "5" });
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var run = await ResearchedAsync(
+            limited,
+            Halvard,
+            ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)),
+            ModelTurn.CallsTools(new ScriptedCall("note_not_found", Arguments(new { indicators = NetDebt }))),
+            ModelTurn.CallsTools(ReadAt(30)),
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(Finish())
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+
+        Assert.Equal((true, 1), (run.Finished(), run.Facts));
+        Assert.StartsWith("Characters 20 to ", ToolMessage(requests[1], 2), StringComparison.Ordinal);
+        Assert.StartsWith("Refused, nothing read", ToolMessage(requests[1], 3), StringComparison.Ordinal);
+        Assert.Contains("Not recorded yet: ", ToolMessage(requests[1], 3), StringComparison.Ordinal);
+        Assert.StartsWith("Noted as not found: net-debt", ToolMessage(requests[2]), StringComparison.Ordinal);
+        Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3]), StringComparison.Ordinal);
+        Assert.All(requests.SkipLast(2), request => Assert.False(request.Body.TryGetProperty("tool_choice", out _)));
+        Assert.Equal("finish", requests[^1].Body.GetProperty("tool_choice").GetProperty("function").GetProperty("name").GetString());
     }
 
     [Theory]

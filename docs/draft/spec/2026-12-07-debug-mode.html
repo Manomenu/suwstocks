@@ -437,8 +437,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>W trybie debug badanie spółki uruchamiasz jednym przyciskiem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark">12 kryteriów</li>
+    <li class="mark waits">czeka na Twoją akceptację</li>
   </ul>
 </header>
 
@@ -450,13 +450,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Każdy fakt zapisany raz.</b> Ponowne badanie dopisuje źródło do faktu o tej samej wartości, a nową wartością zastępuje starą; nic się nie dubluje.<span class="note">Stała suwstocks; tak już działa zapis faktu</span></li>
     <li><b>Pisze tylko akcja.</b> Przycisk uruchamia tę samą akcję badania co poranny przebieg, a dziennik pokazuje, kto ją uruchomił.<span class="note">ADR 0003, rejestr akcji</span></li>
   </ul>
-  <p class="muted">Usunięte: osobny ekran debug i ustawienie w pliku do ręcznej edycji, bo wybór przy starcie wystarcza.</p>
+  <p class="muted">Usunięte: osobny ekran debug, ustawienie w pliku do ręcznej edycji i przycisk czyszczenia w panelu, bo wybory przy starcie wystarczają.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>„Włączyć tryb debug? [T/n]”</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>„Wyczyścić bazę? [t/N]”</li><li>„Włączyć tryb debug? [T/n]”</li></ul></div>
     <div><span class="tag accent">aplikacja</span><h4>Ikonka</h4><p class="when">prawy dolny róg</p><ul><li>na każdej stronie</li></ul></div>
     <div class="alt"><span class="tag note">Ty</span><h4>Przycisk</h4><p class="when">strona spółki</p><ul><li>Wygeneruj wiedzę ponownie</li></ul></div>
     <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">jak poranne</p><ul><li>widać je na stronie spółki</li></ul></div>
@@ -477,6 +477,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy uruchamiasz aplikację</h3>
   <ul class="checks">
     <li><code>AC-debug-mode-2</code> <b>Start pyta o tryb debug, domyślnie tak.</b> <code>just tmux-dev start</code> pyta „Włączyć tryb debug?”, a sam Enter go włącza.</li>
+    <li><code>AC-debug-mode-11</code> <b>Start pyta, czy wyczyścić bazę, domyślnie nie.</b> <code>just tmux-dev start</code> pyta „Wyczyścić bazę?”, a sam Enter zostawia wszystkie dane.</li>
+    <li><code>AC-debug-mode-12</code> <b>Wyczyszczona baza startuje pusta.</b> Po odpowiedzi „tak” aplikacja nie zna żadnej spółki, tezy ani faktu, jak przy pierwszym uruchomieniu.</li>
+    <li><code>AC-debug-mode-13</code> <b>Bez terminala baza zostaje.</b> Start bez terminala niczego nie czyści.</li>
     <li><code>AC-debug-mode-3</code> <b>Bez terminala tryb debug jest włączony.</b> Start bez terminala bierze odpowiedź domyślną, tak samo jak przy wyborze bliźniaka.</li>
     <li><code>AC-debug-mode-4</code> <b>Bez trybu debug nie ma śladu po nim.</b> Ikonki nie ma na żadnej stronie, a serwer odmawia uruchomienia badania z przeglądarki.</li>
   </ul>
@@ -495,6 +498,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Osobny autor „Ty, w trybie debug”.</b> Zwykły autor „Ty” otworzyłby badanie na każde kliknięcie w produkcie, wbrew decyzji o braku przycisku.</li>
+    <li><b>„Ponownie” znaczy na tym, co już jest.</b> Badanie od zera daje wyczyszczenie bazy przy starcie; w działającej aplikacji wiedza spółki nie znika, bo historia się nie zmienia.</li>
     <li><b>Na razie jeden przycisk.</b> Panel ma miejsce na następne, ale każdy kolejny musi obronić swój cel.</li>
   </ul>
   <div class="cols">
@@ -503,17 +507,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy „ponownie” ma znaczyć od zera?</legend>
-      <p class="why">Badanie na wiedzy, która już jest, pyta tylko o brakujące fakty; żeby zobaczyć, jak poprawiony badacz radzi sobie od początku, wiedza spółki musiałaby zniknąć, a to łamie zasadę, że historia się nie zmienia.</p>
-      <label data-recommended><input type="radio" value="on-top"><span><b>Na tym, co jest</b><small>prosto, nic nie ginie; do testu od zera dodajesz spółkę, której jeszcze nie ma</small></span></label>
-      <label><input type="radio" value="from-scratch"><span><b>Drugi przycisk „Zacznij od zera”</b><small>usuwa wiedzę spółki tylko w bazie lokalnej, potem bada; więcej pracy i wyjątek od zasady</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
 <p class="muted">Szczegóły na pytanie: jak tryb debug trafia z wyboru przy starcie do aplikacji, czym różni się badanie z przycisku od porannego.</p>
 

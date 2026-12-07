@@ -94,9 +94,9 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
     const nothing = "Nic nie znaleziono w badanym okresie.";
     const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: nothing }));
     await scriptResearch(page, BRANNOCK, [
-            { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
-            { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
-        ]);
+        { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
+        { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
+    ]);
     await page.goto(`/spolki/${BRANNOCK}`);
 
     await researched(page, "finished");
@@ -112,12 +112,12 @@ test("AC-thesis-threads-38: research of a company with a thesis may search the w
     await followed(page);
     const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: "Nic nowego." }));
     await scriptResearch(page, BRANNOCK, [
-            {
-                kind: "CallsTools",
-                searches: 2,
-                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", answers }) }],
-            },
-        ]);
+        {
+            kind: "CallsTools",
+            searches: 2,
+            calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", answers }) }],
+        },
+    ]);
     await page.goto(`/spolki/${BRANNOCK}`);
 
     await researched(page, "finished");

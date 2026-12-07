@@ -9,6 +9,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Threads;
 using Suwstocks.Server.Api;
 using Suwstocks.Server.Research;
+using Suwstocks.Twins.Tiingo;
 
 namespace Suwstocks.Server.Tests.Research;
 
@@ -127,6 +128,30 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
+    [Trait("criterion", "AC-thesis-threads-40")]
+    public async Task A_followed_company_researched_since_this_morning_counts_as_checked_and_one_never_researched_does_not()
+    {
+        database.SkipWhenUnavailable();
+        const string Osprey = "OSPR";
+        using var client = server.App.CreateClient();
+        var firstDay = new DateOnly(2025, 1, 1);
+        server.App.Twin.Tiingo.Seed(
+            new TwinPrices(Osprey, [.. Enumerable.Range(0, 5000).Select(day => new TwinClose(firstDay.AddDays(day), 100m))])
+        );
+        var neverChecked = Calls.FreshTicker();
+        await Calls.FollowAsync(client, Osprey);
+        await Calls.FollowAsync(client, neverChecked);
+        var researched = await UntilAsync(client, Osprey, run => run.State != ResearchState.Running);
+        await AllEndedAsync(client);
+
+        var checks = await client.GetFromJsonAsync<CompanyCheck[]>("/api/research/checks", Cancellation) ?? [];
+
+        Assert.Equal((ResearchState.Finished, null), (researched.State, researched.Failure));
+        Assert.True(Assert.Single(checks, company => company.Ticker == Osprey).CheckedThisMorning);
+        Assert.False(Assert.Single(checks, company => company.Ticker == neverChecked).CheckedThisMorning);
+    }
+
+    [Fact]
     [Trait("criterion", "AC-ontology-actions-18")]
     public async Task The_screens_cannot_start_a_research_and_claude_can_on_the_owners_word()
     {
@@ -153,7 +178,22 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
             return new("ABCD", "Abcd", now - ago, now - ago);
         }
 
-        Assert.False(CompanyCheck.Of(Checked(TimeSpan.FromHours(24)), now, now).Overdue);
-        Assert.True(CompanyCheck.Of(Checked(TimeSpan.FromHours(24.1)), now, now).Overdue);
+        Assert.False(CompanyCheck.Of(Checked(TimeSpan.FromHours(24)), now, now, now).Overdue);
+        Assert.True(CompanyCheck.Of(Checked(TimeSpan.FromHours(24.1)), now, now, now).Overdue);
+    }
+
+    [Fact]
+    public void A_company_counts_as_checked_this_morning_only_when_its_research_finished_at_or_after_the_morning_run_time()
+    {
+        var morning = new DateTimeOffset(2026, 12, 6, 5, 0, 0, TimeSpan.Zero);
+        var now = morning.AddHours(2);
+        static FollowedResearch Checked(DateTimeOffset? at)
+        {
+            return new("ABCD", "Abcd", at, at);
+        }
+
+        Assert.True(CompanyCheck.Of(Checked(morning), now, morning, now).CheckedThisMorning);
+        Assert.False(CompanyCheck.Of(Checked(morning.AddMinutes(-1)), now, morning, now).CheckedThisMorning);
+        Assert.False(CompanyCheck.Of(Checked(null), now, morning, now).CheckedThisMorning);
     }
 }

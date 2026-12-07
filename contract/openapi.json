@@ -2145,6 +2145,7 @@
           "name",
           "checkedAt",
           "overdue",
+          "checkedThisMorning",
           "nextCheckAt"
         ],
         "type": "object",
@@ -2163,6 +2164,9 @@
             "format": "date-time"
           },
           "overdue": {
+            "type": "boolean"
+          },
+          "checkedThisMorning": {
             "type": "boolean"
           },
           "nextCheckAt": {

@@ -17,7 +17,7 @@ internal static class ResearchEndpoints
         new(
             "research-checks",
             "/api/research/checks",
-            "Lists every followed company with when it was last checked, that is when its latest research finished without failure, whether that is more than 24 hours ago or never (overdue), and when the app checks it next: the next morning run, in which it researches every followed company by itself.",
+            "Lists every followed company with when it was last checked, that is when its latest research finished without failure, whether that is more than 24 hours ago or never (overdue), whether that was at or after this morning's run time (checked this morning), and when the app checks it next: the next morning run, in which it researches every followed company by itself.",
             Checks
         ),
     ];
@@ -39,7 +39,8 @@ internal static class ResearchEndpoints
     )
     {
         var now = mornings.Now;
+        var last = mornings.Last(now);
         var next = mornings.Next(now);
-        return [.. (await store.FollowedAsync(cancellationToken)).Select(company => CompanyCheck.Of(company, now, next))];
+        return [.. (await store.FollowedAsync(cancellationToken)).Select(company => CompanyCheck.Of(company, now, last, next))];
     }
 }

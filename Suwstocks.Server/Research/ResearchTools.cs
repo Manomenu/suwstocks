@@ -20,7 +20,8 @@ internal sealed class ResearchTools(
     JsonSerializerOptions json,
     ResearchOptions limits,
     ResearchTally tally,
-    IReadOnlyList<ResearchQuestion> questions
+    IReadOnlyList<ResearchQuestion> questions,
+    bool requiresFacts
 )
 {
     public const string ListFilings = "list_filings";
@@ -64,7 +65,7 @@ internal sealed class ResearchTools(
                 Finish,
                 judges
                     ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
-                    : "Ends the research with a short summary, in Polish, of what was recorded.",
+                    : "Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, or listed in notFound (by indicator, such as net-debt) when the documents you read do not state it, or the finish is refused.",
                 Schema<FinishArguments>(json)
             ),
         ];
@@ -207,14 +208,50 @@ internal sealed class ResearchTools(
                 cancellationToken,
                 input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
-            Finish => Finished(Parsed<FinishArguments>(arguments)),
+            Finish => await FinishedAsync(Parsed<FinishArguments>(arguments), cancellationToken),
             _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
         };
     }
 
-    public bool FinishRefused { get; private set; }
+    public ResearchFailure? FinishRefused { get; private set; }
 
-    public ToolOutcome Finished(FinishArguments? arguments)
+    public async Task<IReadOnlyList<string>> MissingAsync(IReadOnlyList<string> notFound, CancellationToken cancellationToken)
+    {
+        if (!requiresFacts)
+        {
+            return [];
+        }
+        var known = await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken);
+        var recorded = known
+            .RevenueEngines.SelectMany(engine => engine.Slots)
+            .Concat(known.Capital)
+            .Concat(known.Management)
+            .Where(slot => slot.Observations.Count > 0)
+            .Select(slot => KebabCase.Of(slot.Indicator))
+            .ToHashSet();
+        return
+        [
+            .. RequiredFacts
+                .All.Select(KebabCase.Of)
+                .Where(indicator => !recorded.Contains(indicator) && !notFound.Contains(indicator, StringComparer.OrdinalIgnoreCase)),
+        ];
+    }
+
+    public async Task<ToolOutcome> FinishedAsync(FinishArguments? arguments, CancellationToken cancellationToken)
+    {
+        var missing = await MissingAsync(arguments?.NotFound ?? [], cancellationToken);
+        if (missing.Count > 0)
+        {
+            FinishRefused = ResearchFailure.FactSkipped;
+            return ToolOutcome.Answer(
+                $"Not finished: the facts {string.Join(", ", missing)} are neither recorded nor listed in notFound. "
+                    + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
+            );
+        }
+        return Finished(arguments);
+    }
+
+    private ToolOutcome Finished(FinishArguments? arguments)
     {
         var summary = arguments?.Summary;
         var answers = (arguments?.Answers ?? [])
@@ -223,7 +260,7 @@ internal sealed class ResearchTools(
         var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
         if (unanswered.Count > 0)
         {
-            FinishRefused = true;
+            FinishRefused = ResearchFailure.QuestionSkipped;
             return ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
                     + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""

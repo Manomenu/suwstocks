@@ -25,6 +25,7 @@ public enum ResearchFailure
     NewsUnavailable,
     MoveNotJudged,
     QuestionSkipped,
+    FactSkipped,
     TurnLimit,
     NothingRecorded,
     Interrupted,

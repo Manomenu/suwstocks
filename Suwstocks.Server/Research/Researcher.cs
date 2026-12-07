@@ -113,7 +113,8 @@ internal sealed partial class Researcher(
             serializer,
             options.Value,
             tally,
-            questions
+            questions,
+            requiresFacts: !judges
         );
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
@@ -324,7 +325,7 @@ internal sealed partial class Researcher(
             conversation.Add(answer.Message);
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
-                var finished = tools.Finished(new FinishArguments(answer.Message.Content));
+                var finished = await tools.FinishedAsync(new FinishArguments(answer.Message.Content), cancellationToken);
                 if (finished.End is { } ended)
                 {
                     return ended;
@@ -347,8 +348,12 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
+            if (await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing, turnsLeft - 1)));
+            }
         }
-        return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
+        return ResearchEnd.Failed(tools.FinishRefused ?? ResearchFailure.TurnLimit);
     }
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>

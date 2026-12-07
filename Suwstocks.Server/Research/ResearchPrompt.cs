@@ -216,6 +216,12 @@ internal static class ResearchPrompt
             $"{turns} replies are left, the last of them only for finish: record now what you have read and not recorded yet."
         );
 
+    public static string Missing(IReadOnlyList<string> facts, int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Not recorded yet: {string.Join(", ", facts)}. {turns} replies are left. Finish is refused until each is recorded from a document or listed in finish's notFound."
+        );
+
     public static string Searches(int searches) =>
         searches > 0
             ? string.Create(

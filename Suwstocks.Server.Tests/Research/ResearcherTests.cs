@@ -65,7 +65,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             )
         );
 
-    private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") => new("finish", Arguments(new { summary }));
+    private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") =>
+        new("finish", Arguments(new { summary, notFound = RequiredFacts.All.Select(KebabCase.Of) }));
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(

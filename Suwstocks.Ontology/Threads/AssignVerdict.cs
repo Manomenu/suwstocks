@@ -34,7 +34,7 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         {
             return Refuse(ActionRefusal.EventUnknown);
         }
-        if (await ThesisStore.ThesisForChangeAsync(scope, @event.Company, cancellationToken) is not { Sentence: not null })
+        if (await ThesisStore.ThesisForChangeAsync(scope, @event.Company, cancellationToken) is not AcceptedThesis)
         {
             return Refuse(ActionRefusal.ThesisMissing);
         }

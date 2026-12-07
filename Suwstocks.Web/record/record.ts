@@ -20,7 +20,7 @@ const MODES = {
         makes: "Records an interaction with the app running locally as a video, for a page the owner reads (a PR proof, a recap).",
         thing: "recording",
         example:
-            'just record add-aapl --open / --fill Ticker AAPL --fill Nazwa "Apple Inc." --click "Dodaj spółkę" --see "Apple Inc." --shot after',
+            'just record add-aapl --open / --fill "Przejdź do spółki" AAPL --press Enter --click "Zacznij śledzić" --see "Śledzisz tę spółkę." --shot after',
         files: `  .artifacts/record/<name>.webm           the video, ${SIZE.width}x${SIZE.height}, one short beat between blocks
   .artifacts/record/<name>-<label>.png    one screenshot per --shot
   A click and a typed field get an orange ring, so the viewer sees where it happened.

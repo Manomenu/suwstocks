@@ -20,27 +20,30 @@ public sealed record ResearchRunRow(
     int ClosedThreads
 )
 {
-    internal ResearchRun ToRun(IReadOnlyList<ResearchAnswer> questions)
-    {
-        var failure = Failure is null ? (ResearchFailure?)null : KebabCase.Parse<ResearchFailure>(Failure);
-        return new(
+    private ResearchState State =>
+        (EndedAt, Failure) switch
+        {
+            (null, _) => new ResearchRunning(),
+            ({ } ended, null) => new ResearchFinished(
+                new DateTimeOffset(ended),
+                BackDays is { } days ? new LookedBack(days, OpenThreads, ClosedThreads) : null
+            ),
+            ({ } ended, { } failure) => new ResearchFailed(new DateTimeOffset(ended), KebabCase.Parse<ResearchFailure>(failure)),
+        };
+
+    internal ResearchRun ToRun(IReadOnlyList<ResearchAnswer> questions) =>
+        new(
             Id,
             Company,
-            EndedAt is null ? ResearchState.Running
-                : failure is null ? ResearchState.Finished
-                : ResearchState.Failed,
+            State,
             new DateTimeOffset(StartedAt),
             KebabCase.Parse<Actor>(StartedBy),
-            EndedAt is { } ended ? new DateTimeOffset(ended) : null,
-            failure,
             Facts,
             Events,
             Documents,
             News,
             Searches,
             questions,
-            EverEnded,
-            BackDays is { } days ? new LookedBack(days, OpenThreads, ClosedThreads) : null
+            EverEnded
         );
-    }
 }

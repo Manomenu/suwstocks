@@ -312,11 +312,11 @@ The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in
 
 Actions: `propose-thesis-change`, `report-no-thesis` and `change-assumption-state` (agent, Claude), `change-thesis`,
 `accept-proposal`, `reject-proposal` and `start-following-company` (the owner, also through Claude). A company is added
-(`add-company`, in Companies) by its ticker alone to get to know it: knowledge can be gathered and a thesis worked out. Its name,
+(`add-company`, in Companies) by its ticker alone and is followed at once: knowledge can be gathered and a thesis worked out. Its name,
 and the name of a competitor that a fact adds, is the official one from the list of US-listed companies (the ticker when the list
-has no such company), read through `NameOfListed`, the one thing Companies asks of the server; nobody sends or changes a name. It becomes followed when
-its first thesis is accepted (or written by the owner); `start-following-company` lives here because it follows again only a
-company that has an accepted thesis. "Thesis to rethink" is derived, never stored: the company is followed and an assumption
+has no such company), read through `NameOfListed`, the one thing Companies asks of the server; nobody sends or changes a name. Following is one value of
+the company, followed or not, independent of its thesis: `add-company` sets it, `start-following-company` and
+`stop-following-company` change it, and accepting a thesis never does. "Thesis to rethink" is derived, never stored: the company is followed and an assumption
 became broken after the last accepted change of the thesis.
 
 Reads, the same for the screen and for MCP: `ThesisStore.ThesisAsync(ticker)` (the thesis, its current assumptions with their

@@ -88,7 +88,7 @@ test("AC-ontology-actions-19: a first thesis Claude writes on the owner's word s
     await expect(started.first()).toContainText(text.journal.actors["owner-via-agent"]);
 });
 
-test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company is not followed", async ({
+test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company has no thesis", async ({
     page,
 }) => {
     const ticker = fresh();
@@ -99,9 +99,6 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
 
     expect(result.isError).toBe(true);
     await expect(page.getByText("Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.", { exact: true })).toBeVisible();
-    await expect(
-        page.getByText("Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.", { exact: true }),
-    ).toBeVisible();
     await expect(await historyWithoutResearch(page)).toHaveCount(1);
 });
 

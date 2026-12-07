@@ -7,7 +7,7 @@ public sealed class AcceptProposal : ActionDefinition<ProposalDecisionInput>
     public override ActionName Name => ActionName.AcceptProposal;
 
     public override string Description =>
-        "Accepts a waiting thesis proposal on the owner's word: its change becomes the company's thesis, the first accepted thesis makes the company followed and starts its research, which looks back over the last days the settings name, "
+        "Accepts a waiting thesis proposal on the owner's word: its change becomes the company's thesis, the first accepted thesis starts the company's research, which looks back over the last days the settings name, "
         + "and a thread that belonged to the proposal moves to the assumption it added. "
         + "Refused when the thesis has changed so that the proposal no longer fits; reject it then.";
 

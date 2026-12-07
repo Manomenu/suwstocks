@@ -6,6 +6,10 @@ import { done, fresh, OWNER } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 
+function valueTextOf(observation: Schemas["Observation"]): string | null {
+    return observation.value.kind === "text" ? observation.value.text : null;
+}
+
 function source(): Schemas["SourceInput"] {
     return { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" };
 }
@@ -55,7 +59,7 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
     const known = await read<Schemas["CompanyKnowledge"]>("company-knowledge", { ticker });
 
     const leader = known.management.find((slot) => slot.indicator === "leader");
-    expect(leader?.observations.map((observation) => [observation.value.text, observation.status])).toEqual([
+    expect(leader?.observations.map((observation) => [valueTextOf(observation), observation.status])).toEqual([
         ["Rick Smith", "superseded"],
         ["Brittany Bagley", "current"],
     ]);
@@ -104,7 +108,7 @@ test("AC-company-knowledge-21: Claude reads the relation facts that point at a c
     const relations = await read<Schemas["Relation"][]>("company-relations", { ticker: rival });
 
     expect(relations.map((one) => one.recordedBy.ticker).sort()).toEqual([first, second].sort());
-    const texts = relations.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map((observation) => observation.value.text)));
+    const texts = relations.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map(valueTextOf)));
     expect(texts.sort()).toEqual(["słabsza chmura", "szersza oferta radiowa"].sort());
     expect(sourcesOf(relations.flatMap((one) => one.slots))).toHaveLength(2);
 });

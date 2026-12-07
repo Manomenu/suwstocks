@@ -40,9 +40,7 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
     const thread = entry.thread;
     if (thread === null) return null;
     const assumption =
-        thread.claim === null || thread.state === null
-            ? threads.proposal
-            : threads.assumption(thread.claim, text.thesis.states[thread.state]);
+        thread.pin.kind === "assumption" ? threads.assumption(thread.pin.claim, text.thesis.states[thread.pin.state]) : threads.proposal;
     return (
         <>
             <p className="text-sm text-muted-foreground">{assumption}</p>
@@ -61,15 +59,15 @@ function ThreadLines({ entry }: { entry: ReadingEntry }) {
 
 function ResearchLine({ entry }: { entry: ReadingEntry }) {
     const run = entry.research;
-    if (run === null) return null;
-    const back = run.failure === null ? run.lookedBack : null;
+    if (run === null || run.state.kind === "running") return null;
+    const shown =
+        run.state.kind === "failed"
+            ? `${reading.researchFailed}: ${text.research.failures[run.state.failure]}`
+            : reading.knowledgeReady(Number(run.facts), Number(run.documents));
+    const back = run.state.kind === "finished" ? run.state.lookedBack : null;
     return (
         <>
-            <p>
-                {run.failure === null
-                    ? reading.knowledgeReady(Number(run.facts), Number(run.documents))
-                    : `${reading.researchFailed}: ${text.research.failures[run.failure]}`}
-            </p>
+            <p>{shown}</p>
             {back === null ? null : (
                 <p className="text-sm text-muted-foreground">
                     {reading.lookedBack(Number(back.days), Number(back.openThreads), Number(back.closedThreads))}

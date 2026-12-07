@@ -158,7 +158,7 @@ internal sealed partial class Researcher(
         {
             return end;
         }
-        if (!judges && tally.Facts + tally.Events == 0 && !Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken)))
+        if (!judges && tally.Facts + tally.Events == 0 && !await KnowsAnythingAsync(ticker, cancellationToken))
         {
             return ResearchEnd.Failed(ResearchFailure.NothingRecorded) with { Summary = end.Summary };
         }
@@ -350,6 +350,10 @@ internal sealed partial class Researcher(
         }
         return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
     }
+
+    private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
+        Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken))
+        || (await events.EventsAsync(ticker, null, cancellationToken)).Count > 0;
 
     private static bool Known(CompanyKnowledge known) =>
         known

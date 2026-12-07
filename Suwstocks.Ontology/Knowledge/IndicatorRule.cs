@@ -13,11 +13,21 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
             Indicator.RevenueEngineOffering => new(FundamentalPart.RevenueEngine, ValueKind.Text, PeriodShape.None),
             Indicator.RevenueEngineShare => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter),
             Indicator.RevenueEngineGrowth => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter),
+            Indicator.RevenueEngineUnit => new(FundamentalPart.RevenueEngine, ValueKind.Text, PeriodShape.None),
+            Indicator.RevenueEngineUnits => new(FundamentalPart.RevenueEngine, ValueKind.Count, PeriodShape.YearOrQuarter),
+            Indicator.RevenueEngineUnitRevenue => new(FundamentalPart.RevenueEngine, ValueKind.Money, PeriodShape.YearOrQuarter),
+            Indicator.RevenueEngineDependsOn => new(FundamentalPart.RevenueEngine, ValueKind.Text, PeriodShape.None, Accumulates: true),
+            Indicator.CostLineNature => new(FundamentalPart.CostLine, ValueKind.Text, PeriodShape.None),
+            Indicator.CostLineShare => new(FundamentalPart.CostLine, ValueKind.Percent, PeriodShape.YearOrQuarter),
+            Indicator.CostLineUnitCost => new(FundamentalPart.CostLine, ValueKind.Money, PeriodShape.YearOrQuarter),
+            Indicator.CostLineDependsOn => new(FundamentalPart.CostLine, ValueKind.Text, PeriodShape.None, Accumulates: true),
+            Indicator.OperatingMargin => new(FundamentalPart.Result, ValueKind.Percent, PeriodShape.YearOrQuarter),
             Indicator.CompetitorStrength => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorWeakness => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorArena => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorFinding => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None, Accumulates: true),
             Indicator.InitiativeStage => new(FundamentalPart.Initiative, ValueKind.Stage, PeriodShape.Year),
+            Indicator.InitiativeTarget => new(FundamentalPart.Initiative, ValueKind.Text, PeriodShape.None),
             Indicator.SharesOutstanding => new(FundamentalPart.Capital, ValueKind.Count, PeriodShape.YearOrQuarter),
             Indicator.NetDebt => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.CashReturned => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
@@ -53,10 +63,10 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
     public bool SubjectFits(SlotSubject? subject, Ticker company) =>
         Part switch
         {
-            FundamentalPart.RevenueEngine or FundamentalPart.Initiative => subject is { Ticker: null }
+            FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative => subject is { Ticker: null }
                 && !string.IsNullOrWhiteSpace(subject.Name),
             FundamentalPart.Competitor => Ticker.Parse(subject?.Ticker) is { } rival && rival != company,
-            FundamentalPart.Capital or FundamentalPart.Management => subject is null,
+            FundamentalPart.Result or FundamentalPart.Capital or FundamentalPart.Management => subject is null,
             _ => throw new UnreachableException($"The part {Part} has no subject rule."),
         };
 

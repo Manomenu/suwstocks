@@ -6,6 +6,8 @@ import { watchHref, watchText } from "./thesis";
 
 const KNOWN: CompanyKnowledge = {
     revenueEngines: [{ name: "Chmura", competitor: null, slots: [] }],
+    costLines: [],
+    result: [],
     competitors: [{ name: null, competitor: { ticker: "MSI", name: "Motorola Solutions", followed: false }, slots: [] }],
     initiatives: [],
     capital: [{ id: null, indicator: "net-debt", kind: "money", period: null, observations: [] }],

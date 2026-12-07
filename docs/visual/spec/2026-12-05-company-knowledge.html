@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; pięć obietnic czeka</span></span><span>2026-12-07</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; dwie obietnice czekają</span></span><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">24 kryteria, 5 obietnic czeka na zbudowanie</li>
+    <li class="mark">28 kryteriów, 2 obietnice czekają</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -441,14 +441,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="node"><b>Teza i wątki</b><span>interpretacja, bez kopii faktów</span></div>
     </div>
   </div>
-  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 7, 16, 17.</p>
+  <p>Sloty fundamentów, na przykładzie Axona (ilustracja, fakty niesprawdzone w źródłach). Pokazuje: AC-company-knowledge-5, 6, 25, 26, 27, 28, 16, 17.</p>
   <table>
     <tr><th>Część</th><th>Sloty</th><th>Przykład</th></tr>
-    <tr><td>Silnik przychodu</td><td>kto płaci, za co, udział w przychodach, tempo wzrostu</td><td>policja, abonament na chmurę dowodów</td></tr>
+    <tr><td>Silnik przychodu</td><td>kto płaci, za co, udział w przychodach, tempo wzrostu; w czym się liczy, liczba jednostek, przychód na jednostkę w każdym kwartale; od czego zależy</td><td>policja, abonament na chmurę dowodów; Freeport: miedź w funtach, przychód na funt</td></tr>
     <tr><td>Konkurent (powiązanie z inną spółką)</td><td>czym wygrywa, czym przegrywa</td><td>Motorola: szersza oferta radiowa, słabsza chmura</td></tr>
-    <tr><td>Inicjatywa poza pierwotnym biznesem</td><td>co, stan, rok każdej zmiany stanu</td><td>kamery nasobne: osobna linia przychodów; drony: otwarta opcja</td></tr>
-    <tr><td>Pozycja kosztów (czeka na zbudowanie)</td><td>co to za koszt, udział w przychodach w każdym kwartale</td><td>Dino: płace jako udział w przychodach</td></tr>
-    <tr><td>Wynik (czeka na zbudowanie)</td><td>marża operacyjna w każdym kwartale</td><td>Dino: marża rośnie po wdrożeniu kas</td></tr>
+    <tr><td>Inicjatywa, także w samym biznesie</td><td>etap i rok każdej zmiany etapu, na co działa</td><td>kamery nasobne: osobna linia przychodów; Dino, kasy samoobsługowe: pilotaż, działa na płace</td></tr>
+    <tr><td>Pozycja kosztów</td><td>co to za koszt, udział w przychodach i koszt na jednostkę w każdym kwartale; od czego zależy</td><td>Dino: płace jako udział w przychodach; Freeport: koszt funta miedzi</td></tr>
+    <tr><td>Wynik</td><td>marża operacyjna w każdym kwartale</td><td>Dino: marża rośnie po wdrożeniu kas</td></tr>
     <tr><td>Kapitał i ludzie</td><td>liczba akcji, dług netto, gotówka oddana akcjonariuszom, wydatki na przejęcia; kto kieruje, od kiedy, udział zarządu w akcjach</td><td>kieruje założyciel; liczba akcji rośnie co roku</td></tr>
   </table>
 </section>
@@ -470,10 +470,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy poznajesz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu ma cztery sloty.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach i jak szybko rośnie, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-5</code> <b>Silnik przychodu mówi, kto płaci, za co i w czym się liczy.</b> Każdy silnik mówi, kto płaci, za co, jaki to udział w przychodach, jak szybko rośnie, w czym się liczy (sklepy, tony, abonenci), ile tych jednostek jest i jaki przychód daje jedna, za każdy kwartał, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-25</code> <b>Pozycja kosztów ma trzy sloty.</b> Każda pozycja kosztów mówi, co to za koszt, jaki to udział w przychodach i, gdy spółka go podaje, ile wynosi na jednostkę silnika (koszt tony), za każdy kwartał, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-26</code> <b>Marża operacyjna jest zapisana za każdy kwartał.</b> Wynik spółki to jej marża operacyjna za każdy okres, więc „zarobi więcej” ma fakt do sprawdzenia, a pusty slot jest oznaczony „brak danych”.</li>
+    <li><code>AC-company-knowledge-27</code> <b>Silnik i koszt mówią, od czego zależą.</b> Fakt „zależy od” przy silniku przychodu albo pozycji kosztów nazywa czynnik spoza spółki (cena miedzi, płaca minimalna) i to, jak mocno według samej spółki, np. „każde 10 centów na funcie to X mln zysku”, ze źródłem; takich faktów może być kilka naraz i żaden nie zastępuje poprzedniego.</li>
     <li><code>AC-company-knowledge-6</code> <b>Konkurent to inna spółka, nie opis.</b> Konkurent jest powiązaniem z inną spółką w wiedzy, które mówi, czym ona wygrywa i czym przegrywa, a spółka będąca konkurentem dwóch śledzonych istnieje raz.</li>
     <li><code>AC-company-knowledge-23</code> <b>O konkurencie zapisujesz też, w czym konkuruje, i dowolne ustalenia.</b> Obok „czym wygrywa” i „czym przegrywa” powiązanie z konkurentem ma fakt „w czym konkuruje” (o którego klienta albo który silnik przychodu spółki się ścierają) i fakt otwarty „ustalenie”: dowolny tekst na to, co nie pasuje do pozostałych. Oba mają źródło jak każdy fakt. Ustaleń o jednym konkurencie może być wiele i każde obowiązuje obok pozostałych, a nie zastępuje poprzedniego.</li>
-    <li><code>AC-company-knowledge-7</code> <b>Inicjatywa ma jeden wpis przez całe życie.</b> Inicjatywa poza pierwotnym biznesem przechodzi stany: otwarta opcja, w toku, osobna linia przychodów, porzucona, z rokiem każdej zmiany.</li>
+    <li><code>AC-company-knowledge-28</code> <b>Inicjatywa ma jeden wpis przez całe życie, także zmiana w samym biznesie.</b> Inicjatywa, nowa linia biznesu albo program w obecnym biznesie, przechodzi etapy: zapowiedziana, pilotaż, wdrażanie, wdrożona, osobna linia przychodów, porzucona, z rokiem każdej zmiany, i ma fakt „na co działa”: który silnik przychodu albo który koszt, według słów spółki.</li>
+    <li><code>AC-company-knowledge-29</code> <b>Z wiedzy składa się tezę każdego z trzech typów.</b> Każde założenie tezy przychodowej (Axon: chmura rośnie szybciej niż sprzęt), kosztowej (Dino: po pilotażu kasy samoobsługowe wchodzą do całej sieci, a płace to duża część kosztów) i z czynnikiem zewnętrznym (Freeport: miedź drożeje, a koszt tony stoi) wskazuje fakt w wiedzy i prowadzi do niego.</li>
     <li><code>AC-company-knowledge-16</code> <b>Kapitał ma cztery sloty.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom i wydatki na przejęcia są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
     <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem.</li>
     <li><code>AC-company-knowledge-18</code> <b>Zarząd jest opisany faktami, nie oceną.</b> Strona spółki pokazuje zarząd obok historii inicjatyw i kapitału wyłącznie jako fakty ze źródłem: kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, bez noty i bez opisu.</li>
@@ -495,14 +499,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="waiting">
   <h2>Czeka na zbudowanie</h2>
-  <p>Te obietnice obowiązują, ale ich części aplikacji jeszcze nie ma; dostaną identyfikatory i testy, gdy powstaną. Cele: fakt o parze spółek widać także od strony konkurenta, a z wiedzy da się swobodnie złożyć tezę każdego z trzech typów: przychodowej (Axon: chmura rośnie szybciej niż sprzęt), kosztowej (Dino: po pilotażu w Krotoszynie kasy samoobsługowe wejdą do całej sieci, a płace to duża część kosztów) i z czynnikiem zewnętrznym (Freeport: miedź drożeje, a koszt tony stoi). Twoje decyzje z 7 grudnia.</p>
+  <p>Te obietnice obowiązują, ale nie ma jeszcze ich części aplikacji albo strażnika; dostaną identyfikatory i testy, gdy powstaną. Cel: fakt o parze spółek widać także od strony konkurenta. Twoje decyzje z 7 grudnia.</p>
   <ul class="leads">
     <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: widok relacji na stronie spółki.</i></li>
-    <li><b>Silnik przychodu ma jednostkę.</b> Obok czterech slotów silnik mówi, w czym się liczy (sklepy, tony, abonenci), ile tych jednostek jest i jaki przychód daje jedna, w każdym kwartale, a pusty slot jest oznaczony „brak danych”. <i>Czeka na: rodzaj faktu w wiedzy i pytanie badacza.</i></li>
-    <li><b>Pozycja kosztów ma trzy sloty.</b> Każda pozycja mówi, co to za koszt, jaki to udział w przychodach i, gdy spółka go podaje, ile wynosi na jednostkę silnika (koszt tony), w każdym kwartale, a pusty slot jest oznaczony „brak danych”. Badacz pyta o największe koszty spółki. <i>Czeka na: rodzaj faktu w wiedzy i pytanie badacza.</i></li>
-    <li><b>Marża operacyjna jest zapisana za każdy kwartał.</b> „Zarobi więcej” ma fakt do sprawdzenia, a pusty slot jest oznaczony „brak danych”. <i>Czeka na: rodzaj faktu w wiedzy.</i></li>
-    <li><b>Inicjatywa obejmuje też zmianę w samym biznesie.</b> Przechodzi etapy: zapowiedziana, pilotaż, wdrażanie, wdrożona, osobna linia przychodów, porzucona, z rokiem każdej zmiany, i ma fakt „na co działa”: który silnik przychodu albo który koszt, według słów spółki. Badacz pyta o programy, które zarząd pilotuje albo wdraża. Zastąpi AC-company-knowledge-7. <i>Czeka na: nowe etapy, fakt „na co działa” i pytanie badacza.</i></li>
-    <li><b>Silnik i koszt mówią, od czego zależą.</b> Fakt „zależy od” nazywa czynnik spoza spółki (cena miedzi, płaca minimalna) i to, jak mocno według samej spółki, np. „każde 10 centów na funcie to X mln zysku”, ze źródłem; takich faktów może być kilka. <i>Czeka na: rodzaj faktu w wiedzy i pytanie badacza.</i></li>
+    <li><b>Badacz pyta o koszty i programy zarządu.</b> Pierwsze badanie szuka w dokumentach największych kosztów i ich udziału w przychodach, marży operacyjnej, jednostki każdego silnika, czynników, od których zależą silniki i koszty, oraz programów, które zarząd zapowiada, pilotuje albo wdraża; kolejne badania pytają o każdą zapisaną pozycję kosztów. <i>Czeka na: test jakości na prawdziwym modelu, bo to obietnica o tym, czego model szuka.</i></li>
   </ul>
 </section>
 

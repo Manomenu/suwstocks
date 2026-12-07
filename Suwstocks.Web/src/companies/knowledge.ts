@@ -15,9 +15,9 @@ type ObservationValue = Schemas["ObservationValue"];
 
 const { knowledge } = text;
 
-export type NamedPart = "engine" | "initiative" | "competitor";
+export type NamedPart = "engine" | "cost" | "initiative" | "competitor";
 
-export const ANCHORS = { capital: "fact-capital", management: "fact-management", events: "fact-events" };
+export const ANCHORS = { result: "fact-result", capital: "fact-capital", management: "fact-management", events: "fact-events" };
 
 export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): string {
     const competitor = fundamental.competitor;
@@ -90,16 +90,21 @@ export function asOfDay(chosen: string | null): string {
 
 export function isEmpty(known: CompanyKnowledge, events: CompanyEvent[]): boolean {
     return (
-        [known.revenueEngines, known.competitors, known.initiatives, known.competitorOf, events].every((part) => part.length === 0) &&
-        [...known.capital, ...known.management].every((slot) => slot.observations.length === 0)
+        [known.revenueEngines, known.costLines, known.competitors, known.initiatives, known.competitorOf, events].every(
+            (part) => part.length === 0,
+        ) && unnamed(known).every((slot) => slot.observations.length === 0)
     );
 }
 
+function unnamed(known: CompanyKnowledge): Slot[] {
+    return [...known.result, ...known.capital, ...known.management];
+}
+
 function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] {
-    const named = [...known.revenueEngines, ...known.competitors, ...known.initiatives].flatMap((fundamental) =>
+    const named = [...known.revenueEngines, ...known.costLines, ...known.competitors, ...known.initiatives].flatMap((fundamental) =>
         fundamental.slots.map((slot) => ({ slot, of: fundamental.name ?? fundamental.competitor?.name ?? null })),
     );
-    return [...named, ...[...known.capital, ...known.management].map((slot) => ({ slot, of: null }))];
+    return [...named, ...unnamed(known).map((slot) => ({ slot, of: null }))];
 }
 
 export function emptyFields(known: CompanyKnowledge, events: CompanyEvent[]): number {

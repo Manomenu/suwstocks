@@ -26,8 +26,11 @@ function watchAnchor(watch: AssumptionWatch, known: CompanyKnowledge): string | 
     const name = watch.subject?.name ?? "";
     const engine = known.revenueEngines.find((one) => sameName(one, name));
     if (engine !== undefined) return fundamentalAnchor(engine, "engine");
+    const cost = known.costLines.find((one) => sameName(one, name));
+    if (cost !== undefined) return fundamentalAnchor(cost, "cost");
     const initiative = known.initiatives.find((one) => sameName(one, name));
     if (initiative !== undefined) return fundamentalAnchor(initiative, "initiative");
+    if (known.result.some((slot) => slot.indicator === watch.indicator)) return ANCHORS.result;
     if (known.capital.some((slot) => slot.indicator === watch.indicator)) return ANCHORS.capital;
     if (known.management.some((slot) => slot.indicator === watch.indicator)) return ANCHORS.management;
     return null;

@@ -57,7 +57,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     [InlineData("revenue-engine-share", "Chmura", null, "2025-Q3", "{\"text\":\"dużo\"}", "value-invalid")]
     [InlineData("revenue-engine-share", "Chmura", null, null, "{\"number\":34.5}", "period-invalid")]
     [InlineData("revenue-engine-payer", "Chmura", null, "2025", "{\"text\":\"policja\"}", "period-invalid")]
-    [InlineData("initiative-stage", "Drony", null, "2025-Q3", "{\"stage\":\"open-option\"}", "period-invalid")]
+    [InlineData("initiative-stage", "Drony", null, "2025-Q3", "{\"stage\":\"announced\"}", "period-invalid")]
     [InlineData("revenue-engine-payer", null, null, null, "{\"text\":\"policja\"}", "subject-invalid")]
     [InlineData("net-debt", "Chmura", null, "2025", "{\"number\":10}", "subject-invalid")]
     [InlineData("competitor-strength", "Motorola", "TOOLONGX", null, "{\"text\":\"radio\"}", "subject-invalid")]

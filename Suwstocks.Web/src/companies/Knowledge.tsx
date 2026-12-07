@@ -131,14 +131,14 @@ function Many({
     ));
 }
 
-function Capital({ slots }: { slots: Slot[] }) {
+function PerPeriod({ slots, title, id }: { slots: Slot[]; title: string; id: string }) {
     const periods = [...new Set(slots.map((slot) => slot.period))];
     const indicators = [...new Set(slots.map((slot) => slot.indicator))];
     return (
-        <table id={ANCHORS.capital} aria-label={knowledge.capital} className="w-full text-sm">
+        <table id={id} aria-label={title} className="w-full text-sm">
             <thead>
                 <tr>
-                    <th className="text-left font-normal text-muted-foreground">{knowledge.capital}</th>
+                    <th className="text-left font-normal text-muted-foreground">{title}</th>
                     {periods.map((period) => (
                         <th key={period ?? ""} className="text-left font-normal text-muted-foreground">
                             {periodText(period)}
@@ -243,6 +243,12 @@ export function Knowledge({
                     <Part title={knowledge.parts.engines}>
                         <Many fundamentals={known.revenueEngines} part="engine" none={knowledge.none.engines} />
                     </Part>
+                    <Part title={knowledge.parts.costLines}>
+                        <Many fundamentals={known.costLines} part="cost" none={knowledge.none.costLines} />
+                    </Part>
+                    <Part title={knowledge.parts.result}>
+                        <PerPeriod slots={known.result} title={knowledge.parts.result} id={ANCHORS.result} />
+                    </Part>
                     <Part title={knowledge.parts.competitors}>
                         <Many fundamentals={known.competitors} part="competitor" none={knowledge.none.competitors} />
                         {known.competitorOf.length > 0 && (
@@ -261,11 +267,11 @@ export function Knowledge({
                             fundamentals={known.initiatives}
                             part="initiative"
                             none={knowledge.none.initiatives}
-                            label={(slot) => periodText(slot.period) ?? ""}
+                            label={(slot) => (slot.indicator === "initiative-stage" ? (periodText(slot.period) ?? "") : slotLabel(slot))}
                         />
                     </Part>
                     <Part title={knowledge.parts.capitalAndPeople}>
-                        <Capital slots={known.capital} />
+                        <PerPeriod slots={known.capital} title={knowledge.capital} id={ANCHORS.capital} />
                         <section id={ANCHORS.management} aria-label={knowledge.management} className="flex flex-col gap-2">
                             <h4 className="font-medium">{knowledge.management}</h4>
                             <Facts slots={known.management} />

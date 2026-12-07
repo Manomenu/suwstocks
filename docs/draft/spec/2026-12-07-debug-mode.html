@@ -437,7 +437,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>W trybie debug badanie spółki uruchamiasz jednym przyciskiem</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">12 kryteriów</li>
+    <li class="mark">2 kryteria</li>
     <li class="mark waits">czeka na Twoją akceptację</li>
   </ul>
 </header>
@@ -461,7 +461,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="alt"><span class="tag note">Ty</span><h4>Przycisk</h4><p class="when">strona spółki</p><ul><li>Wygeneruj wiedzę ponownie</li></ul></div>
     <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">jak poranne</p><ul><li>widać je na stronie spółki</li></ul></div>
   </div>
-  <p class="muted">Pokazuje AC-debug-mode-2, 5, 6 i 7. Szkic, nie zrzut:</p>
+  <p class="muted">Pokazuje AC-debug-mode-7. Szkic, nie zrzut:</p>
   <div class="wire after"><span class="wf-label">Strona spółki, tryb debug</span>
     <div class="wf-bar"><b>Samsara (IOT)</b><span class="wf-grow"></span></div>
     <div class="wf-body">
@@ -474,37 +474,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy uruchamiasz aplikację</h3>
   <ul class="checks">
-    <li><code>AC-debug-mode-2</code> <b>Start pyta o tryb debug, domyślnie tak.</b> <code>just tmux-dev start</code> pyta „Włączyć tryb debug?”, a sam Enter go włącza.</li>
-    <li><code>AC-debug-mode-11</code> <b>Start pyta, czy wyczyścić bazę, domyślnie nie.</b> <code>just tmux-dev start</code> pyta „Wyczyścić bazę?”, a sam Enter zostawia wszystkie dane.</li>
-    <li><code>AC-debug-mode-12</code> <b>Wyczyszczona baza startuje pusta.</b> Po odpowiedzi „tak” aplikacja nie zna żadnej spółki, tezy ani faktu, jak przy pierwszym uruchomieniu.</li>
-    <li><code>AC-debug-mode-13</code> <b>Bez terminala baza zostaje.</b> Start bez terminala niczego nie czyści.</li>
-    <li><code>AC-debug-mode-3</code> <b>Bez terminala tryb debug jest włączony.</b> Start bez terminala bierze odpowiedź domyślną, tak samo jak przy wyborze bliźniaka.</li>
-    <li><code>AC-debug-mode-4</code> <b>Bez trybu debug nie ma śladu po nim.</b> Ikonki nie ma na żadnej stronie, a serwer odmawia uruchomienia badania z przeglądarki.</li>
-  </ul>
-  <h3>Gdy tryb debug jest włączony</h3>
-  <ul class="checks">
-    <li><code>AC-debug-mode-5</code> <b>Ikonka czeka w prawym dolnym rogu.</b> Okrągła ikonka trybu debug jest na każdej stronie, nad treścią, w prawym dolnym rogu.</li>
-    <li><code>AC-debug-mode-6</code> <b>Kliknięcie pokazuje przyciski z opisami.</b> Po kliknięciu nad ikonką pojawiają się przyciski, a przy każdym, po jego prawej, opis tego, co robi; drugie kliknięcie albo Esc je chowa.</li>
-    <li><code>AC-debug-mode-7</code> <b>Na stronie spółki jest „Wygeneruj wiedzę ponownie”.</b> Przycisk uruchamia badanie tej spółki, a strona pokazuje je jako trwające, tak jak badanie poranne.</li>
-    <li><code>AC-debug-mode-8</code> <b>Poza stroną spółki tego przycisku nie ma.</b> Na liście i innych stronach panel nie pokazuje przycisku, który nie ma czego zbadać.</li>
-    <li><code>AC-debug-mode-9</code> <b>Gdy badanie trwa, przycisk czeka.</b> Przycisk jest nieaktywny, a jego opis mówi „Badanie tej spółki trwa”.</li>
-    <li><code>AC-debug-mode-10</code> <b>Historia mówi, kto uruchomił badanie.</b> Wpis w historii spółki podaje jako autora „Ty, w trybie debug”.</li>
+    <li><code>AC-debug-mode-7</code> <b>W trybie debug przycisk bada spółkę.</b> Na stronie spółki ikonka w prawym dolnym rogu pokazuje „Wygeneruj wiedzę ponownie” z opisem obok, a kliknięcie uruchamia badanie, które strona pokazuje jako trwające.</li>
+    <li><code>AC-debug-mode-4</code> <b>Bez trybu debug przeglądarka badania nie uruchomi.</b> Serwer bez trybu debug odmawia uruchomienia badania z przeglądarki, a strona nie pokazuje ikonki.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Osobny autor „Ty, w trybie debug”.</b> Zwykły autor „Ty” otworzyłby badanie na każde kliknięcie w produkcie, wbrew decyzji o braku przycisku.</li>
-    <li><b>„Ponownie” znaczy na tym, co już jest.</b> Badanie od zera daje wyczyszczenie bazy przy starcie; w działającej aplikacji wiedza spółki nie znika, bo historia się nie zmienia.</li>
-    <li><b>Na razie jeden przycisk.</b> Panel ma miejsce na następne, ale każdy kolejny musi obronić swój cel.</li>
+    <li><b>Pytania przy starcie bez testu.</b> „Wyczyścić bazę? [t/N]” i „Włączyć tryb debug? [T/n]”; bez terminala start bierze odpowiedzi domyślne. Sprawdzasz je sam przy każdym starcie, więc test byłby kosztem bez zysku.</li>
+    <li><b>„Ponownie” znaczy na tym, co już jest.</b> Badanie od zera daje wyczyszczenie bazy przy starcie; w działającej aplikacji wiedza spółki nie znika.</li>
+    <li><b>Autor „Ty, w trybie debug”.</b> Zwykły „Ty” otworzyłby badanie z przeglądarki także w produkcie, wbrew decyzji o braku przycisku.</li>
   </ul>
-  <div class="cols">
-    <div class="rejected"><h4>Prosić Claude'a o badanie</h4><p>Działa tylko, gdy połączenie z Claude'em jest zestawione; przy testowaniu badacza to krok za dużo za każdym razem.</p></div>
-    <div class="rejected"><h4>Przycisk „Zbadaj ponownie” w produkcie</h4><p>Odrzucony 6 grudnia: badanie rusza samo, a ręczne kusi, żeby czytać więcej niż trzeba.</p></div>
-  </div>
 </section>
 
 

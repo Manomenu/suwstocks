@@ -275,6 +275,11 @@ internal sealed partial class Researcher(
         );
     }
 
+    private static bool WritesCalls(string? content) =>
+        content is not null && CallMarkup.Any(mark => content.Contains(mark, StringComparison.OrdinalIgnoreCase));
+
+    private static readonly string[] CallMarkup = ["<｜", "<|", "<invoke", "<tool_call", "<function"];
+
     private async Task<ResearchEnd> TalkAsync(
         List<ChatMessage> conversation,
         IReadOnlyList<ChatTool> definitions,
@@ -323,6 +328,11 @@ internal sealed partial class Researcher(
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
             }
             conversation.Add(answer.Message);
+            if (answer.Message.ToolCalls is not [_, ..] && WritesCalls(answer.Message.Content))
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.CallsAsText));
+                continue;
+            }
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
                 var finished = await tools.FinishedAsync(new FinishArguments(answer.Message.Content), cancellationToken);

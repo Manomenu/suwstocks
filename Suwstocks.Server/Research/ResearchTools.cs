@@ -132,7 +132,7 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 RecordFact,
-                "Records a value of one fact about the company, with its source; a refusal says what to correct.",
+                $"Records a value of one fact about the company, with its source; a refusal says what to correct. {string.Join("; ", Enum.GetValues<Indicator>().Select(IndicatorShape.Of))}.",
                 Schema<RecordObservationInput>(json)
             ),
             ChatTool.Of(
@@ -175,7 +175,11 @@ internal sealed class ResearchTools(
                 registry.Actions.OfType<RecordObservation>().Single(),
                 arguments,
                 input => tally.Fact(input.Source?.Url),
-                cancellationToken
+                cancellationToken,
+                explain: (input, reason) =>
+                    reason is ActionRefusal.ValueInvalid or ActionRefusal.PeriodInvalid && input.Indicator is { } indicator
+                        ? IndicatorShape.Of(indicator)
+                        : null
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),
@@ -473,7 +477,8 @@ internal sealed class ResearchTools(
         JsonObject arguments,
         Action<TInput> recorded,
         CancellationToken cancellationToken,
-        Func<TInput, Task<ActionRefusal?>>? foreign = null
+        Func<TInput, Task<ActionRefusal?>>? foreign = null,
+        Func<TInput, ActionRefusal, string?>? explain = null
     )
         where TInput : class, IActionInput
     {
@@ -506,7 +511,7 @@ internal sealed class ResearchTools(
                         : "Done."
                 );
             },
-            reason => Task.FromResult(Refused(reason))
+            reason => Task.FromResult(Refused(reason, explain?.Invoke(input, reason)))
         );
     }
 
@@ -519,6 +524,8 @@ internal sealed class ResearchTools(
             ? $" in thread {thread.Id}"
             : "";
 
-    private static ToolOutcome Refused(ActionRefusal reason) =>
-        ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");
+    private static ToolOutcome Refused(ActionRefusal reason, string? shape = null) =>
+        ToolOutcome.Answer(
+            $"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}{(shape is null ? "" : $" Here {shape}.")}"
+        );
 }

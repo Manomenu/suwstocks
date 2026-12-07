@@ -35,7 +35,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
                     options.Value.Model,
                     messages,
                     tools.Count == 0 ? null : tools,
-                    forcedTool is null ? null : ToolChoice.Of(forcedTool)
+                    forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool))
                 ),
                 options: Wire
             ),

@@ -32,7 +32,6 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
     private const int WarnedTurns = 4;
-
     private const int FinishingTurns = 2;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
@@ -295,7 +294,7 @@ internal sealed partial class Researcher(
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var turnsLeft = options.Value.MaxTurns - turn;
-            var last = turnsLeft <= Math.Min(FinishingTurns, options.Value.MaxTurns);
+            var last = turnsLeft <= FinishingTurns;
             if (turnsLeft == 1)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));

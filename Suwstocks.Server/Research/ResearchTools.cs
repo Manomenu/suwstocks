@@ -38,7 +38,7 @@ internal sealed class ResearchTools(
     public const string SearchKnowledge = "search_knowledge";
     public const string Finish = "finish";
     public const string NoteNotFound = "note_not_found";
-    public const int ReadsBeforeRecord = 3;
+    private const int ReadsBeforeRecord = 3;
     private const int EmptyRead = 50;
 
     private const int ListedFilings = 40;

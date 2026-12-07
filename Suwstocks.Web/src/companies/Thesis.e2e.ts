@@ -9,7 +9,6 @@ import { nextRefresh } from "../../e2e/live";
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
 
-const KNOWN = "Poznajesz tę spółkę. Śledzenie zacznie się, gdy przyjmiesz jej pierwszą tezę.";
 const FOLLOWED = "Śledzisz tę spółkę.";
 
 async function refused(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
@@ -232,7 +231,7 @@ test("AC-living-thesis-5: when no falsifiable assumption can be built, the page 
     await expect(region(page)).toContainText("Nie widzę tezy: Przychody zależą od jednego kontraktu, którego warunków nie znamy.");
 });
 
-test("AC-living-thesis-6: the thesis holds from your acceptance, you can change its sentence and every assumption, and the company is followed only after accepting", async ({
+test("AC-living-thesis-6: the thesis holds from your acceptance, and you can change its sentence and every assumption", async ({
     page,
 }) => {
     await page.clock.install();
@@ -250,13 +249,11 @@ test("AC-living-thesis-6: the thesis holds from your acceptance, you can change 
     );
     await open(page, ticker);
 
-    await expect(page.getByText(KNOWN, { exact: true })).toBeVisible();
     await expect(region(page).getByText(text.thesis.empty, { exact: true })).toBeVisible();
     await expect(proposals(page)).toContainText("tekst tezy „Axon sprzedaje chmurę.”; nowe założenie „Chmura rośnie szybciej niż sprzęt”");
     await proposals(page).getByRole("button", { name: "Przyjmij", exact: true }).click();
 
     await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
-    await expect(page.getByText(FOLLOWED, { exact: true })).toBeVisible();
     await expect(proposals(page)).toHaveCount(0);
 
     const [only] = (await thesisOf(page, ticker)).assumptions;

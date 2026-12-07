@@ -84,7 +84,6 @@ internal static class ThesisEditor
         await ThesisStore.SaveThesisAsync(scope, company, new ThesisRow(sentence, marketBlind, NoThesis: null), cancellationToken);
         if (plan.Before?.Sentence is null && Ticker.Parse(company) is { } ticker)
         {
-            await CompanyStore.SetFollowedAsync(scope, ticker, followed: true, cancellationToken);
             await scope.RunAlongAsync(
                 new ResearchCompany(),
                 new ResearchCompanyInput(ticker.Value),

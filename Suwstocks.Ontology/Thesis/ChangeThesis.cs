@@ -9,7 +9,7 @@ public sealed class ChangeThesis : ActionDefinition<ThesisChangeInput>
     public override string Description =>
         "Changes a company's thesis directly, on the owner's word: the thesis text (the sentence field: a few sentences, at most 500 characters), the line on what the market does not see (an empty string removes it) "
         + "and its assumptions, each item an add, reword (keeps the assumption's identity and history), replace (starts a new history) or remove, "
-        + "in the same shape as propose-thesis-change. The owner's own first thesis makes the company followed and starts its research, which looks back over the last days the settings name.";
+        + "in the same shape as propose-thesis-change. The owner's own first thesis starts the company's research, which looks back over the last days the settings name.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 

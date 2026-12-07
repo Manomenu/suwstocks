@@ -34,7 +34,7 @@ public static class RefusalDetail
                 "Move some, not all, of the event's own sources to the new event: name at least one of them and leave at least one.",
             ActionRefusal.CompanyAlreadyKnown => "A company with this ticker is already in the ontology: open it instead of adding it.",
             ActionRefusal.ThesisMissing =>
-                "The company has no accepted thesis yet: following starts when the owner accepts its first thesis.",
+                "The company has no accepted thesis yet: an event is judged against a thesis, so accept one first.",
             ActionRefusal.ThesisAccepted => "The company already has an accepted thesis: propose a change to it instead.",
             ActionRefusal.ThesisIncomplete =>
                 "A thesis is a short text and at least one assumption: send the text (the sentence field) of a company's first thesis and keep at least one assumption.",

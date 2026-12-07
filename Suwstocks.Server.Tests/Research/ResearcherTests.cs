@@ -539,7 +539,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack());
         Assert.False(Asks(aMonth, later));
         Assert.DoesNotContain("close_thread", aMonth.ToolNames);
-        Assert.Null(again.LookedBack());
+        Assert.Null(Assert.IsType<ResearchFinished>(again.State).LookedBack);
     }
 
     [Fact]

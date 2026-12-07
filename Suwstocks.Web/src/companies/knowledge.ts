@@ -33,11 +33,14 @@ function formatted(options: Intl.NumberFormatOptions, value: number): string {
     return new Intl.NumberFormat(text.locale, { maximumFractionDigits: 1, ...options }).format(value);
 }
 
-const NUMBER_TEXT: Partial<Record<Schemas["ValueKind"], (value: number) => string>> = {
+const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
+    text: String,
     money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, value),
     percent: (value) => formatted({ style: "percent" }, value / 100),
     count: (value) => formatted({ notation: "compact" }, value),
-    year: (value) => String(value),
+    year: String,
+    flag: String,
+    stage: String,
 };
 
 function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string {
@@ -45,7 +48,7 @@ function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string
         case "text":
             return value.text;
         case "number":
-            return (NUMBER_TEXT[kind] ?? String)(Number(value.number));
+            return NUMBER_TEXT[kind](Number(value.number));
         case "flag":
             return value.flag ? knowledge.yes : knowledge.no;
         case "stage":

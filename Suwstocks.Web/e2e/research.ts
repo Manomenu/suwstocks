@@ -7,7 +7,7 @@ export const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_T
 export const WHILE_RESEARCHING = { timeout: 20_000 };
 const LONG_RESEARCH = { timeout: 30_000 };
 
-type Run = components["schemas"]["ResearchRun"];
+export type Run = components["schemas"]["ResearchRun"];
 
 export async function researchEnded(page: Page, ticker: string): Promise<void> {
     await expect

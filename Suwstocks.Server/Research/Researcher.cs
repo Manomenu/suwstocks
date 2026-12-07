@@ -133,7 +133,8 @@ internal sealed partial class Researcher(
             (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
             cancellationToken
         );
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Searches(grant.Searches);
+        var task =
+            ResearchPrompt.Task(company, today) + ResearchPrompt.Turns(options.Value.MaxTurns) + ResearchPrompt.Searches(grant.Searches);
         List<ChatMessage> conversation = judges
             ?
             [
@@ -277,12 +278,20 @@ internal sealed partial class Researcher(
         CancellationToken cancellationToken
     )
     {
+        var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
+            var last = turn == options.Value.MaxTurns - 1;
+            if (last)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
+            }
             var left = searches - tally.Searches;
             var reply = await model.CompleteAsync(
                 conversation,
-                left > 0 ? [.. definitions, ChatTool.WebSearch(left)] : definitions,
+                last ? finishing
+                    : left > 0 ? [.. definitions, ChatTool.WebSearch(left)]
+                    : definitions,
                 cancellationToken
             );
             if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)

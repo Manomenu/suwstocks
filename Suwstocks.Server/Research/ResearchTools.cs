@@ -41,6 +41,18 @@ internal sealed class ResearchTools(
     private const int FactsPerConcept = 12;
     private const int MaxAnswer = 500;
 
+    private static readonly HashSet<string> OwnershipForms = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "3",
+        "3/A",
+        "4",
+        "4/A",
+        "5",
+        "5/A",
+        "144",
+        "144/A",
+    };
+
     private IReadOnlyList<SecFiling>? filings;
 
     public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
@@ -89,7 +101,7 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 ListFilings,
-                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K...), filing date, report date, description and the url to cite as a source.",
+                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K, or 20-F and 6-K of a foreign company; insider trade notices left out), filing date, report date, description and the url to cite as a source.",
                 JsonSerializer.SerializeToElement(new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() })
             ),
             ChatTool.Of(
@@ -294,6 +306,7 @@ internal sealed class ResearchTools(
                 ToolOutcome.Answer(
                     JsonSerializer.Serialize(
                         found
+                            .Where(filing => !OwnershipForms.Contains(filing.Form))
                             .Take(ListedFilings)
                             .Select(filing => new ListedFiling(
                                 filing.AccessionNumber,

@@ -66,6 +66,9 @@ test("AC-thesis-threads-31 AC-ontology-actions-19 AC-interface-54: accepting the
 
     await claudeResearches(TICKER);
     await researchFinished(page, TICKER);
-    const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: { kind: string; lookedBack?: unknown } }[];
+    const runs = (await (await page.request.get("/api/research")).json()) as {
+        ticker: string;
+        state: { kind: string; lookedBack?: unknown };
+    }[];
     expect(runs.find((run) => run.ticker === TICKER)?.state).toMatchObject({ kind: "finished", lookedBack: null });
 });

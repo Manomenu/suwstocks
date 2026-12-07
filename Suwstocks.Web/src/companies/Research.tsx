@@ -58,17 +58,7 @@ function Failed({ failure, check }: { failure: ResearchFailure; check: CompanyCh
     );
 }
 
-function Finished({
-    run,
-    endedAt,
-    known,
-    events,
-}: {
-    run: ResearchRun;
-    endedAt: string;
-    known: CompanyKnowledge;
-    events: CompanyEvent[];
-}) {
+function Finished({ run, endedAt, known, events }: { run: ResearchRun; endedAt: string; known: CompanyKnowledge; events: CompanyEvent[] }) {
     return (
         <div className="flex flex-col gap-2 text-muted-foreground">
             <p>

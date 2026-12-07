@@ -1,7 +1,8 @@
 namespace Suwstocks.Ontology.Thesis;
 
 internal sealed record PlannedEdit(
-    ThesisRow? Before,
+    bool First,
+    AcceptedThesis After,
     string? Sentence,
     string? MarketBlind,
     IReadOnlyList<PlannedAssumption> Assumptions,

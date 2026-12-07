@@ -31,16 +31,11 @@ public sealed class ReportNoThesis : ActionDefinition<ReportNoThesisInput>
         {
             return Refuse(ActionRefusal.ReasonMissing);
         }
-        if (await ThesisStore.ThesisForChangeAsync(scope, company.Value, cancellationToken) is { Sentence: not null })
+        if (await ThesisStore.ThesisForChangeAsync(scope, company.Value, cancellationToken) is AcceptedThesis)
         {
             return Refuse(ActionRefusal.ThesisAccepted);
         }
-        await ThesisStore.SaveThesisAsync(
-            scope,
-            company.Value,
-            new ThesisRow(Sentence: null, MarketBlind: null, reason),
-            cancellationToken
-        );
+        await ThesisStore.SaveThesisAsync(scope, company.Value, new NoThesisSeen(reason), cancellationToken);
         return Done(company.Value);
     }
 }

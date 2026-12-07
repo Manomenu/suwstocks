@@ -78,9 +78,7 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             follow is { Followed: true }
             && assumptions.Any(one => one.CurrentState == AssumptionState.Broken && one.StateAt > (follow.LastChange ?? DateTime.MinValue));
         return new CompanyThesis(
-            thesis?.Sentence,
-            thesis?.MarketBlind,
-            thesis?.NoThesis,
+            thesis?.Status ?? new NoThesisYet(),
             rethink,
             [.. assumptions.Select(one => one.ToAssumption())],
             [.. waiting.Select(row => new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), EditOf(row.Edit)))]
@@ -96,10 +94,13 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         return [.. rows.Select(row => row.ToEntry())];
     }
 
-    internal static Task<ThesisRow?> ThesisForChangeAsync(ActionScope scope, string company, CancellationToken cancellationToken) =>
-        scope.Connection.QuerySingleOrDefaultAsync<ThesisRow>(
-            scope.Command($"{SelectThesis} FOR UPDATE", new { company }, cancellationToken)
-        );
+    internal static async Task<ThesisStatus> ThesisForChangeAsync(ActionScope scope, string company, CancellationToken cancellationToken) =>
+        (
+            await scope.Connection.QuerySingleOrDefaultAsync<ThesisRow>(
+                scope.Command($"{SelectThesis} FOR UPDATE", new { company }, cancellationToken)
+            )
+        )?.Status
+        ?? new NoThesisYet();
 
     internal static async Task<IReadOnlyList<AssumptionRow>> AssumptionsForChangeAsync(
         ActionScope scope,
@@ -121,7 +122,13 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             )
         );
 
-    internal static Task SaveThesisAsync(ActionScope scope, string company, ThesisRow thesis, CancellationToken cancellationToken) =>
+    internal static Task SaveThesisAsync(ActionScope scope, string company, AcceptedThesis thesis, CancellationToken cancellationToken) =>
+        SaveRowAsync(scope, company, new ThesisRow(thesis.Sentence, thesis.MarketBlind, NoThesis: null), cancellationToken);
+
+    internal static Task SaveThesisAsync(ActionScope scope, string company, NoThesisSeen thesis, CancellationToken cancellationToken) =>
+        SaveRowAsync(scope, company, new ThesisRow(Sentence: null, MarketBlind: null, thesis.Reason), cancellationToken);
+
+    private static Task<int> SaveRowAsync(ActionScope scope, string company, ThesisRow thesis, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """

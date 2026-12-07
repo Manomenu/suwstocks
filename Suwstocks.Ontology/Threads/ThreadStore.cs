@@ -159,29 +159,38 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 )
         );
         entries.AddRange(
-            runs.Where(run =>
-                    run is { State: not ResearchState.Running, EndedAt: not null }
-                    && run.StartedBy != Actor.MorningRun
-                    && !readRuns.Contains(run.Id)
-                )
-                .Select(run =>
-                    (
-                        false,
-                        new ReadingEntry(
-                            ReadingEntryKind.Research,
-                            run.Id,
-                            run.Ticker,
-                            names.GetValueOrDefault(run.Ticker, run.Ticker),
-                            run.EndedAt ?? run.StartedAt,
-                            null,
-                            null,
-                            run
-                        )
-                    )
+            runs.Where(run => run.StartedBy != Actor.MorningRun && !readRuns.Contains(run.Id))
+                .SelectMany(run =>
+                    EndedAt(run.State) is { } ended
+                        ?
+                        [
+                            (
+                                false,
+                                new ReadingEntry(
+                                    ReadingEntryKind.Research,
+                                    run.Id,
+                                    run.Ticker,
+                                    names.GetValueOrDefault(run.Ticker, run.Ticker),
+                                    ended,
+                                    null,
+                                    null,
+                                    run
+                                )
+                            ),
+                        ]
+                        : Array.Empty<(bool First, ReadingEntry Entry)>()
                 )
         );
         return [.. entries.OrderByDescending(one => one.First).ThenByDescending(one => one.Entry.At).Select(one => one.Entry)];
     }
+
+    private static DateTimeOffset? EndedAt(ResearchState state) =>
+        state switch
+        {
+            ResearchFinished finished => finished.EndedAt,
+            ResearchFailed failed => failed.EndedAt,
+            _ => null,
+        };
 
     internal static Task<CurrentVerdict?> CurrentVerdictAsync(
         ActionScope scope,

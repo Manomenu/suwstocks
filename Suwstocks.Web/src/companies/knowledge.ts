@@ -29,26 +29,32 @@ export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): st
 const QUARTERS = ["I", "II", "III", "IV"];
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function numberOf(value: ObservationValue): number {
-    return Number(value.number);
-}
-
 function formatted(options: Intl.NumberFormatOptions, value: number): string {
     return new Intl.NumberFormat(text.locale, { maximumFractionDigits: 1, ...options }).format(value);
 }
 
-const VALUE_TEXT: Record<Schemas["ValueKind"], (value: ObservationValue) => string> = {
-    text: (value) => value.text ?? "",
-    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, numberOf(value)),
-    percent: (value) => formatted({ style: "percent" }, numberOf(value) / 100),
-    count: (value) => formatted({ notation: "compact" }, numberOf(value)),
-    year: (value) => String(numberOf(value)),
-    flag: (value) => (value.flag === true ? knowledge.yes : knowledge.no),
-    stage: (value) => (value.stage == null ? "" : knowledge.stages[value.stage]),
+const NUMBER_TEXT: Partial<Record<Schemas["ValueKind"], (value: number) => string>> = {
+    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, value),
+    percent: (value) => formatted({ style: "percent" }, value / 100),
+    count: (value) => formatted({ notation: "compact" }, value),
+    year: (value) => String(value),
 };
 
+function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string {
+    switch (value.kind) {
+        case "text":
+            return value.text;
+        case "number":
+            return (NUMBER_TEXT[kind] ?? String)(Number(value.number));
+        case "flag":
+            return value.flag ? knowledge.yes : knowledge.no;
+        case "stage":
+            return knowledge.stages[value.stage];
+    }
+}
+
 export function valueText(slot: Slot, observation: Observation): string {
-    return VALUE_TEXT[slot.kind](observation.value);
+    return shownValue(slot.kind, observation.value);
 }
 
 export function periodText(period: string | null): string | null {

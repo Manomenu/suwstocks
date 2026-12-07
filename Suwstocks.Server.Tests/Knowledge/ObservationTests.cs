@@ -124,7 +124,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         Assert.Equal(2, Assert.Single(joined.Observations).Sources.Count);
         Assert.Equal(
             [(34.5m, ObservationStatus.Superseded), (36m, ObservationStatus.Current)],
-            replaced.Observations.Select(observation => (observation.Value.Number ?? 0, observation.Status))
+            replaced.Observations.Select(observation => (Assert.IsType<NumberValue>(observation.Value).Number, observation.Status))
         );
     }
 
@@ -140,7 +140,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
 
         Assert.Equal(
             [(30m, ObservationStatus.Superseded), (34.5m, ObservationStatus.Current), (40m, ObservationStatus.Disputed)],
-            slot.Observations.Select(observation => (observation.Value.Number ?? 0, observation.Status))
+            slot.Observations.Select(observation => (Assert.IsType<NumberValue>(observation.Value).Number, observation.Status))
         );
     }
 
@@ -154,7 +154,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         var then = Facts.ShareSlot(await Facts.KnowledgeAsync(client, ticker, first.At));
         var before = await Facts.KnowledgeAsync(client, ticker, first.At.AddTicks(-10));
 
-        Assert.Equal(34.5m, Assert.Single(then.Observations).Value.Number);
+        Assert.Equal(34.5m, Assert.IsType<NumberValue>(Assert.Single(then.Observations).Value).Number);
         Assert.Empty(before.RevenueEngines);
     }
 

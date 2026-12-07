@@ -65,11 +65,13 @@ internal static class ThesisEditor
             current.Count
             + planned.Count(one => one.Change == AssumptionChangeKind.Add)
             - planned.Count(one => one.Change == AssumptionChangeKind.Remove);
-        if ((sentence ?? before?.Sentence) is null || remaining < 1)
+        var accepted = before as AcceptedThesis;
+        if ((sentence ?? accepted?.Sentence) is not { } kept || remaining < 1)
         {
             return Refused(ActionRefusal.ThesisIncomplete);
         }
-        return ActionOutcome<PlannedEdit>.Of(new PlannedEdit(before, sentence, marketBlind, planned, current));
+        var after = new AcceptedThesis(kept, marketBlind is null ? accepted?.MarketBlind : AssumptionRules.Trimmed(marketBlind));
+        return ActionOutcome<PlannedEdit>.Of(new PlannedEdit(accepted is null, after, sentence, marketBlind, planned, current));
     }
 
     public static async Task<ThesisEdit> ApplyAsync(
@@ -79,10 +81,8 @@ internal static class ThesisEditor
         CancellationToken cancellationToken
     )
     {
-        var marketBlind = plan.MarketBlind is null ? plan.Before?.MarketBlind : AssumptionRules.Trimmed(plan.MarketBlind);
-        var sentence = plan.Sentence ?? plan.Before?.Sentence;
-        await ThesisStore.SaveThesisAsync(scope, company, new ThesisRow(sentence, marketBlind, NoThesis: null), cancellationToken);
-        if (plan.Before?.Sentence is null && Ticker.Parse(company) is { } ticker)
+        await ThesisStore.SaveThesisAsync(scope, company, plan.After, cancellationToken);
+        if (plan.First && Ticker.Parse(company) is { } ticker)
         {
             await scope.RunAlongAsync(
                 new ResearchCompany(),

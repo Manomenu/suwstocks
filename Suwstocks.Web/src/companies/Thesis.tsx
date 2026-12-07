@@ -144,22 +144,20 @@ export function Thesis({
 
     return (
         <Paper title={words.title} className="gap-4">
-            {thesis.sentence == null ? (
-                thesis.noThesis == null ? (
-                    <p className="text-muted-foreground">{words.empty}</p>
-                ) : (
-                    <p>
-                        <span className="font-medium">{words.noThesis}: </span>
-                        {thesis.noThesis}
-                    </p>
-                )
-            ) : (
+            {thesis.status.kind === "none" && <p className="text-muted-foreground">{words.empty}</p>}
+            {thesis.status.kind === "not-seen" && (
+                <p>
+                    <span className="font-medium">{words.noThesis}: </span>
+                    {thesis.status.reason}
+                </p>
+            )}
+            {thesis.status.kind === "accepted" && (
                 <>
-                    <p className="text-lg">{thesis.sentence}</p>
-                    {thesis.marketBlind != null && (
+                    <p className="text-lg">{thesis.status.sentence}</p>
+                    {thesis.status.marketBlind != null && (
                         <p>
                             <span className="text-muted-foreground">{words.marketBlind} </span>
-                            {thesis.marketBlind}
+                            {thesis.status.marketBlind}
                         </p>
                     )}
                     <ol aria-label={words.assumptions} className="flex list-decimal flex-col gap-4 pl-5">

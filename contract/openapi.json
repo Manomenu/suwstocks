@@ -2284,32 +2284,15 @@
       },
       "CompanyThesis": {
         "required": [
-          "sentence",
-          "marketBlind",
-          "noThesis",
+          "status",
           "rethink",
           "assumptions",
           "proposals"
         ],
         "type": "object",
         "properties": {
-          "sentence": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "marketBlind": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "noThesis": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "status": {
+            "$ref": "#/components/schemas/ThesisStatus"
           },
           "rethink": {
             "type": "boolean"
@@ -2331,9 +2314,7 @@
       "CompanyThread": {
         "required": [
           "id",
-          "assumption",
-          "proposal",
-          "assumptionRemoved",
+          "pin",
           "title",
           "closedAs",
           "openedAt",
@@ -2350,26 +2331,8 @@
             ],
             "format": "int64"
           },
-          "assumption": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "proposal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "assumptionRemoved": {
-            "type": "boolean"
+          "pin": {
+            "$ref": "#/components/schemas/ThreadPin"
           },
           "title": {
             "type": "string"
@@ -2985,6 +2948,52 @@
         ]
       },
       "ObservationValue": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ObservationValueTextValue"
+          },
+          {
+            "$ref": "#/components/schemas/ObservationValueNumberValue"
+          },
+          {
+            "$ref": "#/components/schemas/ObservationValueFlagValue"
+          },
+          {
+            "$ref": "#/components/schemas/ObservationValueStageValue"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/ObservationValueTextValue",
+            "number": "#/components/schemas/ObservationValueNumberValue",
+            "flag": "#/components/schemas/ObservationValueFlagValue",
+            "stage": "#/components/schemas/ObservationValueStageValue"
+          }
+        }
+      },
+      "ObservationValueFlagValue": {
+        "required": [
+          "flag",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "flag"
+            ],
+            "type": "string"
+          },
+          "flag": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ObservationValueInput": {
         "type": "object",
         "properties": {
           "text": {
@@ -3017,6 +3026,62 @@
                 "$ref": "#/components/schemas/InitiativeStage"
               }
             ]
+          }
+        }
+      },
+      "ObservationValueNumberValue": {
+        "required": [
+          "number",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "ObservationValueStageValue": {
+        "required": [
+          "stage",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "stage"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/InitiativeStage"
+          }
+        }
+      },
+      "ObservationValueTextValue": {
+        "required": [
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -3206,6 +3271,79 @@
           "research"
         ]
       },
+      "ReadingPin": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ReadingPinReadingAssumptionPin"
+          },
+          {
+            "$ref": "#/components/schemas/ReadingPinReadingProposalPin"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "assumption": "#/components/schemas/ReadingPinReadingAssumptionPin",
+            "proposal": "#/components/schemas/ReadingPinReadingProposalPin"
+          }
+        }
+      },
+      "ReadingPinReadingAssumptionPin": {
+        "required": [
+          "assumption",
+          "claim",
+          "state",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "assumption"
+            ],
+            "type": "string"
+          },
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssumptionState"
+          }
+        }
+      },
+      "ReadingPinReadingProposalPin": {
+        "required": [
+          "proposal",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "proposal"
+            ],
+            "type": "string"
+          },
+          "proposal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "ReadingThread": {
         "required": [
           "title",
@@ -3213,10 +3351,7 @@
           "earlier",
           "readBefore",
           "verdict",
-          "assumption",
-          "proposal",
-          "claim",
-          "state",
+          "pin",
           "sources"
         ],
         "type": "object",
@@ -3251,39 +3386,8 @@
               }
             ]
           },
-          "assumption": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "proposal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "claim": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "state": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssumptionState"
-              }
-            ]
+          "pin": {
+            "$ref": "#/components/schemas/ReadingPin"
           },
           "sources": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -3387,7 +3491,7 @@
             ]
           },
           "value": {
-            "$ref": "#/components/schemas/ObservationValue"
+            "$ref": "#/components/schemas/ObservationValueInput"
           },
           "source": {
             "oneOf": [
@@ -3583,16 +3687,13 @@
           "state",
           "startedAt",
           "startedBy",
-          "endedAt",
-          "failure",
           "facts",
           "events",
           "documents",
           "news",
           "searches",
           "questions",
-          "everEnded",
-          "lookedBack"
+          "everEnded"
         ],
         "type": "object",
         "properties": {
@@ -3616,23 +3717,6 @@
           },
           "startedBy": {
             "$ref": "#/components/schemas/Actor"
-          },
-          "endedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "failure": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ResearchFailure"
-              }
-            ]
           },
           "facts": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -3682,6 +3766,72 @@
           },
           "everEnded": {
             "type": "boolean"
+          }
+        }
+      },
+      "ResearchState": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ResearchStateResearchRunning"
+          },
+          {
+            "$ref": "#/components/schemas/ResearchStateResearchFinished"
+          },
+          {
+            "$ref": "#/components/schemas/ResearchStateResearchFailed"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "running": "#/components/schemas/ResearchStateResearchRunning",
+            "finished": "#/components/schemas/ResearchStateResearchFinished",
+            "failed": "#/components/schemas/ResearchStateResearchFailed"
+          }
+        }
+      },
+      "ResearchStateResearchFailed": {
+        "required": [
+          "endedAt",
+          "failure",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "failed"
+            ],
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failure": {
+            "$ref": "#/components/schemas/ResearchFailure"
+          }
+        }
+      },
+      "ResearchStateResearchFinished": {
+        "required": [
+          "endedAt",
+          "lookedBack",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "finished"
+            ],
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "lookedBack": {
             "oneOf": [
@@ -3695,12 +3845,18 @@
           }
         }
       },
-      "ResearchState": {
-        "enum": [
-          "running",
-          "finished",
-          "failed"
-        ]
+      "ResearchStateResearchRunning": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "running"
+            ],
+            "type": "string"
+          }
+        }
       },
       "Slot": {
         "required": [
@@ -4094,6 +4250,85 @@
           }
         }
       },
+      "ThesisStatus": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ThesisStatusNoThesisYet"
+          },
+          {
+            "$ref": "#/components/schemas/ThesisStatusNoThesisSeen"
+          },
+          {
+            "$ref": "#/components/schemas/ThesisStatusAcceptedThesis"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "none": "#/components/schemas/ThesisStatusNoThesisYet",
+            "not-seen": "#/components/schemas/ThesisStatusNoThesisSeen",
+            "accepted": "#/components/schemas/ThesisStatusAcceptedThesis"
+          }
+        }
+      },
+      "ThesisStatusAcceptedThesis": {
+        "required": [
+          "sentence",
+          "marketBlind",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "accepted"
+            ],
+            "type": "string"
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "marketBlind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ThesisStatusNoThesisSeen": {
+        "required": [
+          "reason",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "not-seen"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ThesisStatusNoThesisYet": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "none"
+            ],
+            "type": "string"
+          }
+        }
+      },
       "ThreadClosure": {
         "enum": [
           "resolved",
@@ -4188,6 +4423,75 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ThreadPin": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ThreadPinAssumptionPin"
+          },
+          {
+            "$ref": "#/components/schemas/ThreadPinProposalPin"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "assumption": "#/components/schemas/ThreadPinAssumptionPin",
+            "proposal": "#/components/schemas/ThreadPinProposalPin"
+          }
+        }
+      },
+      "ThreadPinAssumptionPin": {
+        "required": [
+          "assumption",
+          "removed",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "assumption"
+            ],
+            "type": "string"
+          },
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ThreadPinProposalPin": {
+        "required": [
+          "proposal",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "proposal"
+            ],
+            "type": "string"
+          },
+          "proposal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },

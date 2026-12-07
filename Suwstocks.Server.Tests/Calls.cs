@@ -40,7 +40,7 @@ internal static class Calls
         for (var attempt = 0; attempt < 200; attempt++)
         {
             var runs = await client.GetFromJsonAsync<ResearchRun[]>("/api/research/", TestContext.Current.CancellationToken) ?? [];
-            if (runs.SingleOrDefault(run => run.Ticker == ticker) is { State: not ResearchState.Running } run)
+            if (runs.SingleOrDefault(run => run.Ticker == ticker) is { State: not ResearchRunning } run)
             {
                 return run;
             }

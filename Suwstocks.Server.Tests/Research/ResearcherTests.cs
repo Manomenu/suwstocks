@@ -113,7 +113,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     {
         for (var attempt = 0; attempt < 200; attempt++)
         {
-            if (await RunOfAsync(client, ticker) is { State: not ResearchState.Running } run)
+            if (await RunOfAsync(client, ticker) is { State: not ResearchRunning } run)
             {
                 return run;
             }
@@ -178,7 +178,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             slot.Indicator == Indicator.SharesOutstanding && slot.Period == "2025"
         );
 
-        Assert.Equal((ResearchState.Finished, 1, 0, 1), (run.State, run.Facts, run.Events, run.Documents));
+        Assert.Equal((true, 1, 0, 1), (run.Finished(), run.Facts, run.Events, run.Documents));
         Assert.Contains(run.StartedBy, new[] { Actor.OwnerViaAgent, Actor.OwnerViaClaude });
         Assert.Equal(6, requests.Count);
         Assert.Equal(
@@ -202,7 +202,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("41250000", ToolMessage(requests[3]), StringComparison.Ordinal);
         Assert.Contains("source-missing", ToolMessage(requests[4]), StringComparison.Ordinal);
         Assert.StartsWith("Done: observation ", ToolMessage(requests[5]), StringComparison.Ordinal);
-        Assert.Equal(41_250_000m, Assert.Single(shares.Observations).Value.Number);
+        Assert.Equal(41_250_000m, Assert.IsType<NumberValue>(Assert.Single(shares.Observations).Value).Number);
         Assert.Equal(
             [ActionName.FinishResearch, ActionName.RecordObservation, ActionName.ResearchCompany],
             history.Take(3).Select(entry => entry.Action)
@@ -219,7 +219,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var known = await Facts.KnowledgeAsync(client, Halvard);
         var events = await Facts.EventsAsync(client, Halvard);
 
-        Assert.Equal((ResearchState.Finished, 3, 1, 2), (run.State, run.Facts, run.Events, run.Documents));
+        Assert.Equal((true, 3, 1, 2), (run.Finished(), run.Facts, run.Events, run.Documents));
         var debt = known.Capital.Single(slot => slot.Indicator == Indicator.NetDebt && slot.Period == "2025");
         var source = Assert.Single(Assert.Single(debt.Observations).Sources);
         Assert.Equal(SourceKind.Filing, source.Kind);
@@ -287,7 +287,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             (await client.GetFromJsonAsync<CompanyThreads>($"/api/companies/{Quarant}/threads", Cancellation))?.Threads ?? []
         );
 
-        Assert.Equal(ResearchState.Finished, run.State);
+        Assert.IsType<ResearchFinished>(run.State);
         Assert.Contains("assign_verdict", request.ToolNames);
         Assert.Contains(request.Messages, message =>
             message.GetProperty("content").GetString()?.Contains($"assumption {assumption} ", StringComparison.Ordinal) == true
@@ -310,7 +310,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal((ResearchState.Failed, ResearchFailure.TurnLimit), (run.State, run.Failure));
+        Assert.Equal(ResearchFailure.TurnLimit, run.Failure());
         Assert.Equal(2, requests.Count);
         var read = ToolMessage(requests[1]);
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
@@ -330,7 +330,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     {
         var run = await ResearchedAsync(App, Halvard, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.Fails(status, "scripted"));
 
-        Assert.Equal((ResearchState.Failed, expected, 1, 1), (run.State, run.Failure, run.Facts, run.Documents));
+        Assert.Equal((expected, 1, 1), (run.Failure(), run.Facts, run.Documents));
     }
 
     [Fact]
@@ -338,7 +338,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     {
         var run = await ResearchedAsync(App, Halvard, ModelTurn.Refuses("I cannot help with that."));
 
-        Assert.Equal((ResearchState.Failed, ResearchFailure.ModelRefused), (run.State, run.Failure));
+        Assert.Equal(ResearchFailure.ModelRefused, run.Failure());
     }
 
     [Fact]
@@ -350,8 +350,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var withoutKey = await ResearchedAsync(noKey, Halvard);
         var withoutCaller = await ResearchedAsync(noCaller, Halvard);
 
-        Assert.Equal(ResearchFailure.ModelNotConfigured, withoutKey.Failure);
-        Assert.Equal(ResearchFailure.SecNotConfigured, withoutCaller.Failure);
+        Assert.Equal(ResearchFailure.ModelNotConfigured, withoutKey.Failure());
+        Assert.Equal(ResearchFailure.SecNotConfigured, withoutCaller.Failure());
     }
 
     [Fact]
@@ -365,8 +365,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var unknown = await ResearchedAsync(App, Calls.FreshTicker());
         var refused = await ResearchedAsync(refusing, Halvard);
 
-        Assert.Equal(ResearchFailure.SecUnknownCompany, unknown.Failure);
-        Assert.Equal(ResearchFailure.SecRefused, refused.Failure);
+        Assert.Equal(ResearchFailure.SecUnknownCompany, unknown.Failure());
+        Assert.Equal(ResearchFailure.SecRefused, refused.Failure());
     }
 
     [Fact]
@@ -385,7 +385,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.NotEqual(true, first.IsError);
         Assert.Contains("research-running", Calls.TextOf(second), StringComparison.Ordinal);
         Assert.Contains("company-unknown", Calls.TextOf(unknown), StringComparison.Ordinal);
-        Assert.Equal(ResearchState.Finished, run.State);
+        Assert.IsType<ResearchFinished>(run.State);
     }
 
     [Fact]
@@ -400,7 +400,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         using var restartedClient = restarted.CreateClient();
         var run = await RunOfAsync(restartedClient, Quarant);
 
-        Assert.Equal((ResearchState.Failed, ResearchFailure.Interrupted), (run?.State, run?.Failure));
+        Assert.Equal(ResearchFailure.Interrupted, run?.Failure());
     }
 
     [Fact]
@@ -440,7 +440,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
         Assert.Equal((questions + 3, questions + 1, 2), (asked[0].SearchesOffered, asked[1].SearchesOffered, roomyRun.Searches));
         Assert.Equal((2, 2), (spendingOffered.SearchesOffered, spending.Searches));
-        Assert.Equal((0, 0, ResearchState.Finished), (spentOutOffered.SearchesOffered, spentOut.Searches, spentOut.State));
+        Assert.Equal((0, 0, true), (spentOutOffered.SearchesOffered, spentOut.Searches, spentOut.Finished()));
         Assert.Contains("You cannot search the web in this research.", TaskOf(spentOutOffered), StringComparison.Ordinal);
     }
 
@@ -535,11 +535,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains(history, entry => entry is { Action: ActionName.ResearchCompany, Actor: Actor.OwnerViaAgent });
         Assert.True(Asks(lookingBack, old));
         Assert.Contains("close_thread", lookingBack.ToolNames);
-        Assert.Equal(ResearchState.Finished, back.State);
-        Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack);
+        Assert.IsType<ResearchFinished>(back.State);
+        Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack());
         Assert.False(Asks(aMonth, later));
         Assert.DoesNotContain("close_thread", aMonth.ToolNames);
-        Assert.Null(again.LookedBack);
+        Assert.Null(again.LookedBack());
     }
 
     [Fact]
@@ -599,12 +599,12 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         App.Twin.Tiingo.Forget();
 
         Assert.True(Asks(listed, day));
-        Assert.Equal((ResearchState.Failed, ResearchFailure.MoveNotJudged), (unjudged.State, unjudged.Failure));
+        Assert.Equal(ResearchFailure.MoveNotJudged, unjudged.Failure());
         Assert.Contains(namesTheEvent.Messages, message =>
             message.GetProperty("content").GetString()?.Contains($"\"event\":{@event},", StringComparison.Ordinal) == true
         );
-        Assert.Equal(ResearchState.Finished, judged.State);
-        Assert.Equal(ResearchState.Finished, again.State);
+        Assert.IsType<ResearchFinished>(judged.State);
+        Assert.IsType<ResearchFinished>(again.State);
         Assert.False(Asks(notListed, day));
     }
 
@@ -624,7 +624,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
         );
 
-        Assert.Equal((ResearchState.Failed, ResearchFailure.PricesNotConfigured, 1), (run.State, run.Failure, run.Facts));
+        Assert.Equal((ResearchFailure.PricesNotConfigured, 1), (run.Failure(), run.Facts));
     }
 
     [Fact]
@@ -689,7 +689,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.DoesNotContain("- question 7:", task, StringComparison.Ordinal);
         Assert.Contains("Brannock Optics faces a patent suit over its lens coating", task, StringComparison.Ordinal);
         Assert.Contains("Condor Glass cuts prices of camera lenses", task, StringComparison.Ordinal);
-        Assert.Equal((ResearchState.Finished, 3), (answered.State, answered.News));
+        Assert.Equal((true, 3), (answered.Finished(), answered.News));
         Assert.Equal(
             [
                 QuestionKind.Assumption,
@@ -707,9 +707,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             answered.Questions.Single(question => question.Found)
         );
         Assert.Equal("Condor Glass Inc. (CNDR)", answered.Questions[1].Subject);
-        Assert.Equal((ResearchState.Finished, 7), (refusedFirst.State, refusedFirst.Questions.Count));
+        Assert.Equal((true, 7), (refusedFirst.Finished(), refusedFirst.Questions.Count));
         Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
-        Assert.Equal((ResearchState.Failed, ResearchFailure.QuestionSkipped), (foundWithoutAnswer.State, foundWithoutAnswer.Failure));
+        Assert.Equal(ResearchFailure.QuestionSkipped, foundWithoutAnswer.Failure());
         Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
         Assert.Equal(
             [new FinnhubAsked(Brannock, Day(today.AddDays(-1))), new FinnhubAsked("CNDR", Day(today.AddDays(-1)))],
@@ -737,7 +737,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(FinishAnswering("Zapisano liczbę akcji."))
         );
 
-        Assert.Equal((ResearchState.Failed, ResearchFailure.NewsNotConfigured, 1), (run.State, run.Failure, run.Facts));
+        Assert.Equal((ResearchFailure.NewsNotConfigured, 1), (run.Failure(), run.Facts));
         Assert.Equal(asked, App.Twin.Finnhub.Asked.Count);
     }
 }

@@ -1,5 +1,3 @@
-using Suwstocks.Ontology.Thesis;
-
 namespace Suwstocks.Ontology.Threads;
 
 public sealed record ReadingThread(
@@ -8,9 +6,6 @@ public sealed record ReadingThread(
     int Earlier,
     bool ReadBefore,
     VerdictKind? Verdict,
-    long? Assumption,
-    long? Proposal,
-    string? Claim,
-    AssumptionState? State,
+    ReadingPin Pin,
     int Sources
 );

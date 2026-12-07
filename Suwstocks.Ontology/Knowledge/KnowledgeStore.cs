@@ -152,10 +152,10 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                 new
                 {
                     slot,
-                    text = value.Text,
-                    number = value.Number,
-                    flag = value.Flag,
-                    stage = value.Stage is { } stage ? KebabCase.Of(stage) : null,
+                    text = (value as TextValue)?.Text,
+                    number = (value as NumberValue)?.Number,
+                    flag = (value as FlagValue)?.Flag,
+                    stage = value is StageValue { Stage: var stage } ? KebabCase.Of(stage) : null,
                 },
                 cancellationToken
             )

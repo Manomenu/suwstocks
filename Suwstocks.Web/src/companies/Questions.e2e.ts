@@ -47,8 +47,8 @@ async function researched(page: Page, state: "finished" | "failed"): Promise<voi
     await claudeResearches(BRANNOCK);
     await expect
         .poll(async () => {
-            const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: string }[];
-            return runs.find((run) => run.ticker === BRANNOCK)?.state;
+            const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string; state: { kind: string } }[];
+            return runs.find((run) => run.ticker === BRANNOCK)?.state.kind;
         }, WHILE_RESEARCHING)
         .toBe(state);
 }

@@ -88,7 +88,7 @@ internal sealed partial class ResearchWorker : BackgroundService
     {
         try
         {
-            foreach (var run in (await runs.LatestAsync(cancellationToken)).Where(run => run.State == ResearchState.Running))
+            foreach (var run in (await runs.LatestAsync(cancellationToken)).Where(run => run.State is ResearchRunning))
             {
                 await Researcher.FinishAsync(
                     pipeline,

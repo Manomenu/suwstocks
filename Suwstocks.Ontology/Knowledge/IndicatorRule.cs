@@ -60,7 +60,7 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
             _ => throw new UnreachableException($"The part {Part} has no subject rule."),
         };
 
-    public ObservationValue? Checked(ObservationValue? value)
+    public ObservationValue? Checked(ObservationValueInput? value)
     {
         if (value is null)
         {
@@ -68,17 +68,28 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
         }
         var text = string.IsNullOrWhiteSpace(value.Text) ? null : value.Text.Trim();
         var only = value with { Text = text };
-        var number = value.Number;
-        var fits = Kind switch
+        return Kind switch
         {
-            ValueKind.Text => text is not null && only == new ObservationValue(Text: text),
-            ValueKind.Money or ValueKind.Percent => number is not null && only == new ObservationValue(Number: number),
-            ValueKind.Count => number is >= 0 && number % 1 == 0 && only == new ObservationValue(Number: number),
-            ValueKind.Year => number is >= 1000 and <= 9999 && number % 1 == 0 && only == new ObservationValue(Number: number),
-            ValueKind.Flag => value.Flag is not null && only == new ObservationValue(Flag: value.Flag),
-            ValueKind.Stage => value.Stage is not null && only == new ObservationValue(Stage: value.Stage),
+            ValueKind.Text when text is not null && only == new ObservationValueInput(Text: text) => new TextValue(text),
+            ValueKind.Money or ValueKind.Percent when value.Number is { } number && only == new ObservationValueInput(Number: number) =>
+                new NumberValue(number),
+            ValueKind.Count
+                when value.Number is { } number and >= 0 && number % 1 == 0 && only == new ObservationValueInput(Number: number) =>
+                new NumberValue(number),
+            ValueKind.Year
+                when value.Number is { } number and >= 1000 and <= 9999
+                    && number % 1 == 0
+                    && only == new ObservationValueInput(Number: number) => new NumberValue(number),
+            ValueKind.Flag when value.Flag is { } flag && only == new ObservationValueInput(Flag: flag) => new FlagValue(flag),
+            ValueKind.Stage when value.Stage is { } stage && only == new ObservationValueInput(Stage: stage) => new StageValue(stage),
+            ValueKind.Text
+            or ValueKind.Money
+            or ValueKind.Percent
+            or ValueKind.Count
+            or ValueKind.Year
+            or ValueKind.Flag
+            or ValueKind.Stage => null,
             _ => throw new UnreachableException($"The value kind {Kind} has no check."),
         };
-        return fits ? only : null;
     }
 }

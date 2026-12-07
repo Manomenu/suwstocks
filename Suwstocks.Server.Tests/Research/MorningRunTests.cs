@@ -50,7 +50,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
 
     private static async Task AllEndedAsync(HttpClient client)
     {
-        for (var attempt = 0; attempt < 400 && (await RunsAsync(client)).Any(run => run.State == ResearchState.Running); attempt++)
+        for (var attempt = 0; attempt < 400 && (await RunsAsync(client)).Any(run => run.State is ResearchRunning); attempt++)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(50), Cancellation);
         }
@@ -69,14 +69,14 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         await Calls.FollowAsync(client, followed);
         await Calls.AddAsync(client, known);
         await Calls.RunAsync(client, "stop-following-company", new { ticker = known });
-        await UntilAsync(client, followed, run => run.State != ResearchState.Running);
-        await UntilAsync(client, known, run => run.State != ResearchState.Running);
+        await UntilAsync(client, followed, run => run.State is not ResearchRunning);
+        await UntilAsync(client, known, run => run.State is not ResearchRunning);
         await AllEndedAsync(client);
         var mornings = app.Services.GetRequiredService<MorningClock>();
 
         clock.Advance(mornings.Next(clock.GetUtcNow()) - clock.GetUtcNow() + TimeSpan.FromMinutes(1));
 
-        var morning = await UntilAsync(client, followed, run => run.StartedBy == Actor.MorningRun && run.State != ResearchState.Running);
+        var morning = await UntilAsync(client, followed, run => run.StartedBy == Actor.MorningRun && run.State is not ResearchRunning);
         var other = (await RunsAsync(client)).Single(run => run.Ticker == known);
         var history = await Calls.HistoryAsync(client, followed);
         var list = await client.GetFromJsonAsync<ReadingEntry[]>("/api/reading-list/", Cancellation) ?? [];
@@ -96,13 +96,13 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         using var before = server.App.CreateClient();
         var ticker = Calls.FreshTicker();
         await Calls.FollowAsync(before, ticker);
-        await UntilAsync(before, ticker, run => run.State != ResearchState.Running);
+        await UntilAsync(before, ticker, run => run.State is not ResearchRunning);
         await AllEndedAsync(before);
 
         await using var app = Clocked();
         using var client = app.CreateClient();
 
-        await UntilAsync(client, ticker, run => run.StartedBy == Actor.MorningRun && run.State != ResearchState.Running);
+        await UntilAsync(client, ticker, run => run.StartedBy == Actor.MorningRun && run.State is not ResearchRunning);
         await AllEndedAsync(client);
     }
 
@@ -118,7 +118,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         await Calls.FollowAsync(client, followed);
         await Calls.AddAsync(client, known);
         await Calls.RunAsync(client, "stop-following-company", new { ticker = known });
-        await UntilAsync(client, followed, run => run.State != ResearchState.Running);
+        await UntilAsync(client, followed, run => run.State is not ResearchRunning);
         await AllEndedAsync(client);
 
         var checks = await client.GetFromJsonAsync<CompanyCheck[]>("/api/research/checks", Cancellation) ?? [];
@@ -143,12 +143,12 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         var neverChecked = Calls.FreshTicker();
         await Calls.FollowAsync(client, Osprey);
         await Calls.FollowAsync(client, neverChecked);
-        var researched = await UntilAsync(client, Osprey, run => run.State != ResearchState.Running);
+        var researched = await UntilAsync(client, Osprey, run => run.State is not ResearchRunning);
         await AllEndedAsync(client);
 
         var checks = await client.GetFromJsonAsync<CompanyCheck[]>("/api/research/checks", Cancellation) ?? [];
 
-        Assert.Equal((ResearchState.Finished, null), (researched.State, researched.Failure));
+        Assert.IsType<ResearchFinished>(researched.State);
         Assert.True(Assert.Single(checks, company => company.Ticker == Osprey).CheckedThisMorning);
         Assert.False(Assert.Single(checks, company => company.Ticker == neverChecked).CheckedThisMorning);
     }
@@ -161,11 +161,11 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         using var client = server.App.CreateClient();
         var ticker = Calls.FreshTicker();
         await Calls.AddAsync(client, ticker);
-        await UntilAsync(client, ticker, run => run.State != ResearchState.Running);
+        await UntilAsync(client, ticker, run => run.State is not ResearchRunning);
 
         var byScreen = await Calls.RunAsync(client, "research-company", new { ticker });
         var byClaude = await Calls.OwnerAsksClaudeAsync(server.App, ActionName.ResearchCompany, new { ticker });
-        await UntilAsync(client, ticker, run => run.State != ResearchState.Running);
+        await UntilAsync(client, ticker, run => run.State is not ResearchRunning);
 
         Assert.Equal("actor-not-allowed", await Calls.RefusalOf(byScreen));
         Assert.NotEqual(true, byClaude.IsError);

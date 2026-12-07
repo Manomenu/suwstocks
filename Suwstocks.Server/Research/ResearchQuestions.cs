@@ -48,7 +48,10 @@ internal static class ResearchQuestions
             .Slots.Where(slot => slot.Indicator == Indicator.CompetitorArena)
             .SelectMany(slot => slot.Observations)
             .FirstOrDefault(observation => observation.Status == ObservationStatus.Current)
-            ?.Value.Text;
+            ?.Value
+            is TextValue { Text: var arena }
+            ? arena
+            : null;
 
     private static IEnumerable<string> Named(IReadOnlyList<Fundamental> fundamentals) =>
         fundamentals.Select(one => one.Name?.Trim() ?? "").Where(name => name.Length > 0);

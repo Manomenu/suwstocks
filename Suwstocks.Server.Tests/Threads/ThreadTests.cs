@@ -220,7 +220,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         var entry = Assert.Single(await ListOf(client, ticker));
         Assert.Equal(
             (ReadingEntryKind.Thread, thread, VerdictKind.Supports, AssumptionState.UnderPressure),
-            (entry.Kind, entry.Id, entry.Thread?.Verdict, entry.Thread?.State)
+            (entry.Kind, entry.Id, entry.Thread?.Verdict, (entry.Thread?.Pin as ReadingAssumptionPin)?.State)
         );
     }
 

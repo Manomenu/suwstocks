@@ -1,21 +1,19 @@
 import { expect, type Page } from "@playwright/test";
 
+import type { components } from "../src/api/openapi";
 import { asClaude, MCP_DOOR } from "./claude-desktop";
 
 export const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 export const WHILE_RESEARCHING = { timeout: 20_000 };
 const LONG_RESEARCH = { timeout: 30_000 };
 
-interface Run {
-    ticker: string;
-    state: "running" | "finished" | "failed";
-}
+type Run = components["schemas"]["ResearchRun"];
 
 export async function researchEnded(page: Page, ticker: string): Promise<void> {
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get("/api/research")).json()) as Run[];
-            return runs.find((run) => run.ticker === ticker)?.state;
+            return runs.find((run) => run.ticker === ticker)?.state.kind;
         }, WHILE_RESEARCHING)
         .not.toBe("running");
 }
@@ -24,13 +22,13 @@ export async function researchFinished(page: Page, ticker: string): Promise<void
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get("/api/research")).json()) as Run[];
-            return runs.find((run) => run.ticker === ticker)?.state;
+            return runs.find((run) => run.ticker === ticker)?.state.kind;
         }, LONG_RESEARCH)
         .toBe("finished");
 }
 
 export async function researchStartedBy(page: Page, entry: { company: string; at: string }): Promise<boolean> {
-    const runs = (await (await page.request.get("/api/research")).json()) as (Run & { startedAt: string })[];
+    const runs = (await (await page.request.get("/api/research")).json()) as Run[];
     const run = runs.find((one) => one.ticker === entry.company);
     return run !== undefined && Date.parse(run.startedAt) >= Date.parse(entry.at);
 }
@@ -44,7 +42,7 @@ export async function claudeResearches(ticker: string): Promise<void> {
 
 export async function researchRead(page: Page, ticker: string): Promise<void> {
     await researchEnded(page, ticker);
-    const runs = (await (await page.request.get("/api/research")).json()) as (Run & { id: number })[];
+    const runs = (await (await page.request.get("/api/research")).json()) as Run[];
     const run = runs.find((one) => one.ticker === ticker);
     if (run === undefined) return;
     const read = await page.request.post("/api/actions/mark-as-read", { data: { kind: "research", id: run.id } });

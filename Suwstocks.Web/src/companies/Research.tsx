@@ -4,7 +4,7 @@ import { ScanSearch } from "lucide-react";
 
 import { when } from "../screen/when";
 import { text } from "../text/text";
-import { checksQuery, type CompanyCheck, type ResearchAnswer, researchQuery, type ResearchRun } from "./api";
+import { checksQuery, type CompanyCheck, type ResearchAnswer, type ResearchFailure, researchQuery, type ResearchRun } from "./api";
 import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
 import { companyPath } from "../screen/screens";
 
@@ -24,7 +24,7 @@ function ResearchIcon({ className }: { className: string }) {
 }
 
 export function ResearchMark() {
-    const tickers = (useQuery(researchQuery).data ?? []).filter((run) => run.state === "running").map((run) => run.ticker);
+    const tickers = (useQuery(researchQuery).data ?? []).filter((run) => run.state.kind === "running").map((run) => run.ticker);
     const [first] = tickers;
     if (first === undefined) return null;
     const label = text.bar.researching(tickers.join(", "));
@@ -40,7 +40,7 @@ export function ResearchMark() {
 }
 
 export function ResearchRunning({ research: { run } }: { research: Research }) {
-    if (run?.state !== "running") return null;
+    if (run?.state.kind !== "running") return null;
     return (
         <Badge variant="warning" className="gap-1.5 tracking-normal normal-case">
             <ResearchIcon className="size-3.5" />
@@ -49,9 +49,8 @@ export function ResearchRunning({ research: { run } }: { research: Research }) {
     );
 }
 
-function Failed({ run, check }: { run: ResearchRun; check: CompanyCheck | undefined }) {
-    if (run.failure === null) return null;
-    const reason = research.failures[run.failure];
+function Failed({ failure, check }: { failure: ResearchFailure; check: CompanyCheck | undefined }) {
+    const reason = research.failures[failure];
     return (
         <Alert variant="destructive">
             {check === undefined ? research.failed(reason) : research.failedRetry(reason, when(check.nextCheckAt))}
@@ -59,23 +58,22 @@ function Failed({ run, check }: { run: ResearchRun; check: CompanyCheck | undefi
     );
 }
 
-function Ended({
+function Finished({
     run,
-    check,
+    endedAt,
     known,
     events,
 }: {
     run: ResearchRun;
-    check: CompanyCheck | undefined;
+    endedAt: string;
     known: CompanyKnowledge;
     events: CompanyEvent[];
 }) {
-    if (run.failure !== null) return <Failed run={run} check={check} />;
     return (
         <div className="flex flex-col gap-2 text-muted-foreground">
             <p>
                 {research.finished(
-                    ENDED.format(new Date(run.endedAt ?? run.startedAt)),
+                    ENDED.format(new Date(endedAt)),
                     Number(run.facts),
                     Number(run.events),
                     Number(run.documents),
@@ -136,6 +134,13 @@ export function ResearchStatus({
     known: CompanyKnowledge;
     events: CompanyEvent[];
 }) {
-    if (run === undefined || run.state === "running") return null;
-    return <Ended run={run} check={check} known={known} events={events} />;
+    switch (run?.state.kind) {
+        case undefined:
+        case "running":
+            return null;
+        case "failed":
+            return <Failed failure={run.state.failure} check={check} />;
+        case "finished":
+            return <Finished run={run} endedAt={run.state.endedAt} known={known} events={events} />;
+    }
 }

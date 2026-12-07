@@ -292,7 +292,7 @@ internal sealed partial class Researcher(
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
             }
-            else if (turnsLeft == WarnedTurns)
+            else if (turnsLeft == WarnedTurns || turnsLeft == options.Value.MaxTurns / 2)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.TurnsLeft(turnsLeft)));
             }

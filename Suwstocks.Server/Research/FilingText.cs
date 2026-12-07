@@ -19,7 +19,11 @@ internal static partial class FilingText
     private static partial Regex Space();
 
     public static string Of(string html) =>
-        Space().Replace(WebUtility.HtmlDecode(Tag().Replace(Hidden().Replace(html, " "), " ")), " ").Trim();
+        Space()
+            .Replace(WebUtility.HtmlDecode(Tag().Replace(Hidden().Replace(html, " "), " ")), " ")
+            .Replace('\u2019', '\'')
+            .Replace('\u2018', '\'')
+            .Trim();
 
     public static string Slice(string text, int offset, int size, string again)
     {
@@ -29,8 +33,9 @@ internal static partial class FilingText
         return string.Create(CultureInfo.InvariantCulture, $"Characters {start} to {end} of {text.Length}.{more}\n\n{text[start..end]}");
     }
 
-    public static string Find(string text, string words, string jump)
+    public static string Find(string text, string asked, string jump)
     {
+        var words = asked.Replace('\u2019', '\'').Replace('\u2018', '\'');
         List<int> found = [];
         for (
             var at = text.IndexOf(words, StringComparison.OrdinalIgnoreCase);

@@ -24,7 +24,8 @@ internal static class ResearchPrompt
         3. Record what the documents say as soon as you read it, not at the end: record_observation for a value of one fact (an indicator, with the revenue
            engine's or initiative's name as subject, or a competitor's ticker and name; capital and management take no
            subject), record_event for something that happened (a kind, a title, the day).
-        4. Call finish with a short summary of what you recorded.
+        4. Call finish with a short summary of what you recorded: what you read and did not record is not in the knowledge,
+           so the summary does not name it.
 
         Rules:
         - Record only what a document you read in this run states. Never record from memory, never guess, never estimate.
@@ -207,7 +208,7 @@ internal static class ResearchPrompt
         );
 
     public const string LastTurn =
-        "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
+        "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, naming nothing you read and did not record, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
 
     public static string TurnsLeft(int turns) =>
         string.Create(

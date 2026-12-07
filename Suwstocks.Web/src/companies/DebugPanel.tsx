@@ -1,7 +1,7 @@
 import { Button } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bug } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { text } from "../text/text";
 import { debugQuery, researchAgain } from "./api";
@@ -30,14 +30,6 @@ function ResearchAgain({ ticker }: { ticker: string }) {
 export function DebugPanel({ ticker }: { ticker: string | null }) {
     const [open, setOpen] = useState(false);
     const enabled = useQuery(debugQuery).data?.enabled === true;
-    useEffect(() => {
-        if (!open) return;
-        const close = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
-        };
-        window.addEventListener("keydown", close);
-        return () => window.removeEventListener("keydown", close);
-    }, [open]);
     if (!enabled) return null;
     return (
         <div className="fixed right-6 bottom-6 z-50 flex flex-col items-end gap-3">

@@ -29,7 +29,8 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
        OpenRouter__ApiKey, Sec__UserAgent, Tiingo__ApiKey and Finnhub__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
-       or removes it) and whether to empty the database (no by default; yes deletes all its data).
+       or removes it) and whether to empty the database (no by default; yes drops and recreates only the app's
+       database, so the test databases of other checkouts stay).
        Without a terminal it takes the defaults.
        The first run installs the web app's packages. When the server and the web app
        answer, the shell on the left prints the address to open in the browser.
@@ -131,7 +132,8 @@ choose_clean_database() {
     fi
     case "${answer:-n}" in
         t | T | y | Y)
-            "$suwgate" dev db reset --yes
+            "$suwgate" dev db up >/dev/null
+            "$suwgate" dev db psql -d postgres -q -c "drop database if exists suwstocks with (force)" -c "create database suwstocks"
             echo "Baza wyczyszczona."
             ;;
         *) echo "Baza zostaje." ;;

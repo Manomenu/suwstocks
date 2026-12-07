@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using Suwstocks.Ontology.Actions;
 using Suwstocks.Server.Api;
 
 namespace Suwstocks.Server.Tests.Research;
@@ -25,22 +24,5 @@ public sealed class DebugModeTests(TestDatabase database, ClassServer server) : 
 
         Assert.False(mode?.Enabled);
         Assert.Equal(HttpStatusCode.BadRequest, inDebug.StatusCode);
-    }
-
-    [Fact]
-    public async Task In_the_debug_mode_the_owner_starts_a_research_and_the_journal_says_he_did_it_in_debug()
-    {
-        database.SkipWhenUnavailable();
-        await using var debug = server.App.WithWebHostBuilder(builder => builder.UseSetting("Debug:Enabled", "true"));
-        using var client = debug.CreateClient();
-        var ticker = Calls.FreshTicker();
-        await Calls.AddAsync(client, ticker);
-
-        var started = await Calls.RunAsync(client, "research-company", new { ticker }, OwnerInDebug);
-        var entry = await started.Content.ReadFromJsonAsync<JournalEntry>(Cancellation);
-        await Calls.ResearchEndedAsync(client, ticker);
-
-        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
-        Assert.Equal(Actor.OwnerInDebug, entry?.Actor);
     }
 }

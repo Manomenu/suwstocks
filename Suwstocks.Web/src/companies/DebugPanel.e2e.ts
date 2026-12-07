@@ -19,3 +19,15 @@ test("AC-debug-mode-7: in the debug mode the button of the floating panel resear
     const started = (await historyOf(page)).filter({ hasText: text.journal.actions["research-company"] });
     await expect(started.filter({ hasText: text.journal.actors["owner-in-debug"] })).toHaveCount(1);
 });
+
+test("AC-debug-mode-4: without the debug mode the page shows no debug button", async ({ page }) => {
+    await page.route("**/api/debug", (route) => route.fulfill({ json: { enabled: false } }));
+    const ticker = fresh();
+    await addCompany(page, ticker);
+    const debugAnswered = page.waitForResponse("**/api/debug");
+    await page.goto(`/spolki/${ticker}`);
+    await debugAnswered;
+
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("button", { name: text.buttons.showDebug, exact: true })).toHaveCount(0);
+});

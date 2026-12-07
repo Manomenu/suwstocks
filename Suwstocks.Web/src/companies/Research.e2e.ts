@@ -371,7 +371,10 @@ test("AC-interface-66: a quiet research of a company that already has knowledge 
             value: { number: 9_000_000 },
             source: { url: `https://example.com/${marker}`, kind: "press", title: "Brackley", publishedOn: "2026-11-22" },
         }),
-        call("finish", { summary: `Zapisano liczbę akcji ${marker}.`, notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding") }),
+        call("finish", {
+            summary: `Zapisano liczbę akcji ${marker}.`,
+            notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding"),
+        }),
     ]);
     await claudeResearches("BRKL");
     await researchEnded(page, "BRKL");
@@ -422,21 +425,21 @@ test("AC-interface-67: a first research cannot finish until every required fact 
 test("AC-interface-67: a first research whose turns run out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
     page,
 }) => {
-    await known(page, "TMSN");
+    await known(page, "PBWH");
     const marker = fresh(10);
-    await scriptResearch(page, "TMSN", [
+    await scriptResearch(page, "PBWH", [
         call("record_observation", {
             indicator: "shares-outstanding",
             period: "2025",
             value: { number: 8_000_000 },
-            source: { url: `https://example.com/${marker}`, kind: "press", title: "Tamsin", publishedOn: "2026-11-21" },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
         }),
         ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` })),
     ]);
 
-    await claudeResearches("TMSN");
-    await researchEnded(page, "TMSN");
-    await page.goto("/spolki/TMSN?zakladka=wiedza");
+    await claudeResearches("PBWH");
+    await researchEnded(page, "PBWH");
+    await page.goto("/spolki/PBWH?zakladka=wiedza");
 
     await expect(page.getByRole("alert")).toContainText(text.research.failed(text.research.failures["fact-skipped"]), WHILE_RESEARCHING);
     await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");

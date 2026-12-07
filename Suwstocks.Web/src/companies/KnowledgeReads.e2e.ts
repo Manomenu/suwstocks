@@ -108,7 +108,7 @@ test("AC-company-knowledge-21: Claude reads the relation facts that point at a c
     const relations = await read<Schemas["Relation"][]>("company-relations", { ticker: rival });
 
     expect(relations.map((one) => one.recordedBy.ticker).sort()).toEqual([first, second].sort());
-    const texts = relations.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map((observation) => valueTextOf(observation))));
+    const texts = relations.flatMap((one) => one.slots.flatMap((slot) => slot.observations.map(valueTextOf)));
     expect(texts.sort()).toEqual(["słabsza chmura", "szersza oferta radiowa"].sort());
     expect(sourcesOf(relations.flatMap((one) => one.slots))).toHaveLength(2);
 });

@@ -159,26 +159,21 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                 )
         );
         entries.AddRange(
-            runs.Where(run => run.StartedBy != Actor.MorningRun && !readRuns.Contains(run.Id))
-                .SelectMany(run =>
-                    EndedAt(run.State) is { } ended
-                        ?
-                        [
-                            (
-                                false,
-                                new ReadingEntry(
-                                    ReadingEntryKind.Research,
-                                    run.Id,
-                                    run.Ticker,
-                                    names.GetValueOrDefault(run.Ticker, run.Ticker),
-                                    ended,
-                                    null,
-                                    null,
-                                    run
-                                )
-                            ),
-                        ]
-                        : Array.Empty<(bool First, ReadingEntry Entry)>()
+            runs.Where(run => run.State is not ResearchRunning && run.StartedBy != Actor.MorningRun && !readRuns.Contains(run.Id))
+                .Select(run =>
+                    (
+                        false,
+                        new ReadingEntry(
+                            ReadingEntryKind.Research,
+                            run.Id,
+                            run.Ticker,
+                            names.GetValueOrDefault(run.Ticker, run.Ticker),
+                            EndedAt(run.State) ?? run.StartedAt,
+                            null,
+                            null,
+                            run
+                        )
+                    )
                 )
         );
         return [.. entries.OrderByDescending(one => one.First).ThenByDescending(one => one.Entry.At).Select(one => one.Entry)];

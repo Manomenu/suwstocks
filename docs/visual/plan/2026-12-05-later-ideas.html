@@ -407,18 +407,39 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Osiem pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
-  <div class="doc-meta"><span>2026-12-06</span></div>
+  <h1>Czternaście pomysłów czeka na później; pierwszy w kolejce to koszt w dolarach</h1>
+  <div class="doc-meta"><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">8 pomysłów</li>
+    <li class="mark">14 pomysłów, 1 z wysokim priorytetem</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
+
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> żaden dobry pomysł nie ginie, a żaden nie dostaje specyfikacji, zanim przyjdzie jego kolej na mapie drogi.</p>
+  <ul class="leads">
+    <li><b>Każde nowe zadanie służy bieżącemu celowi z mapy drogi.</b> Pomysł spoza niego czeka tutaj.<span class="note">Twoja decyzja</span></li>
+    <li><b>Kolejność na liście to priorytet.</b> Pierwszy jest ten, do którego wracamy najpierw.<span class="note">Twoja decyzja z 7 grudnia 2026</span></li>
+  </ul>
+</section>
 
 <section data-role="approach">
   <h2>Pomysły</h2>
   <p>Każdy pomysł ma tu cel i szkic tego, jak mógłby działać. Własną specyfikację dostanie wtedy, gdy do niego wrócisz.</p>
   <ol class="leads">
+    <li><b>Wysoki priorytet. Observability kosztów suwstocks: wiem, na co idą dolary.</b> Produkt pokazuje w dolarach, ile kosztuje każdy jego element: ile web search, ile dzienne badanie jednej spółki, ile całe portfolio dziennie, i jak to się zmienia w czasie (wykres trendu).<span class="note">Po co: żebyś na liczbach decydował, co włączyć, wyłączyć albo zmienić (model badacza, pytania, wyszukiwania), zamiast zgadywać z rachunku OpenRoutera. Do rozstrzygnięcia przy specyfikacji: czy wystarczą logi i zapytania, czy od razu osobno hostowany dashboard kosztów, zbudowany tą samą metodą co dashboard suwgate (od Twoich pytań i decyzji, z first principles) i podpięty pod telemetrię suwstocks. Skąd liczby: OpenRouter zwraca koszt każdego zapytania do modelu, a badanie już liczy wyszukiwania. Pomysł właściciela z 7 grudnia 2026, po badaniu ARM, które przerwało się bez śladu, ile kosztowało.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Ty</span>widzisz rachunek OpenRoutera na koniec miesiąca</li>
+          <li class="bad"><span class="who">Ty</span>nie wiesz, która spółka ani który krok go zrobił</li>
+        </ol><figcaption>Dziś: jedna suma bez rozbicia</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Produkt</span>zapisuje koszt każdego badania i wyszukania</li>
+          <li class="ok"><span class="who">Ty</span>widzisz koszt dnia, spółki i wyszukań, z trendem</li>
+        </ol><figcaption>Po zmianie: koszt rozbity na to, o czym decydujesz</figcaption></figure>
+      </div>
+    </li>
     <li><b>Uzupełnianie historii wstecz.</b> Produkt przechodzi po minionych dniach tak, jakby działał już wtedy.<span class="note">Po co: żeby ocenić jakość produktu na przeszłości i zacząć śledzenie spółki z kontekstem z poprzedniego roku. Część już weszła do etapu codziennych sygnałów: po pierwszej tezie produkt buduje wątki z ostatnich 90 dni (liczba dni jest ustawieniem, więc rok też da się ustawić). Tu zostaje to, czego tamto nie robi: przejście dzień po dniu bez zaglądania w przyszłość i ocena jakości na przeszłości.</span>
       <div class="media-pair">
         <figure class="media before"><ol class="seq">
@@ -534,7 +555,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </li>
     <li><b>Tańsze codzienne badanie: włączanie i wyłączanie pytań i wyszukiwania.</b> Codzienne badanie z tezą przechodzi minimum pytań i szuka w sieci, a to kosztuje: na start 1 wyszukanie na pytanie i 3 na swobodny zwiad, najwyżej 200 wyszukań dziennie dla wszystkich spółek razem. Do sprawdzenia, czy każde pytanie musi być co dzień: na przykład włączać i wyłączać śledzenie pytania albo całej spółki w codziennym badaniu, rzadziej pytać o to, co rzadko się zmienia, albo szukać tylko wtedy, gdy newsy coś sygnalizują.<span class="note">Po co: żeby badanie nie paliło pieniędzy na pytania, przy których co dzień wychodzi „nic nie znaleziono”. Do rozstrzygnięcia przy specyfikacji: ile naprawdę kosztuje miesiąc przy 20 spółkach (z rachunku OpenRouter), które pytania najczęściej kończą się na „nic” i czy wyłączenie pytania nie otwiera drogi do „zapomnienia” konkurenta. Pomysł właściciela z 6 grudnia 2026; limit 200 dziennie przyjęty na razie.</span></li>
-    <li><b>Koszt procesu w tokenach.</b> Dashboard suwgate pokazuje obok czasu, ile tokenów zużywa jeden PR i który etap zużywa ich najwięcej.<span class="note">Po co: proces może być szybki, a mimo to wyczerpywać Twój limit planu, więc optymalizacja samego czasu może przenieść koszt w tokeny. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne liczby (zużycie sesji Claude Code, a nie szacunek) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
+    <li><b>Koszt procesu w dolarach.</b> Dashboard suwgate pokazuje obok czasu, ile dolarów kosztuje jeden PR i który etap kosztuje najwięcej.<span class="note">Po co: proces może być szybki, a mimo to drogi, więc optymalizacja samego czasu może przenieść koszt w dolary. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne kwoty (koszt sesji Claude Code w dolarach, który podaje jego telemetria, a nie przeliczenie z tokenów) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
   </ol>
 </section>
 

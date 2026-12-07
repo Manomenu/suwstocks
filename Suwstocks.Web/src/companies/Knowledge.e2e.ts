@@ -546,15 +546,21 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
         period: "2023",
         value: { stage: "rolling-out" },
     });
+    await observe(page, {
+        company: ticker,
+        indicator: "cost-line-share",
+        subject: { name: "Płace" },
+        period: "2025-Q3",
+        value: { number: 10.9 },
+    });
+    await observe(page, { company: ticker, indicator: "operating-margin", period: "2025-Q3", value: { number: 7.4 } });
     await observe(page, { company: ticker, indicator: "cash-returned", period: "2025", value: { number: 120_000_000 } });
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
     await event(page, ticker, "Pozew o rynek kamer", source("press"));
     const known = (await (await page.request.get(`/api/companies/${ticker}/knowledge`)).json()) as Schemas["CompanyKnowledge"];
-    const slots = [
-        ...[...known.revenueEngines, ...known.competitors, ...known.initiatives].flatMap((fundamental) => fundamental.slots),
-        ...known.capital,
-        ...known.management,
-    ];
+    const slots = Object.values(known)
+        .flat()
+        .flatMap((item) => ("slots" in item ? item.slots : "observations" in item ? [item] : []));
     const recorded = slots.flatMap((slot) => slot.observations).length + (await events(page, ticker)).length;
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
@@ -570,7 +576,7 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
     }
 });
 
-test("AC-company-knowledge-27 AC-company-knowledge-29: every assumption of a revenue, a cost and an outside-factor thesis looks at a fact and leads to it, and an engine depends on several outside factors at once", async ({
+test("AC-company-knowledge-27 AC-company-knowledge-29: every assumption of a revenue, a cost and an outside-factor thesis looks at a fact and leads to it, and an engine and a cost line each depend on several outside factors at once", async ({
     page,
 }) => {
     const theses: {
@@ -620,12 +626,14 @@ test("AC-company-knowledge-27 AC-company-knowledge-29: every assumption of a rev
                     subject: { name: "Miedź" },
                     value: { text: "cena złota: każde 100 USD na uncji to 160 mln USD EBITDA" },
                 },
-                { indicator: "cost-line-unit-cost", subject: { name: "Wydobycie" }, period: "2025-Q3", value: { number: 1.5 } },
+                { indicator: "cost-line-unit-cost", subject: { name: "Miedź" }, period: "2025-Q3", value: { number: 1.5 } },
+                { indicator: "cost-line-depends-on", subject: { name: "Miedź" }, value: { text: "cena energii" } },
+                { indicator: "cost-line-depends-on", subject: { name: "Miedź" }, value: { text: "cena kwasu siarkowego" } },
             ],
             looks: [
                 ["Miedź to większość przychodu", { indicator: "revenue-engine-share", subject: { name: "Miedź" } }, "Miedź"],
                 ["Przychód na funt rośnie", { indicator: "revenue-engine-unit-revenue", subject: { name: "Miedź" } }, "Miedź"],
-                ["Koszt funta stoi", { indicator: "cost-line-unit-cost", subject: { name: "Wydobycie" } }, "Wydobycie"],
+                ["Koszt funta stoi", { indicator: "cost-line-unit-cost", subject: { name: "Miedź" } }, "Miedź"],
             ],
         },
     ];
@@ -648,7 +656,9 @@ test("AC-company-knowledge-27 AC-company-knowledge-29: every assumption of a rev
         await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
         for (const [anchor, fact] of leads) await expect(page.locator(`[id="${anchor}"]`)).toHaveAttribute("aria-label", fact);
     }
-    const miedź = part(page, "Silniki przychodu").getByRole("region", { name: "Miedź" });
-    await expect(facts(row(miedź, "Zależy od"))).toHaveCount(2);
-    await expect(row(miedź, "Zależy od").getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
+    for (const name of ["Silniki przychodu", "Koszty"]) {
+        const miedź = part(page, name).getByRole("region", { name: "Miedź" });
+        await expect(facts(row(miedź, "Zależy od"))).toHaveCount(2);
+        await expect(row(miedź, "Zależy od").getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
+    }
 });

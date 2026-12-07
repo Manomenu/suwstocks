@@ -4,9 +4,13 @@ import type { CompanyKnowledge } from "./knowledge";
 import { editText } from "../text/text";
 import { watchHref, watchText } from "./thesis";
 
+function slot(indicator: CompanyKnowledge["result"][number]["indicator"]): CompanyKnowledge["result"][number] {
+    return { id: null, indicator, kind: "money", period: null, observations: [] };
+}
+
 const KNOWN: CompanyKnowledge = {
-    revenueEngines: [{ name: "Chmura", competitor: null, slots: [] }],
-    costLines: [],
+    revenueEngines: [{ name: "Chmura", competitor: null, slots: [slot("revenue-engine-growth")] }],
+    costLines: [{ name: "Chmura", competitor: null, slots: [slot("cost-line-unit-cost")] }],
     result: [],
     competitors: [{ name: null, competitor: { ticker: "MSI", name: "Motorola Solutions", followed: false }, slots: [] }],
     initiatives: [],
@@ -53,5 +57,11 @@ describe("what an assumption looks at", () => {
         expect(watchHref({ indicator: "net-debt" }, KNOWN)).toBe("?zakladka=wiedza#fact-capital");
         expect(watchHref({ event: "legal" }, KNOWN)).toBe("?zakladka=wiedza#fact-events");
         expect(watchHref({ indicator: "initiative-stage", subject: { name: "Drony" } }, KNOWN)).toBeNull();
+    });
+
+    it("links to the part whose fact it looks at when an engine and a cost line share a name", () => {
+        expect(watchHref({ indicator: "cost-line-unit-cost", subject: { name: "Chmura" } }, KNOWN)).toBe(
+            "?zakladka=wiedza#fact-cost-chmura",
+        );
     });
 });

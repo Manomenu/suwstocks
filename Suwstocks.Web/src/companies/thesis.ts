@@ -14,8 +14,9 @@ type StateChange = Schemas["StateChange"];
 
 const { thesis, knowledge } = text;
 
-function sameName(fundamental: Fundamental, name: string): boolean {
-    return (fundamental.name ?? "").toLowerCase() === name.toLowerCase();
+function isLookedAt(fundamental: Fundamental, watch: AssumptionWatch): boolean {
+    const name = (watch.subject?.name ?? "").toLowerCase();
+    return (fundamental.name ?? "").toLowerCase() === name && fundamental.slots.some((slot) => slot.indicator === watch.indicator);
 }
 
 function watchAnchor(watch: AssumptionWatch, known: CompanyKnowledge): string | null {
@@ -23,12 +24,11 @@ function watchAnchor(watch: AssumptionWatch, known: CompanyKnowledge): string | 
     const ticker = watch.subject?.ticker;
     const competitor = known.competitors.find((one) => ticker != null && one.competitor?.ticker === ticker);
     if (competitor !== undefined) return fundamentalAnchor(competitor, "competitor");
-    const name = watch.subject?.name ?? "";
-    const engine = known.revenueEngines.find((one) => sameName(one, name));
+    const engine = known.revenueEngines.find((one) => isLookedAt(one, watch));
     if (engine !== undefined) return fundamentalAnchor(engine, "engine");
-    const cost = known.costLines.find((one) => sameName(one, name));
+    const cost = known.costLines.find((one) => isLookedAt(one, watch));
     if (cost !== undefined) return fundamentalAnchor(cost, "cost");
-    const initiative = known.initiatives.find((one) => sameName(one, name));
+    const initiative = known.initiatives.find((one) => isLookedAt(one, watch));
     if (initiative !== undefined) return fundamentalAnchor(initiative, "initiative");
     if (known.result.some((slot) => slot.indicator === watch.indicator)) return ANCHORS.result;
     if (known.capital.some((slot) => slot.indicator === watch.indicator)) return ANCHORS.capital;

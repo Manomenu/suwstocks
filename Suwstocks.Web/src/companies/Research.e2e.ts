@@ -297,3 +297,34 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[2]?.[1]).toContain(finding);
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
+
+test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its turns from the start and offered only the end at the last one, over a filings list that knows foreign reports and leaves out insider trades", async ({
+    page,
+}) => {
+    await known(page, "KSTL");
+    const marker = fresh(10);
+    const annual = "0009000004-26-000003";
+    const call = (name: string, args: object) => ({ kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] });
+    await scriptResearch(page, "KSTL", [
+        call("list_filings", {}),
+        ...Array.from({ length: 18 }, () => call("read_filing", { accessionNumber: annual })),
+        call("finish", { summary: `Przeczytano raport roczny ${marker}.` }),
+    ]);
+
+    await claudeResearches("KSTL");
+    await researchEnded(page, "KSTL");
+    await page.goto("/spolki/KSTL?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+    const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const ofKestrel = all.filter((body) => JSON.stringify(body).includes("Kestrel Labs"));
+    const task = ofKestrel.filter((body) => body.messages.length === 2).at(-1);
+    const last = ofKestrel.at(-1);
+    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("You have 20 replies in this research");
+    expect((last?.tools ?? []).map((tool) => tool.function?.name)).toEqual(["finish"]);
+    expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
+    const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
+    expect(listed).toContain('"form":"20-F"');
+    expect(listed).not.toContain('"form":"4"');
+});

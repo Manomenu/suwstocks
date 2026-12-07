@@ -9,8 +9,6 @@ import { nextRefresh } from "../../e2e/live";
 type Schemas = components["schemas"];
 type Draft = Schemas["AssumptionDraft"];
 
-const FOLLOWED = "Śledzisz tę spółkę.";
-
 async function refused(page: Page, action: Schemas["ActionName"], data: object, headers: Record<string, string>) {
     const response = await act(page, action, data, headers);
     expect(response.status()).toBe(422);
@@ -125,7 +123,7 @@ test("AC-living-thesis-16: the line on what the market does not see is optional,
     await owns(page, ticker, [added("Chmura rośnie szybciej niż sprzęt")], "Axon sprzedaje chmurę.");
     await open(page, ticker);
 
-    await expect(page.getByText(FOLLOWED, { exact: true })).toBeVisible();
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await expect(region(page).getByText(text.thesis.marketBlind)).toHaveCount(0);
 
     await owns(page, ticker, [], null, "chmura dowodów wiąże klienta na lata.");

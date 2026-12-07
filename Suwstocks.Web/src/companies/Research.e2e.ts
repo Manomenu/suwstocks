@@ -301,30 +301,60 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
 test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its turns from the start and offered only the end at the last one, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
-    await known(page, "KSTL");
+    await known(page, "WRNF");
     const marker = fresh(10);
-    const annual = "0009000004-26-000003";
+    const annual = "0009000013-26-000003";
     const call = (name: string, args: object) => ({ kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] });
-    await scriptResearch(page, "KSTL", [
+    await scriptResearch(page, "WRNF", [
         call("list_filings", {}),
-        ...Array.from({ length: 18 }, () => call("read_filing", { accessionNumber: annual })),
+        call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 30_500_000 },
+            source: {
+                url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
+                kind: "filing",
+                title: "20-F za 2025",
+                publishedOn: "2026-04-28",
+            },
+        }),
+        ...Array.from({ length: 16 }, () => call("read_filing", { accessionNumber: annual })),
         call("finish", { summary: `Przeczytano raport roczny ${marker}.` }),
     ]);
 
-    await claudeResearches("KSTL");
-    await researchEnded(page, "KSTL");
-    await page.goto("/spolki/KSTL?zakladka=wiedza");
+    await claudeResearches("WRNF");
+    await researchEnded(page, "WRNF");
+    await page.goto("/spolki/WRNF?zakladka=wiedza");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
-    const ofKestrel = all.filter((body) => JSON.stringify(body).includes("Kestrel Labs"));
-    const task = ofKestrel.filter((body) => body.messages.length === 2).at(-1);
-    const last = ofKestrel.at(-1);
+    const ofCompany = all.filter((body) => JSON.stringify(body).includes("Wrenfield Corp."));
+    const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
+    const last = ofCompany.at(-1);
     expect(task?.messages.find((message) => message.role === "user")?.content).toContain("You have 20 replies in this research");
     expect((last?.tools ?? []).map((tool) => tool.function?.name)).toEqual(["finish"]);
     expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
     const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
     expect(listed).toContain('"form":"20-F"');
     expect(listed).not.toContain('"form":"4"');
+    const found = last?.messages.filter((message) => message.role === "tool")[1]?.content ?? "";
+    expect(found).toMatch(
+        /^"operating and financial review" occurs here in the \d+ characters; .*\n- offset \d+: Operating and Financial Review/u,
+    );
+    await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-04-28");
+});
+
+test("AC-interface-66: a first research that ends without recording anything says so instead of passing for finished", async ({ page }) => {
+    await known(page, "LRKM");
+    await scriptResearch(page, "LRKM", [{ kind: "Says", text: "Gotowe." }]);
+
+    await claudeResearches("LRKM");
+    await page.goto("/spolki/LRKM?zakladka=wiedza");
+
+    await expect(page.getByRole("alert")).toHaveText(
+        /^Badanie przerwane\. Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
+        WHILE_RESEARCHING,
+    );
 });

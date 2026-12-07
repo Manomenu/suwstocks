@@ -134,7 +134,18 @@ test("AC-thesis-threads-38: research of a company without a thesis has no questi
             {
                 kind: "CallsTools",
                 searches: 3,
-                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci." }) }],
+                calls: [
+                    {
+                        name: "record_observation",
+                        arguments: JSON.stringify({
+                            indicator: "shares-outstanding",
+                            period: "2025",
+                            value: { number: 52_000_000 },
+                            source: { url: "https://example.com/condor", kind: "press", title: "Condor", publishedOn: "2026-11-20" },
+                        }),
+                    },
+                    { name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci." }) },
+                ],
             },
         ],
     });

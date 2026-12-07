@@ -375,7 +375,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         const string Velmora = "VLMR";
         var client = await CompanyAsync(App, Velmora);
         await QuietAsync(client, Velmora);
-        App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
+        App.Twin.OpenRouter.Script(ModelTurn.CallsTools(Shares(Filing()), Finish("Gotowe.")) with { DelayMs = 1500 });
 
         var first = await ResearchAsync(App, Velmora);
         var second = await ResearchAsync(App, Velmora);
@@ -432,10 +432,24 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             .Where(request => TaskOf(request).Contains($"({Ashford})", StringComparison.Ordinal))
             .ToList();
         var beforeTheTight = App.Twin.OpenRouter.Received.Count;
-        var spending = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
+        var spending = await ResearchedAsync(
+            tight,
+            Halvard,
+            ModelTurn.CallsTools(Shares(Filing()), FinishAnswering("Sprawdzono.")) with
+            {
+                Searches = 5,
+            }
+        );
         var spendingOffered = FirstOf(beforeTheTight, Halvard);
         var beforeTheLast = App.Twin.OpenRouter.Received.Count;
-        var spentOut = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
+        var spentOut = await ResearchedAsync(
+            tight,
+            Halvard,
+            ModelTurn.CallsTools(Shares(Filing()), FinishAnswering("Sprawdzono.")) with
+            {
+                Searches = 5,
+            }
+        );
         var spentOutOffered = FirstOf(beforeTheLast, Halvard);
 
         Assert.Equal((questions + 3, questions + 1, 2), (asked[0].SearchesOffered, asked[1].SearchesOffered, roomyRun.Searches));

@@ -106,7 +106,7 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 ReadFiling,
-                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first).",
+                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first); with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\").",
                 Schema<ReadFilingArguments>(json)
             ),
             ChatTool.Of(
@@ -343,7 +343,9 @@ internal sealed class ResearchTools(
         return (await sec.ReadDocumentAsync(chosen, cancellationToken)).Match(
             html =>
                 ToolOutcome.Answer(
-                    FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
+                    asked?.Find?.Trim() is { Length: > 0 } find
+                        ? FilingText.Find(FilingText.Of(html), find, $"call {ReadFiling} with that offset")
+                        : FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
                 ),
             failure =>
                 failure == SecFailure.NotFound

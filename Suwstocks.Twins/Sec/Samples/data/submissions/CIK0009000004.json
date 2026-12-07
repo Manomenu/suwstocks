@@ -15,66 +15,21 @@
   "formerNames": [],
   "filings": {
     "recent": {
-      "accessionNumber": [
-        "0009000004-26-000009",
-        "0009000004-26-000003"
-      ],
-      "filingDate": [
-        "2026-11-20",
-        "2026-04-28"
-      ],
-      "reportDate": [
-        "2026-11-18",
-        "2025-12-31"
-      ],
-      "acceptanceDateTime": [
-        "2026-11-20T21:14:03.000Z",
-        "2026-04-28T10:02:41.000Z"
-      ],
-      "act": [
-        "",
-        "34"
-      ],
-      "form": [
-        "4",
-        "20-F"
-      ],
-      "fileNumber": [
-        "",
-        "001-49004"
-      ],
-      "filmNumber": [
-        "",
-        "26100003"
-      ],
-      "items": [
-        "",
-        ""
-      ],
-      "core_type": [
-        "4",
-        "20-F"
-      ],
-      "size": [
-        4210,
-        28140
-      ],
-      "isXBRL": [
-        0,
-        1
-      ],
-      "isInlineXBRL": [
-        0,
-        1
-      ],
-      "primaryDocument": [
-        "kstl-form4.htm",
-        "kstl-20251231.htm"
-      ],
-      "primaryDocDescription": [
-        "4",
-        "20-F"
-      ]
+      "accessionNumber": [],
+      "filingDate": [],
+      "reportDate": [],
+      "acceptanceDateTime": [],
+      "act": [],
+      "form": [],
+      "fileNumber": [],
+      "filmNumber": [],
+      "items": [],
+      "core_type": [],
+      "size": [],
+      "isXBRL": [],
+      "isInlineXBRL": [],
+      "primaryDocument": [],
+      "primaryDocDescription": []
     },
     "files": []
   }

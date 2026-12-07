@@ -16,11 +16,12 @@ internal static class ResearchPrompt
         How to work:
         1. Call list_filings, then read the latest annual report (10-K, or 20-F or 40-F of a foreign company) with
            read_filing, and the quarterly (10-Q) and current (8-K, or 6-K of a foreign company) reports filed after it. A
-           long document comes in parts: read the parts that matter (the business, the revenue by segment, the risks),
-           call read_filing again with the offset it names, and never read a whole long document part after part.
+           long document is far longer than your replies: never read it part after part from the start. Find the parts
+           that matter with read_filing's find (the business, the revenue by segment or product, the customers, the
+           competition, the management) and read each at the offset found.
         2. Call read_company_facts for reported figures (shares outstanding, cash, debt); each figure names the accession
-           number of the filing it comes from.
-        3. Record what the documents say: record_observation for a value of one fact (an indicator, with the revenue
+           number of the filing it comes from: record them right away.
+        3. Record what the documents say as soon as you read it, not at the end: record_observation for a value of one fact (an indicator, with the revenue
            engine's or initiative's name as subject, or a competitor's ticker and name; capital and management take no
            subject), record_event for something that happened (a kind, a title, the day).
         4. Call finish with a short summary of what you recorded.
@@ -207,6 +208,12 @@ internal static class ResearchPrompt
 
     public const string LastTurn =
         "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
+
+    public static string TurnsLeft(int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"{turns} replies are left, the last of them only for finish: record now what you have read and not recorded yet."
+        );
 
     public static string Searches(int searches) =>
         searches > 0

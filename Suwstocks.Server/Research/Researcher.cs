@@ -31,6 +31,7 @@ internal sealed partial class Researcher(
 {
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
+    private const int WarnedTurns = 4;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -157,6 +158,10 @@ internal sealed partial class Researcher(
         {
             return end;
         }
+        if (!judges && tally.Facts + tally.Events == 0 && !Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken)))
+        {
+            return ResearchEnd.Failed(ResearchFailure.NothingRecorded) with { Summary = end.Summary };
+        }
         if (check.Failure is { } failure)
         {
             return ResearchEnd.Failed(ResearchFailures.Of(failure)) with { Summary = end.Summary };
@@ -282,9 +287,14 @@ internal sealed partial class Researcher(
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var last = turn == options.Value.MaxTurns - 1;
+            var turnsLeft = options.Value.MaxTurns - turn;
             if (last)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
+            }
+            else if (turnsLeft == WarnedTurns)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.TurnsLeft(turnsLeft)));
             }
             var left = searches - tally.Searches;
             var reply = await model.CompleteAsync(
@@ -340,6 +350,15 @@ internal sealed partial class Researcher(
         }
         return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
     }
+
+    private static bool Known(CompanyKnowledge known) =>
+        known
+            .RevenueEngines.Concat(known.Competitors)
+            .Concat(known.Initiatives)
+            .SelectMany(fundamental => fundamental.Slots)
+            .Concat(known.Capital)
+            .Concat(known.Management)
+            .Any(slot => slot.Observations.Count > 0);
 
     private static string Clipped(string text) => text[..Math.Min(text.Length, MaxLogged)];
 

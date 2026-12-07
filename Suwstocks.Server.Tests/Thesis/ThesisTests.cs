@@ -98,6 +98,27 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
+    public async Task Accepting_the_first_thesis_of_a_company_no_longer_followed_leaves_it_not_followed()
+    {
+        var (client, ticker, fact) = await KnownAsync();
+        await Calls.RunAsync(client, "stop-following-company", new { ticker });
+        var proposal = await ProposeAsync(
+            client,
+            new
+            {
+                company = ticker,
+                sentence = "Axon sells the cloud",
+                assumptions = new[] { Proposed(fact) },
+            }
+        );
+
+        await Calls.RunAsync(client, "accept-proposal", new { proposal });
+
+        Assert.Equal("Axon sells the cloud", (await ThesisAsync(client, ticker)).Sentence);
+        Assert.False((await Calls.CompanyAsync(client, ticker))?.Followed);
+    }
+
+    [Fact]
     public async Task A_rejected_proposal_leaves_the_thesis_as_it_was_and_stays_in_its_history()
     {
         var (client, ticker, fact) = await KnownAsync();

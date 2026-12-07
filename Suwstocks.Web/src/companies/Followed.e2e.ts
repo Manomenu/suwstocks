@@ -83,6 +83,24 @@ test("AC-interface-63 a company is followed from the click on start following an
     );
 });
 
+test("AC-interface-64 a company you just started following by mistake stops being followed with one click, before it has a thesis", async ({
+    page,
+}) => {
+    const ticker = `F${fresh(4)}`;
+    await page.goto(`/spolki/${ticker}`);
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();
+
+    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: text.buttons.follow, exact: true })).toBeVisible();
+    await researchRead(page, ticker);
+    await page.goto("/spolki");
+    await expect(page.getByRole("heading", { level: 1, name: text.followed.title })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: ticker })).toHaveCount(0);
+});
+
 test("AC-interface-62 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {
     await followNothing(page);
 

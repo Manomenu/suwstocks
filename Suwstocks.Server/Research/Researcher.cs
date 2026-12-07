@@ -30,6 +30,7 @@ internal sealed partial class Researcher(
 )
 {
     private const int MaxSummary = 2000;
+    private const int MaxLogged = 300;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -289,6 +290,14 @@ internal sealed partial class Researcher(
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }
             tally.Searches += answer.Usage.Searches;
+            LogTurn(
+                turn + 1,
+                answer.FinishReason,
+                answer.Usage.PromptTokens,
+                answer.Usage.CompletionTokens,
+                answer.Usage.Searches,
+                answer.Usage.Cost
+            );
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
@@ -307,6 +316,12 @@ internal sealed partial class Researcher(
             foreach (var call in calls)
             {
                 var outcome = await tools.CallAsync(call, cancellationToken);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    var asked = Clipped(call.Function.Arguments);
+                    var got = Clipped(outcome.Result);
+                    LogCall(turn + 1, call.Function.Name, asked, got);
+                }
                 if (outcome.End is { } end)
                 {
                     return end;
@@ -316,6 +331,17 @@ internal sealed partial class Researcher(
         }
         return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
     }
+
+    private static string Clipped(string text) => text[..Math.Min(text.Length, MaxLogged)];
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Research turn {Turn}: {Finish}, {Prompt} prompt tokens, {Completion} completion tokens, {Searches} searches, {Cost} dollars"
+    )]
+    private partial void LogTurn(int turn, FinishReason finish, int prompt, int completion, int searches, decimal? cost);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Research turn {Turn} called {Tool} with {Arguments}: {Result}")]
+    private partial void LogCall(int turn, string tool, string arguments, string result);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The research of {Ticker} stopped on an unexpected error")]
     private partial void LogCrashed(string ticker, Exception error);

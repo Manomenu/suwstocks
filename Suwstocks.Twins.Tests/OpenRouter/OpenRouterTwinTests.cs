@@ -38,6 +38,20 @@ public sealed class OpenRouterTwinTests
     }
 
     [Fact]
+    public async Task A_turn_scripted_for_a_company_waits_for_a_request_about_it_while_others_get_the_unscripted_answer()
+    {
+        var state = new OpenRouterState(Key, [Model]).Script(ModelTurn.Says("for QRNT") with { Company = "QRNT" });
+        await using var twin = RunningTwin.Start(state);
+        var target = new OpenRouterTarget(twin.OpenRouterBaseAddress, Key, Model, _ => { });
+
+        var other = await OpenRouterWire.CompleteAsync(target, Key, Ask("Research Halvard (HLVD)."));
+        var meant = await OpenRouterWire.CompleteAsync(target, Key, Ask("Research Quarant (QRNT)."));
+
+        Assert.NotEqual("for QRNT", other.Message.GetProperty("content").GetString());
+        Assert.Equal("for QRNT", meant.Message.GetProperty("content").GetString());
+    }
+
+    [Fact]
     [Trait("criterion", "AC-service-twin-4")]
     public async Task The_local_stack_scripts_the_twin_and_reads_what_it_received_over_HTTP()
     {

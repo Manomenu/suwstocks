@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "./claude-desktop";
 
+export const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
 export const WHILE_RESEARCHING = { timeout: 20_000 };
 const LONG_RESEARCH = { timeout: 30_000 };
 
@@ -54,4 +55,11 @@ export async function addCompany(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
     await researchRead(page, ticker);
+}
+
+export async function scriptResearch(page: Page, ticker: string, turns: object[]): Promise<void> {
+    const response = await page.request.post(`${TWIN}/openrouter/twin/script`, {
+        data: turns.map((turn) => ({ ...turn, company: ticker })),
+    });
+    expect(response.ok(), await response.text()).toBe(true);
 }

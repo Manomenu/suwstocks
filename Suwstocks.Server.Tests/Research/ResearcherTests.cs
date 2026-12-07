@@ -408,18 +408,29 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     public async Task The_model_may_search_the_web_one_search_a_question_and_three_more_and_never_past_the_limit_of_the_day()
     {
         const string Ashford = "ASHF";
+        const int FixedQuestions = 4;
         database.SkipWhenUnavailable();
         await using var roomy = OnDay(new DateOnly(2031, 3, 3), searchesPerDay: 200);
         await using var tight = OnDay(new DateOnly(2031, 3, 4), searchesPerDay: 2);
         using var roomyClient = roomy.CreateClient();
         await Calls.FollowAsync(roomyClient, Ashford);
         var thesis = await roomyClient.GetFromJsonAsync<CompanyThesis>($"/api/companies/{Ashford}/thesis", Cancellation);
-        const int FixedQuestions = 4;
         var questions = (thesis?.Assumptions.Count ?? 0) + FixedQuestions;
         var before = App.Twin.OpenRouter.Received.Count;
 
-        await ResearchedAsync(roomy, Ashford, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")));
-        var offered = FirstOf(before, Ashford);
+        var roomyRun = await ResearchedAsync(
+            roomy,
+            Ashford,
+            ModelTurn.Says("Szukam w sieci.") with
+            {
+                Searches = 2,
+            },
+            ModelTurn.CallsTools(FinishAnswering("Sprawdzono."))
+        );
+        var asked = App
+            .Twin.OpenRouter.Received.Skip(before)
+            .Where(request => TaskOf(request).Contains($"({Ashford})", StringComparison.Ordinal))
+            .ToList();
         var beforeTheTight = App.Twin.OpenRouter.Received.Count;
         var spending = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
         var spendingOffered = FirstOf(beforeTheTight, Halvard);
@@ -427,7 +438,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var spentOut = await ResearchedAsync(tight, Halvard, ModelTurn.CallsTools(FinishAnswering("Sprawdzono.")) with { Searches = 5 });
         var spentOutOffered = FirstOf(beforeTheLast, Halvard);
 
-        Assert.Equal(questions + 3, offered.SearchesOffered);
+        Assert.Equal((questions + 3, questions + 1, 2), (asked[0].SearchesOffered, asked[1].SearchesOffered, roomyRun.Searches));
         Assert.Equal((2, 2), (spendingOffered.SearchesOffered, spending.Searches));
         Assert.Equal((0, 0, ResearchState.Finished), (spentOutOffered.SearchesOffered, spentOut.Searches, spentOut.State));
         Assert.Contains("You cannot search the web in this research.", TaskOf(spentOutOffered), StringComparison.Ordinal);

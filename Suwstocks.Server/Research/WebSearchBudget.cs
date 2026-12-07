@@ -9,7 +9,7 @@ internal sealed class WebSearchBudget(ResearchStore runs, IOptions<ResearchOptio
     private DateOnly? day;
     private int taken;
 
-    public async Task<int> TakeAsync(int wanted, CancellationToken cancellationToken)
+    public async Task<WebSearchGrant> TakeAsync(int wanted, CancellationToken cancellationToken)
     {
         await turn.WaitAsync(cancellationToken);
         try
@@ -22,7 +22,7 @@ internal sealed class WebSearchBudget(ResearchStore runs, IOptions<ResearchOptio
             }
             var granted = Math.Clamp(options.Value.SearchesPerDay - taken, 0, wanted);
             taken += granted;
-            return granted;
+            return new WebSearchGrant(today, granted);
         }
         finally
         {
@@ -30,12 +30,15 @@ internal sealed class WebSearchBudget(ResearchStore runs, IOptions<ResearchOptio
         }
     }
 
-    public async Task SettleAsync(int granted, int spent)
+    public async Task SettleAsync(WebSearchGrant grant, int spent)
     {
         await turn.WaitAsync();
         try
         {
-            taken = Math.Max(0, taken + spent - granted);
+            if (day == grant.Day)
+            {
+                taken = Math.Max(0, taken + spent - grant.Searches);
+            }
         }
         finally
         {

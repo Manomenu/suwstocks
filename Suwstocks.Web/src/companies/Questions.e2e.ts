@@ -5,6 +5,7 @@ import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
 const BRANNOCK = "BRNK";
+const CONDOR = "CNDR";
 const CLAIM = "Producenci aparatów zostają przy powłokach Brannock";
 const { research } = text;
 
@@ -123,4 +124,26 @@ test("AC-thesis-threads-38: research of a company with a thesis may search the w
     await researched(page, "finished");
 
     await expect(page.getByText(research.searches(2), { exact: false })).toBeVisible();
+});
+
+test("AC-thesis-threads-38: research of a company without a thesis has no questions and still says how many times it searched the web", async ({
+    page,
+}) => {
+    const scripted = await page.request.post(`${TWIN}/openrouter/twin/script`, {
+        data: [
+            {
+                kind: "CallsTools",
+                searches: 3,
+                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci." }) }],
+            },
+        ],
+    });
+    expect(scripted.ok()).toBe(true);
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker: CONDOR } });
+    if (added.status() === 422) await claudeResearches(CONDOR);
+    else expect(added.ok(), await added.text()).toBe(true);
+    await researchEnded(page, CONDOR);
+    await page.goto(`/spolki/${CONDOR}`);
+
+    await expect(page.getByText(research.searches(3), { exact: true })).toBeVisible();
 });

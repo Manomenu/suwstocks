@@ -32,9 +32,12 @@ const VERDICT_TEXT = {
 } as const;
 
 function pinText(thread: CompanyThread, assumptions: Assumption[], proposals: ThesisProposal[]): string {
-    const assumption = assumptions.find((one) => String(one.id) === String(thread.assumption));
-    if (assumption !== undefined) return words.assumption(assumption.claim, text.thesis.states[assumption.state]);
-    const proposal = proposals.find((one) => String(one.id) === String(thread.proposal));
+    const { pin } = thread;
+    if (pin.kind === "assumption") {
+        const assumption = assumptions.find((one) => String(one.id) === String(pin.assumption));
+        return assumption === undefined ? words.proposal : words.assumption(assumption.claim, text.thesis.states[assumption.state]);
+    }
+    const proposal = proposals.find((one) => String(one.id) === String(pin.proposal));
     return proposal === undefined ? words.proposal : words.pinnedProposal(editText(proposal.edit));
 }
 

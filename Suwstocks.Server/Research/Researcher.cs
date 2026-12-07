@@ -94,7 +94,8 @@ internal sealed partial class Researcher(
         }
         var serializer = json.Value.SerializerOptions;
         var thesis = await theses.ThesisAsync(ticker, cancellationToken);
-        var judges = thesis.Sentence is not null;
+        var accepted = thesis.Status as AcceptedThesis;
+        var judges = accepted is not null;
         tally.BackDays = judges && await theses.LooksBackAsync(ticker, cancellationToken) ? options.Value.BackDays : null;
         var known = judges ? await knowledge.KnowledgeAsync(ticker, null, cancellationToken) : null;
         var questions = known is not null ? ResearchQuestions.Of(thesis, known) : [];
@@ -120,8 +121,8 @@ internal sealed partial class Researcher(
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
             : NewsCheck.None;
         tally.News = newsCheck.Read;
-        var ontology = judges
-            ? ResearchPrompt.Thesis(thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
+        var ontology = accepted is not null
+            ? ResearchPrompt.Thesis(accepted, thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
                 + await MovesAsync(ticker, since, check, cancellationToken)
                 + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
                 + newsCheck.Prompt

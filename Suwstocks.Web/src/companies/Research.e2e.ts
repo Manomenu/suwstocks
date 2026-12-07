@@ -5,7 +5,10 @@ import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
 import { claudeResearches, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
+import type { components } from "../api/openapi";
 import { text } from "../text/text";
+
+type Schemas = components["schemas"];
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
@@ -164,7 +167,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
 
 test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
     await known(page, "QRNT");
-    const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as { sentence: string | null };
+    const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as Schemas["CompanyThesis"];
     await scriptResearch(page, "QRNT", [
         {
             kind: "CallsTools",
@@ -206,7 +209,7 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
         },
     });
     expect(followed.ok(), await followed.text()).toBe(true);
-    if (before.sentence !== null) await claudeResearches("QRNT");
+    if (before.status.kind === "accepted") await claudeResearches("QRNT");
     await page.goto("/spolki/QRNT?zakladka=wiedza");
 
     await expect(page.getByRole("alert")).toHaveText(
@@ -221,8 +224,8 @@ test("AC-interface-41: with a thesis the researcher judges the buy-back toward a
     page,
 }) => {
     await known(page, "HLVD");
-    const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as { sentence: string | null };
-    if (thesis.sentence === null) {
+    const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
+    if (thesis.status.kind !== "accepted") {
         const accepted = await page.request.post("/api/actions/change-thesis", {
             data: {
                 company: "HLVD",
@@ -245,7 +248,7 @@ test("AC-interface-41: with a thesis the researcher judges the buy-back toward a
     }
     await page.goto("/spolki/HLVD?zakladka=watki");
 
-    if (thesis.sentence !== null) await claudeResearches("HLVD");
+    if (thesis.status.kind === "accepted") await claudeResearches("HLVD");
 
     const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
     await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);

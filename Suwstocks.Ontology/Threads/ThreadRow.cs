@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Thesis;
 
@@ -40,6 +41,14 @@ public sealed record ThreadRow(
 
     internal ThreadClosure? Closure => ClosedAs is null ? null : KebabCase.Parse<ThreadClosure>(ClosedAs);
 
+    private ThreadPin Pin =>
+        (Assumption, Proposal) switch
+        {
+            ({ } assumption, null) => new AssumptionPin(assumption, AssumptionRemoved),
+            (null, { } proposal) => new ProposalPin(proposal),
+            _ => throw new UnreachableException($"The thread {Id} is pinned to not exactly one of an assumption and a proposal."),
+        };
+
     internal CompanyThread ToThread(IEnumerable<ThreadEntry> timeline) =>
-        new(Id, Assumption, Proposal, AssumptionRemoved, Title, Closure, new DateTimeOffset(OpenedAt), Unread, [.. timeline]);
+        new(Id, Pin, Title, Closure, new DateTimeOffset(OpenedAt), Unread, [.. timeline]);
 }

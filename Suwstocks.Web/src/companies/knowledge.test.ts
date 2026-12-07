@@ -20,13 +20,13 @@ describe("periodText", () => {
 
 describe("valueText", () => {
     it("writes each kind of value in Polish", () => {
-        expect(shown("money", { number: -420_000_000 })).toBe("-420 mln USD");
-        expect(shown("percent", { number: 34.5 })).toBe("34,5%");
-        expect(shown("count", { number: "75300000" })).toBe("75,3 mln");
-        expect(shown("year", { number: 1993 })).toBe("1993");
-        expect(shown("flag", { flag: false })).toBe("nie");
-        expect(shown("stage", { stage: "separate-revenue-line" })).toBe("osobna linia przychodów");
-        expect(shown("text", { text: "policja" })).toBe("policja");
+        expect(shown("money", { kind: "number", number: -420_000_000 })).toBe("-420 mln USD");
+        expect(shown("percent", { kind: "number", number: 34.5 })).toBe("34,5%");
+        expect(shown("count", { kind: "number", number: "75300000" })).toBe("75,3 mln");
+        expect(shown("year", { kind: "number", number: 1993 })).toBe("1993");
+        expect(shown("flag", { kind: "flag", flag: false })).toBe("nie");
+        expect(shown("stage", { kind: "stage", stage: "separate-revenue-line" })).toBe("osobna linia przychodów");
+        expect(shown("text", { kind: "text", text: "policja" })).toBe("policja");
     });
 });
 

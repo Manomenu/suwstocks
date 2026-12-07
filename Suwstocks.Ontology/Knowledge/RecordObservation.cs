@@ -76,9 +76,8 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             .FirstOrDefault();
         var observation = same ?? await KnowledgeStore.AddObservationAsync(scope, slot, value, cancellationToken);
         await KnowledgeStore.BackObservationAsync(scope, observation, source, cancellationToken);
-        if (indicator == Indicator.Leader && current is not null)
+        if (indicator == Indicator.Leader && current is not null && value is TextValue { Text: var leader })
         {
-            var leader = value.Text ?? "";
             var change = same is null
                 ? await EventStore.AddAsync(
                     scope,

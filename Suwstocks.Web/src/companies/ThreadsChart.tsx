@@ -8,6 +8,7 @@ import { editText, text } from "../text/text";
 import { pricesQuery } from "./api";
 import { clusters, type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearsBefore } from "./chart";
 import { ThreadTimeline, VERDICT_DOT } from "./Threads";
+import { assumptionRemoved } from "./threads";
 
 const { chart: words } = text;
 const WIDTH = 1000;
@@ -68,7 +69,7 @@ function Selected({ marker }: { marker: Marker }) {
         const state =
             thread.closedAs !== null
                 ? words.closedAs(text.threads.closures[thread.closedAs])
-                : thread.assumptionRemoved
+                : assumptionRemoved(thread)
                   ? words.removed
                   : null;
         return (

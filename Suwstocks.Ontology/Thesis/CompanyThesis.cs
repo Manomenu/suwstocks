@@ -1,9 +1,7 @@
 namespace Suwstocks.Ontology.Thesis;
 
 public sealed record CompanyThesis(
-    string? Sentence,
-    string? MarketBlind,
-    string? NoThesis,
+    ThesisStatus Status,
     bool Rethink,
     IReadOnlyList<Assumption> Assumptions,
     IReadOnlyList<ThesisProposal> Proposals

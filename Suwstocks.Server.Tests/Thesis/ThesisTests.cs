@@ -90,9 +90,9 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
         await Calls.RunAsync(client, "accept-proposal", new { proposal });
         var accepted = await ThesisAsync(client, ticker);
 
-        Assert.Null(waiting.Sentence);
+        Assert.IsType<NoThesisYet>(waiting.Status);
         Assert.Equal([fact], Assert.Single(Assert.Single(waiting.Proposals).Edit.Assumptions).Facts);
-        Assert.Equal("Axon sells the cloud", accepted.Sentence);
+        Assert.Equal("Axon sells the cloud", Assert.IsType<AcceptedThesis>(accepted.Status).Sentence);
         Assert.Equal(AssumptionState.Holds, Assert.Single(accepted.Assumptions).State);
         Assert.Empty(accepted.Proposals);
     }
@@ -114,7 +114,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
 
         await Calls.RunAsync(client, "accept-proposal", new { proposal });
 
-        Assert.Equal("Axon sells the cloud", (await ThesisAsync(client, ticker)).Sentence);
+        Assert.Equal("Axon sells the cloud", Assert.IsType<AcceptedThesis>((await ThesisAsync(client, ticker)).Status).Sentence);
         Assert.False((await Calls.CompanyAsync(client, ticker))?.Followed);
     }
 
@@ -137,7 +137,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
 
         Assert.Equal("proposal-unknown", await Calls.RefusalOf(again));
         var thesis = await ThesisAsync(client, ticker);
-        Assert.Null(thesis.Sentence);
+        Assert.IsType<NoThesisYet>(thesis.Status);
         Assert.Empty(thesis.Proposals);
         Assert.Equal(
             [ActionName.RejectProposal, ActionName.ProposeThesisChange],
@@ -163,7 +163,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
         );
 
         Assert.Equal("actor-not-allowed", await Calls.RefusalOf(response));
-        Assert.Null((await ThesisAsync(client, ticker)).Sentence);
+        Assert.IsType<NoThesisYet>((await ThesisAsync(client, ticker)).Status);
     }
 
     [Fact]
@@ -431,8 +431,8 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
         var after = await Calls.RunAsync(client, "report-no-thesis", new { company = ticker, reason = "Still nothing" }, Agent);
 
         Assert.Equal("reason-missing", await Calls.RefusalOf(withoutReason));
-        Assert.Equal("Nothing here can be disproved", none.NoThesis);
-        Assert.Null((await ThesisAsync(client, ticker)).NoThesis);
+        Assert.Equal(new NoThesisSeen("Nothing here can be disproved"), none.Status);
+        Assert.IsType<AcceptedThesis>((await ThesisAsync(client, ticker)).Status);
         Assert.Equal("thesis-accepted", await Calls.RefusalOf(after));
     }
 

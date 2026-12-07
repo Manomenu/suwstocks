@@ -1,7 +1,7 @@
 import type { components } from "../api/openapi";
 import type { CompanyEvent } from "./knowledge";
 import type { ThesisHistoryEntry } from "./thesis";
-import type { CompanyThread, CompanyThreads } from "./threads";
+import { assumptionRemoved, type CompanyThread, type CompanyThreads } from "./threads";
 
 type Schemas = components["schemas"];
 
@@ -52,7 +52,7 @@ function signalMarkers(threads: CompanyThread[]): Marker[] {
             kind: "signal" as const,
             key: `entry:${String(entry.id)}`,
             day: entry.occurredOn,
-            irrelevant: thread.closedAs === "noise" || thread.assumptionRemoved,
+            irrelevant: thread.closedAs === "noise" || assumptionRemoved(thread),
             thread,
             entry,
         })),

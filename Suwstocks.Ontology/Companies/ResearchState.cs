@@ -1,12 +1,9 @@
 using System.Text.Json.Serialization;
-using Suwstocks.Ontology.Actions;
 
 namespace Suwstocks.Ontology.Companies;
 
-[JsonConverter(typeof(KebabCaseConverter<ResearchState>))]
-public enum ResearchState
-{
-    Running,
-    Finished,
-    Failed,
-}
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(ResearchRunning), "running")]
+[JsonDerivedType(typeof(ResearchFinished), "finished")]
+[JsonDerivedType(typeof(ResearchFailed), "failed")]
+public abstract record ResearchState;

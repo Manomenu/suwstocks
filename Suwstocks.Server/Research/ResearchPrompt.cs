@@ -91,12 +91,12 @@ internal static class ResearchPrompt
             ]
         );
 
-    public static string Thesis(CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
+    public static string Thesis(AcceptedThesis accepted, CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
         string.Join(
             '\n',
             [
                 "",
-                $"The accepted thesis: {thesis.Sentence}",
+                $"The accepted thesis: {accepted.Sentence}",
                 "Its assumptions:",
                 .. thesis.Assumptions.Select(one =>
                     string.Create(
@@ -106,11 +106,11 @@ internal static class ResearchPrompt
                 ),
                 "Its open threads:",
                 .. threads
-                    .Where(thread => thread is { ClosedAs: null, AssumptionRemoved: false })
+                    .Where(thread => thread is { ClosedAs: null, Pin: not AssumptionPin { Removed: true } })
                     .Select(thread =>
                         string.Create(
                             CultureInfo.InvariantCulture,
-                            $"- thread {thread.Id} ({(thread.Assumption is { } id ? $"assumption {id}" : "outside the thesis")}): {thread.Title}"
+                            $"- thread {thread.Id} ({(thread.Pin is AssumptionPin { Assumption: var id } ? $"assumption {id}" : "outside the thesis")}): {thread.Title}"
                         )
                     ),
             ]

@@ -4,9 +4,7 @@ namespace Suwstocks.Ontology.Threads;
 
 public sealed record CompanyThread(
     long Id,
-    long? Assumption,
-    long? Proposal,
-    bool AssumptionRemoved,
+    ThreadPin Pin,
     string Title,
     ThreadClosure? ClosedAs,
     DateTimeOffset OpenedAt,

@@ -447,8 +447,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p><b>Cel:</b> zebrać dane o pracy Claude'a i badacza, z których Ty albo Claude znajdziecie, gdzie praca jest niezgrabna albo droga, bez żadnego ekranu do oglądania. Na przykład z logu przerwanego badania ARM widać 23 kroki, cztery razy to samo wyszukanie i 0,41 $ wydane do chwili przerwania (liczby są ilustracją).</p>
   <ul class="leads">
     <li><b>Każdy fakt zapisany raz.</b> Zmiana danych stoi w dzienniku aplikacji, więc wiersz logu podaje numer jej wpisu i nie opisuje zmiany drugi raz.<span class="note">Stała suwstocks, Twoja decyzja</span></li>
-    <li><b>Koszt podaje dostawca modelu.</b> Kwota przy kroku to ta, którą OpenRouter zwraca przy każdym zapytaniu, a nie przeliczenie z tokenów.<span class="note">Dokumentacja OpenRoutera; aplikacja już odbiera tę kwotę</span></li>
-    <li><b>Koszt liczy się raz, tam gdzie budżet.</b> Serwer liczy koszt tury badacza raz, do pilnowania budżetu spółki, a log tylko wypisuje tę samą liczbę.<span class="note">Spec budżetu badacza: budżet w $ na spółkę, trzy profile, także dla porannego przebiegu</span></li>
+    <li><b>Koszt liczy się raz, tam gdzie budżet.</b> Serwer liczy koszt tury badacza raz, z kwoty, którą zwraca OpenRouter, do pilnowania budżetu spółki, a log tylko wypisuje tę samą liczbę.<span class="note">Spec budżetu badacza: budżet w $ na spółkę, trzy profile, także dla porannego przebiegu</span></li>
     <li><b>Kosztów Claude'a aplikacja nie widzi.</b> Claude pracuje na Twoim planie Claude, więc jego wiersze mówią, co robił, bez kwoty.<span class="note">Fakt: Claude łączy się z aplikacją z zewnątrz, a jego zużycie liczy Anthropic</span></li>
   </ul>
   <p class="muted">Usunięte: ekran śladu pracy, bo jako użytkownik nie musisz na to patrzeć, a ekran to kod do utrzymania; dashboard też, bo nie wiadomo jeszcze, jakie pytania padną.</p>

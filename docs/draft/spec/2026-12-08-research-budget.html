@@ -437,8 +437,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Badanie spółki kosztuje najwyżej tyle, ile ustawisz</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">7 kryteriów</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark">4 kryteria</li>
+    <li class="mark waits">czeka na Twoją akceptację</li>
   </ul>
 </header>
 
@@ -450,14 +450,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Koszt każdego kroku jest znany co do centa.</b> Dostawca modelu podaje go przy każdej odpowiedzi.<span class="note">Pomiar: log badań IOT</span></li>
     <li><b>Krok drożeje razem z rozmową.</b> W badaniu IOT od $0,0003 na początku do $0,004 na końcu.<span class="note">Pomiar: 4 badania IOT, 2026-12-07</span></li>
   </ul>
-  <p class="muted">Usunięte: limit 20 kroków i podział budżetu na fazy z procentami, bo pieniądze same zatrzymują badanie, a plan pracy badacz dobiera do spółki; suwak z dowolną kwotą, bo trzy profile wystarczą (Twoja decyzja, 2026-12-08).</p>
+  <p class="muted">Usunięte: limit 20 kroków i podział budżetu na fazy z procentami, bo pieniądze same zatrzymują badanie, a plan pracy badacz dobiera do spółki; suwak z dowolną kwotą, bo trzy profile wystarczą; osobne limity wyszukiwań w sieci, w tym 200 dziennie, bo wyszukanie kosztuje i mieści się w budżecie (Twoje decyzje, 2026-12-08).</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
     <div><h4>Zacznij śledzić</h4><p>Okno z trzema profilami rozpoznania, wybrany „Zalecany”.</p></div>
-    <div><h4>Badacz pracuje</h4><p>Po każdym kroku wie, ile wydał i na ile odpowiedzi starczy reszta.</p></div>
+    <div><h4>Badacz pracuje</h4><p>Żaden krok nie zaczyna się ponad budżet; plan pracy dobiera sam.</p></div>
     <div><h4>Koniec w budżecie</h4><p>Gdy zostaje na dwa kroki, tylko „zakończ”, z listą braków.</p></div>
     <div class="alt"><h4>Co rano</h4><p>Monitoring w dziennym budżecie, który wybrałeś na stronie spółki.</p></div>
   </div>
@@ -476,17 +476,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy zaczynasz śledzić spółkę</h3>
   <ul class="checks">
     <li><code>AC-research-budget-1</code> <b>Przed pierwszym badaniem wybierasz jego budżet.</b> „Zacznij śledzić” na stronie spółki, której jeszcze nie ma, otwiera okno „Budżet rozpoznania” z trzema profilami do wyboru, Light $0,02, Zalecany $0,05 i Extended $0,15, z wybranym Zalecany; spółka jest dodana, a badanie rusza dopiero po „Zacznij badanie”, z kwotą wybranego profilu.</li>
-    <li><code>AC-research-budget-3</code> <b>Anuluj niczego nie zmienia.</b> Po „Anuluj” spółki nie ma w aplikacji i żadne badanie nie ruszyło.</li>
   </ul>
   <h3>Gdy ustawiasz monitoring spółki</h3>
   <ul class="checks">
     <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Strona śledzonej spółki ma „Budżet dzienny” z trzema profilami do wyboru, Light $0,005, Zalecany $0,02 i Extended $0,05; nowa spółka ma wybrany Zalecany, a wybór zostaje po odświeżeniu strony i obowiązuje w najbliższym badaniu tej spółki z tezą, także porannym.</li>
-    <li><code>AC-research-budget-5</code> <b>Wiesz, ile najwyżej wydasz dziennie.</b> Lista śledzonych spółek pokazuje „Dziennie najwyżej” z sumą dziennych budżetów śledzonych spółek, na przykład $0,07 dla dwóch spółek z budżetami $0,02 i $0,05.</li>
   </ul>
   <h3>Gdy badacz pracuje</h3>
   <ul class="checks">
     <li><code>AC-research-budget-6</code> <b>Badanie nie zaczyna kroku ponad budżet.</b> Przed każdym krokiem wydana kwota plus koszt ostatniego kroku nie przekracza budżetu badania; gdy by przekroczyła, badanie kończy się tak, jakby skończyły się kroki, a wiedza zapisana do tej chwili zostaje.</li>
-    <li><code>AC-research-budget-7</code> <b>Badacz wie, ile zostało.</b> Po każdym kroku dostaje „Wydano $X z $Y, zostało na około N odpowiedzi”, gdzie N to reszta budżetu podzielona przez koszt ostatniego kroku, zaokrąglona w dół.</li>
     <li><code>AC-research-budget-8</code> <b>Na dwa ostatnie kroki tylko „zakończ”.</b> Gdy reszta budżetu starcza najwyżej na dwa kroki po koszcie ostatniego, badacz dostaje tylko „zakończ” i musi je wywołać; zakończenie z nazwanymi brakami daje skończone badanie, nie przerwane.</li>
   </ul>
 </section>
@@ -495,7 +492,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Limit kroków zastępuje budżet.</b> W AC-interface-65 i 67 „limit kroków” i „ostatnie kroki” znaczą to, co mówią kryteria tego speca; reguła trzech odczytów bez zapisu i wymagane fakty zostają bez zmian.</li>
-    <li><b>Koszt wydany nie stoi na ekranie.</b> Trafia do logu z resztą przebiegu badania, a na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja: bogate logi zamiast ekranów</span></li>
+    <li><b>Wgląd w sesję badacza daje ślad pracy, nie ten spec.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, żeby było z czego analizować, czemu poszło mu źle; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja; ślad buduje osobna praca „Sprawdzać, co zmienił Claude”</span></li>
+    <li><b>Wyszukiwania w sieci ogranicza tylko budżet.</b> Osobne limity (1 na pytanie, 3 na zwiad, 200 dziennie) znikają razem z AC-thesis-threads-39; badacz sam waży, czy wyszukanie się opłaca.<span class="note">Twoja decyzja, 2026-12-08</span></li>
+    <li><b>Mało kryteriów, tylko kluczowe.</b> „Anuluj” w oknie, suma „dziennie najwyżej” i komunikat dla badacza o reszcie budżetu nie są obietnicami: pierwsze jest oczywiste, drugie policzysz z trzech kwot, trzecie to sposób, nie wynik.<span class="note">Twoja decyzja: za każdym kryterium stoi test w przeglądarce, więc ma ich być mało</span></li>
     <li><b>Badanie zlecone przez Claude bierze budżet spółki.</b> Pierwsze badanie Zalecany, kolejne dzienny budżet spółki; Claude kwoty nie ustawia.</li>
   </ul>
   <div class="cols">
@@ -503,18 +502,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="rejected"><h4>Fazy z procentami</h4><p>40% na rozpoznanie, 20% na weryfikację to zgadywanie: IOT wystarczył jeden raport, spółka zagraniczna potrzebuje kilku.</p></div>
     <div class="rejected"><h4>Progi 10% i 2%</h4><p>Ostatni krok IOT kosztował $0,004, czyli 8% z $0,05: przy 10% zostaje miejsce na jeden krok, bez poprawki odrzuconego „zakończ”.</p></div>
   </div>
-</section>
-
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q2">
-      <legend>Co z limitami wyszukiwań w sieci?</legend>
-      <p class="why">Wyszukiwanie kosztuje i wlicza się do kosztu kroku, więc budżet już je ogranicza. Dziś obowiązuje osobny limit: 1 na pytanie, 3 na zwiad i 200 dziennie (AC-thesis-threads-39).</p>
-      <label data-recommended><input type="radio" name="q2" value="budget"><span><b>Wyszukiwania tylko w budżecie</b><small>znika osobny limit; badacz sam waży, czy wyszukanie się opłaca</small></span></label>
-      <label><input type="radio" name="q2" value="keep"><span><b>Zostawić limity obok budżetu</b><small>dwa ograniczenia tego samego kosztu</small></span></label>
-    </fieldset>
-  </form>
 </section>
 
 <p class="muted">Szczegóły na pytanie: koszty kroków z badań IOT, skąd kwoty profili, jak badacz liczy „około N odpowiedzi”.</p>

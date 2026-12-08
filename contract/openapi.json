@@ -177,6 +177,38 @@
         }
       }
     },
+    "/api/companies/{ticker}/budget": {
+      "get": {
+        "tags": [
+          "CompanyEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyBudget"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/listed-companies": {
       "get": {
         "tags": [
@@ -429,6 +461,28 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CompanyCheck"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/research/budgets": {
+      "get": {
+        "tags": [
+          "ResearchEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BudgetOption"
                   }
                 }
               }
@@ -1600,6 +1654,54 @@
           }
         }
       }
+    },
+    "/api/actions/set-daily-budget": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDailyBudgetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1645,7 +1747,8 @@
           "close-thread",
           "reopen-thread",
           "mark-as-read",
-          "mark-as-unread"
+          "mark-as-unread",
+          "set-daily-budget"
         ]
       },
       "ActionRefusal": {
@@ -1714,6 +1817,16 @@
         "properties": {
           "ticker": {
             "type": "string"
+          },
+          "budget": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BudgetProfile"
+              }
+            ]
           },
           "reason": {
             "type": [
@@ -2065,6 +2178,42 @@
           }
         }
       },
+      "BudgetOption": {
+        "required": [
+          "profile",
+          "first",
+          "daily"
+        ],
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/BudgetProfile"
+          },
+          "first": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "daily": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "BudgetProfile": {
+        "enum": [
+          "light",
+          "recommended",
+          "extended"
+        ]
+      },
       "ChangeAssumptionStateInput": {
         "required": [
           "assumption",
@@ -2156,6 +2305,21 @@
           },
           "followed": {
             "type": "boolean"
+          }
+        }
+      },
+      "CompanyBudget": {
+        "required": [
+          "research",
+          "daily"
+        ],
+        "type": "object",
+        "properties": {
+          "research": {
+            "$ref": "#/components/schemas/BudgetProfile"
+          },
+          "daily": {
+            "$ref": "#/components/schemas/BudgetProfile"
           }
         }
       },
@@ -3707,7 +3871,7 @@
           "move-not-judged",
           "question-skipped",
           "fact-skipped",
-          "turn-limit",
+          "budget-spent",
           "nothing-recorded",
           "interrupted",
           "unexpected"
@@ -3888,6 +4052,27 @@
               "running"
             ],
             "type": "string"
+          }
+        }
+      },
+      "SetDailyBudgetInput": {
+        "required": [
+          "ticker",
+          "budget"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/BudgetProfile"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

@@ -31,7 +31,6 @@ internal static class ResearchServices
         services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddOptions<FinnhubOptions>().BindConfiguration("Finnhub").ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton<NewsPace>();
-        services.AddSingleton<WebSearchBudget>();
         services.AddTransient<NewsPaceHandler>();
         services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
         services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();

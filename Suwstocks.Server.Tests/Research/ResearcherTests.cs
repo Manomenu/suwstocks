@@ -299,22 +299,27 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_run_stops_at_the_turn_limit_and_a_read_is_cut_to_the_size_limit()
+    public async Task The_run_stops_when_its_budget_cannot_pay_for_another_reply_and_a_read_is_cut_to_the_size_limit()
     {
-        await using var limited = With(App, new() { ["Research:MaxTurns"] = "3", ["Research:MaxCharactersPerRead"] = "1000" });
+        await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
             limited,
             Halvard,
-            ModelTurn.CallsTool("read_filing", Arguments(new { accessionNumber = AnnualReport })),
-            ModelTurn.CallsTool("list_filings", "{}"),
-            ModelTurn.CallsTool("list_filings", "{}")
+            ModelTurn.CallsTool("read_filing", Arguments(new { accessionNumber = AnnualReport })) with
+            {
+                Cost = 0.02m,
+            },
+            ModelTurn.CallsTool("list_filings", "{}") with
+            {
+                Cost = 0.02m,
+            }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal(ResearchFailure.TurnLimit, run.Failure());
-        Assert.Equal(3, requests.Count);
+        Assert.Equal(ResearchFailure.BudgetSpent, run.Failure());
+        Assert.Equal(2, requests.Count);
         var read = ToolMessage(requests[1]);
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
         Assert.Contains("with offset 1000", read, StringComparison.Ordinal);
@@ -368,18 +373,32 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turns_run_only_finish()
     {
-        await using var limited = With(App, new() { ["Research:MaxTurns"] = "5" });
         var before = App.Twin.OpenRouter.Received.Count;
         var noteAcquisitions = new ScriptedCall("note_not_found", Arguments(new { indicators = Acquisitions }));
 
         var run = await ResearchedAsync(
-            limited,
+            App,
             Halvard,
-            ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)),
-            ModelTurn.CallsTools(noteAcquisitions),
-            ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteAcquisitions, ReadAt(60), Shares(Filing())),
-            ModelTurn.CallsTools(ReadAt(0)),
-            ModelTurn.CallsTools(Finish())
+            ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)) with
+            {
+                Cost = 0.01m,
+            },
+            ModelTurn.CallsTools(noteAcquisitions) with
+            {
+                Cost = 0.01m,
+            },
+            ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteAcquisitions, ReadAt(60), Shares(Filing())) with
+            {
+                Cost = 0.01m,
+            },
+            ModelTurn.CallsTools(ReadAt(0)) with
+            {
+                Cost = 0.01m,
+            },
+            ModelTurn.CallsTools(Finish()) with
+            {
+                Cost = 0.01m,
+            }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
@@ -481,80 +500,28 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-thesis-threads-39")]
-    public async Task The_model_may_search_the_web_one_search_a_question_and_three_more_and_never_past_the_limit_of_the_day()
+    public async Task The_model_may_search_the_web_once_a_reply_and_not_in_the_replies_that_offer_finish_alone()
     {
-        const string Ashford = "ASHF";
-        const int FixedQuestions = 4;
-        database.SkipWhenUnavailable();
-        await using var roomy = OnDay(new DateOnly(2031, 3, 3), searchesPerDay: 200);
-        await using var tight = OnDay(new DateOnly(2031, 3, 4), searchesPerDay: 2);
-        using var roomyClient = roomy.CreateClient();
-        await Calls.FollowAsync(roomyClient, Ashford);
-        var thesis = await roomyClient.GetFromJsonAsync<CompanyThesis>($"/api/companies/{Ashford}/thesis", Cancellation);
-        var questions = (thesis?.Assumptions.Count ?? 0) + FixedQuestions;
         var before = App.Twin.OpenRouter.Received.Count;
 
-        var roomyRun = await ResearchedAsync(
-            roomy,
-            Ashford,
-            ModelTurn.Says("Szukam w sieci.") with
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTools(Shares(Filing())) with
             {
-                Searches = 2,
+                Searches = 3,
+                Cost = 0.02m,
             },
-            ModelTurn.CallsTools(FinishAnswering("Sprawdzono."))
-        );
-        var asked = App
-            .Twin.OpenRouter.Received.Skip(before)
-            .Where(request => TaskOf(request).Contains($"({Ashford})", StringComparison.Ordinal))
-            .ToList();
-        var beforeTheTight = App.Twin.OpenRouter.Received.Count;
-        var spending = await ResearchedAsync(
-            tight,
-            Halvard,
-            ModelTurn.CallsTools(Shares(Filing()), FinishAnswering("Sprawdzono.")) with
+            ModelTurn.CallsTools(Finish()) with
             {
-                Searches = 5,
+                Cost = 0.01m,
             }
         );
-        var spendingOffered = FirstOf(beforeTheTight, Halvard);
-        var beforeTheLast = App.Twin.OpenRouter.Received.Count;
-        var spentOut = await ResearchedAsync(
-            tight,
-            Halvard,
-            ModelTurn.CallsTools(Shares(Filing()), FinishAnswering("Sprawdzono.")) with
-            {
-                Searches = 5,
-            }
-        );
-        var spentOutOffered = FirstOf(beforeTheLast, Halvard);
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal((questions + 3, questions + 1, 2), (asked[0].SearchesOffered, asked[1].SearchesOffered, roomyRun.Searches));
-        Assert.Equal((2, 2), (spendingOffered.SearchesOffered, spending.Searches));
-        Assert.Equal((0, 0, true), (spentOutOffered.SearchesOffered, spentOut.Searches, spentOut.Finished()));
-        Assert.Contains("You cannot search the web in this research.", TaskOf(spentOutOffered), StringComparison.Ordinal);
+        Assert.Equal((true, 1), (run.Finished(), run.Searches));
+        Assert.Equal((1, 0), (requests[0].SearchesOffered, requests[1].SearchesOffered));
     }
-
-    private WebApplicationFactory<Program> OnDay(DateOnly day, int searchesPerDay) =>
-        With(App, new() { ["Research:SearchesPerDay"] = searchesPerDay.ToString(CultureInfo.InvariantCulture) })
-            .WithWebHostBuilder(builder =>
-                builder.ConfigureTestServices(services =>
-                    services.AddSingleton<TimeProvider>(
-                        new FakeTimeProvider(new DateTimeOffset(day, new TimeOnly(9, 0), TimeSpan.Zero)) { AutoAdvanceAmount = SecPace.Gap }
-                    )
-                )
-            );
-
-    private static string TaskOf(ReceivedCompletion request) =>
-        string.Join(
-            '\n',
-            request
-                .Messages.Where(message => message.GetProperty("role").GetString() == "user")
-                .Select(message => message.GetProperty("content").GetString())
-        );
-
-    private ReceivedCompletion FirstOf(int before, string ticker) =>
-        App.Twin.OpenRouter.Received.Skip(before).First(request => TaskOf(request).Contains($"({ticker})", StringComparison.Ordinal));
 
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 
@@ -764,11 +731,13 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(FinishAnswering("Odpowiedziano po odmowie."))
         );
         var refusal = ToolMessage(App.Twin.OpenRouter.Received.Skip(beforeTheRefusal).Last());
-        await using var oneTurn = With(App, new() { ["Research:MaxTurns"] = "1" });
         var foundWithoutAnswer = await ResearchedAsync(
-            oneTurn,
+            App,
             Brannock,
-            ModelTurn.CallsTools(FinishAnswering("Znaleziono, ale bez treści.", found: 3, foundAnswer: "  "))
+            ModelTurn.CallsTools(FinishAnswering("Znaleziono, ale bez treści.", found: 3, foundAnswer: "  ")) with
+            {
+                Cost = 1m,
+            }
         );
 
         Assert.Contains(

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { text } from "../text/text";
 import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
-import { researchRead } from "../../e2e/research";
+import { researchRead, startFollowingHere } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
 test("AC-interface-61 the bar moves between the reading list and the followed companies in one click, and marks the open one", async ({
@@ -72,7 +72,7 @@ test("AC-interface-63 a company is followed from the click on start following an
     const ticker = `E${fresh(4)}`;
     await page.goto(`/spolki/${ticker}`);
 
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
 
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: text.buttons.stopFollowing, exact: true })).toBeVisible();
@@ -91,7 +91,7 @@ test("AC-interface-64 a company you just started following by mistake stops bein
     const kept = `G${run}`;
     await follow(page, kept);
     await page.goto(`/spolki/${ticker}`);
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();

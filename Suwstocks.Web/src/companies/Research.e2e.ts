@@ -3,7 +3,15 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
-import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import {
+    claudeResearches,
+    REQUIRED_FACTS,
+    researchEnded,
+    scriptResearch,
+    startFollowingHere,
+    TWIN,
+    WHILE_RESEARCHING,
+} from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -44,8 +52,12 @@ async function researchSeen(page: Page, marker: string): Promise<{ offered: stri
     };
 }
 
-function call(name: string, args: object): { kind: string; calls: { name: string; arguments: string }[] } {
-    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] };
+function call(name: string, args: object, cost?: number): { kind: string; calls: { name: string; arguments: string }[]; cost?: number } {
+    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }], ...(cost === undefined ? {} : { cost }) };
+}
+
+function costing<T extends object>(turns: T[], cost: number): (T & { cost: number })[] {
+    return turns.map((turn) => ({ ...turn, cost }));
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -99,7 +111,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
 }) => {
     await page.goto("/spolki/HLVD");
 
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
@@ -302,31 +314,38 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its turns from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
     const marker = fresh(10);
     const annual = "0009000013-26-000003";
-    await scriptResearch(page, "WRNF", [
-        call("list_filings", {}),
-        call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
-        call("record_observation", {
-            indicator: "shares-outstanding",
-            period: "2025",
-            value: { number: 30_500_000 },
-            source: {
-                url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
-                kind: "filing",
-                title: "20-F za 2025",
-                publishedOn: "2026-04-28",
-            },
-        }),
-        ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
-        call("note_not_found", { indicators: ["net-debt"] }),
-        ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
-        call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
-    ]);
+    await scriptResearch(
+        page,
+        "WRNF",
+        costing(
+            [
+                call("list_filings", {}),
+                call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
+                call("record_observation", {
+                    indicator: "shares-outstanding",
+                    period: "2025",
+                    value: { number: 30_500_000 },
+                    source: {
+                        url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
+                        kind: "filing",
+                        title: "20-F za 2025",
+                        publishedOn: "2026-04-28",
+                    },
+                }),
+                ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
+                call("note_not_found", { indicators: ["net-debt"] }),
+                ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
+                call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
+            ],
+            0.0025,
+        ),
+    );
 
     await claudeResearches("WRNF");
     await researchEnded(page, "WRNF");
@@ -339,7 +358,7 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
     const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
     const last = ofCompany.at(-1);
     const finishing = ofCompany.slice(-2);
-    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("You have 20 replies in this research");
+    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("This research may spend $0.050.");
     expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
     expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
@@ -434,7 +453,7 @@ test("AC-interface-67: a first research cannot finish until every required fact 
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 
-test("AC-interface-67: a first research whose turns run out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+test("AC-interface-67: a first research whose budget runs out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "PBWH");
@@ -446,7 +465,7 @@ test("AC-interface-67: a first research whose turns run out before every require
             value: { number: 8_000_000 },
             source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
         }),
-        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` })),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, 0.0025)),
     ]);
 
     await claudeResearches("PBWH");

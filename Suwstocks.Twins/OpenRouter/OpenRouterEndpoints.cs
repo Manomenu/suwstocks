@@ -7,6 +7,7 @@ internal static class OpenRouterEndpoints
 {
     private const string BearerPrefix = "Bearer ";
     private const int CharactersPerToken = 4;
+    private const decimal DollarsPerToken = 0.0000002m;
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -169,7 +170,7 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = 0m,
+                Cost = turn.Cost ?? ((promptTokens + completionTokens) * DollarsPerToken),
                 ServerToolUseDetails = searched > 0
                     ? new
                     {

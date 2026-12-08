@@ -201,10 +201,10 @@ internal static class ResearchPrompt
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
         );
 
-    public static string Turns(int turns) =>
+    public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nYou have {turns} replies in this research, and one reply may call several tools at once: plan for them. Read only the parts of a document that matter, record as you go, and keep the last two replies for finish: they offer finish alone."
+            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search costs about as much as several replies: spend on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
         );
 
     public const string CallsAsText =
@@ -221,23 +221,18 @@ internal static class ResearchPrompt
 
     public const string FinishOnly = "Refused, nothing run: your last replies offer finish alone, so call finish with what you recorded.";
 
-    public static string TurnsLeft(int turns) =>
+    public static string Spent(decimal spent, decimal budget, int replies) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"{turns} replies are left, the last two of them only for finish: record now what you have read and not recorded yet."
+            $"Spent ${spent:0.0000} of ${budget:0.000}: about {replies} replies are left, the last two of them only for finish. Record now what you have read and not recorded yet."
         );
 
-    public static string Missing(IReadOnlyList<string> facts, int turns) =>
+    public static string Missing(IReadOnlyList<string> facts) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Not recorded yet: {string.Join(", ", facts)}. {turns} replies are left. Finish is refused until each is recorded from a document or listed in finish's notFound."
+            $"Not recorded yet: {string.Join(", ", facts)}. Finish is refused until each is recorded from a document or listed in finish's notFound."
         );
 
-    public static string Searches(int searches) =>
-        searches > 0
-            ? string.Create(
-                CultureInfo.InvariantCulture,
-                $"\nYou may search the web {searches} times in this research: use them for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title."
-            )
-            : "\nYou cannot search the web in this research.";
+    public const string Searches =
+        "\nYou may search the web: use it for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title.";
 }

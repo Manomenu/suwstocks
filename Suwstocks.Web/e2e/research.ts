@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
+import { text } from "../src/text/text";
 import { asClaude, MCP_DOOR } from "./claude-desktop";
 
 export const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
@@ -53,6 +54,11 @@ export async function addCompany(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
     await researchRead(page, ticker);
+}
+
+export async function startFollowingHere(page: Page): Promise<void> {
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
 }
 
 export async function scriptResearch(page: Page, ticker: string, turns: object[]): Promise<void> {

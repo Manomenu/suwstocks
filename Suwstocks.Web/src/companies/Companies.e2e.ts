@@ -2,7 +2,7 @@ import { expect, type Locator, test } from "@playwright/test";
 import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { researchRead } from "../../e2e/research";
+import { researchRead, startFollowingHere } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -24,7 +24,7 @@ test(
         await page.keyboard.press("Enter");
         await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
         await expect(page.getByRole("textbox", { name: "Nazwa" })).toHaveCount(0);
-        await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+        await startFollowingHere(page);
 
         await expect(page.getByRole("heading", { level: 1, name: "Osprey Harbor Corp.", exact: true })).toBeVisible();
         await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
@@ -119,7 +119,7 @@ test("AC-interface-55 a company's logo stands left of its name on its page and i
 test("a refused addition says why in Polish", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
 
     await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
 });

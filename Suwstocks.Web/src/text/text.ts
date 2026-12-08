@@ -35,6 +35,15 @@ const pl = {
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
         showDebug: "Pokaż tryb debug",
+        startResearch: "Zacznij badanie",
+        cancel: "Anuluj",
+    },
+    budget: {
+        research: "Budżet rozpoznania",
+        researchHint: (ticker: string) => `Tyle najwyżej wyda pierwsze badanie ${ticker}.`,
+        daily: "Budżet dzienny",
+        profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
+        option: (profile: string, dollars: string) => `${profile} ${dollars}`,
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -224,6 +233,7 @@ const pl = {
             "reopen-thread": "Otwarto wątek ponownie",
             "mark-as-read": "Oznaczono jako przeczytane",
             "mark-as-unread": "Przywrócono do przeczytania",
+            "set-daily-budget": "Zmieniono budżet dzienny",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -365,7 +375,7 @@ const pl = {
                 "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
             "fact-skipped":
                 "Badacz nie zapisał wszystkich wymaganych faktów ani nie oznaczył, których nie znalazł, zanim skończył mu się limit kroków.",
-            "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył.",
+            "budget-spent": "Badacz wykorzystał budżet badania, zanim skończył.",
             "nothing-recorded": "Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",
             unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",

@@ -118,7 +118,12 @@ test.describe(() => {
         expect(added.ok() || added.status() === 422).toBe(true);
         await researchEnded(page, RESEARCHED);
         await scriptResearch(page, RESEARCHED, [
-            { kind: "CallsTools", costUsd: 0.031, searches: 2, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
+            {
+                kind: "CallsTools",
+                costUsd: 0.031,
+                searches: 2,
+                calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
+            },
             { kind: "CallsTools", costUsd: null, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
             { kind: "Fails", status: 402, text: "Insufficient credits" },
         ]);

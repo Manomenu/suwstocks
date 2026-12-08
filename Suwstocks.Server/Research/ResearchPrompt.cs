@@ -207,6 +207,9 @@ internal static class ResearchPrompt
             $"\nYou have {turns} replies in this research, and one reply may call several tools at once: plan for them. Read only the parts of a document that matter, record as you go, and keep the last reply for finish: it offers finish alone."
         );
 
+    public const string CallsAsText =
+        "Your reply wrote tool calls as text, so nothing was run or recorded and it is not a summary: call the tools as tool calls.";
+
     public const string LastTurn =
         "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, naming nothing you read and did not record, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
 
@@ -214,6 +217,12 @@ internal static class ResearchPrompt
         string.Create(
             CultureInfo.InvariantCulture,
             $"{turns} replies are left, the last of them only for finish: record now what you have read and not recorded yet."
+        );
+
+    public static string Missing(IReadOnlyList<string> facts, int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Not recorded yet: {string.Join(", ", facts)}. {turns} replies are left. Finish is refused until each is recorded from a document or listed in finish's notFound."
         );
 
     public static string Searches(int searches) =>

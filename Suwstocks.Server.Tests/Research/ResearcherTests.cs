@@ -65,7 +65,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             )
         );
 
-    private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") => new("finish", Arguments(new { summary }));
+    private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") =>
+        new("finish", Arguments(new { summary, notFound = RequiredFacts.All.Select(KebabCase.Of) }));
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(
@@ -316,6 +317,46 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
         Assert.Contains("with offset 1000", read, StringComparison.Ordinal);
         Assert.InRange(read.Length, 1000, 1200);
+    }
+
+    private static ScriptedCall Engine(string indicator, object value, string? period = null) =>
+        new(
+            "record_observation",
+            Arguments(
+                new
+                {
+                    indicator,
+                    subject = new { name = "Platforma" },
+                    period,
+                    value,
+                    source = Filing(),
+                }
+            )
+        );
+
+    [Fact]
+    public async Task A_wrong_value_is_refused_with_what_its_indicator_takes_and_tool_calls_written_as_text_do_not_finish_the_run()
+    {
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTools(Engine("revenue-engine-payer", new { number = 12_000 })),
+            ModelTurn.CallsTools(Engine("revenue-engine-growth", new { number = 1_600_000_000 }, "2025")),
+            ModelTurn.Says("<｜DSML｜invoke name=\"record_observation\"><｜DSML｜parameter name=\"indicator\">net-debt"),
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(Finish())
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+        var afterText = requests[3].Messages[^1];
+
+        Assert.Equal((true, 1), (run.Finished(), run.Facts));
+        Assert.Contains("value-invalid", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Contains("revenue-engine-payer takes text", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Contains("a percentage from -100 to 10000, never an amount", ToolMessage(requests[2]), StringComparison.Ordinal);
+        Assert.Equal("user", afterText.GetProperty("role").GetString());
+        Assert.Equal(ResearchPrompt.CallsAsText, afterText.GetProperty("content").GetString());
     }
 
     [Theory]

@@ -4,18 +4,31 @@ import { fresh } from "../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../e2e/claude-desktop";
 import { addCompany, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
 import { RESEARCH } from "../e2e/tags";
-import type { components } from "./api/openapi";
 
-type WorkLine = components["schemas"]["WorkLine"];
+interface WorkLine {
+    actor: string;
+    step: string;
+    tool: string | null;
+    company: string | null;
+    run: number | null;
+    input: Record<string, unknown> | null;
+    items: number | null;
+    bytes: number | null;
+    refusal: string | null;
+    journal: number | null;
+    cost_usd: number | null;
+    steps: number | null;
+    failure: string | null;
+}
 
 const RESEARCHED = "KSTL";
 
-function today(): string {
-    return new Date().toISOString().slice(0, 10);
+function asked(sql: string) {
+    return `/api/work-log?sql=${encodeURIComponent(sql)}`;
 }
 
-async function workLog(page: Page): Promise<WorkLine[]> {
-    const response = await page.request.get(`/api/work-log/${today()}`);
+async function workLog(page: Page, sql: string): Promise<WorkLine[]> {
+    const response = await page.request.get(asked(sql));
     expect(response.ok()).toBe(true);
     return (await response.json()) as WorkLine[];
 }
@@ -49,9 +62,7 @@ const observation = {
     },
 };
 
-test("AC-work-trace-11 AC-work-trace-16: every call Claude makes leaves a line in the day's log with its tool, its request and its result", async ({
-    page,
-}) => {
+test("AC-work-trace-11: every call Claude makes leaves a line in the log with its tool, its request and its result", async ({ page }) => {
     const ticker = fresh();
     await addCompany(page, ticker);
 
@@ -59,13 +70,29 @@ test("AC-work-trace-11 AC-work-trace-16: every call Claude makes leaves a line i
     const refused = await callTool("record-observation", { input: share(ticker, false) });
 
     expect(refused.isError).toBe(true);
-    const lines = (await workLog(page)).filter((line) => line.company === ticker && line.actor === "claude");
+    const lines = await workLog(page, `select * from work_log where company = '${ticker}' and actor = 'claude' order by id`);
     const read = lines.find((line) => line.tool === "find-company");
     expect(read).toMatchObject({ step: "tool-call", input: { ticker }, items: 1 });
     expect(read?.bytes).toBeGreaterThan(0);
     expect(lines.find((line) => line.tool === "record-observation")).toMatchObject({ refusal: "source-missing" });
     expect(lines.map((line) => line.tool)).toEqual(["find-company", "record-observation"]);
-    expect((await page.request.get("/api/work-log/today")).status()).toBe(400);
+});
+
+test("AC-work-trace-16: Claude asks the log any read-only SQL question and a change of the log is refused", async ({ page }) => {
+    const ticker = fresh();
+    await addCompany(page, ticker);
+    await callTool("find-company", { ticker });
+    await callTool("find-company", { ticker });
+
+    const counted = await callTool("query-work-log", {
+        sql: `select tool, count(*)::int as calls from work_log where company = '${ticker}' and actor = 'claude' group by tool`,
+    });
+
+    expect(counted.isError).not.toBe(true);
+    expect(JSON.parse(textOf(counted))).toEqual([{ tool: "find-company", calls: 2 }]);
+    expect((await page.request.get(asked("select nextval('work_log_id_seq')"))).status()).toBe(400);
+    expect((await page.request.get(asked("select * from work_log; delete from work_log"))).status()).toBe(400);
+    expect((await callTool("query-work-log", { sql: "select from nowhere" })).isError).toBe(true);
 });
 
 test("AC-work-trace-12: the line of an action that changed something names its journal entry", async ({ page }) => {
@@ -76,7 +103,7 @@ test("AC-work-trace-12: the line of an action that changed something names its j
 
     expect(recorded.isError).not.toBe(true);
     const entry = JSON.parse(textOf(recorded)) as { id: number };
-    const line = (await workLog(page)).find((one) => one.company === ticker && one.tool === "record-observation");
+    const [line] = await workLog(page, `select * from work_log where company = '${ticker}' and tool = 'record-observation'`);
     expect(line?.journal).toBe(entry.id);
 });
 
@@ -100,15 +127,15 @@ test.describe(() => {
 
         const runs = (await (await page.request.get("/api/research")).json()) as Run[];
         const run = runs.find((one) => one.ticker === RESEARCHED)?.id;
-        const lines = (await workLog(page)).filter((line) => line.run === run);
+        const lines = await workLog(page, `select * from work_log where run = ${String(run)} order by at, id`);
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
         expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "tool-call", "model-call", "run-end"]);
-        expect(lines.filter((line) => line.step === "model-call").map((line) => line.costUsd ?? null)).toEqual([0.031, null, null]);
+        expect(lines.filter((line) => line.step === "model-call").map((line) => line.cost_usd)).toEqual([0.031, null, null]);
         const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: { indicator: "shares-outstanding" } });
         expect(tool?.bytes).toBeGreaterThan(0);
         const end = lines.at(-1);
-        expect(end).toMatchObject({ steps: 5, costUsd: 0.031 });
+        expect(end).toMatchObject({ steps: 5, cost_usd: 0.031 });
         expect(end?.failure).toBeTruthy();
     });
 });

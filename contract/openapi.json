@@ -91,19 +91,18 @@
         }
       }
     },
-    "/api/work-log/{day}": {
+    "/api/work-log": {
       "get": {
         "tags": [
           "WorkLogEndpoints"
         ],
         "parameters": [
           {
-            "name": "day",
-            "in": "path",
+            "name": "sql",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "date"
+              "type": "string"
             }
           }
         ],
@@ -113,10 +112,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkLine"
-                  }
+                  "$ref": "#/components/schemas/JsonElement"
                 }
               }
             }
@@ -2842,6 +2838,7 @@
           "thread-entry"
         ]
       },
+      "JsonElement": { },
       "KnowledgeFound": {
         "required": [
           "facts",
@@ -4646,138 +4643,6 @@
           "breaks",
           "outside-thesis",
           "noise"
-        ]
-      },
-      "WorkLine": {
-        "required": [
-          "at",
-          "actor",
-          "step"
-        ],
-        "type": "object",
-        "properties": {
-          "at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "actor": {
-            "$ref": "#/components/schemas/Actor"
-          },
-          "step": {
-            "$ref": "#/components/schemas/WorkStep"
-          },
-          "tool": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "company": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "run": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "input": { },
-          "items": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "bytes": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "refusal": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ActionRefusal"
-              }
-            ]
-          },
-          "journal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          },
-          "costUsd": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "searches": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "steps": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "failure": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ResearchFailure"
-              }
-            ]
-          },
-          "ms": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          }
-        }
-      },
-      "WorkStep": {
-        "enum": [
-          "tool-call",
-          "model-call",
-          "run-end"
         ]
       }
     }

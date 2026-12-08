@@ -21,6 +21,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private const string AsOf = "asOf";
 
     private const string Text = "text";
+    private const string Sql = "sql";
 
     private TestApp App => server.App;
 
@@ -169,17 +170,17 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
 
         foreach (var read in ServerApp.Reads)
         {
-            var path = read
-                .Route.Replace("{ticker}", ticker, StringComparison.Ordinal)
-                .Replace("{day}", QuietDay, StringComparison.Ordinal);
-            var arguments =
-                read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker)
-                : read.Route.Contains("{day}", StringComparison.Ordinal) ? new() { ["day"] = QuietDay }
-                : [];
+            var path = read.Route.Replace("{ticker}", ticker, StringComparison.Ordinal);
+            var arguments = read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker) : [];
             if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Text))
             {
                 arguments[Text] = ticker;
                 path = $"{path}?{Text}={ticker}";
+            }
+            if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Sql))
+            {
+                arguments[Sql] = "select 1 as one";
+                path = $"{path}?{Sql}={Uri.EscapeDataString("select 1 as one")}";
             }
             Assert.True(
                 JsonNode.DeepEquals(
@@ -223,8 +224,6 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker } },
             cancellationToken: Cancellation
         );
-
-    private const string QuietDay = "2000-01-01";
 
     private static Dictionary<string, object?> Ticker(string ticker) => new() { ["ticker"] = ticker };
 

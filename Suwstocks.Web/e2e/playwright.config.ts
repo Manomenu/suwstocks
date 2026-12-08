@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { defineConfig } from "@playwright/test";
 import { e2eTests } from "@maniumek/suwgate/playwright";
 
@@ -6,10 +5,11 @@ const SERVER_PORT = Number(process.env["E2E_SERVER_PORT"] ?? 6371);
 const WEB_PORT = Number(process.env["E2E_WEB_PORT"] ?? 3371);
 const TWIN_PORT = Number(process.env["E2E_TWIN_PORT"] ?? SERVER_PORT + 10000);
 const DATABASE = process.env["E2E_DATABASE"] ?? "suwstocks_e2e";
+const CONNECTION =
+    process.env["E2E_CONNECTION_STRING"] ?? `Host=127.0.0.1;Port=5603;Database=${DATABASE};Username=suwstocks;Password=suwstocks`;
 const TWIN = `http://127.0.0.1:${TWIN_PORT}`;
 const TWIN_KEY = "e2e-twin-key";
 const MODEL = "deepseek/deepseek-v4-flash";
-const WORK_LOG = resolve(import.meta.dirname, "../../.artifacts/e2e/work-log");
 
 process.env["E2E_TWIN_URL"] = TWIN;
 
@@ -29,14 +29,13 @@ export default defineConfig(
                 timeout: 60_000,
             },
             {
-                command: `rm -rf "${WORK_LOG}" && dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-server.jsonl 2>&1`,
+                command: "dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-server.jsonl 2>&1",
                 cwd: "../..",
                 url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
                 env: {
                     ASPNETCORE_URLS: `http://127.0.0.1:${SERVER_PORT}`,
-                    ConnectionStrings__Default:
-                        process.env["E2E_CONNECTION_STRING"] ??
-                        `Host=127.0.0.1;Port=5603;Database=${DATABASE};Username=suwstocks;Password=suwstocks`,
+                    ConnectionStrings__Default: CONNECTION,
+                    ConnectionStrings__WorkLog: CONNECTION,
                     OpenRouter__BaseUrl: `${TWIN}/openrouter/api/v1/`,
                     OpenRouter__ApiKey: TWIN_KEY,
                     OpenRouter__Model: MODEL,
@@ -49,7 +48,6 @@ export default defineConfig(
                     Finnhub__ApiKey: TWIN_KEY,
                     Logos__BaseUrl: `${TWIN}/logos/`,
                     Debug__Enabled: "true",
-                    WorkLog__Folder: WORK_LOG,
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

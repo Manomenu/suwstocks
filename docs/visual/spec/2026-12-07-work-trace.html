@@ -439,7 +439,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="marks">
     <li class="mark">6 kryteriów</li>
     <li class="mark holds">pytania rozstrzygnięte</li>
-    <li class="mark">1 obietnica czeka na budżet badacza</li>
+    <li class="mark">2 obietnice czekają na strażnika</li>
   </ul>
 </header>
 
@@ -456,15 +456,15 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Jeden plik na dzień, jeden wiersz na krok; Claude czyta dzień narzędziem, gdy prosisz o analizę (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
-  <div class="term"><span class="dim">2026-12-08.jsonl</span>
-{"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model-call","costUsd":0.031,"ms":4200}
-{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"tool-call","tool":"search_knowledge","input":{"query":"royalty rate"},"bytes":5120}
-{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"model-call","costUsd":0.042,"searches":2}
-{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"failure":"model-unavailable"}
-{"at":"21:03:11","actor":"claude","step":"tool-call","tool":"record-event","company":"IOT","journal":9132}
-{"at":"21:04:02","actor":"claude","step":"tool-call","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
-  <p class="muted">Przykład kształtu, nie ostateczne nazwy pól; liczby są ilustracją.</p>
+  <p>Jedna tabela <code>work_log</code> w osobnej bazie, jeden wiersz na krok; gdy prosisz o analizę, Claude zadaje jej dowolne pytanie w SQL narzędziem „query-work-log” (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
+  <div class="term"><span class="dim">Ty: „gdzie badanie ARM przepaliło pieniądze?”  Claude pyta:</span>
+select tool, count(*), sum(cost_usd) from work_log where run = 412 group by tool;
+
+<span class="dim">tool              count  sum</span>
+(model)              12  0.41
+search_knowledge      7
+record_observation    4</div>
+  <p class="muted">Liczby są ilustracją.</p>
 </section>
 
 <section data-role="acceptance">
@@ -482,7 +482,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy czytasz log</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-16</code> <b>Log czyta się po dniu.</b> Narzędzie Claude'a „read-work-log” i API zwracają wiersze wybranego dnia (UTC), od najstarszego.</li>
+    <li><code>AC-work-trace-16</code> <b>Claude pyta log dowolnym SQL-em, ale go nie zmieni.</b> Narzędzie Claude'a „query-work-log” i API wykonują dowolne zapytanie SELECT na logu i zwracają jego wiersze; zapytanie, które próbuje coś zapisać albo jest błędne, kończy się odmową z opisem błędu.</li>
   </ul>
 </section>
 
@@ -492,21 +492,24 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Log trzymamy zawsze.</b> Przy 20 spółkach to mało danych, a analiza po roku potrzebuje roku zapisów.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
     <li><b>Log nie kopiuje treści, którą Claude albo badacz dostali.</b> Podaje liczbę pozycji i rozmiar, co wystarcza, żeby zobaczyć „dostał 400 faktów, choć pytał o jeden”.<span class="note">Twoja decyzja z 8 grudnia 2026; pełna treść zrobiłaby z logu drugą kopię wiedzy</span></li>
     <li><b>Wywołania Claude'a nie są grupowane w rozmowy.</b> Połączenie MCP nie niesie rozmowy, więc wiersze idą po kolei w czasie, a serie rozpoznaje Claude przy analizie.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
-    <li><b>Pliki zostają.</b> Aplikacja nie kasuje żadnego pliku logu, a u Ciebie leżą na osobnym wolumenie, więc przetrwają zatrzymanie i aktualizację aplikacji.<span class="note">Bez kryterium: test nie zatrzyma aplikacji w trakcie, a kasowania w kodzie nie ma</span></li>
+    <li><b>Odpowiedź ma najwyżej 1000 wierszy i 10 sekund.</b> Analiza potrzebuje zliczeń i sum, nie zrzutu całego logu, a długie zapytanie nie zablokuje aplikacji.<span class="note">Ograniczenie wpisane w opis narzędzia, więc Claude o nim wie</span></li>
   </ul>
-  <h3>Czeka na budżet badacza</h3>
+  <h3>Czeka na strażnika</h3>
   <ul class="leads">
+    <li><b>Wyczyszczenie bazy aplikacji nie rusza logu.</b> Log leży w osobnej bazie (nazwa bazy aplikacji z dopiskiem „_log”, zakładana sama przy pierwszym wierszu), a start z pustą bazą kasuje tylko bazę aplikacji, lokalnie i po wdrożeniu.<span class="note">Czeka na: test startu z pustą bazą; testy e2e trzymają log w swojej świeżej bazie, żeby nie zostawiać śmieci, więc tego nie sprawdzą</span></li>
     <li><b>Koniec przebiegu pokaże wydatek wobec budżetu spółki.</b> Wiersz końca przebiegu dostanie profil, budżet spółki w dolarach i to, ile z niego zostało.<span class="note">Czeka na: budżet badacza w $ (osobny spec), którego test dopisze te pola do testu AC-work-trace-15</span></li>
   </ul>
   <h3>Odrzucone podejścia</h3>
   <div class="cols">
     <div class="rejected"><h4>Ekran śladu pracy</h4><p>Lista kroków z filtrem w aplikacji to kod, testy i tłumaczenia do utrzymania dla widoku, na który jako użytkownik nie patrzysz.</p></div>
     <div class="rejected"><h4>Logi tylko na konsoli</h4><p>Wiersz „tool call 200 OK” znika po zatrzymaniu aplikacji i nie ma w nim spółki, kosztu ani przebiegu, więc nie ma czego analizować.</p></div>
-    <div class="rejected"><h4>Osobne narzędzie obserwowalności</h4><p>Serwis do śledzenia agentów to kolejna rzecz do utrzymania, a przy jednym użytkowniku plik czytany przez Claude'a wystarcza.</p></div>
+    <div class="rejected"><h4>Osobne narzędzie obserwowalności</h4><p>Serwis do śledzenia agentów to kolejna rzecz do utrzymania, a przy jednym użytkowniku baza czytana przez Claude'a wystarcza.</p></div>
+    <div class="rejected"><h4>Pliki dzienne czytane narzędziem „po dniu”</h4><p>Claude musiałby czytać cały dzień, żeby policzyć jedną rzecz, a pytanie o miesiąc to trzydzieści odczytów; SQL odpowiada jednym zapytaniem.</p></div>
+    <div class="rejected"><h4>Tabela logu w bazie aplikacji</h4><p>Start z pustą bazą skasowałby razem z danymi całą historię pracy, a log ma służyć długiej analizie.</p></div>
   </div>
 </section>
 
-<p class="muted">Szczegóły na pytanie: jakie pytania da się zadać Claude'owi na tym logu, ile miejsca zajmie rok zapisów, gdzie leży folder logu lokalnie i po wdrożeniu.</p>
+<p class="muted">Szczegóły na pytanie: jakie pytania da się zadać Claude'owi na tym logu, ile miejsca zajmie rok zapisów, jak Claude łączy się z bazą logu bez prawa zapisu.</p>
 <!-- CONTENT END -->
 </main>
 </div>

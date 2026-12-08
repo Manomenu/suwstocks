@@ -1,3 +1,7 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Http.HttpResults;
+using ModelContextProtocol;
+using Npgsql;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.WorkLog;
 
@@ -5,18 +9,53 @@ namespace Suwstocks.Server.Api;
 
 internal static class WorkLogEndpoints
 {
+    public const string Route = "/api/work-log";
+
     public static readonly IReadOnlyList<ReadTool> Reads =
     [
         new(
-            "read-work-log",
-            "/api/work-log/{day}",
-            "Reads the work log of one UTC day (yyyy-MM-dd), oldest first: a line for every tool Claude called at this door and for every step of the product's researcher (a model call with its cost in dollars and its web searches, a tool call, the end of a run with its steps, total cost and failure). Use it to find clumsy or costly work; a change of data names its journal entry.",
-            DayAsync
+            "query-work-log",
+            Route,
+            "Runs one read-only PostgreSQL SELECT over the work log and returns its rows as JSON (at most "
+                + $"{WorkLogStore.MaxRows}, 10 seconds). The log is kept forever in a database of its own and has one table, "
+                + "work_log: id bigint, at timestamptz (UTC), actor text (claude, agent, owner), step text (tool-call, model-call, "
+                + "run-end), tool text, company text (ticker), run bigint (research run), input jsonb (the request), items integer "
+                + "(rows a read returned), bytes integer (size of the result), refusal text, journal bigint (journal entry of a "
+                + "change), cost_usd numeric (dollars from the model provider, null when it gave none), searches integer (web "
+                + "searches of a model call), steps integer and failure text (a run end), ms bigint (duration). A line comes from "
+                + "every tool Claude called at this door and every step of the product's researcher. Use it to find clumsy or "
+                + "costly work.",
+            QueryAsync
         ),
     ];
 
-    public static void MapWorkLog(this IEndpointRouteBuilder routes) => routes.MapGet("/work-log/{day}", DayAsync);
+    public static void MapWorkLog(this IEndpointRouteBuilder routes) => routes.MapGet("/work-log", AnsweredAsync);
 
-    private static Task<IReadOnlyList<WorkLine>> DayAsync(DateOnly day, WorkLogFiles log, CancellationToken cancellationToken) =>
-        log.DayAsync(day, cancellationToken);
+    private static async Task<JsonElement> QueryAsync(string sql, WorkLogStore log, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await log.QueryAsync(sql, cancellationToken);
+        }
+        catch (PostgresException error)
+        {
+            throw new McpException(error.MessageText, error);
+        }
+    }
+
+    private static async Task<Results<Ok<JsonElement>, ProblemHttpResult>> AnsweredAsync(
+        string sql,
+        WorkLogStore log,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return TypedResults.Ok(await log.QueryAsync(sql, cancellationToken));
+        }
+        catch (PostgresException error)
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, detail: error.MessageText);
+        }
+    }
 }

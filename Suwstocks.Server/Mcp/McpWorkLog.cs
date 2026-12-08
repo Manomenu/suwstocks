@@ -21,7 +21,7 @@ internal static partial class McpWorkLog
         {
             var log = (
                 context.Services ?? throw new InvalidOperationException("The MCP call has no services")
-            ).GetRequiredService<WorkLogFiles>();
+            ).GetRequiredService<WorkLogStore>();
             var at = log.Now;
             var clock = Stopwatch.StartNew();
             var result = await next(context, cancellationToken);

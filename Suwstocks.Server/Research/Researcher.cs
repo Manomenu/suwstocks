@@ -27,7 +27,7 @@ internal sealed partial class Researcher(
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
-    WorkLogFiles workLog,
+    WorkLogStore workLog,
     ILogger<Researcher> logger
 )
 {

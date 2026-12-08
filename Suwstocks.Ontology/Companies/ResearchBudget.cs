@@ -8,18 +8,18 @@ public static class ResearchBudget
     public static decimal First(BudgetProfile profile) =>
         profile switch
         {
-            BudgetProfile.Light => 0.02m,
-            BudgetProfile.Recommended => 0.05m,
-            BudgetProfile.Extended => 0.15m,
+            BudgetProfile.Light => 0.05m,
+            BudgetProfile.Recommended => 0.30m,
+            BudgetProfile.Extended => 1.00m,
             _ => throw new ArgumentOutOfRangeException(nameof(profile), profile, "A budget profile has its amount here."),
         };
 
     public static decimal Daily(BudgetProfile profile) =>
         profile switch
         {
-            BudgetProfile.Light => 0.005m,
-            BudgetProfile.Recommended => 0.02m,
-            BudgetProfile.Extended => 0.05m,
+            BudgetProfile.Light => 0.01m,
+            BudgetProfile.Recommended => 0.05m,
+            BudgetProfile.Extended => 0.20m,
             _ => throw new ArgumentOutOfRangeException(nameof(profile), profile, "A budget profile has its amount here."),
         };
 }

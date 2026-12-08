@@ -346,7 +346,7 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
                 ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
                 call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
             ],
-            0.0025,
+            0.015,
         ),
     );
 
@@ -361,7 +361,7 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
     const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
     const last = ofCompany.at(-1);
     const finishing = ofCompany.slice(-2);
-    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("This research may spend $0.050.");
+    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("This research may spend $0.300.");
     expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
     expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
@@ -468,7 +468,7 @@ test("AC-interface-67: a first research whose budget runs out before every requi
             value: { number: 8_000_000 },
             source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
         }),
-        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, 0.0025)),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, 0.015)),
     ]);
 
     await claudeResearches("PBWH");

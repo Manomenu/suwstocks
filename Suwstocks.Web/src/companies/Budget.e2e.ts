@@ -26,7 +26,7 @@ function choice(page: Page, label: string): Locator {
     return page.getByRole("radiogroup", { name: label, exact: true });
 }
 
-function shares(number: number, cost = 0.004) {
+function shares(number: number, cost = 0.01) {
     return {
         kind: "CallsTools",
         cost,
@@ -50,7 +50,7 @@ function list(cost: number) {
     return { kind: "CallsTools", cost, calls: [{ name: "list_filings", arguments: "{}" }] };
 }
 
-const LIST = list(0.004);
+const LIST = list(0.01);
 
 async function addedOnLight(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget: "light" } });
@@ -65,14 +65,14 @@ test("AC-research-budget-1 you pick the budget of the first research before it s
 
     const dialog = page.getByRole("dialog", { name: "Budżet rozpoznania" });
     const profiles = choice(page, "Budżet rozpoznania").getByRole("radio");
-    await expect(profiles).toHaveText(["Light $0,02", "Zalecany $0,05", "Extended $0,15"]);
+    await expect(profiles).toHaveText(["Light $0,05", "Zalecany $0,30", "Extended $1,00"]);
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
     expect((await page.request.get("/api/companies/TLLY")).status()).toBe(404);
     await profiles.nth(2).click();
     await dialog.getByRole("button", { name: "Zacznij badanie", exact: true }).click();
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await researchEnded(page, "TLLY");
-    expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain("This research may spend $0.150.");
+    expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain("This research may spend $1.000.");
 });
 
 test("AC-research-budget-4 a followed company keeps its daily budget, and the next research with its thesis spends no more", async ({
@@ -83,7 +83,7 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await researchEnded(page, "FNSH");
     await page.goto("/spolki/FNSH");
     const profiles = choice(page, "Budżet dzienny").getByRole("radio");
-    await expect(profiles).toHaveText(["Light $0,005", "Zalecany $0,02", "Extended $0,05"]);
+    await expect(profiles).toHaveText(["Light $0,01", "Zalecany $0,05", "Extended $0,20"]);
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
 
     await profiles.nth(0).click();
@@ -94,11 +94,11 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await scriptResearch(page, "FNSH", [SPENT_AT_ONCE]);
     await claudeResearches("FNSH");
     await researchEnded(page, "FNSH");
-    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain("This research may spend $0.005.");
+    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain("This research may spend $0.010.");
 });
 
 test("AC-research-budget-6 a research starts no step its budget cannot pay for and keeps what it recorded", async ({ page }) => {
-    await scriptResearch(page, "BDGL", [shares(9_100_000, 0.006), ...Array<object>(6).fill(list(0.006))]);
+    await scriptResearch(page, "BDGL", [shares(9_100_000, 0.015), ...Array<object>(6).fill(list(0.015))]);
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");

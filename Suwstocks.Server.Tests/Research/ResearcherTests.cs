@@ -309,11 +309,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             Halvard,
             ModelTurn.CallsTool("read_filing", Arguments(new { accessionNumber = AnnualReport })) with
             {
-                Cost = 0.02m,
+                Cost = 0.12m,
             },
             ModelTurn.CallsTool("list_filings", "{}") with
             {
-                Cost = 0.02m,
+                Cost = 0.12m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
@@ -381,23 +381,23 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             Halvard,
             ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             },
             ModelTurn.CallsTools(noteAcquisitions) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             },
             ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteAcquisitions, ReadAt(60), Shares(Filing())) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             },
             ModelTurn.CallsTools(ReadAt(0)) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             },
             ModelTurn.CallsTools(Finish()) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
@@ -521,11 +521,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(Shares(Filing())) with
             {
                 Searches = 3,
-                Cost = 0.02m,
+                Cost = 0.12m,
             },
             ModelTurn.CallsTools(Finish()) with
             {
-                Cost = 0.01m,
+                Cost = 0.06m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();

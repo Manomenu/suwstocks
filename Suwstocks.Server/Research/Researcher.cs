@@ -135,7 +135,7 @@ internal sealed partial class Researcher(
         {
             return ResearchEnd.Failed(ResearchFailure.Unexpected);
         }
-        var budget = judges ? ResearchBudget.Daily(set.Daily) : ResearchBudget.First(set.Research);
+        var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
         var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?

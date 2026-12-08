@@ -1,7 +1,17 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { follow } from "../../e2e/actions";
-import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import {
+    amountOf,
+    budgets,
+    claudeResearches,
+    REQUIRED_FACTS,
+    researchEnded,
+    scriptResearch,
+    told,
+    TWIN,
+    WHILE_RESEARCHING,
+} from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -26,7 +36,7 @@ function choice(page: Page, label: string): Locator {
     return page.getByRole("radiogroup", { name: label, exact: true });
 }
 
-function shares(number: number, cost = 0.01) {
+function shares(number: number, cost: number) {
     return {
         kind: "CallsTools",
         cost,
@@ -44,13 +54,11 @@ function shares(number: number, cost = 0.01) {
     };
 }
 
-const SPENT_AT_ONCE = { kind: "Says", text: "Gotowe.", cost: 1 };
+const SPENT_AT_ONCE = { kind: "Says", text: "Gotowe.", cost: 1000 };
 
 function list(cost: number) {
     return { kind: "CallsTools", cost, calls: [{ name: "list_filings", arguments: "{}" }] };
 }
-
-const LIST = list(0.01);
 
 async function addedOnLight(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget: "light" } });
@@ -58,6 +66,7 @@ async function addedOnLight(page: Page, ticker: string): Promise<void> {
 }
 
 test("AC-research-budget-1 you pick the budget of the first research before it starts", async ({ page }) => {
+    const options = await budgets(page);
     await scriptResearch(page, "TLLY", [SPENT_AT_ONCE]);
     await page.goto("/spolki/TLLY");
 
@@ -65,25 +74,26 @@ test("AC-research-budget-1 you pick the budget of the first research before it s
 
     const dialog = page.getByRole("dialog", { name: "Budżet rozpoznania" });
     const profiles = choice(page, "Budżet rozpoznania").getByRole("radio");
-    await expect(profiles).toHaveText(["Light $0,05", "Zalecany $0,30", "Extended $1,00"]);
+    await expect(profiles).toHaveText(options.map((option) => text.budget.option(option.profile, option.first)));
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
     expect((await page.request.get("/api/companies/TLLY")).status()).toBe(404);
     await profiles.nth(2).click();
     await dialog.getByRole("button", { name: "Zacznij badanie", exact: true }).click();
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await researchEnded(page, "TLLY");
-    expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain("This research may spend $1.000.");
+    expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain(told(options[2]?.first ?? 0));
 });
 
 test("AC-research-budget-4 a followed company keeps its daily budget, and the next research with its thesis spends no more", async ({
     page,
 }) => {
+    const options = await budgets(page);
     await scriptResearch(page, "FNSH", [SPENT_AT_ONCE, SPENT_AT_ONCE]);
     await follow(page, "FNSH");
     await researchEnded(page, "FNSH");
     await page.goto("/spolki/FNSH");
     const profiles = choice(page, "Budżet dzienny").getByRole("radio");
-    await expect(profiles).toHaveText(["Light $0,01", "Zalecany $0,05", "Extended $0,20"]);
+    await expect(profiles).toHaveText(options.map((option) => text.budget.option(option.profile, option.daily)));
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
 
     await profiles.nth(0).click();
@@ -94,11 +104,12 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await scriptResearch(page, "FNSH", [SPENT_AT_ONCE]);
     await claudeResearches("FNSH");
     await researchEnded(page, "FNSH");
-    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain("This research may spend $0.010.");
+    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain(told(options[0]?.daily ?? 0));
 });
 
 test("AC-research-budget-6 a research starts no step its budget cannot pay for and keeps what it recorded", async ({ page }) => {
-    await scriptResearch(page, "BDGL", [shares(9_100_000, 0.015), ...Array<object>(6).fill(list(0.015))]);
+    const step = Number((0.3 * (await amountOf(page, "light", "first"))).toFixed(6));
+    await scriptResearch(page, "BDGL", [shares(9_100_000, step), ...Array<object>(6).fill(list(step))]);
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");
@@ -112,13 +123,14 @@ test("AC-research-budget-6 a research starts no step its budget cannot pay for a
 test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing with named gaps is a finished research", async ({
     page,
 }) => {
+    const step = Number((0.2 * (await amountOf(page, "light", "first"))).toFixed(6));
     await scriptResearch(page, "SPNW", [
-        shares(7_300_000),
-        LIST,
-        LIST,
-        LIST,
+        shares(7_300_000, step),
+        list(step),
+        list(step),
+        list(step),
         {
-            ...LIST,
+            ...list(step),
             calls: [
                 {
                     name: "finish",

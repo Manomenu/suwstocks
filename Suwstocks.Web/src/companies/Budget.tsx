@@ -8,10 +8,6 @@ import { refusalText } from "./follow";
 
 const RECOMMENDED: BudgetProfile = "recommended";
 
-function dollars(amount: number | string): string {
-    return `$${Number(amount).toLocaleString(text.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`;
-}
-
 function BudgetChoice({
     label,
     options,
@@ -32,7 +28,7 @@ function BudgetChoice({
             label={label}
             options={options.map((option) => ({
                 value: option.profile,
-                label: text.budget.option(text.budget.profiles[option.profile], dollars(amount(option))),
+                label: text.budget.option(option.profile, amount(option)),
             }))}
             value={value}
             onValueChange={onValueChange}

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
@@ -9,4 +10,17 @@ internal sealed class ResearchOptions
 
     [Range(1, 365)]
     public int BackDays { get; init; } = 90;
+
+    public Dictionary<BudgetProfile, BudgetAmounts> Budgets { get; init; } = [];
+
+    public IReadOnlyList<BudgetOption> BudgetOptions =>
+        [.. Enum.GetValues<BudgetProfile>().Select(profile => new BudgetOption(profile, First(profile), Daily(profile)))];
+
+    public bool EveryBudgetSet =>
+        Enum.GetValues<BudgetProfile>()
+            .All(profile => Budgets.TryGetValue(profile, out var amounts) && amounts is { First: > 0, Daily: > 0 });
+
+    public decimal First(BudgetProfile profile) => Budgets[profile].First;
+
+    public decimal Daily(BudgetProfile profile) => Budgets[profile].Daily;
 }

@@ -9,6 +9,19 @@ export const WHILE_RESEARCHING = { timeout: 20_000 };
 const LONG_RESEARCH = { timeout: 30_000 };
 
 export type Run = components["schemas"]["ResearchRun"];
+type BudgetOption = components["schemas"]["BudgetOption"];
+
+export async function budgets(page: Page): Promise<BudgetOption[]> {
+    return (await (await page.request.get("/api/research/budgets")).json()) as BudgetOption[];
+}
+
+export async function amountOf(page: Page, profile: BudgetOption["profile"], kind: "first" | "daily"): Promise<number> {
+    return Number((await budgets(page)).find((option) => option.profile === profile)?.[kind]);
+}
+
+export function told(amount: number | string): string {
+    return `This research may spend $${Number(amount).toFixed(3)}.`;
+}
 
 export async function researchEnded(page: Page, ticker: string): Promise<void> {
     await expect

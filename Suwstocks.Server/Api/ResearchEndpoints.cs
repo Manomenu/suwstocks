@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Research;
@@ -39,7 +40,7 @@ internal static class ResearchEndpoints
     private static Task<IReadOnlyList<ResearchRun>> List(ResearchStore store, CancellationToken cancellationToken) =>
         store.LatestAsync(cancellationToken);
 
-    private static IReadOnlyList<BudgetOption> Budgets() => ResearchBudget.Options;
+    private static IReadOnlyList<BudgetOption> Budgets(IOptions<ResearchOptions> options) => options.Value.BudgetOptions;
 
     private static async Task<IReadOnlyList<CompanyCheck>> Checks(
         ResearchStore store,

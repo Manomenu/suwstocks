@@ -48,6 +48,12 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
                             ["Finnhub:ApiKey"] = "test-finnhub-key",
                             ["MorningRun:Enabled"] = "false",
+                            ["Research:Budgets:Light:First"] = "0.02",
+                            ["Research:Budgets:Light:Daily"] = "0.005",
+                            ["Research:Budgets:Recommended:First"] = "0.05",
+                            ["Research:Budgets:Recommended:Daily"] = "0.02",
+                            ["Research:Budgets:Extended:First"] = "0.15",
+                            ["Research:Budgets:Extended:Daily"] = "0.05",
                         }
                     )
                     .AddInMemoryCollection(PointedAt(Twin))

@@ -444,7 +444,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> sam decydujesz, ile wydajesz na każdą spółkę, a badanie w tej kwocie kończy się z wiedzą albo z nazwanymi brakami. Przykład: zaczynasz śledzić Samsarę (IOT) z budżetem Zalecany $0,30, a jej pierwsze badanie kończy się najpóźniej przy $0,30, z wiedzą i listą tego, czego nie znalazło.</p>
+  <p><b>Cel:</b> sam decydujesz, ile wydajesz na każdą spółkę, a badanie w tej kwocie kończy się z wiedzą albo z nazwanymi brakami. Przykład: zaczynasz śledzić Samsarę (IOT) z budżetem Zalecany, a jej pierwsze badanie kończy się najpóźniej przy kwocie tego profilu, z wiedzą i listą tego, czego nie znalazło.</p>
   <ul class="leads">
     <li><b>Ograniczeniem są pieniądze, nie liczba kroków.</b> Zarówno pierwsze badanie, jak i codzienny monitoring.<span class="note">Twoja decyzja, 2026-12-08</span></li>
     <li><b>Koszt każdego kroku jest znany co do centa.</b> Dostawca modelu podaje go przy każdej odpowiedzi.<span class="note">Pomiar: log badań IOT</span></li>
@@ -466,8 +466,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <ul class="checks">
-    <li><code>AC-research-budget-1</code> <b>Pierwsze badanie wydaje najwyżej budżet, który wybrałeś przed jego startem.</b> Zaczynając śledzić nową spółkę, wybierasz Light $0,05, Zalecany $0,30 (domyślnie) albo Extended $1,00, a badanie rusza dopiero z wybraną kwotą.</li>
-    <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Na stronie śledzonej spółki wybierasz Light $0,01, Zalecany $0,05 (domyślnie) albo Extended $0,20; wybór zostaje i obowiązuje w każdym badaniu spółki z przyjętą tezą, także porannym.</li>
+    <li><code>AC-research-budget-1</code> <b>Pierwsze badanie wydaje najwyżej budżet, który wybrałeś przed jego startem.</b> Zaczynając śledzić nową spółkę, wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem, a badanie rusza dopiero z wybraną kwotą.</li>
+    <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Na stronie śledzonej spółki wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem; wybór zostaje i obowiązuje w każdym badaniu spółki z przyjętą tezą, także porannym.</li>
     <li><code>AC-research-budget-6</code> <b>Badanie nie zaczyna kroku, za który budżet nie zapłaci.</b> Krok zaczyna się tylko wtedy, gdy wydana kwota plus koszt ostatniego kroku mieści się w budżecie; inaczej badanie kończy się jako przerwane z powodu budżetu, a zapisana wiedza zostaje.</li>
     <li><code>AC-research-budget-8</code> <b>Na dwa ostatnie kroki tylko „zakończ”.</b> Gdy reszta budżetu starcza najwyżej na dwa kroki po koszcie ostatniego, badacz może już tylko zakończyć; zakończenie z nazwanymi brakami daje skończone badanie, nie przerwane.</li>
   </ul>
@@ -478,14 +478,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Limit kroków zastępuje budżet.</b> W AC-interface-65 i 67 „limit kroków” i „ostatnie kroki” znaczą to, co mówią kryteria tego speca; reguła trzech odczytów bez zapisu i wymagane fakty zostają bez zmian.</li>
     <li><b>Wgląd w sesję badacza daje ślad pracy, nie ten spec.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, żeby było z czego analizować, czemu poszło mu źle; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja; ślad buduje osobna praca „Sprawdzać, co zmienił Claude”</span></li>
-    <li><b>Wyszukiwania w sieci ogranicza tylko budżet.</b> Osobne limity (1 na pytanie, 3 na zwiad, 200 dziennie) znikają razem z kryterium o nich w specu wątków tezy; badacz zna cenę wyszukania (około $0,007) i sam waży, czy się opłaca. W jednym kroku szuka najwyżej 3 razy i tylko tyle, za ile zapłaci reszta budżetu po odjęciu dwóch ostatnich kroków, bo koszt kroku znamy dopiero po nim, a dostawca pozwala na 30 wyszukań w jednej odpowiedzi; dzienny Light $0,01 starcza więc na jedno wyszukanie.<span class="note">Twoja decyzja, 2026-12-08</span></li>
-    <li><b>Kwoty profili to punkt wyjścia.</b> Na 20 spółek docelowo ok. 120 zł miesięcznie na drogim modelu; kwoty poprawimy po pomiarach prawdziwych badań.<span class="note">Twoja decyzja, 2026-12-08</span></li>
+    <li><b>Wyszukiwania w sieci ogranicza tylko budżet.</b> Osobne limity (1 na pytanie, 3 na zwiad, 200 dziennie) znikają razem z kryterium o nich w specu wątków tezy; badacz zna cenę wyszukania (około $0,007) i sam waży, czy się opłaca. W jednym kroku szuka najwyżej 3 razy i tylko tyle, za ile zapłaci reszta budżetu po odjęciu dwóch ostatnich kroków, bo koszt kroku znamy dopiero po nim, a dostawca pozwala na 30 wyszukań w jednej odpowiedzi; badanie z kwotą mniejszą niż cena wyszukania nie szuka w sieci.<span class="note">Twoja decyzja, 2026-12-08</span></li>
+    <li><b>Kwot profili spec nie obiecuje.</b> Są ustawieniem aplikacji, jedynym miejscem, gdzie się je zmienia; ekran pokazuje to, co ustawione. Punkt wyjścia: na 20 spółek ok. 120 zł miesięcznie na drogim modelu, poprawiany po pomiarach prawdziwych badań.<span class="note">Twoja decyzja, 2026-12-08</span></li>
     <li><b>Badanie zlecone przez Claude bierze budżet spółki.</b> Pierwsze badanie Zalecany, kolejne dzienny budżet spółki; Claude kwoty nie ustawia.</li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Limit 20 kroków</h4><p>Nie ogranicza pieniędzy: te same 20 kroków IOT kosztowało od $0,012 do $0,025, a więcej pytań i tak wymagałoby zgadywania nowej liczby.</p></div>
     <div class="rejected"><h4>Fazy z procentami</h4><p>40% na rozpoznanie, 20% na weryfikację to zgadywanie: IOT wystarczył jeden raport, spółka zagraniczna potrzebuje kilku.</p></div>
-    <div class="rejected"><h4>Progi 10% i 2%</h4><p>Ostatni krok IOT kosztował $0,004, czyli 8% z $0,05 (Light): przy 10% zostaje miejsce na jeden krok, bez poprawki odrzuconego „zakończ”.</p></div>
+    <div class="rejected"><h4>Progi 10% i 2%</h4><p>Ostatni krok IOT kosztował $0,004, czyli 8% z $0,05: przy 10% zostaje miejsce na jeden krok, bez poprawki odrzuconego „zakończ”.</p></div>
   </div>
 </section>
 

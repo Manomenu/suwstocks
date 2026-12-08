@@ -43,7 +43,8 @@ const pl = {
         researchHint: (ticker: string) => `Tyle najwyżej wyda pierwsze badanie ${ticker}.`,
         daily: "Budżet dzienny",
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
-        option: (profile: string, dollars: string) => `${profile} ${dollars}`,
+        option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
+            `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
     },
     screen: {
         failed: "Nie udało się wczytać",

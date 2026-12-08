@@ -33,7 +33,15 @@ internal static class ResearchServices
         services.AddSingleton<NewsPace>();
         services.AddTransient<NewsPaceHandler>();
         services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
-        services.AddOptions<ResearchOptions>().BindConfiguration("Research").ValidateDataAnnotations().ValidateOnStart();
+        services
+            .AddOptions<ResearchOptions>()
+            .BindConfiguration("Research")
+            .ValidateDataAnnotations()
+            .Validate(
+                research => research.EveryBudgetSet,
+                "Research:Budgets needs First and Daily above zero for Light, Recommended and Extended"
+            )
+            .ValidateOnStart();
         services
             .AddOptions<MorningRunOptions>()
             .BindConfiguration("MorningRun")

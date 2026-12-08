@@ -54,6 +54,8 @@ internal sealed partial record IndicatorRule(
             Indicator.NetDebt => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.CashReturned => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.AcquisitionSpending => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
+            Indicator.ResearchSpending => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
+            Indicator.CapitalSpending => new(FundamentalPart.Capital, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.Leader => new(FundamentalPart.Management, ValueKind.Text, PeriodShape.None),
             Indicator.LeaderFounder => new(FundamentalPart.Management, ValueKind.Flag, PeriodShape.None),
             Indicator.LeaderSince => new(FundamentalPart.Management, ValueKind.Year, PeriodShape.None),

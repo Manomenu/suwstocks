@@ -2759,6 +2759,8 @@
           "net-debt",
           "cash-returned",
           "acquisition-spending",
+          "research-spending",
+          "capital-spending",
           "leader",
           "leader-founder",
           "leader-since",

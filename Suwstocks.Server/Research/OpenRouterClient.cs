@@ -19,6 +19,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
     public async Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
+        string? forcedTool,
         CancellationToken cancellationToken
     )
     {
@@ -29,7 +30,15 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         }
         using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
         {
-            Content = JsonContent.Create(new ChatRequest(options.Value.Model, messages, tools.Count == 0 ? null : tools), options: Wire),
+            Content = JsonContent.Create(
+                new ChatRequest(
+                    options.Value.Model,
+                    messages,
+                    tools.Count == 0 ? null : tools,
+                    forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool))
+                ),
+                options: Wire
+            ),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.ApiKey);
         try

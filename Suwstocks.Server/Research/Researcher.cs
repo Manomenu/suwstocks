@@ -34,6 +34,7 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
     private const int WarnedTurns = 4;
+    private const int FinishingTurns = 2;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -122,7 +123,8 @@ internal sealed partial class Researcher(
             serializer,
             options.Value,
             tally,
-            questions
+            questions,
+            requiresFacts: !judges
         );
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
@@ -283,6 +285,11 @@ internal sealed partial class Researcher(
         );
     }
 
+    private static bool WritesCalls(string? content) =>
+        content is not null && CallMarkup.Any(mark => content.Contains(mark, StringComparison.OrdinalIgnoreCase));
+
+    private static readonly string[] CallMarkup = ["<｜", "<|", "<invoke", "<tool_call", "<function"];
+
     private async Task<ResearchEnd> TalkAsync(
         List<ChatMessage> conversation,
         IReadOnlyList<ChatTool> definitions,
@@ -297,10 +304,14 @@ internal sealed partial class Researcher(
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var turnsLeft = options.Value.MaxTurns - turn;
-            var last = turnsLeft == 1;
-            if (last)
+            var last = turnsLeft <= FinishingTurns;
+            if (turnsLeft == 1)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
+            }
+            else if (last)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.FinishingTurns(turnsLeft)));
             }
             else if (turnsLeft == WarnedTurns || turnsLeft == options.Value.MaxTurns / 2)
             {
@@ -313,6 +324,7 @@ internal sealed partial class Researcher(
                 last ? finishing
                     : left > 0 ? [.. definitions, ChatTool.WebSearch(left)]
                     : definitions,
+                last ? ResearchTools.Finish : null,
                 cancellationToken
             );
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
@@ -335,9 +347,14 @@ internal sealed partial class Researcher(
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
             }
             conversation.Add(answer.Message);
+            if (answer.Message.ToolCalls is not [_, ..] && WritesCalls(answer.Message.Content))
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.CallsAsText));
+                continue;
+            }
             if (answer.Message.ToolCalls is not [_, ..] calls)
             {
-                var finished = tools.Finished(new FinishArguments(answer.Message.Content));
+                var finished = await tools.FinishedAsync(new FinishArguments(answer.Message.Content), cancellationToken);
                 if (finished.End is { } ended)
                 {
                     return ended;
@@ -348,7 +365,10 @@ internal sealed partial class Researcher(
             foreach (var call in calls)
             {
                 var called = workLog.Now;
-                var outcome = await tools.CallAsync(call, cancellationToken);
+                var outcome =
+                    last && call.Function.Name != ResearchTools.Finish
+                        ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                        : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome.Result));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
@@ -362,8 +382,12 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
+            if (await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing, turnsLeft - 1)));
+            }
         }
-        return ResearchEnd.Failed(tools.FinishRefused ? ResearchFailure.QuestionSkipped : ResearchFailure.TurnLimit);
+        return ResearchEnd.Failed(tools.FinishRefused ?? ResearchFailure.TurnLimit);
     }
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>

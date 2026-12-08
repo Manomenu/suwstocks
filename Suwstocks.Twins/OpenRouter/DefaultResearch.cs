@@ -380,8 +380,24 @@ internal static partial class DefaultResearch
                 };
             })
             .ToList();
-        return ModelTurn.CallsTool("finish", Json(answers.Count == 0 ? new { summary } : new { summary, answers }));
+        var notFound = NotRecorded().Matches(task).LastOrDefault()?.Groups[1].Value.Split(", ") ?? [];
+        return ModelTurn.CallsTool(
+            "finish",
+            Json(
+                answers.Count == 0
+                    ? new { summary, notFound }
+                    : new
+                    {
+                        summary,
+                        answers,
+                        notFound,
+                    }
+            )
+        );
     }
+
+    [GeneratedRegex(@"Not recorded yet: ([a-z, -]+)\.")]
+    private static partial Regex NotRecorded();
 
     [GeneratedRegex(@"^- question (\d+): (.+)$", RegexOptions.Multiline)]
     private static partial Regex Question();

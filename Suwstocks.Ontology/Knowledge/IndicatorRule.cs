@@ -4,15 +4,25 @@ using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kind, PeriodShape Period, bool Accumulates = false)
+internal sealed partial record IndicatorRule(
+    FundamentalPart Part,
+    ValueKind Kind,
+    PeriodShape Period,
+    bool Accumulates = false,
+    bool Change = false
+)
 {
+    public decimal Lowest => Change ? -100 : 0;
+
+    public decimal Highest => Change ? 10_000 : 100;
+
     public static IndicatorRule Of(Indicator indicator) =>
         indicator switch
         {
             Indicator.RevenueEnginePayer => new(FundamentalPart.RevenueEngine, ValueKind.Text, PeriodShape.None),
             Indicator.RevenueEngineOffering => new(FundamentalPart.RevenueEngine, ValueKind.Text, PeriodShape.None),
             Indicator.RevenueEngineShare => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter),
-            Indicator.RevenueEngineGrowth => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter),
+            Indicator.RevenueEngineGrowth => new(FundamentalPart.RevenueEngine, ValueKind.Percent, PeriodShape.YearOrQuarter, Change: true),
             Indicator.CompetitorStrength => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorWeakness => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorArena => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
@@ -71,8 +81,12 @@ internal sealed partial record IndicatorRule(FundamentalPart Part, ValueKind Kin
         return Kind switch
         {
             ValueKind.Text when text is not null && only == new ObservationValueInput(Text: text) => new TextValue(text),
-            ValueKind.Money or ValueKind.Percent when value.Number is { } number && only == new ObservationValueInput(Number: number) =>
-                new NumberValue(number),
+            ValueKind.Money when value.Number is { } number && only == new ObservationValueInput(Number: number) => new NumberValue(number),
+            ValueKind.Percent
+                when value.Number is { } number
+                    && number >= Lowest
+                    && number <= Highest
+                    && only == new ObservationValueInput(Number: number) => new NumberValue(number),
             ValueKind.Count
                 when value.Number is { } number and >= 0 && number % 1 == 0 && only == new ObservationValueInput(Number: number) =>
                 new NumberValue(number),

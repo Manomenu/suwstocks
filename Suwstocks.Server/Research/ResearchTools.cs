@@ -20,7 +20,8 @@ internal sealed class ResearchTools(
     JsonSerializerOptions json,
     ResearchOptions limits,
     ResearchTally tally,
-    IReadOnlyList<ResearchQuestion> questions
+    IReadOnlyList<ResearchQuestion> questions,
+    bool requiresFacts
 )
 {
     public const string ListFilings = "list_filings";
@@ -36,6 +37,9 @@ internal sealed class ResearchTools(
     public const string ReadRelations = "read_relations";
     public const string SearchKnowledge = "search_knowledge";
     public const string Finish = "finish";
+    public const string NoteNotFound = "note_not_found";
+    private const int ReadsBeforeRecord = 3;
+    private const int EmptyRead = 50;
 
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
@@ -53,18 +57,23 @@ internal sealed class ResearchTools(
         "144/A",
     };
 
+    private readonly HashSet<string> notedNotFound = new(StringComparer.OrdinalIgnoreCase);
+
     private IReadOnlyList<SecFiling>? filings;
+
+    private int readsSinceRecord;
 
     public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
             .. Knowing(json),
             .. judges ? Judging(json) : [],
             .. looksBack ? Closing(json) : [],
+            .. judges ? [] : NotFinding(json),
             ChatTool.Of(
                 Finish,
                 judges
                     ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
-                    : "Ends the research with a short summary, in Polish, of what was recorded.",
+                    : $"Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt) when the documents you read do not state it, or the finish is refused.",
                 Schema<FinishArguments>(json)
             ),
         ];
@@ -85,6 +94,15 @@ internal sealed class ResearchTools(
                 Extend,
                 "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
                 Schema<ExtendThreadInput>(json)
+            ),
+        ];
+
+    private static IReadOnlyList<ChatTool> NotFinding(JsonSerializerOptions json) =>
+        [
+            ChatTool.Of(
+                NoteNotFound,
+                $"Names the facts (by indicator, such as net-debt) that the documents you read do not state, so finish counts them as not found. After {ReadsBeforeRecord} reads of a document part or of figures without recording, reading is refused until you record what they state or name here what they do not.",
+                Schema<NotFoundArguments>(json)
             ),
         ];
 
@@ -131,7 +149,7 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 RecordFact,
-                "Records a value of one fact about the company, with its source; a refusal says what to correct.",
+                $"Records a value of one fact about the company, with its source; a refusal says what to correct. {string.Join("; ", Enum.GetValues<Indicator>().Select(IndicatorShape.Of))}.",
                 Schema<RecordObservationInput>(json)
             ),
             ChatTool.Of(
@@ -153,7 +171,69 @@ internal sealed class ResearchTools(
         {
             return ToolOutcome.Answer($"The arguments are not a JSON object ({error.Message}): send them again as one.");
         }
-        return call.Function.Name switch
+        if (await ReadRefusalAsync(call.Function.Name, arguments, cancellationToken) is { } refused)
+        {
+            return ToolOutcome.Answer(refused);
+        }
+        var recordedBefore = tally.Facts + tally.Events;
+        var outcome = await RunAsync(call.Function.Name, arguments, cancellationToken);
+        if (tally.Facts + tally.Events > recordedBefore)
+        {
+            readsSinceRecord = 0;
+        }
+        else if (Reads(call.Function.Name, arguments) && !Empty(outcome.Result))
+        {
+            readsSinceRecord++;
+        }
+        return outcome;
+    }
+
+    private async Task<string?> ReadRefusalAsync(string tool, JsonObject arguments, CancellationToken cancellationToken)
+    {
+        if (!requiresFacts || readsSinceRecord < ReadsBeforeRecord || !Reads(tool, arguments))
+        {
+            return null;
+        }
+        var missing = await MissingAsync([], cancellationToken);
+        return missing.Count == 0
+            ? null
+            : $"Refused, nothing read: you read {readsSinceRecord} parts since your last record. Record now what they state with {RecordFact}, and name with {NoteNotFound} the facts they do not state; then read on. Not recorded yet: {string.Join(", ", missing)}.";
+    }
+
+    private static bool Empty(string read) => read.Split("\n\n", 2) is not [_, var text] || text.Trim().Length < EmptyRead;
+
+    private static bool Reads(string tool, JsonObject arguments) =>
+        tool switch
+        {
+            ReadFiling => arguments["find"] is not JsonValue find
+                || find.GetValueKind() != JsonValueKind.String
+                || string.IsNullOrWhiteSpace(find.GetValue<string>()),
+            ReadCompanyFacts => arguments["concepts"] is JsonArray { Count: > 0 },
+            _ => false,
+        };
+
+    private async Task<ToolOutcome> NoteAsync(NotFoundArguments? arguments, CancellationToken cancellationToken)
+    {
+        var required = RequiredFacts.All.Select(KebabCase.Of).ToList();
+        var named = (arguments?.Indicators ?? []).Select(indicator => indicator.Trim()).ToList();
+        var unknown = named.Where(indicator => !required.Contains(indicator, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (named.Count == 0 || unknown.Count > 0)
+        {
+            return ToolOutcome.Answer(
+                $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}."
+            );
+        }
+        var missingBefore = (await MissingAsync([], cancellationToken)).Count;
+        notedNotFound.UnionWith(named);
+        if ((await MissingAsync([], cancellationToken)).Count < missingBefore)
+        {
+            readsSinceRecord = 0;
+        }
+        return ToolOutcome.Answer($"Noted as not found: {string.Join(", ", named)}. Finish counts them as not found; read on.");
+    }
+
+    private async Task<ToolOutcome> RunAsync(string tool, JsonObject arguments, CancellationToken cancellationToken) =>
+        tool switch
         {
             ListFilings => await ListAsync(cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
@@ -174,7 +254,11 @@ internal sealed class ResearchTools(
                 registry.Actions.OfType<RecordObservation>().Single(),
                 arguments,
                 input => tally.Fact(input.Source?.Url),
-                cancellationToken
+                cancellationToken,
+                explain: (input, reason) =>
+                    reason is ActionRefusal.ValueInvalid or ActionRefusal.PeriodInvalid && input.Indicator is { } indicator
+                        ? IndicatorShape.Of(indicator)
+                        : null
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),
@@ -207,14 +291,54 @@ internal sealed class ResearchTools(
                 cancellationToken,
                 input => OwnThreadAsync(input.Thread, cancellationToken)
             ),
-            Finish => Finished(Parsed<FinishArguments>(arguments)),
-            _ => ToolOutcome.Answer($"There is no tool {call.Function.Name}: use one of the tools this request lists."),
+            Finish => await FinishedAsync(Parsed<FinishArguments>(arguments), cancellationToken),
+            NoteNotFound when requiresFacts => await NoteAsync(Parsed<NotFoundArguments>(arguments), cancellationToken),
+            _ => ToolOutcome.Answer($"There is no tool {tool}: use one of the tools this request lists."),
         };
+
+    public ResearchFailure? FinishRefused { get; private set; }
+
+    public async Task<IReadOnlyList<string>> MissingAsync(IReadOnlyList<string> notFound, CancellationToken cancellationToken)
+    {
+        if (!requiresFacts)
+        {
+            return [];
+        }
+        var known = await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken);
+        var recorded = known
+            .RevenueEngines.SelectMany(engine => engine.Slots)
+            .Concat(known.Capital)
+            .Concat(known.Management)
+            .Where(slot => slot.Observations.Count > 0)
+            .Select(slot => KebabCase.Of(slot.Indicator))
+            .ToHashSet();
+        return
+        [
+            .. RequiredFacts
+                .All.Select(KebabCase.Of)
+                .Where(indicator =>
+                    !recorded.Contains(indicator)
+                    && !notedNotFound.Contains(indicator)
+                    && !notFound.Contains(indicator, StringComparer.OrdinalIgnoreCase)
+                ),
+        ];
     }
 
-    public bool FinishRefused { get; private set; }
+    public async Task<ToolOutcome> FinishedAsync(FinishArguments? arguments, CancellationToken cancellationToken)
+    {
+        var missing = await MissingAsync(arguments?.NotFound ?? [], cancellationToken);
+        if (missing.Count > 0)
+        {
+            FinishRefused = ResearchFailure.FactSkipped;
+            return ToolOutcome.Answer(
+                $"Not finished: the facts {string.Join(", ", missing)} are neither recorded nor listed in notFound. "
+                    + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
+            );
+        }
+        return Finished(arguments);
+    }
 
-    public ToolOutcome Finished(FinishArguments? arguments)
+    private ToolOutcome Finished(FinishArguments? arguments)
     {
         var summary = arguments?.Summary;
         var answers = (arguments?.Answers ?? [])
@@ -223,7 +347,7 @@ internal sealed class ResearchTools(
         var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
         if (unanswered.Count > 0)
         {
-            FinishRefused = true;
+            FinishRefused = ResearchFailure.QuestionSkipped;
             return ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
                     + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
@@ -436,7 +560,8 @@ internal sealed class ResearchTools(
         JsonObject arguments,
         Action<TInput> recorded,
         CancellationToken cancellationToken,
-        Func<TInput, Task<ActionRefusal?>>? foreign = null
+        Func<TInput, Task<ActionRefusal?>>? foreign = null,
+        Func<TInput, ActionRefusal, string?>? explain = null
     )
         where TInput : class, IActionInput
     {
@@ -469,7 +594,7 @@ internal sealed class ResearchTools(
                         : "Done."
                 );
             },
-            reason => Task.FromResult(Refused(reason))
+            reason => Task.FromResult(Refused(reason, explain?.Invoke(input, reason)))
         );
     }
 
@@ -482,6 +607,8 @@ internal sealed class ResearchTools(
             ? $" in thread {thread.Id}"
             : "";
 
-    private static ToolOutcome Refused(ActionRefusal reason) =>
-        ToolOutcome.Answer($"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}");
+    private static ToolOutcome Refused(ActionRefusal reason, string? shape = null) =>
+        ToolOutcome.Answer(
+            $"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}{(shape is null ? "" : $" Here {shape}.")}"
+        );
 }

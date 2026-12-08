@@ -3739,6 +3739,7 @@
           "news-unavailable",
           "move-not-judged",
           "question-skipped",
+          "fact-skipped",
           "turn-limit",
           "nothing-recorded",
           "interrupted",

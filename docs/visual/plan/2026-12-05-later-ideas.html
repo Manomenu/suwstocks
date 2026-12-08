@@ -555,6 +555,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </li>
     <li><b>Tańsze codzienne badanie: włączanie i wyłączanie pytań i wyszukiwania.</b> Codzienne badanie z tezą przechodzi minimum pytań i szuka w sieci, a to kosztuje: na start 1 wyszukanie na pytanie i 3 na swobodny zwiad, najwyżej 200 wyszukań dziennie dla wszystkich spółek razem. Do sprawdzenia, czy każde pytanie musi być co dzień: na przykład włączać i wyłączać śledzenie pytania albo całej spółki w codziennym badaniu, rzadziej pytać o to, co rzadko się zmienia, albo szukać tylko wtedy, gdy newsy coś sygnalizują.<span class="note">Po co: żeby badanie nie paliło pieniędzy na pytania, przy których co dzień wychodzi „nic nie znaleziono”. Do rozstrzygnięcia przy specyfikacji: ile naprawdę kosztuje miesiąc przy 20 spółkach (z rachunku OpenRouter), które pytania najczęściej kończą się na „nic” i czy wyłączenie pytania nie otwiera drogi do „zapomnienia” konkurenta. Pomysł właściciela z 6 grudnia 2026; limit 200 dziennie przyjęty na razie.</span></li>
+    <li><b>Hierarchia źródeł: gdy wyższe źródło milczy, badacz schodzi niżej.</b> Źródła mają kolejność wiarygodności: najpierw dokumenty spółki dla SEC (10-K, 20-F, 10-Q), potem jej materiały dla inwestorów (prezentacje, zapisy konferencji wynikowych), potem rzetelne media i bazy danych, na końcu reszta sieci. Fakt, którego nie ma w wyższym źródle, badacz szuka w następnym, a zapis mówi, z którego poziomu pochodzi.<span class="note">Po co: żeby pole „brak danych” znaczyło „nie ma tego w żadnym dostępnym źródle”, a nie „badacz nie zajrzał dalej”. Przy badaniu IOT 7 grudnia 2026 to nie pomogłoby: „kto płaci” było w 10-K, czyli w źródle najwyższej rangi, a puste pole wynikało z błędu zapisu (poprawione). Do rozstrzygnięcia przy specyfikacji: które pola naprawdę bywają nieobecne w dokumentach dla SEC (po kilku badaniach z regułą „zapisz albo oznacz jako nie znalezione” widać to z listy nie znalezionych), czy poziom źródła jest częścią ontologii (wtedy na mapie) i ile kosztują niższe poziomy (wyszukiwanie w sieci). Pomysł właściciela z 7 grudnia 2026.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Badacz</span>nie znajduje udziałów zarządu w 10-K</li>
+          <li class="bad"><span class="who">Ty</span>widzisz „brak danych”</li>
+        </ol><figcaption>Dziś: jedno źródło i koniec</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Badacz</span>nie znajduje udziałów zarządu w 10-K</li>
+          <li><span class="who">Badacz</span>sprawdza proxy statement, potem zapis konferencji</li>
+          <li class="ok"><span class="who">Ty</span>widzisz wartość z podanym źródłem i jego poziomem</li>
+        </ol><figcaption>Z hierarchią: schodzi niżej, zanim powie „brak”</figcaption></figure>
+      </div>
+    </li>
     <li><b>Koszt procesu w dolarach.</b> Dashboard suwgate pokazuje obok czasu, ile dolarów kosztuje jeden PR i który etap kosztuje najwięcej.<span class="note">Po co: proces może być szybki, a mimo to drogi, więc optymalizacja samego czasu może przenieść koszt w dolary. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne kwoty (koszt sesji Claude Code w dolarach, który podaje jego telemetria, a nie przeliczenie z tokenów) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
   </ol>
 </section>

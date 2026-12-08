@@ -63,13 +63,15 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     [InlineData("competitor-strength", "Motorola", "TOOLONGX", null, "{\"text\":\"radio\"}", "subject-invalid")]
     [InlineData("shares-outstanding", null, null, "2025", "{\"number\":1.5}", "value-invalid")]
     [InlineData("leader-since", null, null, null, "{\"number\":20}", "value-invalid")]
-    public async Task A_value_that_does_not_fit_its_indicator_is_refused(
+    [InlineData("cost-line-share", "Płace", null, "2025-Q3", "{\"number\":-1}", "value-invalid")]
+    [InlineData("operating-margin", null, null, "2025-Q3", "{\"number\":-12.5}", null)]
+    public async Task A_value_is_checked_against_its_indicator(
         string indicator,
         string? subject,
         string? subjectTicker,
         string? period,
         string value,
-        string refusal
+        string? refusal
     )
     {
         var (client, ticker) = await CompanyAsync();

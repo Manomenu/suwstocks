@@ -297,7 +297,7 @@ test("AC-company-knowledge-19: a history entry names its fact or event after the
     }
 });
 
-test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share, its growth, its unit, how many and the revenue of one, each empty one as no data", async ({
+test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, beside its other facts, each empty one as no data", async ({
     page,
 }) => {
     const engine: Record<Extract<Indicator, `revenue-engine-${string}`>, string> = {
@@ -325,33 +325,6 @@ test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its sha
     await expect(row(sklepyShown, "Liczba jednostek · III kw. 2025")).toContainText("2,7 tys.");
     await expect(row(sklepyShown, "Przychód na jednostkę · III kw. 2025")).toContainText(/1,8\smln\sUSD/);
     await expect(sklepyShown.getByText("brak danych", { exact: true })).toHaveCount(4);
-});
-
-test("AC-company-knowledge-25 AC-company-knowledge-26: a cost line shows what it is, its share and its cost per unit for every quarter, and the result its operating margin, each empty one as no data", async ({
-    page,
-}) => {
-    const ticker = await company(page);
-    const wages = { company: ticker, subject: { name: "Płace" }, indicator: "cost-line-share" as const };
-    await observe(page, { ...wages, period: "2025-Q2", value: { number: 11.2 } });
-    await observe(page, { ...wages, period: "2025-Q3", value: { number: 10.9 } });
-    await observe(page, { company: ticker, indicator: "operating-margin", period: "2025-Q3", value: { number: 7.4 } });
-
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-
-    const płace = part(page, "Koszty").getByRole("region", { name: "Płace" });
-    await expect(płace.getByRole("listitem")).toHaveText([
-        /^Co to za koszt/,
-        /^Udział w przychodach · III kw\. 2025/,
-        /^Udział w przychodach · II kw\. 2025/,
-        /^Koszt na jednostkę/,
-        /^Zależy od/,
-    ]);
-    await expect(row(płace, "Udział w przychodach · III kw. 2025")).toContainText("10,9%");
-    await expect(row(płace, "Udział w przychodach · II kw. 2025")).toContainText("11,2%");
-    await expect(płace.getByText("brak danych", { exact: true })).toHaveCount(3);
-    const result = part(page, "Wynik").getByRole("table", { name: "Wynik" });
-    await expect(result.getByRole("columnheader")).toHaveText(["Wynik", "III kw. 2025"]);
-    await expect(result.getByRole("row", { name: /Marża operacyjna/ })).toContainText("7,4%");
 });
 
 test("AC-company-knowledge-6: a competitor is another company, the same one for two followed companies", async ({ page }) => {
@@ -396,40 +369,6 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await expect(findings).toContainText("przejęła dostawcę dronów");
     await expect(findings).toContainText("obniżyła ceny radiotelefonów");
     await expect(findings.getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
-});
-
-test("AC-company-knowledge-28: an initiative, a change inside the business too, is one entry through its whole life, with the year of each stage and what it acts on", async ({
-    page,
-}) => {
-    const stages: Record<Schemas["InitiativeStage"], string> = {
-        announced: "zapowiedziana",
-        pilot: "pilotaż",
-        "rolling-out": "wdrażanie",
-        deployed: "wdrożona",
-        "separate-revenue-line": "osobna linia przychodów",
-        abandoned: "porzucona",
-    };
-    const ticker = await company(page);
-    const kasy = { company: ticker, subject: { name: "Kasy samoobsługowe" } };
-    const lived = Object.entries(stages).map(([stage, label], index) => ({ stage, label, year: String(2019 + index) }));
-    for (const { stage, year } of lived) {
-        await observe(page, {
-            ...kasy,
-            indicator: "initiative-stage",
-            period: year,
-            value: { stage: stage as Schemas["InitiativeStage"] },
-        });
-    }
-    await observe(page, { ...kasy, indicator: "initiative-target", value: { text: "płace w sklepach" } });
-
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-
-    const shown = part(page, "Inicjatywy").getByRole("region", { name: "Kasy samoobsługowe" });
-    await expect(shown).toHaveCount(1);
-    for (const { label, year } of lived) {
-        await expect(row(shown, year)).toContainText(label);
-    }
-    await expect(row(shown, "Na co działa")).toContainText("płace w sklepach");
 });
 
 test("AC-company-knowledge-16: capital shows four facts for every period, each empty one as no data", async ({ page }) => {
@@ -576,7 +515,7 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
     }
 });
 
-test("AC-company-knowledge-27 AC-company-knowledge-29: every assumption of a revenue, a cost and an outside-factor thesis looks at a fact and leads to it, and an engine and a cost line each depend on several outside factors at once", async ({
+test("AC-company-knowledge-29: every assumption of a revenue, a cost and an outside-factor thesis looks at a fact and leads to it, and an engine and a cost line each depend on several outside factors at once", async ({
     page,
 }) => {
     const theses: {

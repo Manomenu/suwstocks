@@ -336,7 +336,7 @@ export function ReadingListScreen() {
     const checks = useQuery(checksQuery).data ?? [];
     const [gone, setGone] = useState<Gone | null>(null);
     return (
-        <Page title={reading.title} width="reading">
+        <Page title={reading.title}>
             <MorningProgress checks={checks} />
             <Unchecked checks={checks} />
             <ScreenState

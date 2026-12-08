@@ -11,3 +11,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Akcje ontologii | [2026-12-05-ontology-actions.html](2026-12-05-ontology-actions.html) | <https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq> | 2026-12-06 |
 | Bliźniaki usług zewnętrznych | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-05 |
 | Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-06 |
+| Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |

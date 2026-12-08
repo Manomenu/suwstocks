@@ -61,3 +61,18 @@ export async function scriptResearch(page: Page, ticker: string, turns: object[]
     });
     expect(response.ok(), await response.text()).toBe(true);
 }
+
+export const REQUIRED_FACTS: components["schemas"]["Indicator"][] = [
+    "revenue-engine-payer",
+    "revenue-engine-offering",
+    "revenue-engine-share",
+    "revenue-engine-growth",
+    "shares-outstanding",
+    "net-debt",
+    "cash-returned",
+    "acquisition-spending",
+    "leader",
+    "leader-founder",
+    "leader-since",
+    "management-shareholding",
+];

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { type DefaultParams, Redirect, useLocation, useRouter } from "wouter";
 
 import { CompanyScreen } from "./companies/CompanyScreen";
+import { DebugPanel } from "./companies/DebugPanel";
 import { FollowedScreen } from "./companies/FollowedScreen";
 import { ReadingListScreen } from "./reading/ReadingListScreen";
 import { openScreen, type ScreenName } from "./screen/screens";
@@ -24,7 +25,7 @@ export function App() {
         <AppTitle value={text.app.name}>
             <LinkProvider navigate={navigate}>
                 <TopBar screen={open.name} />
-                <main className="p-8">
+                <main className="mx-auto box-content max-w-reading p-8">
                     <ErrorBoundary
                         key={pathname}
                         fallback={({ retry }) => (
@@ -34,6 +35,7 @@ export function App() {
                         {VIEWS[open.name](open.params)}
                     </ErrorBoundary>
                 </main>
+                {open.name === "company" && <DebugPanel key={open.params["ticker"]} ticker={open.params["ticker"] ?? ""} />}
             </LinkProvider>
         </AppTitle>
     );

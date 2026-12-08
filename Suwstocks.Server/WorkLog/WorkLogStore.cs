@@ -134,7 +134,9 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         };
         await using var connection = new NpgsqlConnection(writer.ConnectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var schema = new NpgsqlBatch(connection);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var schema = new NpgsqlBatch(connection, transaction);
+        schema.BatchCommands.Add(new NpgsqlBatchCommand("select pg_advisory_xact_lock(hashtext('work_log'))"));
         schema.BatchCommands.Add(new NpgsqlBatchCommand(Table));
         schema.BatchCommands.Add(new NpgsqlBatchCommand("create index if not exists work_log_at on work_log (at)"));
         schema.BatchCommands.Add(
@@ -146,6 +148,7 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         schema.BatchCommands.Add(new NpgsqlBatchCommand($"grant connect on database {Quoted(database)} to {Quoted(reader.Username)}"));
         schema.BatchCommands.Add(new NpgsqlBatchCommand($"grant select on work_log to {Quoted(reader.Username)}"));
         await schema.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return new Opened(writer.ConnectionString, reader.ConnectionString);
     }
 

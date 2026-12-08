@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Podstawy inwestycji</title>
-<meta name="claude:search" content="Draft specification page for a section of investment basics on a company page: five questions about growth, analyst revisions, valuation against its own history, financing and earnings backed by cash, each with one fixed rule. Ends with four open questions to answer.">
+<meta name="claude:search" content="Draft specification page for a red-flag screen on a company page, shown after the first research and before a thesis: five rules about growth, analyst revisions, valuation against its own history, financing and earnings backed by cash, each with one fixed rule. Ends with four open questions to answer.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -435,19 +435,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Liczby spółki widzisz uczciwie, liczone zawsze tak samo</h1>
+  <h1>Zanim zbudujesz tezę, widzisz czerwone flagi spółki</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">5 kryteriów</li>
+    <li class="mark">6 kryteriów</li>
     <li class="mark waits">4 pytania czekają na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> w pół minuty widzisz, czy liczby spółki wspierają inwestycję, policzone jedną regułą dla każdej spółki, więc nie da się ich dopasować pod tezę. Przykład (liczby ilustracyjne): przychody z 4 kwartałów +31% rok do roku i +29% rocznie przez 3 lata dają „rośnie”; +31% i −2% dają „mieszane”.</p>
+  <p><b>Cel:</b> po pierwszym badaniu mało znanej spółki w pół minuty widzisz, czy ma czerwone flagi, przy których nie warto budować tezy. Każda flaga to przesłanka powiązana z gorszymi wynikami w długim terminie, liczona jedną regułą dla każdej spółki, więc nie da się jej dopasować pod chęć. Przykład (liczby ilustracyjne): przychody z 4 kwartałów +31% rok do roku i +29% rocznie przez 3 lata dają „rośnie”; +31% i −2% dają „mieszane”.</p>
   <ul class="leads">
-    <li><b>Produkt nie doradza.</b> Podstawy pokazują fakty i regułę, nigdy „kup” ani „atrakcyjna”.<span class="note">Twoja decyzja, zasada produktu</span></li>
+    <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">Twoja decyzja, zasada produktu</span></li>
     <li><b>Praca AI kosztuje dolary.</b> Liczby z raportów SEC i kursu liczy kod, bez modelu, za 0 $.<span class="note">Twoja decyzja, zasada produktu</span></li>
     <li><b>Każdy fakt zapisany raz.</b> Podstawy to widok na fakty wiedzy, nie ich kopia.<span class="note">Twoja decyzja, zasada produktu</span></li>
   </ul>
@@ -456,14 +456,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Każde pytanie ma jedną regułę, te same okna dla każdej spółki: ostatnie 4 kwartały wobec 4 wcześniejszych (bez sezonowości) i 3 pełne lata obrotowe (nie jeden dobry kwartał). Pokazuje: AC-investment-basics-2, 3, 4.</p>
+  <p>Każde pytanie ma jedną regułę, te same okna dla każdej spółki: ostatnie 4 kwartały wobec 4 wcześniejszych (bez sezonowości) i 3 pełne lata obrotowe (nie jeden dobry kwartał). Odpowiedź po złej stronie to <b>flaga</b>. Pokazuje: AC-investment-basics-2, 3, 4.</p>
   <table>
     <tr><th>Pytanie, jak je mówisz</th><th>Co dokładnie liczymy</th><th>Odpowiedź</th><th>Źródło</th></tr>
-    <tr><td>Przychody i zyski rosną</td><td>Przychody i zysk operacyjny: 4 kw. r/r oraz średni roczny wzrost z 3 lat</td><td>rośnie (oba okna +), spada (oba −), mieszane</td><td>SEC</td></tr>
-    <tr><td>Prognozy rosną, rewizje dodatnie</td><td>Konsensus zysku na akcję na następny rok obrotowy: zmiana w 90 dni, ilu analityków podniosło, ilu obniżyło</td><td>w górę, w dół, bez zmian</td><td>płatne dane, pytanie 3</td></tr>
-    <tr><td>Wycena relatywna jest atrakcyjna</td><td>Wartość firmy / zysk operacyjny z 4 kw. (przy stracie / przychody) wobec własnego zakresu z 5 lat</td><td>niżej niż zwykle, jak zwykle, wyżej niż zwykle</td><td>SEC + kurs</td></tr>
-    <tr><td>Dług nie trzyma firmy przy życiu</td><td>Gotówka z działalności minus inwestycje z 4 kw.; gdy ujemna, czym łatana: przyrost długu, nowe akcje</td><td>finansuje się sama, łata długiem, łata akcjami</td><td>SEC</td></tr>
-    <tr><td>Fundamenty się spinają</td><td>Gotówka z działalności wobec zysku netto: 4 kw. i suma 3 lat</td><td>zysk pokryty gotówką (oba ≥ 1), niepokryty (oba &lt; 1), mieszane</td><td>SEC</td></tr>
+    <tr><td>Przychody i zyski rosną</td><td>Przychody i zysk operacyjny: 4 kw. r/r oraz średni roczny wzrost z 3 lat</td><td>flaga, gdy oba okna −; mieszane, gdy jedno</td><td>SEC</td></tr>
+    <tr><td>Prognozy rosną, rewizje dodatnie</td><td>Konsensus zysku na akcję na następny rok obrotowy: zmiana w 90 dni, ilu analityków podniosło, ilu obniżyło</td><td>flaga, gdy w dół</td><td>płatne dane, pytanie 2</td></tr>
+    <tr><td>Wycena relatywna jest atrakcyjna</td><td>Wartość firmy / zysk operacyjny z 4 kw. (przy stracie / przychody) wobec własnego zakresu z 5 lat</td><td>niżej niż zwykle, jak zwykle, wyżej niż zwykle; bez flagi, tylko fakt</td><td>SEC + kurs</td></tr>
+    <tr><td>Dług nie trzyma firmy przy życiu</td><td>Gotówka z działalności minus inwestycje z 4 kw.; gdy ujemna, czym łatana: przyrost długu, nowe akcje</td><td>flaga, gdy łata długiem albo akcjami</td><td>SEC</td></tr>
+    <tr><td>Fundamenty się spinają</td><td>Gotówka z działalności wobec zysku netto: 4 kw. i suma 3 lat</td><td>flaga, gdy oba &lt; 1; mieszane, gdy jedno</td><td>SEC</td></tr>
   </table>
   <p>Szkic sekcji na stronie spółki (liczby przykładowe, niesprawdzone), nie wygląd. Pokazuje: AC-investment-basics-2, 6.</p>
   <div class="wire"><span class="wf-label">Szkic</span>
@@ -480,12 +480,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy badanie się kończy</h3>
+  <h3>Gdy pierwsze badanie się kończy</h3>
   <ul class="checks">
-    <li><code>AC-investment-basics-2</code> <b>Badanie początkowe i kwartalne wypełnia podstawy.</b> Strona spółki pokazuje każde pytanie z odpowiedzią, liczbami, z których wynika, i okresem, którego dotyczą.</li>
+    <li><code>AC-investment-basics-2</code> <b>Flagi widać przed tezą.</b> Po pierwszym badaniu strona spółki pokazuje każdą regułę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a liczba flag stoi przy spółce na liście.</li>
+    <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej śledzonej spółki po jej najbliższym badaniu.</li>
     <li><code>AC-investment-basics-3</code> <b>Reguła jest jedna dla wszystkich spółek.</b> Okna i miary są stałe i podane przy odpowiedzi; przy spółce nie da się wybrać innego okresu ani miary.</li>
     <li><code>AC-investment-basics-4</code> <b>Brak liczby to odpowiedź „brak danych” z powodem.</b> Odpowiedź nigdy nie powstaje z niepełnych okien ani z liczby zgadniętej przez model.</li>
-    <li><code>AC-investment-basics-5</code> <b>Podstawy liczy kod, za 0 $.</b> Wypełnienie podstaw nie zmniejsza budżetu badania spółki.</li>
+    <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania spółki.</li>
   </ul>
   <h3>Gdy przychodzi kolejny kwartał</h3>
   <ul class="checks">
@@ -496,8 +497,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Podstawy nie dają werdyktu ani wyniku punktowego.</b> Pięć odpowiedzi to fakty; suma „4/5” byłaby już radą, której produkt nie daje.</li>
-    <li><b>Podstawy nie zmieniają tezy ani stanu założeń.</b> To niezależny obraz liczb; teza zmienia się tylko przez założenia i Twoją zgodę.</li>
+    <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
+    <li><b>Sito nie zmienia tezy ani stanu założeń.</b> To niezależny obraz liczb; teza zmienia się tylko przez założenia i Twoją zgodę.</li>
     <li><b>Porównanie z konkurentami poczeka.</b> Dobór grupy porównawczej to drugie miejsce na dopasowanie pod tezę; własna historia spółki go nie ma.</li>
   </ul>
   <div class="cols">
@@ -509,13 +510,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
   <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Po co Ci ta checklista?</legend>
-      <p class="why">Podałeś punkty, a nie wynik. Od celu zależy, kiedy ją widzisz i czy zależy od tezy.</p>
-      <label data-recommended><input type="radio" value="honest"><span><b>Uczciwy obraz niezależny od tezy</b><small>chroni przed widzeniem tego, co chcesz; liczona też, gdy tezy nie ma</small></span></label>
-      <label><input type="radio" value="filter"><span><b>Sito przed tezą</b><small>czy w ogóle warto budować tezę tej spółki</small></span></label>
-      <label><input type="radio" value="signal"><span><b>Sygnał kup / sprzedaj</b><small>łamie zasadę „produkt nie doradza”</small></span></label>
-    </fieldset>
     <fieldset data-id="q2">
       <legend>Powód wyjścia: kiedy musi być ustalony?</legend>
       <p class="why">Założenia z progiem i horyzontem już są warunkami wyjścia, ale żadne nie jest wymagane, a śledzenie startuje bez tezy. „Zarząd straci wiarygodność” odpada, bo nie ma progu; „spółka dwa razy z rzędu obniży własną prognozę roczną” przechodzi.</p>
@@ -524,10 +518,18 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <label><input type="radio" value="as-is"><span><b>Bez zmian</b><small>każde złamane założenie daje „teza do przemyślenia”</small></span></label>
     </fieldset>
     <fieldset data-id="q3">
-      <legend>Prognozy analityków: płacimy czy pomijamy?</legend>
-      <p class="why">Rewizje konsensusu zysku nie są w SEC; u Finnhuba to osobny płatny plan, dokładną cenę i darmowe alternatywy trzeba sprawdzić.</p>
-      <label data-recommended><input type="radio" value="later"><span><b>Na później, pytanie zostaje „brak danych”</b><small>4 z 5 pytań działa za 0 $</small></span></label>
-      <label><input type="radio" value="pay"><span><b>Szukamy źródła i ceny teraz</b><small>osobny research przed budową</small></span></label>
+      <legend>Prognozy analityków: płacimy?</legend>
+      <p class="why">To dla Ciebie rdzeń sita, a konsensusu nie ma w SEC. Darmowy plan FMP obejmuje tylko ~84 duże spółki, czyli nie te mało znane; płatny od 19 $/mies. (roczny), ale tylko prognozy roczne. Rewizje możemy liczyć sami z własnych odczytów co miesiąc.</p>
+      <label data-recommended><input type="radio" value="research"><span><b>Krótki research źródła i ceny przed budową</b><small>do tego czasu odpowiedź „brak danych”</small></span></label>
+      <label><input type="radio" value="later"><span><b>Na później</b><small>4 z 5 reguł działa za 0 $</small></span></label>
+    </fieldset>
+    <fieldset data-id="q5">
+      <legend>Które reguły dopisać do sita?</legend>
+      <p class="why">Każda ma badania łączące ją z gorszymi wynikami w długim terminie i liczy się z danych SEC lub kursu, za 0 $.</p>
+      <label data-recommended><input type="checkbox" value="dilution"><span><b>Rozwadnianie akcji</b><small>liczba akcji rośnie szybciej niż 2%/rok przez 3 lata; Pontiff i Woodgate 2008</small></span></label>
+      <label data-recommended><input type="checkbox" value="distress"><span><b>Ryzyko upadłości</b><small>strata, mało gotówki, duży dług wobec wartości rynkowej; Campbell, Hilscher i Szilagyi 2008</small></span></label>
+      <label><input type="checkbox" value="asset-growth"><span><b>Bardzo szybki wzrost aktywów</b><small>często przejęcia na kredyt; Cooper, Gulen i Schill 2008</small></span></label>
+      <label><input type="checkbox" value="momentum"><span><b>Kurs słabszy od rynku przez rok</b><small>Jegadeesh i Titman 1993</small></span></label>
     </fieldset>
     <fieldset data-id="q4">
       <legend>Dni decyzji: co w nich cenisz?</legend>

@@ -25,6 +25,8 @@ internal static class KnowledgeShape
 
         return new CompanyKnowledge(
             RevenueEngines: [.. Named(In(FundamentalPart.RevenueEngine), FundamentalPart.RevenueEngine)],
+            CostLines: [.. Named(In(FundamentalPart.CostLine), FundamentalPart.CostLine)],
+            Result: PerPeriod([.. In(FundamentalPart.Result).Select(one => one.Slot)], FundamentalPart.Result),
             Competitors:
             [
                 .. In(FundamentalPart.Competitor)
@@ -40,7 +42,7 @@ internal static class KnowledgeShape
                     }),
             ],
             Initiatives: [.. Named(In(FundamentalPart.Initiative), FundamentalPart.Initiative)],
-            Capital: Capital([.. In(FundamentalPart.Capital).Select(one => one.Slot)]),
+            Capital: PerPeriod([.. In(FundamentalPart.Capital).Select(one => one.Slot)], FundamentalPart.Capital),
             Management: Complete(In(FundamentalPart.Management).Select(one => one.Slot), FundamentalPart.Management, period: null),
             CompetitorOf: competitorOf
         );
@@ -80,12 +82,12 @@ internal static class KnowledgeShape
                 Complete(group.Select(one => one.Slot), part, period: null)
             ));
 
-    private static IReadOnlyList<Slot> Capital(IReadOnlyList<Slot> slots)
+    private static IReadOnlyList<Slot> PerPeriod(IReadOnlyList<Slot> slots, FundamentalPart part)
     {
         var periods = slots.Select(slot => slot.Period).Distinct().OrderDescending(StringComparer.Ordinal).ToList();
         return periods.Count == 0
-            ? Complete([], FundamentalPart.Capital, period: null)
-            : [.. periods.SelectMany(period => Complete(slots.Where(slot => slot.Period == period), FundamentalPart.Capital, period))];
+            ? Complete([], part, period: null)
+            : [.. periods.SelectMany(period => Complete(slots.Where(slot => slot.Period == period), part, period))];
     }
 
     private static IReadOnlyList<Slot> Complete(IEnumerable<Slot> slots, FundamentalPart part, string? period)

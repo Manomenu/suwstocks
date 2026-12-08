@@ -6,8 +6,10 @@ namespace Suwstocks.Ontology.Knowledge;
 [JsonConverter(typeof(KebabCaseConverter<InitiativeStage>))]
 public enum InitiativeStage
 {
-    OpenOption,
-    InProgress,
+    Announced,
+    Pilot,
+    RollingOut,
+    Deployed,
     SeparateRevenueLine,
     Abandoned,
 }

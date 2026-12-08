@@ -13,3 +13,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-06 |
 | Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |
 | Budżet badania | [2026-12-08-research-budget.html](2026-12-08-research-budget.html) | <https://claude.ai/artifact/7AJnQ8mdesW6cWWFsLSkLK> | 2026-12-08 |
+| Log pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |

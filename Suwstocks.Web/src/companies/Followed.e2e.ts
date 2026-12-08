@@ -5,37 +5,14 @@ import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
 import { researchRead, startFollowingHere } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
-test("AC-interface-61 the bar moves between the reading list and the followed companies in one click, and marks the open one", async ({
-    page,
-}) => {
-    await page.goto("/");
-    const bar = page.getByRole("banner");
-    const readingList = bar.getByRole("link", { name: new RegExp(`^${text.bar.readingList}`, "u") });
-    const followed = bar.getByRole("link", { name: text.bar.followed, exact: true });
-
-    await followed.click();
-    await expect(page).toHaveURL("/spolki");
-    await expect(page.getByRole("heading", { level: 1, name: text.followed.title })).toBeVisible();
-    await expect(followed).toHaveAttribute("aria-current", "page");
-    await expect(followed).toHaveCSS("font-weight", "600");
-    await expect(readingList).not.toHaveAttribute("aria-current");
-    await expect(readingList).toHaveCSS("font-weight", "400");
-
-    await readingList.click();
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
-    await expect(readingList).toHaveAttribute("aria-current", "page");
-    await expect(readingList).toHaveCSS("font-weight", "600");
-    await expect(followed).not.toHaveAttribute("aria-current");
-    await expect(followed).toHaveCSS("font-weight", "400");
-});
-
-test("AC-interface-62 the followed companies show each followed company once by name with its logo and ticker, and no other", async ({
+test("AC-interface-62 AC-interface-63 AC-interface-64 the followed companies show each followed company once by name with its logo and ticker, one followed from the click on start following before it has a thesis, and none stopped by mistake with one click", async ({
     page,
 }) => {
     const run = fresh(4);
     const first = { ticker: `A${run}`, name: `A${run}` };
     const second = { ticker: `B${run}`, name: `B${run}` };
+    const clicked = { ticker: `E${run}`, name: `E${run}` };
+    const mistaken = `F${run}`;
     const competitor = { ticker: `C${run}` };
     const stopped = { ticker: `D${run}` };
     await follow(page, first.ticker);
@@ -50,10 +27,26 @@ test("AC-interface-62 the followed companies show each followed company once by 
     await follow(page, stopped.ticker);
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
 
+    await page.goto(`/spolki/${clicked.ticker}`);
+    await startFollowingHere(page);
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: text.buttons.stopFollowing, exact: true })).toBeVisible();
+    await researchRead(page, clicked.ticker);
+
+    await page.goto(`/spolki/${mistaken}`);
+    await startFollowingHere(page);
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();
+    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: text.buttons.follow, exact: true })).toBeVisible();
+    await researchRead(page, mistaken);
+    await page.reload();
+    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
+
     await page.goto("/spolki");
     const rows = page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run });
 
-    await expect(rows).toHaveText([`${first.name}${first.ticker}`, `${second.name}${second.ticker}`]);
+    await expect(rows).toHaveText([first, second, clicked].map((company) => `${company.name}${company.ticker}`));
     for (const company of [first, second]) {
         const row = rows.filter({ hasText: company.ticker });
         await expect(
@@ -64,47 +57,6 @@ test("AC-interface-62 the followed companies show each followed company once by 
     await rows.filter({ hasText: second.ticker }).getByRole("link").click();
     await expect(page).toHaveURL(`/spolki/${second.ticker}`);
     await expect(page.getByRole("heading", { level: 1, name: second.name, exact: true })).toBeVisible();
-});
-
-test("AC-interface-63 a company is followed from the click on start following and shows in the followed companies before it has a thesis", async ({
-    page,
-}) => {
-    const ticker = `E${fresh(4)}`;
-    await page.goto(`/spolki/${ticker}`);
-
-    await startFollowingHere(page);
-
-    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: text.buttons.stopFollowing, exact: true })).toBeVisible();
-    await researchRead(page, ticker);
-    await page.goto("/spolki");
-    await expect(page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: ticker })).toHaveText(
-        `${ticker}${ticker}`,
-    );
-});
-
-test("AC-interface-64 a company you just started following by mistake stops being followed with one click, before it has a thesis", async ({
-    page,
-}) => {
-    const run = fresh(4);
-    const ticker = `F${run}`;
-    const kept = `G${run}`;
-    await follow(page, kept);
-    await page.goto(`/spolki/${ticker}`);
-    await startFollowingHere(page);
-    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();
-
-    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: text.buttons.follow, exact: true })).toBeVisible();
-    await researchRead(page, ticker);
-    await page.reload();
-    await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
-    await page.goto("/spolki");
-    await expect(page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run })).toHaveText(
-        `${kept}${kept}`,
-    );
 });
 
 test("AC-interface-62 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {

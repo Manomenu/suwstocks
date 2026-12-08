@@ -91,6 +91,35 @@
         }
       }
     },
+    "/api/work-log": {
+      "get": {
+        "tags": [
+          "WorkLogEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "sql",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies": {
       "get": {
         "tags": [
@@ -2420,6 +2449,8 @@
       "CompanyKnowledge": {
         "required": [
           "revenueEngines",
+          "costLines",
+          "result",
           "competitors",
           "initiatives",
           "capital",
@@ -2432,6 +2463,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "costLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
             }
           },
           "competitors": {
@@ -2861,11 +2904,21 @@
           "revenue-engine-offering",
           "revenue-engine-share",
           "revenue-engine-growth",
+          "revenue-engine-unit",
+          "revenue-engine-units",
+          "revenue-engine-unit-revenue",
+          "revenue-engine-depends-on",
+          "cost-line-nature",
+          "cost-line-share",
+          "cost-line-unit-cost",
+          "cost-line-depends-on",
+          "operating-margin",
           "competitor-strength",
           "competitor-weakness",
           "competitor-arena",
           "competitor-finding",
           "initiative-stage",
+          "initiative-target",
           "shares-outstanding",
           "net-debt",
           "cash-returned",
@@ -2878,8 +2931,10 @@
       },
       "InitiativeStage": {
         "enum": [
-          "open-option",
-          "in-progress",
+          "announced",
+          "pilot",
+          "rolling-out",
+          "deployed",
           "separate-revenue-line",
           "abandoned"
         ]
@@ -2973,6 +3028,7 @@
           "thread-entry"
         ]
       },
+      "JsonElement": { },
       "KnowledgeFound": {
         "required": [
           "facts",
@@ -3352,6 +3408,7 @@
           "assumption",
           "competitor",
           "revenue-engine",
+          "cost-line",
           "initiative",
           "legal",
           "announcement",
@@ -4814,6 +4871,9 @@
     },
     {
       "name": "Suwstocks.Server"
+    },
+    {
+      "name": "WorkLogEndpoints"
     },
     {
       "name": "CompanyEndpoints"

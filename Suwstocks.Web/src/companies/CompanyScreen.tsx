@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, Button, Page, Paper, SegmentedControl, Tabs } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, Page, SegmentedControl, Tabs } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useLocation, useSearchParams } from "wouter";
@@ -8,11 +8,10 @@ import { Bone, ScreenState } from "../screen/ScreenState";
 import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, tabOf, THREADS_VIEWS, viewOf, withTab, withView } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
-import { type Company, companyQuery, type JournalEntry, startFollowing, stopFollowing } from "./api";
+import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";
 import { DailyBudget, StartFollowing } from "./Budget";
 import { CompanyLogo } from "./CompanyLogo";
 import { refusalText } from "./follow";
-import { JournalHistory } from "./JournalHistory";
 import { Knowledge } from "./Knowledge";
 import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
 import { ResearchRunning, ResearchStatus, useResearch } from "./Research";
@@ -26,7 +25,6 @@ const AS_OF = "na";
 
 interface Shown {
     company: Company;
-    history: JournalEntry[];
     known: CompanyKnowledge;
     events: CompanyEvent[];
     thesis: CompanyThesis;
@@ -55,7 +53,7 @@ function useScrollToAnchor(tab: CompanyTab) {
 }
 
 function CompanyView({
-    shown: { company, history, known, events, thesis, thesisHistory, threads, named },
+    shown: { company, known, events, thesis, thesisHistory, threads, named },
     asOf,
     onAsOf,
 }: {
@@ -143,20 +141,7 @@ function CompanyView({
                         )}
                     </>
                 )}
-                {tab === "knowledge" && (
-                    <>
-                        <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />
-                        <section aria-label={text.journal.title}>
-                            <Paper>
-                                <JournalHistory
-                                    entries={history}
-                                    words={words}
-                                    summary={<h2 className="inline text-base font-semibold text-foreground">{text.journal.title}</h2>}
-                                />
-                            </Paper>
-                        </section>
-                    </>
-                )}
+                {tab === "knowledge" && <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />}
             </Tabs>
         </Page>
     );

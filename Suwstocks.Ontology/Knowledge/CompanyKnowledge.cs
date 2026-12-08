@@ -4,6 +4,8 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed record CompanyKnowledge(
     IReadOnlyList<Fundamental> RevenueEngines,
+    IReadOnlyList<Fundamental> CostLines,
+    IReadOnlyList<Slot> Result,
     IReadOnlyList<Fundamental> Competitors,
     IReadOnlyList<Fundamental> Initiatives,
     IReadOnlyList<Slot> Capital,
@@ -14,11 +16,12 @@ public sealed record CompanyKnowledge(
     internal IEnumerable<FoundFact> FactsOf(Company company) =>
         [
             .. RevenueEngines
+                .Concat(CostLines)
                 .Concat(Competitors)
                 .Concat(Initiatives)
                 .SelectMany(fundamental =>
                     fundamental.Slots.Select(slot => new FoundFact(company, fundamental.Name, fundamental.Competitor, slot))
                 ),
-            .. Capital.Concat(Management).Select(slot => new FoundFact(company, Subject: null, Competitor: null, slot)),
+            .. Result.Concat(Capital).Concat(Management).Select(slot => new FoundFact(company, Subject: null, Competitor: null, slot)),
         ];
 }

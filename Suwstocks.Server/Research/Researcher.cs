@@ -6,6 +6,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
+using Suwstocks.Server.WorkLog;
 
 namespace Suwstocks.Server.Research;
 
@@ -26,6 +27,7 @@ internal sealed partial class Researcher(
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
+    WorkLogStore workLog,
     ILogger<Researcher> logger
 )
 {
@@ -40,11 +42,12 @@ internal sealed partial class Researcher(
 
     public async Task RunAsync(Ticker ticker, long run, CancellationToken cancellationToken)
     {
+        var trail = new ResearchTrail(ticker.Value, run);
         var tally = new ResearchTally();
         ResearchEnd end;
         try
         {
-            end = await ResearchAsync(ticker, tally, cancellationToken);
+            end = await ResearchAsync(ticker, tally, trail, cancellationToken);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -56,6 +59,7 @@ internal sealed partial class Researcher(
             LogFailed(ticker.Value, failure);
         }
         await FinishAsync(pipeline, registry, run, end, tally, cancellationToken);
+        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure));
     }
 
     public static async Task FinishAsync(
@@ -87,7 +91,12 @@ internal sealed partial class Researcher(
         );
     }
 
-    private async Task<ResearchEnd> ResearchAsync(Ticker ticker, ResearchTally tally, CancellationToken cancellationToken)
+    private async Task<ResearchEnd> ResearchAsync(
+        Ticker ticker,
+        ResearchTally tally,
+        ResearchTrail trail,
+        CancellationToken cancellationToken
+    )
     {
         var found = await sec.FindCompanyAsync(ticker, cancellationToken);
         if (found.Match(company => (SecCompany?)company, _ => null) is not { } company)
@@ -146,7 +155,7 @@ internal sealed partial class Researcher(
                 ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var end = await TalkAsync(conversation, definitions, tools, budget, tally, cancellationToken);
+        var end = await TalkAsync(conversation, definitions, tools, budget, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -278,6 +287,7 @@ internal sealed partial class Researcher(
         ResearchTools tools,
         decimal budget,
         ResearchTally tally,
+        ResearchTrail trail,
         CancellationToken cancellationToken
     )
     {
@@ -303,6 +313,7 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / lastCost))));
             }
             var searches = last ? 0 : ChatTool.SearchesPaidFor(left - (FinishingTurns * lastCost));
+            var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
                 last ? finishing
@@ -311,7 +322,9 @@ internal sealed partial class Researcher(
                 last ? ResearchTools.Finish : null,
                 cancellationToken
             );
-            if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)
+            var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage));
+            if (replied is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }
@@ -355,15 +368,17 @@ internal sealed partial class Researcher(
             }
             foreach (var call in calls)
             {
+                var called = workLog.Now;
                 var outcome =
                     last && call.Function.Name != ResearchTools.Finish
                         ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
                         : await tools.CallAsync(call, cancellationToken);
+                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
-                    var asked = Clipped(call.Function.Arguments);
+                    var arguments = Clipped(call.Function.Arguments);
                     var got = Clipped(outcome.Result);
-                    LogCall(turn, call.Function.Name, asked, got);
+                    LogCall(turn, call.Function.Name, arguments, got);
                 }
                 if (outcome.End is { } end)
                 {

@@ -42,6 +42,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                         new Dictionary<string, string?>
                         {
                             ["ConnectionStrings:Default"] = TestDatabase.ConnectionString,
+                            ["ConnectionStrings:WorkLog"] = TestDatabase.ConnectionString,
                             ["OpenRouter:ApiKey"] = OpenRouterKey,
                             ["OpenRouter:Model"] = Model,
                             ["Sec:UserAgent"] = "Suwstocks tests",

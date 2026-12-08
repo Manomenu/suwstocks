@@ -22,8 +22,12 @@ internal static class ResearchPrompt
         2. Call read_company_facts for reported figures (shares outstanding, cash, debt); each figure names the accession
            number of the filing it comes from: record them right away.
         3. Record what the documents say as soon as you read it, not at the end: record_observation for a value of one fact (an indicator, with the revenue
-           engine's or initiative's name as subject, or a competitor's ticker and name; capital and management take no
-           subject), record_event for something that happened (a kind, a title, the day).
+           engine's, cost line's or initiative's name as subject, or a competitor's ticker and name; the result, capital
+           and management take no subject), record_event for something that happened (a kind, a title, the day). Ask the
+           documents what the company's largest costs are and their share of revenue, what the operating margin is in each
+           quarter, what each revenue engine counts in (stores, tons, subscribers), how many and the revenue of one, what
+           outside factor an engine or a cost depends on and how strongly by the company's own words, and which programs
+           management announces, pilots or rolls out, even inside its own business, and what each acts on.
         4. Call finish with a short summary of what you recorded: what you read and did not record is not in the knowledge,
            so the summary does not name it.
 

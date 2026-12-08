@@ -29,6 +29,8 @@ public enum Indicator
     NetDebt,
     CashReturned,
     AcquisitionSpending,
+    ResearchSpending,
+    CapitalSpending,
     Leader,
     LeaderFounder,
     LeaderSince,

@@ -427,6 +427,8 @@ const pl = {
             "net-debt": "Dług netto",
             "cash-returned": "Gotówka oddana akcjonariuszom",
             "acquisition-spending": "Wydatki na przejęcia",
+            "research-spending": "Wydatki na badania i rozwój",
+            "capital-spending": "Nakłady inwestycyjne",
             leader: "Kto kieruje",
             "leader-founder": "Założyciel",
             "leader-since": "Od kiedy",

@@ -11,4 +11,5 @@ public enum Actor
     OwnerViaClaude,
     OwnerViaAgent,
     MorningRun,
+    OwnerInDebug,
 }

@@ -32,6 +32,7 @@ internal static class ServerApp
             .BindConfiguration(ConnectionOptions.Section)
             .Validate(ConnectionOptions.IsValid, ConnectionOptions.Invalid)
             .ValidateOnStart();
+        builder.Services.AddOptions<DebugOptions>().BindConfiguration(DebugOptions.Section);
         builder.Services.AddResearch();
         builder.Services.AddLogos();
 
@@ -49,6 +50,7 @@ internal static class ServerApp
         api.MapThreads();
         api.MapPrices();
         api.MapConnection();
+        api.MapDebug();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

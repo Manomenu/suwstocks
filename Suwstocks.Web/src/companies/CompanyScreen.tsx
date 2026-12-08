@@ -79,7 +79,6 @@ function CompanyView({
     return (
         <Page
             title={company.name}
-            width="reading"
             titleLead={<CompanyLogo key={company.ticker} ticker={company.ticker} size="large" />}
             titleAside={
                 <span className="flex items-center gap-2">
@@ -169,7 +168,7 @@ function UnknownCompany({ ticker }: { ticker: string }) {
     });
 
     return (
-        <Page title={ticker} width="reading" titleLead={<CompanyLogo key={ticker} ticker={ticker} size="large" />}>
+        <Page title={ticker} titleLead={<CompanyLogo key={ticker} ticker={ticker} size="large" />}>
             <BackToList />
             <p className="text-muted-foreground">{text.companies.unknown}</p>
             <div>
@@ -190,7 +189,7 @@ function UnknownCompany({ ticker }: { ticker: string }) {
 
 function CompanySkeleton() {
     return (
-        <div className="flex max-w-reading flex-col gap-4">
+        <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
                 <Bone className="h-[35px] w-72" />
                 <Bone className="h-9 w-36" />

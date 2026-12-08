@@ -33,6 +33,8 @@ const pl = {
         connectClaude: "Podłącz Claude Desktop",
         copy: "Skopiuj",
         close: "Zamknij",
+        researchAgain: "Wygeneruj wiedzę ponownie",
+        showDebug: "Pokaż tryb debug",
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -61,6 +63,12 @@ const pl = {
         forward: "Dalej",
         backTo: (page: string) => `Wróć do: ${page}`,
         forwardTo: (page: string) => `Dalej do: ${page}`,
+    },
+    debug: {
+        title: "Tryb debug",
+        researchAgainHint: (ticker: string) =>
+            `Uruchamia badacza dla ${ticker} jeszcze raz: czyta dokumenty i zapisuje fakty; to, co już wie, zostaje`,
+        researching: "Badanie tej spółki trwa",
     },
     connection: {
         title: "Podłącz Claude Desktop",
@@ -191,6 +199,7 @@ const pl = {
             "owner-via-claude": "Ty, przez Claude'a",
             "owner-via-agent": "Automatycznie, po Twojej decyzji",
             "morning-run": "Poranny przebieg",
+            "owner-in-debug": "Ty, w trybie debug",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",

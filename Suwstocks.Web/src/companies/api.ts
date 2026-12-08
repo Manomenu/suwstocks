@@ -145,3 +145,13 @@ export function closeAsNoise(thread: number | string): Promise<JournalEntry> {
 export function reopenThread(thread: number | string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/reopen-thread", { body: { thread } }));
 }
+
+export const debugQuery = queryOptions({
+    queryKey: ["debug"],
+    queryFn: () => dataOf(api.GET("/api/debug")),
+    staleTime: Number.POSITIVE_INFINITY,
+});
+
+export function researchAgain(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/research-company", { body: { ticker }, params: { header: { Actor: "owner-in-debug" } } }));
+}

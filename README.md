@@ -45,6 +45,10 @@ Tiingo__ApiKey=<your key from https://www.tiingo.com/account/api/token, a free a
 Finnhub__ApiKey=<your key from https://finnhub.io/dashboard, a free account>
 ```
 
+Then it asks whether to turn on the debug mode (press Enter for yes): a round button in the bottom right corner whose
+panel, on a company page, researches that company again. Last it asks whether to empty the database (press Enter for no):
+yes starts the app with no companies, theses or facts.
+
 Then it starts the database, the server, the web app and, unless you chose the real ones, the twin, in one tmux session,
 says what it is doing, and prints the address to open when everything answers: http://localhost:3370. The first start installs the web app's packages and builds the server,
 so it takes a minute or two. `Ctrl-b d` leaves the session running in the background; `just tmux-dev start` opens it again.

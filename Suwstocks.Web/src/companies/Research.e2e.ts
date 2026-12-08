@@ -155,7 +155,10 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     await claudeResearches("QRNT");
     await page.goto("/");
 
-    await researchMark(page, "QRNT").click();
+    await page
+        .getByRole("banner")
+        .getByRole("link", { name: text.bar.researching("QRNT"), exact: true })
+        .click();
 
     await expect(page).toHaveURL("/spolki/QRNT");
     await shownAsGoing(page, "QRNT");

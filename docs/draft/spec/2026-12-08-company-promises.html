@@ -437,7 +437,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Widzisz, co spółka zapowiedziała i czy to dowiozła</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">7 kryteriów</li>
+    <li class="mark">3 kryteria</li>
     <li class="mark">3 obietnice czekają na test jakości</li>
     <li class="mark waits">2 pytania czekają na Ciebie</li>
   </ul>
@@ -456,17 +456,16 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Każda zapowiedź wskazuje fakt, który ją potem rozliczy. Przykłady ilustracyjne, liczby niesprawdzone. Pokazuje: AC-company-promises-1, 2, 3, 4.</p>
+  <p>Każda zapowiedź wskazuje fakt, który ją potem rozliczy. Przykłady ilustracyjne, liczby niesprawdzone. Pokazuje: AC-company-promises-1, 4.</p>
   <table>
     <tr><th>Co spółka powiedziała</th><th>Gdzie i kiedy</th><th>Do kiedy</th><th>Wskazuje</th><th>Co ją rozlicza</th></tr>
     <tr><td>Axon: przychód 2,6–2,7 mld $</td><td>komunikat wynikowy, luty 2026</td><td>koniec 2026</td><td>slot: przychód, 2026</td><td>raport roczny 2,75 mld $: „powyżej”</td></tr>
-    <tr><td>Axon: przychód 2,7–2,8 mld $</td><td>konferencja, lipiec 2026</td><td>koniec 2026</td><td>ten sam slot</td><td>poprzednia: „zmieniona”; ta: „podniesiona”</td></tr>
-    <tr><td>Dino: kasy samoobsługowe w całej sieci</td><td>transkrypt konferencji za II kw. 2026</td><td>koniec 2027</td><td>inicjatywa: kasy, etap „wdrożona”</td><td>zapisany etap: „dowiezione” albo „termin minął”</td></tr>
+        <tr><td>Dino: kasy samoobsługowe w całej sieci</td><td>transkrypt konferencji za II kw. 2026</td><td>koniec 2027</td><td>inicjatywa: kasy, etap „wdrożona”</td><td>zapisany etap: „dowiezione” albo „termin minął”</td></tr>
     <tr><td>Freeport: koszt funta miedzi 1,50 $</td><td>prezentacja dla inwestorów, 2026</td><td>rok 2027</td><td>slot: koszt funta, 2027</td><td>raport za 2027: „dowiezione”, „poniżej” albo „powyżej”</td></tr>
   </table>
-  <p>Na stronie spółki zapowiedzi stoją obok inicjatyw i kapitału. Szkic, nie wygląd. Pokazuje: AC-company-promises-5, 6.</p>
+  <p>Na stronie spółki zapowiedzi stoją obok inicjatyw i kapitału. Szkic, nie wygląd. Pokazuje: AC-company-promises-4, 5.</p>
   <div class="wire after"><span class="wf-label">Szkic</span>
-    <div class="wf-bar"><b>Zapowiedzi · DINO</b><span class="wf-grow"></span><span class="wf-muted">dowiezione 3 z 4 rozliczonych</span></div>
+    <div class="wf-bar"><b>Zapowiedzi · DINO</b><span class="wf-grow"></span></div>
     <div class="wf-body">
       <div class="wf-card wf-row"><span class="wf-grow">Kasy samoobsługowe w całej sieci</span><span class="wf-muted">powiedziane 07.2026 · do 12.2027</span><span class="wf-btn">oczekuje</span></div>
       <div class="wf-card wf-row"><span class="wf-grow">300 nowych sklepów w 2026</span><span class="wf-muted">powiedziane 03.2026 · do 12.2026</span><span class="wf-btn">termin minął</span></div>
@@ -477,21 +476,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy badanie zapisuje zapowiedź</h3>
   <ul class="checks">
-    <li><code>AC-company-promises-1</code> <b>Zapowiedź mówi, co, gdzie, kiedy i do kiedy.</b> Każda zapowiedź podaje słowa spółki, dokument źródłowy z datą wypowiedzi (np. transkrypt konferencji za II kwartał 2026) i termin, a gdy spółka terminu nie podała, widać „bez terminu”.</li>
-    <li><code>AC-company-promises-2</code> <b>Zapowiedź wskazuje to, czego dotyczy.</b> Wskazuje slot wskaźnika i okresu (przychód za 2026, jako przedział albo jedna liczba) albo etap inicjatywy (kasy samoobsługowe: wdrożona), a zapowiedzi bez takiego wskazania nie da się zapisać.</li>
-    <li><code>AC-company-promises-3</code> <b>Zmieniona zapowiedź zostawia poprzednią.</b> Gdy spółka podniesie, obniży albo przesunie zapowiedź, poprzednia zostaje z oznaczeniem „zmieniona”, a przy nowej widać kierunek: podniesiona, obniżona albo przesunięta.</li>
-  </ul>
-  <h3>Gdy przychodzi wynik albo mija termin</h3>
-  <ul class="checks">
-    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot dostanie wartość ze źródła pierwotnego, zapowiedź ma stan „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione” (po terminie: „dowiezione po terminie”), a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
+    <li><code>AC-company-promises-1</code> <b>Zapowiedź ma termin i wskazuje to, czego dotyczy.</b> Każda zapowiedź podaje słowa spółki, termin (albo „bez terminu”) i wskazuje slot wskaźnika i okresu (przychód za 2026, jako przedział albo liczba) albo etap inicjatywy (kasy samoobsługowe: wdrożona); bez wskazania nie da się jej zapisać.</li>
+    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
     <li><code>AC-company-promises-5</code> <b>Po terminie bez rozliczenia widać to wprost.</b> Zapowiedź, której termin minął, a wskazany fakt się nie pojawił, ma stan „termin minął” zamiast „oczekuje”.</li>
-  </ul>
-  <h3>Gdy budujesz i czytasz tezę</h3>
-  <ul class="checks">
-    <li><code>AC-company-promises-6</code> <b>Strona spółki pokazuje zapowiedzi i to, jak je dowozi.</b> Przy każdej zapowiedzi widać datę wypowiedzi, termin, stan i odnośnik do źródła, a nad listą liczbę dowiezionych z rozliczonych (np. 3 z 4), bez oceny zarządu.</li>
-    <li><code>AC-company-promises-7</code> <b>Założenie tezy może wskazać zapowiedź.</b> Założenie „musi się wydarzyć” wskazuje zapowiedź, bierze jej termin jako horyzont i pokazuje jej stan, a teza bez żadnej zapowiedzi przyjmuje się tak samo.</li>
   </ul>
 </section>
 
@@ -508,16 +496,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
+    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, zmieniona zapowiedź zostaje w historii jak każda obserwacja, a założenie tezy wskazuje zapowiedź jak każdy inny fakt (AC-company-knowledge-29), biorąc jej termin za horyzont.</li>
+    <li><b>Nie ma licznika „dowiezione 3 z 4”.</b> Stany przy zapowiedziach wystarczą, żeby ocenić zarząd samemu; licznik wróci, gdy go zabraknie.</li>
     <li><b>Prognozy analityków są gdzie indziej.</b> Konsensus i jego rewizje bada wątek „Ustalić podstawy inwestycji i powody wyjścia”, bo wymagają płatnego źródła; tu są tylko słowa spółki.</li>
-    <li><b>Zapowiedź nie wypełnia slotu.</b> Prognoza przychodu na 2026 czeka obok slotu „przychód 2026” na jego wartość, bo inaczej udawałaby fakt.</li>
     <li><b>Stan zapowiedzi nie zmienia sam stanu założenia.</b> „Termin minął” przy założeniu czyta badacz i zmienia stan jak przy każdym zdarzeniu; tezę zmieniasz tylko Ty.</li>
     <li><b>Zbieranie mieści się w budżecie badania.</b> Nie ma osobnej kwoty, a rozliczenie z faktu liczy kod za 0 $.</li>
-    <li><b>Zapowiedź gnije jawnie, przez termin.</b> Ważność pozostałej wiedzy i jej odświeżanie czekają na pomysł 17 z „Na później”.</li>
-    <li><b>Analiza przed wynikami pokaże zapowiedzi, nie skopiuje ich.</b> Planowane „oczekiwanie” z wyników kwartalnych wskaże zapowiedź z terminem na te wyniki zamiast zapisywać ją drugi raz.</li>
+    
+    
   </ul>
   <div class="cols">
     <div class="chosen"><h4>Zapowiedź wskazuje fakt</h4><p>Raport roczny Axona zapisuje przychód i ta sama chwila rozlicza prognozę z lutego, bez modelu.</p></div>
-    <div class="rejected"><h4>Notatka z konferencji</h4><p>„Zarząd mówił o kasach” nie ma terminu ani celu, więc nie da się jej rozliczyć ani policzyć dowiezionych.</p></div>
+    <div class="rejected"><h4>Notatka z konferencji</h4><p>„Zarząd mówił o kasach” nie ma terminu ani celu, więc nie da się sprawdzić, czy ją dowieziono.</p></div>
     <div class="rejected"><h4>Prognoza jako wartość slotu</h4><p>W marcu strona pokazuje 2,7 mld $ przychodu za 2026, którego jeszcze nie było.</p></div>
   </div>
 </section>

@@ -52,7 +52,7 @@ test("AC-company-knowledge-20: Claude reads every fact of one company in one rea
         indicator: "initiative-stage",
         subject: { name: "Drony" },
         period: "2025",
-        value: { stage: "in-progress" },
+        value: { stage: "rolling-out" },
     });
     await observe(page, { company: ticker, indicator: "net-debt", period: "2025", value: { number: -420_000_000 } });
 

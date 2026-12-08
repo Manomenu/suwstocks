@@ -465,21 +465,18 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy coś się zmienia</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-10</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
     <li><code>AC-ontology-actions-20</code> <b>Spółka ma zawsze oficjalną nazwę.</b> Spółkę dodajesz samym tickerem, na ekranie i przez Claude'a: nazwy nie da się wpisać ani zmienić. Spółka nosi oficjalną nazwę z listy spółek notowanych w USA, także konkurent dopisany przy fakcie, a spółka, której na tej liście nie ma, nosi swój ticker.</li>
-    <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia pokazuje werdykt z wpisem „Ty” i zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”.</li>
+    <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia założenia pokazuje zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”, a dziennik spółki zapisuje werdykt jako Twój.</li>
   </ul>
   <h3>Gdy działa badacz</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, z wpisem „Automatycznie, po Twojej decyzji”, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
-    <li><code>AC-ontology-actions-18</code> <b>Badanie zaczyna aplikacja sama, a wpis mówi dlaczego.</b> Co rano aplikacja uruchamia „Zbadaj spółkę” dla każdej śledzonej spółki z wpisem „Poranny przebieg”. Z ekranu badania nie zaczynasz, ani przyciskiem, ani przez API ekranów; przez Claude'a nadal możesz.</li>
-    <li><code>AC-ontology-actions-19</code> <b>Przyjęcie pierwszej tezy bada 90 dni wstecz.</b> Przyjęcie pierwszej tezy spółki, wprost albo przez przyjęcie propozycji, uruchamia „Zbadaj spółkę” od razu, z wpisem „Automatycznie, po Twojej decyzji”, a to badanie patrzy 90 dni wstecz (liczba dni jest ustawieniem).</li>
+    <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, zapisane w dzienniku spółki jako wykonane automatycznie po Twojej decyzji, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami, a dziennik zapisuje jego wpisy jako badacza, a poprawkę zrobioną w rozmowie jako Claude'a.</li>
   </ul>
   <h3>Gdy działa Claude</h3>
   <ul class="checks">
     <li><code>AC-ontology-actions-13</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki, wiedzę o spółce i listę do przeczytania Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
-    <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a wpis mówi, że wykonał ją Claude.</li>
-    <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a wpis mówi „Ty, przez Claude'a”.</li>
+    <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a dziennik spółki zapisuje, że wykonał ją Claude.</li>
+    <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a dziennik spółki zapisuje ją jako Twoją, przez Claude'a.</li>
     <li><code>AC-ontology-actions-14</code> <b>Aplikacja na Twoim komputerze sama mówi, jak podłączyć do niej Claude Desktop.</b> „Podłącz Claude Desktop” w profilu pokazuje kroki i wpis do pliku konfiguracji Claude Desktop z działającym adresem tej aplikacji dla Claude'a.</li>
     <li><code>AC-ontology-actions-15</code> <b>Aplikacja na serwerze mówi, jak dodać ją w Claude jako łącznik.</b> Gdy otwierasz aplikację pod adresem innym niż ten komputer, „Podłącz Claude Desktop” pokazuje kroki dodania własnego łącznika w Claude i adres tej aplikacji dla Claude'a.</li>
     <li><code>AC-ontology-actions-16</code> <b>Claude naprawdę łączy się pod pokazany adres.</b> Pod adres z „Podłącz Claude Desktop” Claude łączy się tak, jak robi to Claude Desktop, widzi akcje i odczyty tej aplikacji i może z nich korzystać.</li>
@@ -497,7 +494,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Claude mówi, że prosisz, tylko gdy prosisz.</b> Testy pilnują, że bez Twojego wyraźnego polecenia Twoja akcja jest odrzucana, a z nim ma wpis „Ty, przez Claude'a”; że Claude zgłasza takie polecenie tylko wtedy, gdy naprawdę padło w rozmowie, zależy od modelu. <i>Czeka na: test jakości na prawdziwym modelu, uruchamiany na żądanie.</i></li>
     <li><b>Wpis z „Podłącz Claude Desktop” działa z prawdziwym mostem.</b> Wpis uruchamia na Twoim komputerze mały program, który łączy Claude Desktop z aplikacją; bramka go nie uruchamia, bo musiałaby go pobrać z sieci. <i>Czeka na: sprawdzenie na żądanie, z siecią.</i></li>
     <li><b>Kroki zgadzają się z prawdziwym Claude Desktop.</b> Nazwy menu i przycisków w krokach mogą się zmienić po aktualizacji Claude Desktop. <i>Czeka na: sprawdzenie na żądanie w prawdziwym Claude Desktop, tak jak sprawdza się zgodność zastępczych usług.</i></li>
-    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: historię wątku na stronie spółki; historia tezy i każdego założenia już jest, a werdykty i zmiany wątków mają już swoje wpisy w historii spółki.</i></li>
+    <li><b>Historia to dziennik akcji.</b> Historia tezy, założenia i wątku pokazuje wpisy akcji, które ich dotyczyły, od najnowszego. <i>Czeka na: historię wątku na stronie spółki; historia tezy i każdego założenia już jest, a werdykty i zmiany wątków mają już swoje wpisy w dzienniku spółki.</i></li>
   </ul>
 </section>
 

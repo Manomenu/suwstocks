@@ -28,6 +28,8 @@ internal static class ResearchQuestions
                 ),
             .. Named(knowledge.RevenueEngines)
                 .Select(name => (QuestionKind.RevenueEngine, (string?)name, $"What changed in the revenue engine \"{name}\"?")),
+            .. Named(knowledge.CostLines)
+                .Select(name => (QuestionKind.CostLine, (string?)name, $"What changed in the cost line \"{name}\"?")),
             .. Named(knowledge.Initiatives)
                 .Select(name => (QuestionKind.Initiative, (string?)name, $"How did the initiative \"{name}\" move on?")),
             (QuestionKind.Legal, null, "Did anyone sue the company or open proceedings against it?"),

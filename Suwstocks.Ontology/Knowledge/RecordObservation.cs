@@ -60,7 +60,9 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             }
             await CompanyStore.AddAsync(scope, new Company(competitor.Value, competitorName, Followed: false), cancellationToken);
         }
-        var named = rule.Part is FundamentalPart.RevenueEngine or FundamentalPart.Initiative ? input.Subject?.Name.Trim() : null;
+        var named = rule.Part is FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative
+            ? input.Subject?.Name.Trim()
+            : null;
         var address = new SlotAddress(company.Value, indicator, named, rival?.Value, period);
 
         var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);

@@ -9,6 +9,7 @@ public enum QuestionKind
     Assumption,
     Competitor,
     RevenueEngine,
+    CostLine,
     Initiative,
     Legal,
     Announcement,

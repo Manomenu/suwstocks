@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Czternaście pomysłów czeka na później; pierwszy w kolejce to koszt w dolarach</h1>
+  <h1>Szesnaście pomysłów czeka na później; pierwszy w kolejce to koszt w dolarach</h1>
   <div class="doc-meta"><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">14 pomysłów, 1 z wysokim priorytetem</li>
+    <li class="mark">16 pomysłów, 1 z wysokim priorytetem</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -569,6 +569,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </li>
     <li><b>Koszt procesu w dolarach.</b> Dashboard suwgate pokazuje obok czasu, ile dolarów kosztuje jeden PR i który etap kosztuje najwięcej.<span class="note">Po co: proces może być szybki, a mimo to drogi, więc optymalizacja samego czasu może przenieść koszt w dolary. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne kwoty (koszt sesji Claude Code w dolarach, który podaje jego telemetria, a nie przeliczenie z tokenów) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
+    <li><b>Otoczenie makro i sektor, od których zależy teza.</b> Gdy czynnik spoza spółki, od którego zależy teza (realne płace dla sieci sklepów, cykl półprzewodników dla producenta chipów), zmienia kierunek, wiesz o tym rano, bez śledzenia makro samemu.<span class="note">Po co: dobra teza może czekać na otoczenie, np. „wchodzę dopiero, gdy płace zaczną rosnąć”. Dużo już jest: czynnik to fakt „zależy od” przy silniku albo koszcie, a Twój warunek to założenie „musi się wydarzyć” z progiem i horyzontem; gdy się potwierdzi, założenie jest „wzmocnione”, a decyzja zostaje u Ciebie. Brakuje dwóch rzeczy: stanu czynnika w czasie (dziś zmianę widać tylko z newsów, nie z serii danych) i czynnika zapisanego raz dla wielu spółek, żeby ten sam ruch sektora nie był czytany pięć razy. Niezamknięte pytania: (1) czy cel jest dobrze nazwany; (2) czy teza sektorowa ma coś ponad wspólny czynnik kilku spółek, czyli co się stanie, jeśli nie będzie osobnym bytem; (3) skąd brać serie danych makro. Pierwsza wersja zna tylko spółki z USA.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Ty</span>masz tezę, ale czekasz na lepsze otoczenie</li>
+          <li class="bad"><span class="who">Ty</span>sam śledzisz płace i koniunkturę, żeby nie przegapić zwrotu</li>
+        </ol><figcaption>Dziś: zwrot otoczenia widać tylko w newsach</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Teza</span>założenie „płace zaczną rosnąć”, przy fakcie „zależy od”</li>
+          <li><span class="who">Produkt</span>widzi zwrot w danych czynnika, wspólnych dla kilku spółek</li>
+          <li class="ok"><span class="who">Ty</span>rano: „założenie wzmocnione”, bez słowa o tym, co zrobić</li>
+        </ol><figcaption>Później: zwrot czynnika jako sygnał dla tezy (przykład jest ilustracją)</figcaption></figure>
+      </div>
+    </li>
   </ol>
 </section>
 

@@ -438,6 +438,17 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
+    public async Task A_model_that_reports_a_cost_of_zero_ends_the_run_failed_since_the_budget_cannot_be_kept()
+    {
+        var before = App.Twin.OpenRouter.Received.Count;
+
+        var run = await ResearchedAsync(App, Halvard, ModelTurn.CallsTool("list_filings", "{}") with { Cost = 0m });
+
+        Assert.Equal(ResearchFailure.ModelUnavailable, run.Failure());
+        Assert.Single(App.Twin.OpenRouter.Received.Skip(before));
+    }
+
+    [Fact]
     public async Task Without_a_model_key_or_a_declared_sec_caller_the_run_fails_as_not_configured()
     {
         await using var noKey = With(App, new() { ["OpenRouter:ApiKey"] = "" });

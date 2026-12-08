@@ -372,9 +372,9 @@ const pl = {
             "news-unavailable": "Źródło newsów chwilowo nie odpowiada.",
             "move-not-judged": "Badacz nie ocenił każdego nietypowego ruchu kursu.",
             "question-skipped":
-                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
+                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się budżet badania.",
             "fact-skipped":
-                "Badacz nie zapisał wszystkich wymaganych faktów ani nie oznaczył, których nie znalazł, zanim skończył mu się limit kroków.",
+                "Badacz nie zapisał wszystkich wymaganych faktów ani nie oznaczył, których nie znalazł, zanim skończył mu się budżet badania.",
             "budget-spent": "Badacz wykorzystał budżet badania, zanim skończył.",
             "nothing-recorded": "Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",

@@ -131,11 +131,11 @@ internal sealed partial class Researcher(
                 + newsCheck.Prompt
                 + ResearchPrompt.Questions(questions)
             : "";
-        var budget = await companies.BudgetAsync(ticker, cancellationToken) is { } set
-            ? judges
-                ? ResearchBudget.Daily(set.Daily)
-                : ResearchBudget.First(set.Research)
-            : 0m;
+        if (await companies.BudgetAsync(ticker, cancellationToken) is not { } set)
+        {
+            return ResearchEnd.Failed(ResearchFailure.Unexpected);
+        }
+        var budget = judges ? ResearchBudget.Daily(set.Daily) : ResearchBudget.First(set.Research);
         var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?
@@ -312,7 +312,7 @@ internal sealed partial class Researcher(
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }
-            if (answer.Usage.Cost is not { } cost)
+            if (answer.Usage.Cost is not { } cost || cost <= 0)
             {
                 LogNoCost(turn);
                 return ResearchEnd.Failed(ResearchFailure.ModelUnavailable);
@@ -406,7 +406,10 @@ internal sealed partial class Researcher(
         decimal budget
     );
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Research turn {Turn}: the model sent no cost, so the budget cannot be kept")]
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Research turn {Turn}: the model sent no cost or a cost of zero, so the budget cannot be kept"
+    )]
     private partial void LogNoCost(int turn);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Research turn {Turn} called {Tool} with {Arguments}: {Result}")]

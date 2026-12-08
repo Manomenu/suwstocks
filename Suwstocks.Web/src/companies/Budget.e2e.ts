@@ -26,10 +26,10 @@ function choice(page: Page, label: string): Locator {
     return page.getByRole("radiogroup", { name: label, exact: true });
 }
 
-function shares(number: number) {
+function shares(number: number, cost = 0.004) {
     return {
         kind: "CallsTools",
-        cost: 0.004,
+        cost,
         calls: [
             {
                 name: "record_observation",
@@ -46,7 +46,11 @@ function shares(number: number) {
 
 const SPENT_AT_ONCE = { kind: "Says", text: "Gotowe.", cost: 1 };
 
-const LIST = { kind: "CallsTools", cost: 0.004, calls: [{ name: "list_filings", arguments: "{}" }] };
+function list(cost: number) {
+    return { kind: "CallsTools", cost, calls: [{ name: "list_filings", arguments: "{}" }] };
+}
+
+const LIST = list(0.004);
 
 async function addedOnLight(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget: "light" } });
@@ -82,26 +86,26 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await expect(profiles).toHaveText(["Light $0,005", "Zalecany $0,02", "Extended $0,05"]);
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
 
-    await profiles.nth(2).click();
+    await profiles.nth(0).click();
 
     await page.reload();
-    await expect(profiles.nth(2)).toHaveAttribute("aria-checked", "true");
+    await expect(profiles.nth(0)).toHaveAttribute("aria-checked", "true");
     const before = (await requestsOf(page, "Finsham Corp.")).length;
     await scriptResearch(page, "FNSH", [SPENT_AT_ONCE]);
     await claudeResearches("FNSH");
     await researchEnded(page, "FNSH");
-    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain("This research may spend $0.050.");
+    expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain("This research may spend $0.005.");
 });
 
 test("AC-research-budget-6 a research starts no step its budget cannot pay for and keeps what it recorded", async ({ page }) => {
-    await scriptResearch(page, "BDGL", [shares(9_100_000), LIST, LIST, LIST, LIST, LIST, LIST]);
+    await scriptResearch(page, "BDGL", [shares(9_100_000, 0.006), ...Array<object>(6).fill(list(0.006))]);
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");
     await page.goto("/spolki/BDGL?zakladka=wiedza");
 
     await expect(page.getByRole("alert")).toContainText(text.research.failures["budget-spent"], WHILE_RESEARCHING);
-    expect(await requestsOf(page, "Budgley Corp.")).toHaveLength(5);
+    expect(await requestsOf(page, "Budgley Corp.")).toHaveLength(3);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
 

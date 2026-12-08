@@ -22,7 +22,7 @@ internal sealed class ResearchTrail(string company, long run)
         );
     }
 
-    public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, string result)
+    public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, ToolOutcome outcome)
     {
         return new WorkLine(
             called,
@@ -31,8 +31,9 @@ internal sealed class ResearchTrail(string company, long run)
             Tool: function.Name,
             Company: company,
             Run: run,
-            Input: InputOf(function.Arguments),
-            Bytes: Encoding.UTF8.GetByteCount(result),
+            Input: outcome.Journal is null ? InputOf(function.Arguments) : null,
+            Bytes: Encoding.UTF8.GetByteCount(outcome.Result),
+            Journal: outcome.Journal,
             Ms: MillisecondsBetween(called, answered)
         );
     }

@@ -132,9 +132,10 @@ test.describe(() => {
         expect(modelCalls.map((line) => line.cost_usd)).toEqual([0.031, null, null]);
         expect(modelCalls[0]?.searches).toBe(2);
         const tool = lines.find((line) => line.step === "tool-call");
-        expect(tool).toMatchObject({ tool: "record_observation", input: { indicator: "shares-outstanding" } });
+        expect(tool).toMatchObject({ tool: "record_observation", input: null });
+        expect(tool?.journal).toBeGreaterThan(0);
         expect(tool?.bytes).toBeGreaterThan(0);
         const end = lines.at(-1);
-        expect(end?.failure).toBeTruthy();
+        expect(end?.failure).toBe("model-out-of-credits");
     });
 });

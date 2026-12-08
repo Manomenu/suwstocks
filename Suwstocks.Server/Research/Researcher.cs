@@ -369,7 +369,7 @@ internal sealed partial class Researcher(
                     last && call.Function.Name != ResearchTools.Finish
                         ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
                         : await tools.CallAsync(call, cancellationToken);
-                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome.Result));
+                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     var arguments = Clipped(call.Function.Arguments);

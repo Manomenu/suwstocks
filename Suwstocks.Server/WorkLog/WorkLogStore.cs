@@ -7,7 +7,9 @@ using Suwstocks.Ontology.Actions;
 
 namespace Suwstocks.Server.WorkLog;
 
-internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider clock) : IHostedService, IDisposable
+internal sealed partial class WorkLogStore(IConfiguration configuration, TimeProvider clock, ILogger<WorkLogStore> logger)
+    : IHostedService,
+        IDisposable
 {
     public const int MaxRows = 1000;
 
@@ -38,6 +40,18 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
     public DateTimeOffset Now => clock.GetUtcNow();
 
     public async Task WriteAsync(WorkLine line)
+    {
+        try
+        {
+            await InsertAsync(line);
+        }
+        catch (NpgsqlException error)
+        {
+            LogWriteFailed(error, KebabCase.Of(line.Step), line.Tool);
+        }
+    }
+
+    private async Task InsertAsync(WorkLine line)
     {
         var log = await OpenAsync(CancellationToken.None);
         await using var connection = new NpgsqlConnection(log.Writer);
@@ -167,8 +181,15 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         }
         await using var create = new NpgsqlBatch(connection);
         create.BatchCommands.Add(new NpgsqlBatchCommand($"create database {Quoted(database)}"));
-        await create.ExecuteNonQueryAsync(cancellationToken);
+        try
+        {
+            await create.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.DuplicateDatabase) { }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The work log did not take the line of {Step} {Tool}")]
+    private partial void LogWriteFailed(Exception error, string step, string? tool);
 
     private sealed record Opened(string Writer, string Reader);
 }

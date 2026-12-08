@@ -434,33 +434,34 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Widzisz, co spółka zapowiedziała i czy to dowiozła</h1>
+  <h1>Widzisz, co zapowiedziano o spółce i czy się spełniło</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">3 kryteria</li>
+    <li class="mark">4 kryteria</li>
     <li class="mark">3 obietnice czekają na test jakości</li>
-    <li class="mark waits">2 pytania czekają na Ciebie</li>
+    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> gdy teza zależy od tego, co ma się wydarzyć, widzisz, co spółka zapowiedziała, gdzie i kiedy to powiedziała, do kiedy, i czy to dowiozła. Przykład (ilustracja, niesprawdzona w źródłach): Dino na konferencji za II kwartał 2026 zapowiada kasy samoobsługowe w całej sieci do końca 2027, a w styczniu 2028 ta zapowiedź ma stan „dowiezione” albo „termin minął”.</p>
+  <p><b>Cel:</b> gdy teza zależy od tego, co ma się wydarzyć, widzisz, co zapowiedziano o spółce albo o czynniku, od którego zależy, kto i kiedy to powiedział, do kiedy, i czy się spełniło. Przykład (ilustracja, niesprawdzona w źródłach): Dino na konferencji za II kwartał 2026 zapowiada kasy samoobsługowe w całej sieci do końca 2027, a bank prognozuje miedź po 4,50 $ za funt w 2027; obie zapowiedzi rozliczą się same, gdy pojawią się fakty.</p>
   <ul class="leads">
-    <li><b>Produkt nie doradza i nie ocenia zarządu.</b> Zapowiedź i jej rozliczenie to fakty ze źródłem, a wiarygodność zarządu widać z nich, bez noty.<span class="note">Zasada produktu</span></li>
-    <li><b>Fakt zapisany raz, liczba nie wisi luzem.</b> Zapowiedź wskazuje slot albo inicjatywę, których dotyczy, i nie kopiuje ich wartości.<span class="note">Twoje decyzje z 5 i 7 grudnia</span></li>
+    <li><b>Produkt nie doradza i nie ocenia.</b> Zapowiedź i jej rozliczenie to fakty ze źródłem; wiarygodność zarządu czy banku widać z nich, bez noty.<span class="note">Zasada produktu</span></li>
+    <li><b>Każda informacja jest w ontologii raz.</b> Zapowiedź wskazuje slot albo inicjatywę i nie kopiuje wartości, a prognoza miedzi jest jedna dla wszystkich spółek, które od miedzi zależą.<span class="note">Twoje decyzje z 5 i 8 grudnia</span></li>
     <li><b>Zapowiedzi to opcja, nie wymóg tezy.</b> Teza na lata o solidnych fundamentach i optionality, jak Axon, jest pełna bez żadnej zapowiedzi.<span class="note">Twoja decyzja z 8 grudnia</span></li>
   </ul>
-  <p class="muted">Usunięte: prognozy czynników spoza spółki (cena miedzi) i transakcje insiderów, bo to nie są słowa spółki o sobie samej (pytania na końcu); ocena zarządu, bo wystarczą fakty.</p>
+  <p class="muted">Usunięte: ograniczenie do słów samej spółki, bo to, kto zapowiada (urząd, klient, bank), nie zmienia, jak zapowiedź się rozlicza; ocena zarządu, bo wystarczą fakty.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Każda zapowiedź wskazuje fakt, który ją potem rozliczy. Przykłady ilustracyjne, liczby niesprawdzone. Pokazuje: AC-company-promises-1, 4.</p>
+  <p>Każda zapowiedź wskazuje fakt, który ją potem rozliczy. Przykłady ilustracyjne, liczby niesprawdzone. Pokazuje: AC-company-promises-1, 8, 4.</p>
   <table>
     <tr><th>Co spółka powiedziała</th><th>Gdzie i kiedy</th><th>Do kiedy</th><th>Wskazuje</th><th>Co ją rozlicza</th></tr>
     <tr><td>Axon: przychód 2,6–2,7 mld $</td><td>komunikat wynikowy, luty 2026</td><td>koniec 2026</td><td>slot: przychód, 2026</td><td>raport roczny 2,75 mld $: „powyżej”</td></tr>
         <tr><td>Dino: kasy samoobsługowe w całej sieci</td><td>transkrypt konferencji za II kw. 2026</td><td>koniec 2027</td><td>inicjatywa: kasy, etap „wdrożona”</td><td>zapisany etap: „dowiezione” albo „termin minął”</td></tr>
+    <tr><td>Bank: miedź średnio 4,50 $ za funt</td><td>raport banku, październik 2026</td><td>rok 2027</td><td>czynnik: cena miedzi, 2027; widać u Freeporta i każdej spółki zależnej od miedzi</td><td>średnia ceny za 2027 zapisana przy czynniku: „dowiezione”, „poniżej” albo „powyżej”</td></tr>
     <tr><td>Freeport: koszt funta miedzi 1,50 $</td><td>prezentacja dla inwestorów, 2026</td><td>rok 2027</td><td>slot: koszt funta, 2027</td><td>raport za 2027: „dowiezione”, „poniżej” albo „powyżej”</td></tr>
   </table>
   <p>Na stronie spółki zapowiedzi stoją obok inicjatyw i kapitału. Szkic, nie wygląd. Pokazuje: AC-company-promises-4, 5.</p>
@@ -477,8 +478,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <ul class="checks">
-    <li><code>AC-company-promises-1</code> <b>Zapowiedź ma termin i wskazuje to, czego dotyczy.</b> Każda zapowiedź podaje słowa spółki, termin (albo „bez terminu”) i wskazuje slot wskaźnika i okresu (przychód za 2026, jako przedział albo liczba) albo etap inicjatywy (kasy samoobsługowe: wdrożona); bez wskazania nie da się jej zapisać.</li>
-    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
+    <li><code>AC-company-promises-1</code> <b>Zapowiedź ma autora, termin i wskazuje to, czego dotyczy.</b> Każda zapowiedź podaje, kto ją wypowiedział (spółka, urząd, klient, bank albo inny), jego słowa i termin (albo „bez terminu”), wskazuje slot spółki albo czynnika (przychód za 2026, cena miedzi w 2027) albo etap inicjatywy i bez wskazania nie da się jej zapisać; ta sama zapowiedź z kilku dokumentów jest jedna, z kilkoma źródłami.</li>
+    <li><code>AC-company-promises-8</code> <b>Czynnik jest zapisany raz dla wszystkich spółek.</b> „Zależy od” przy silniku albo koszcie wskazuje czynnik (cena miedzi), który istnieje raz, a jego fakty i zapowiedzi widać na stronie każdej spółki, która od niego zależy, i zmieniają się u wszystkich naraz.</li>
+    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot spółki albo czynnika dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
     <li><code>AC-company-promises-5</code> <b>Po terminie bez rozliczenia widać to wprost.</b> Zapowiedź, której termin minął, a wskazany fakt się nie pojawił, ma stan „termin minął” zamiast „oczekuje”.</li>
   </ul>
 </section>
@@ -487,7 +489,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na test jakości</h2>
   <p>To obietnice o tym, czego szuka i co proponuje model, więc żaden test w przeglądarce ich nie utrzyma; dostaną identyfikatory, gdy powstanie ocena na prawdziwym modelu.</p>
   <ul class="leads">
-    <li><b>Pierwsze badanie szuka zapowiedzi.</b> Z raportów, komunikatów i transkryptów konferencji z ostatnich 4 kwartałów badacz zapisuje prognozy spółki i programy zarządu z terminem, w budżecie badania. <i>Czeka na: test jakości.</i></li>
+    <li><b>Pierwsze badanie szuka zapowiedzi.</b> Z raportów, komunikatów i transkryptów konferencji z ostatnich 4 kwartałów badacz zapisuje prognozy spółki i programy zarządu z terminem, a z jawnych źródeł zapowiedzi urzędów i klientów oraz prognozy czynników, od których spółka zależy; wszystko w budżecie badania. <i>Czeka na: test jakości.</i></li>
     <li><b>Kolejne badanie sprawdza zapowiedzi z mijającym terminem.</b> Badacz szuka, co stało się z każdą zapowiedzią, której termin minął albo minie przed następnym badaniem. <i>Czeka na: test jakości.</i></li>
     <li><b>Ustalanie tezy sięga po zapowiedzi, gdy teza ich potrzebuje.</b> Claude, budując z Tobą tezę zależną od tego, co ma się wydarzyć, proponuje założenie wskazujące zapowiedź, a tezy o trwałych fundamentach w tę stronę nie pcha. <i>Czeka na: test jakości.</i></li>
   </ul>
@@ -498,7 +500,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, zmieniona zapowiedź zostaje w historii jak każda obserwacja, a założenie tezy wskazuje zapowiedź jak każdy inny fakt (AC-company-knowledge-29), biorąc jej termin za horyzont.</li>
     <li><b>Nie ma licznika „dowiezione 3 z 4”.</b> Stany przy zapowiedziach wystarczą, żeby ocenić zarząd samemu; licznik wróci, gdy go zabraknie.</li>
-    <li><b>Prognozy analityków są gdzie indziej.</b> Konsensus i jego rewizje bada wątek „Ustalić podstawy inwestycji i powody wyjścia”, bo wymagają płatnego źródła; tu są tylko słowa spółki.</li>
+    <li><b>Konsensus analityków jest gdzie indziej.</b> Konsensus i jego rewizje z płatnego źródła bada wątek „Ustalić podstawy inwestycji i powody wyjścia”; pojedyncza prognoza z jawnego źródła jest tu zwykłą zapowiedzią.</li>
+    <li><b>Liczba czynnika też nie wisi luzem.</b> Czynnik istnieje w wiedzy tylko dlatego, że jakaś spółka od niego zależy; gdy ta specyfikacja zostanie zbudowana, decyzja „Liczba nie wisi luzem” w specyfikacji wiedzy mówi „należy do spółki albo do czynnika, od którego ona zależy”.</li>
+    <li><b>Transakcje insiderów są w specyfikacji wiedzy.</b> To fakt z przeszłości o zarządzie, nie zapowiedź, więc są zdarzeniem przy zarządzie, zbieranym kodem z SEC (Twoja decyzja z 8 grudnia).</li>
     <li><b>Stan zapowiedzi nie zmienia sam stanu założenia.</b> „Termin minął” przy założeniu czyta badacz i zmienia stan jak przy każdym zdarzeniu; tezę zmieniasz tylko Ty.</li>
     <li><b>Zbieranie mieści się w budżecie badania.</b> Nie ma osobnej kwoty, a rozliczenie z faktu liczy kod za 0 $.</li>
     
@@ -511,26 +515,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czyje zapowiedzi poza spółką zbieramy?</legend>
-      <p class="why">Prognoza „miedź stanieje” dotyczy wielu spółek naraz; zapisana przy każdej łamie „fakt raz”, a to otwarte pytanie 4 pomysłu 16.</p>
-      <label data-recommended><input type="radio" name="q1" value="company-only"><span><b>Tylko spółki</b><small>prognozy czynników wejdą z pomysłem 16, przy czynniku zapisanym raz dla wielu spółek</small></span></label>
-      <label><input type="radio" name="q1" value="factors-here"><span><b>Też prognozy czynników, przy „zależy od” spółki</b><small>szybciej, ale ta sama prognoza miedzi u każdej spółki osobno</small></span></label>
-      <label><input type="radio" name="q1" value="others"><span><b>Też urzędy i klienci</b><small>termin decyzji urzędu, ogłoszony kontrakt; więcej źródeł do sprawdzenia</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Gdzie trafiają transakcje insiderów (Form 4)?</legend>
-      <p class="why">To fakt z przeszłości o zarządzie, nie zapowiedź; SEC podaje go darmo i w stałym formacie, więc kod zapisze go bez modelu.</p>
-      <label data-recommended><input type="radio" name="q2" value="knowledge-delta"><span><b>Do wiedzy, przy zarządzie</b><small>zdarzenie „transakcja insidera” w specyfikacji wiedzy, zbierane kodem za 0 $</small></span></label>
-      <label><input type="radio" name="q2" value="later"><span><b>Na później</b><small>dopisane do pomysłu 16 jako sygnał z jawnych źródeł</small></span></label>
-    </fieldset>
-  </form>
-</section>
-
-<p class="muted">Szczegóły na pytanie: jak badacz rozpozna, że dwie wypowiedzi to ta sama zapowiedź; co z zapowiedzią z przedziałem dat; skąd transkrypty za darmo.</p>
+<p class="muted">Szczegóły na pytanie: jak badacz rozpozna, że dwie wypowiedzi to ta sama zapowiedź, a dwa opisy to ten sam czynnik; co z zapowiedzią z przedziałem dat; skąd transkrypty i ceny czynników za darmo.</p>
 <!-- CONTENT END -->
 </main>
 </div>

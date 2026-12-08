@@ -7,7 +7,7 @@ using Suwstocks.Ontology.Actions;
 
 namespace Suwstocks.Server.WorkLog;
 
-internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider clock) : IDisposable
+internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider clock) : IHostedService, IDisposable
 {
     public const int MaxRows = 1000;
 
@@ -81,13 +81,17 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         batch.BatchCommands.Add(new NpgsqlBatchCommand("set transaction read only"));
         batch.BatchCommands.Add(new NpgsqlBatchCommand("set local statement_timeout = '10s'"));
         var asked = new NpgsqlBatchCommand(
-            $"select coalesce(json_agg(r), '[]') from (select * from ({sql.Trim().TrimEnd(';')}) asked limit $1) r"
+            $"select coalesce(json_agg(r), '[]') from (select * from ({sql.Trim().TrimEnd(';')}\n) asked limit $1) r"
         );
         asked.Parameters.Add(new NpgsqlParameter { Value = MaxRows });
         batch.BatchCommands.Add(asked);
         var rows = (string?)await batch.ExecuteScalarAsync(cancellationToken) ?? "[]";
         return JsonSerializer.Deserialize<JsonElement>(rows);
     }
+
+    public async Task StartAsync(CancellationToken cancellationToken) => await OpenAsync(cancellationToken);
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     public void Dispose() => opening.Dispose();
 
@@ -126,7 +130,7 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         var reader = new NpgsqlConnectionStringBuilder(writer.ConnectionString)
         {
             Username = $"{database}_reader",
-            Password = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"work-log-reader {writer.ConnectionString}"))),
+            Password = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"work-log-reader {database} {writer.Password}"))),
         };
         await using var connection = new NpgsqlConnection(writer.ConnectionString);
         await connection.OpenAsync(cancellationToken);

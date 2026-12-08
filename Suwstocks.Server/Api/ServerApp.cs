@@ -37,7 +37,7 @@ internal static class ServerApp
         builder.Services.AddOptions<DebugOptions>().BindConfiguration(DebugOptions.Section);
         builder.Services.AddResearch();
         builder.Services.AddLogos();
-        builder.Services.AddWorkLog();
+        builder.Services.AddWorkLog(openOnStart: !ServerDefaults.WritingOpenApiDocument);
 
         var app = builder.Build();
         app.MapServerDefaults();

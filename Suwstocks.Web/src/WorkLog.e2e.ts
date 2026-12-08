@@ -17,6 +17,7 @@ interface WorkLine {
     refusal: string | null;
     journal: number | null;
     cost_usd: number | null;
+    searches: number | null;
     steps: number | null;
     failure: string | null;
 }
@@ -85,7 +86,7 @@ test("AC-work-trace-16: Claude asks the log any read-only SQL question and a cha
     await callTool("find-company", { ticker });
 
     const counted = await callTool("query-work-log", {
-        sql: `select tool, count(*)::int as calls from work_log where company = '${ticker}' and actor = 'claude' group by tool`,
+        sql: `select tool, count(*)::int as calls from work_log where company = '${ticker}' and actor = 'claude' group by tool -- by tool`,
     });
 
     expect(counted.isError).not.toBe(true);
@@ -117,7 +118,7 @@ test.describe(() => {
         expect(added.ok() || added.status() === 422).toBe(true);
         await researchEnded(page, RESEARCHED);
         await scriptResearch(page, RESEARCHED, [
-            { kind: "CallsTools", costUsd: 0.031, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
+            { kind: "CallsTools", costUsd: 0.031, searches: 2, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
             { kind: "CallsTools", costUsd: null, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
             { kind: "Fails", status: 402, text: "Insufficient credits" },
         ]);
@@ -130,7 +131,9 @@ test.describe(() => {
         const lines = await workLog(page, `select * from work_log where run = ${String(run)} order by at, id`);
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
         expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "tool-call", "model-call", "run-end"]);
-        expect(lines.filter((line) => line.step === "model-call").map((line) => line.cost_usd)).toEqual([0.031, null, null]);
+        const modelCalls = lines.filter((line) => line.step === "model-call");
+        expect(modelCalls.map((line) => line.cost_usd)).toEqual([0.031, null, null]);
+        expect(modelCalls[0]?.searches).toBe(2);
         const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: { indicator: "shares-outstanding" } });
         expect(tool?.bytes).toBeGreaterThan(0);

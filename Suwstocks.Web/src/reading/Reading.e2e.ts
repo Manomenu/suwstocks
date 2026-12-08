@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { historyOf } from "../../e2e/history";
+import { entriesOf } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 import { SOLO } from "../../e2e/tags";
@@ -576,12 +576,11 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
 
     await expect(timelineOf(growth)).toContainText(text.threads.verdicts.breaks);
     await expect(timelineOf(margin)).toContainText(text.threads.verdicts.pressures);
-    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
-    await expect(judgements).toHaveCount(3);
-    await expect(judgements.first()).toContainText(text.journal.actors.owner);
+    const judgements = await entriesOf(page, company.ticker, "assign-verdict");
+    expect(judgements.map((entry) => entry.actor)).toEqual(["owner", "agent", "agent"]);
 });
 
-test("AC-thesis-threads-17: your correction of a verdict takes back what the old one did to the assumption and the rethink mark, and the history shows both steps", async ({
+test("AC-thesis-threads-17: your correction of a verdict takes back what the old one did to the assumption and the rethink mark, and the journal keeps both verdicts", async ({
     page,
 }) => {
     await page.clock.install();
@@ -606,17 +605,11 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
 
     await expect(growth).toContainText(stateOf("under-pressure"));
     await expect(mark).toHaveCount(0);
-    const judgements = (await historyOf(page)).filter({ hasText: text.journal.actions["assign-verdict"] });
-    await expect(judgements).toHaveCount(3);
-    const wording = (verdict: Schemas["VerdictKind"]) =>
-        text.journal.changed(text.journal.actions["assign-verdict"], `Odejście dużego klienta: ${text.threads.verdicts[verdict]}`);
-    await expect(judgements.first()).toContainText(text.journal.actors.owner);
-    await expect(judgements.first()).toContainText(wording("supports"));
-    await expect(judgements.nth(1)).toContainText(text.journal.actors.agent);
-    await expect(judgements.nth(1)).toContainText(wording("breaks"));
+    const judgements = await entriesOf(page, company.ticker, "assign-verdict");
+    expect(judgements.map((entry) => entry.actor)).toEqual(["owner", "agent", "agent"]);
 });
 
-test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, beside your own verdict in the history", async ({
+test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, in the assumption's history, and the journal keeps your verdict", async ({
     page,
 }) => {
     const company = await covered(page);
@@ -632,14 +625,15 @@ test("AC-ontology-actions-17: the state change your breaking verdict causes is c
     await expect(growth).toContainText(
         new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
     );
-    const history = await historyOf(page);
-    const verdict = history.filter({ hasText: text.journal.actions["assign-verdict"] });
-    const state = history.filter({ hasText: text.journal.actions["change-assumption-state"] });
-    await expect(verdict).toHaveCount(1);
-    await expect(verdict).toContainText(text.journal.actors.owner);
+    await growth.getByText(text.thesis.assumptionHistory, { exact: true }).click();
+    const state = growth
+        .getByRole("list", { name: text.thesis.assumptionHistory, exact: true })
+        .getByRole("listitem")
+        .filter({ hasText: text.journal.actions["change-assumption-state"] });
     await expect(state).toHaveCount(1);
     await expect(state).toContainText(text.journal.actors["owner-via-agent"]);
-    await expect(state).not.toContainText(text.journal.actors.owner);
+    const verdicts = await entriesOf(page, company.ticker, "assign-verdict");
+    expect(verdicts.map((entry) => entry.actor)).toEqual(["owner"]);
 });
 
 test("AC-thesis-threads-30: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({

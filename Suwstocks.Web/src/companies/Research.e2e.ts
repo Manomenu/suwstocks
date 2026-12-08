@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { historyOf } from "../../e2e/history";
+import { entriesOf, journalOf } from "../../e2e/history";
 import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
@@ -111,8 +111,7 @@ test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-onto
     await expect.poll(async () => (await summary.textContent())?.includes(`dokumentów, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
-    const history = await historyOf(page);
-    await expect(history.filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Automatycznie, po Twojej decyzji");
+    expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner-via-agent");
 
     const correction = await asClaude(MCP_DOOR, (claude) =>
         claude.callTool({
@@ -135,12 +134,13 @@ test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-onto
     );
     expect(correction.isError).not.toBe(true);
 
-    await expect(history.first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect(history.first()).toContainText("Zapisano fakt");
-    const research = history.filter({ hasText: "Zlecono badanie spółki" }).last();
-    await expect(research).toContainText("Automatycznie, po Twojej decyzji");
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    const recordedBy = async (action: "record-observation" | "record-event") =>
+        (await entriesOf(page, "HLVD", action)).map((entry) => entry.actor);
+    await expect.poll(() => recordedBy("record-event"), WHILE_RESEARCHING).toContain("agent");
+    expect(await recordedBy("record-observation")).toContain("agent");
+    const journal = await journalOf(page, "HLVD");
+    expect(journal.find((entry) => entry.action === "record-observation")?.actor).toBe("claude");
+    expect(journal.filter((entry) => entry.action === "research-company").at(-1)?.actor).toBe("owner-via-agent");
 
     const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
     if (thesis.status.kind !== "accepted") {
@@ -197,7 +197,7 @@ test("AC-interface-54 AC-interface-32: research Claude starts on the owner's wor
     await expect(page).toHaveURL("/spolki/QRNT");
     await shownAsGoing(page, "QRNT");
     await namedOnHoverAndFocus(page, "QRNT");
-    await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
+    expect((await entriesOf(page, "QRNT", "research-company"))[0]?.actor).toBe("owner-via-claude");
     await researchEnded(page, "QRNT");
     await shownAsEnded(page, "QRNT");
 

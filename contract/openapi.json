@@ -91,6 +91,35 @@
         }
       }
     },
+    "/api/work-log": {
+      "get": {
+        "tags": [
+          "WorkLogEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "sql",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies": {
       "get": {
         "tags": [
@@ -2809,6 +2838,7 @@
           "thread-entry"
         ]
       },
+      "JsonElement": { },
       "KnowledgeFound": {
         "required": [
           "facts",
@@ -4629,6 +4659,9 @@
     },
     {
       "name": "Suwstocks.Server"
+    },
+    {
+      "name": "WorkLogEndpoints"
     },
     {
       "name": "CompanyEndpoints"

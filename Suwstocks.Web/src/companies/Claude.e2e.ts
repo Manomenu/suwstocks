@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { historyWithoutResearch } from "../../e2e/history";
+import { journalWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 
@@ -51,7 +51,7 @@ function share(ticker: string, number: number) {
     };
 }
 
-test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, the company is followed, and the history says the owner did it through Claude", async ({
+test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, the company is followed, and the journal records the owner through Claude", async ({
     page,
 }) => {
     const ticker = fresh();
@@ -62,10 +62,9 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
     await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    const history = await historyWithoutResearch(page);
-    await expect(history).toHaveCount(2);
-    await expect(history.first()).toContainText("Ty, przez Claude'a");
-    await expect(history.first()).toContainText("Zmieniono tezę");
+    const journal = await journalWithoutResearch(page, ticker);
+    expect(journal).toHaveLength(2);
+    expect(journal[0]).toMatchObject({ actor: "owner-via-claude", action: "change-thesis" });
 });
 
 test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company has no thesis", async ({
@@ -79,26 +78,20 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
 
     expect(result.isError).toBe(true);
     await expect(page.getByText("Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.", { exact: true })).toBeVisible();
-    await expect(await historyWithoutResearch(page)).toHaveCount(1);
+    expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 
-test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and its history line says Claude", async ({
-    page,
-}) => {
+test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and the journal records Claude", async ({ page }) => {
     const ticker = fresh();
     await add(page, ticker);
     const byAgent = await page.request.post("/api/actions/record-observation", { data: share(ticker, 30), headers: { Actor: "agent" } });
     expect(byAgent.ok()).toBe(true);
 
     const byClaude = await callTool("record-observation", { input: share(ticker, 34.5) });
-    await page.goto(`/spolki/${ticker}`);
 
     expect(byClaude.isError).not.toBe(true);
-    const history = await historyWithoutResearch(page);
-    await expect(history).toHaveCount(3);
-    await expect(history.nth(0)).toContainText("Claude");
-    await expect(history.nth(0)).not.toContainText("Ty");
-    await expect(history.nth(0)).toContainText("Zapisano fakt");
-    await expect(history.nth(1)).toContainText("Badacz");
-    await expect(history.nth(1)).toContainText("Zapisano fakt");
+    const journal = await journalWithoutResearch(page, ticker);
+    expect(journal).toHaveLength(3);
+    expect(journal[0]).toMatchObject({ actor: "claude", action: "record-observation" });
+    expect(journal[1]).toMatchObject({ actor: "agent", action: "record-observation" });
 });

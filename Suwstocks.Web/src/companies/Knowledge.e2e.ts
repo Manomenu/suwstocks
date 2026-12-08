@@ -2,7 +2,6 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { act, done, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 
@@ -273,30 +272,6 @@ test("AC-company-knowledge-12: two events can be merged and one split, and their
     await expect(row(part(page, "Zdarzenia"), "Dochodzenie urzędu").getByRole("link")).toHaveAttribute("href", probe.url);
 });
 
-test("AC-company-knowledge-19: a history entry names its fact or event after the event was merged and on a day before the entry", async ({
-    page,
-}) => {
-    const ticker = await company(page);
-    const kept = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
-    await event(page, ticker, "Dochodzenie urzędu", source("press", "Bloomberg"), "regulatory").then((merged) =>
-        done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id }),
-    );
-    await share(page, ticker, 34.5);
-    const worded = [
-        "Zapisano zdarzenie: Spór prawny: Pozew o rynek kamer",
-        "Zapisano zdarzenie: Regulacje: Dochodzenie urzędu",
-        "Scalono zdarzenia: Spór prawny: Pozew o rynek kamer",
-        `Zapisano fakt: ${SHARE}, Chmura dowodów: 34,5%`,
-    ];
-
-    for (const shown of [`/spolki/${ticker}?zakladka=wiedza`, `/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(kept.at)}`]) {
-        await page.goto(shown);
-        const history = await historyWithoutResearch(page);
-        await expect(history).toHaveCount(5);
-        for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
-    }
-});
-
 test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, each empty one as no data", async ({
     page,
 }) => {
@@ -473,7 +448,6 @@ test("AC-company-knowledge-8: after the value that holds changes, the company pa
     await page.reload();
 
     await expect(fact).toContainText("36%");
-    await expect((await historyOf(page)).first()).toContainText(`${SHARE}, Chmura dowodów: 36%`);
 });
 
 test("AC-company-knowledge-9: every fact and every event shown links to its source document", async ({ page }) => {

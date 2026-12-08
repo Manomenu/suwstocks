@@ -6,7 +6,7 @@ import { expect, type Locator, type Page, type Route, test } from "@playwright/t
 import { SCREENS, type ScreenName } from "./screen/screens";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
-import { historyWithoutResearch } from "../e2e/history";
+import { journalWithoutResearch } from "../e2e/history";
 import { follow, followNothing, readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { RESEARCH, SOLO } from "../e2e/tags";
@@ -225,7 +225,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
     await nextRefresh(page);
 
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
-    await expect(await historyWithoutResearch(page)).toHaveCount(3);
+    expect(await journalWithoutResearch(page, ticker)).toHaveLength(3);
 });
 
 test(

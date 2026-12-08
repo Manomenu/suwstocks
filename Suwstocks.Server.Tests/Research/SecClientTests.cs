@@ -122,7 +122,6 @@ public sealed class SecClientTests(TestDatabase database, ClassServer server) : 
     }
 
     [Fact]
-    [Trait("criterion", "AC-service-twin-10")]
     public async Task Requests_sent_at_once_go_to_the_SEC_one_by_one_an_eighth_of_a_second_apart()
     {
         database.SkipWhenUnavailable();

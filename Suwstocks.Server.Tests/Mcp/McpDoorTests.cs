@@ -21,6 +21,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private const string AsOf = "asOf";
 
     private const string Text = "text";
+    private const string Sql = "sql";
 
     private TestApp App => server.App;
 
@@ -175,6 +176,11 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             {
                 arguments[Text] = ticker;
                 path = $"{path}?{Text}={ticker}";
+            }
+            if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Sql))
+            {
+                arguments[Sql] = "select 1 as one";
+                path = $"{path}?{Sql}={Uri.EscapeDataString("select 1 as one")}";
             }
             Assert.True(
                 JsonNode.DeepEquals(

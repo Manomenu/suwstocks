@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
 import { claudeResearches, researchFinished } from "../../e2e/research";
 import { done, OWNER } from "../../e2e/actions";
-import { historyOf } from "../../e2e/history";
+import { entriesOf } from "../../e2e/history";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -24,7 +24,7 @@ test.afterAll(async ({ request }) => {
     await clearPrices(request);
 });
 
-test("AC-thesis-threads-31 AC-ontology-actions-19 AC-interface-54: accepting the first thesis starts research by itself that looks back 90 days, keeps going stories on the list, closes ended ones, says how many of each, and the next research looks back no further than a month", async ({
+test("AC-thesis-threads-31 AC-interface-54: accepting the first thesis starts research by itself that looks back 90 days, keeps going stories on the list, closes ended ones, says how many of each, and the next research looks back no further than a month", async ({
     page,
 }) => {
     await seed(page, "SPY", () => 0);
@@ -60,9 +60,7 @@ test("AC-thesis-threads-31 AC-ontology-actions-19 AC-interface-54: accepting the
     await expect(entries.filter({ hasText: `Ruch kursu ${RECENT_DAY}` })).toHaveCount(1);
     await expect(entries.filter({ hasText: `Ruch kursu ${ENDED_DAY}` })).toHaveCount(0);
 
-    await page.goto(`/spolki/${TICKER}`);
-    const started = (await historyOf(page)).filter({ hasText: text.journal.actions["research-company"] });
-    await expect(started.first()).toContainText(text.journal.actors["owner-via-agent"]);
+    expect((await entriesOf(page, TICKER, "research-company"))[0]?.actor).toBe("owner-via-agent");
 
     await claudeResearches(TICKER);
     await researchFinished(page, TICKER);

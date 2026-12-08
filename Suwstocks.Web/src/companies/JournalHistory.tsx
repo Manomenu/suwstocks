@@ -9,12 +9,12 @@ const PAGE_SIZE = 15;
 export function JournalHistory({
     entries,
     words,
-    title = text.journal.title,
+    title,
     summary = title,
 }: {
     entries: JournalEntry[];
     words: Map<string, string>;
-    title?: string;
+    title: string;
     summary?: ReactNode;
 }) {
     const { journal } = text;

@@ -588,10 +588,11 @@ internal sealed class ResearchTools(
             async entry =>
             {
                 recorded(input);
-                return ToolOutcome.Answer(
+                return ToolOutcome.Changed(
                     entry.Subject is { } subject
                         ? $"Done: {KebabCase.Of(subject.Kind)} {subject.Id}{await ThreadOfAsync(subject, cancellationToken)}."
-                        : "Done."
+                        : "Done.",
+                    entry.Id
                 );
             },
             reason => Task.FromResult(Refused(reason, explain?.Invoke(input, reason)))

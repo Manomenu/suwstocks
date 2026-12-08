@@ -1,21 +1,21 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { text } from "../src/text/text";
+import type { components } from "../src/api/openapi";
 
-export async function historyOf(page: Page): Promise<Locator> {
-    await page
-        .getByRole("tablist", { name: text.companies.tabs, exact: true })
-        .getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true })
-        .click();
-    const toggle = page.locator("summary").filter({ has: page.getByText(text.journal.title, { exact: true }) });
-    if (!(await toggle.locator("..").evaluate((details) => (details as HTMLDetailsElement).open))) await toggle.click();
-    return page.getByRole("list", { name: text.journal.title, exact: true }).getByRole("listitem");
+export type JournalEntry = components["schemas"]["JournalEntry"];
+
+const RESEARCH: ReadonlySet<JournalEntry["action"]> = new Set(["research-company", "finish-research", "mark-as-read"]);
+
+export async function journalOf(page: Page, ticker: string): Promise<JournalEntry[]> {
+    const response = await page.request.get(`/api/companies/${ticker}/history`);
+    expect(response.ok()).toBe(true);
+    return (await response.json()) as JournalEntry[];
 }
 
-export async function historyWithoutResearch(page: Page): Promise<Locator> {
-    const research = new RegExp(
-        [text.journal.actions["research-company"], text.journal.actions["finish-research"], text.journal.actions["mark-as-read"]].join("|"),
-        "u",
-    );
-    return (await historyOf(page)).filter({ hasNotText: research });
+export async function journalWithoutResearch(page: Page, ticker: string): Promise<JournalEntry[]> {
+    return (await journalOf(page, ticker)).filter((entry) => !RESEARCH.has(entry.action));
+}
+
+export async function entriesOf(page: Page, ticker: string, action: JournalEntry["action"]): Promise<JournalEntry[]> {
+    return (await journalOf(page, ticker)).filter((entry) => entry.action === action);
 }

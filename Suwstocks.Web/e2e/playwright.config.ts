@@ -5,6 +5,8 @@ const SERVER_PORT = Number(process.env["E2E_SERVER_PORT"] ?? 6371);
 const WEB_PORT = Number(process.env["E2E_WEB_PORT"] ?? 3371);
 const TWIN_PORT = Number(process.env["E2E_TWIN_PORT"] ?? SERVER_PORT + 10000);
 const DATABASE = process.env["E2E_DATABASE"] ?? "suwstocks_e2e";
+const CONNECTION =
+    process.env["E2E_CONNECTION_STRING"] ?? `Host=127.0.0.1;Port=5603;Database=${DATABASE};Username=suwstocks;Password=suwstocks`;
 const TWIN = `http://127.0.0.1:${TWIN_PORT}`;
 const TWIN_KEY = "e2e-twin-key";
 const MODEL = "deepseek/deepseek-v4-flash";
@@ -32,9 +34,8 @@ export default defineConfig(
                 url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
                 env: {
                     ASPNETCORE_URLS: `http://127.0.0.1:${SERVER_PORT}`,
-                    ConnectionStrings__Default:
-                        process.env["E2E_CONNECTION_STRING"] ??
-                        `Host=127.0.0.1;Port=5603;Database=${DATABASE};Username=suwstocks;Password=suwstocks`,
+                    ConnectionStrings__Default: CONNECTION,
+                    ConnectionStrings__WorkLog: CONNECTION,
                     OpenRouter__BaseUrl: `${TWIN}/openrouter/api/v1/`,
                     OpenRouter__ApiKey: TWIN_KEY,
                     OpenRouter__Model: MODEL,

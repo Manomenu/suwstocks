@@ -35,23 +35,19 @@ async function add(page: Page, ticker: string) {
     await addCompany(page, ticker);
 }
 
-function share(ticker: string, number: number, withSource = true) {
+function share(ticker: string, number: number) {
     return {
         company: ticker,
         indicator: "revenue-engine-share",
         subject: { name: "Chmura dowodów" },
         period: "2025-Q3",
         value: { number },
-        ...(withSource
-            ? {
-                  source: {
-                      url: `https://example.com/${fresh()}${fresh()}`,
-                      kind: "filing",
-                      title: "Raport 10-Q",
-                      publishedOn: "2025-10-28",
-                  },
-              }
-            : {}),
+        source: {
+            url: `https://example.com/${fresh()}${fresh()}`,
+            kind: "filing",
+            title: "Raport 10-Q",
+            publishedOn: "2025-10-28",
+        },
     };
 }
 

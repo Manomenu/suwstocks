@@ -135,13 +135,12 @@ test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-onto
     );
     expect(correction.isError).not.toBe(true);
 
-    const journal = await historyOf(page);
-    await expect(journal.first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect(journal.first()).toContainText("Zapisano fakt");
-    const research = journal.filter({ hasText: "Zlecono badanie spółki" }).last();
+    await expect(history.first()).toContainText("Claude", WHILE_RESEARCHING);
+    await expect(history.first()).toContainText("Zapisano fakt");
+    const research = history.filter({ hasText: "Zlecono badanie spółki" }).last();
     await expect(research).toContainText("Automatycznie, po Twojej decyzji");
-    await expect(journal.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(journal.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
+    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
 
     const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
     if (thesis.status.kind !== "accepted") {

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { historyWithoutResearch } from "../../e2e/history";
+import { journalWithoutResearch } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 
@@ -286,11 +286,12 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await nextRefresh(page);
 
     await expect(region(page).getByText("Moje własne zdanie.", { exact: true })).toBeVisible();
-    const history = await historyWithoutResearch(page);
-    await expect(history.nth(0)).toContainText("Zmieniono tezę");
-    await expect(history.nth(1)).toContainText("Odrzucono propozycję");
-    await expect(history.nth(2)).toContainText("Zaproponowano zmianę tezy");
-    await expect(history.nth(2)).toContainText("Badacz");
+    const journal = await journalWithoutResearch(page, ticker);
+    expect(journal.slice(0, 3)).toMatchObject([
+        { action: "change-thesis" },
+        { action: "reject-proposal" },
+        { action: "propose-thesis-change", actor: "agent" },
+    ]);
 });
 
 test("AC-living-thesis-7: every assumption has one of the four states, set by the product", async ({ page }) => {
@@ -362,7 +363,7 @@ test("AC-living-thesis-10: a company with a broken assumption is marked thesis t
     await expect(mark).toHaveCount(0);
 });
 
-test("AC-living-thesis-11: every change of the thesis and of a state shows what changed, when, who did it and which event caused it", async ({
+test("AC-living-thesis-11 AC-interface-11: every change of the thesis and of a state shows what changed, when, who did it and which event caused it", async ({
     page,
 }) => {
     const ticker = await company(page);

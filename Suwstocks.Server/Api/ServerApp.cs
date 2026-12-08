@@ -3,6 +3,7 @@ using Suwstocks.Ontology;
 using Suwstocks.Server.Logos;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Research;
+using Suwstocks.Server.WorkLog;
 
 namespace Suwstocks.Server.Api;
 
@@ -18,6 +19,7 @@ internal static class ServerApp
         .. ThreadEndpoints.Reads,
         .. PriceEndpoints.Reads,
         .. ConnectionEndpoints.Reads,
+        .. WorkLogEndpoints.Reads,
     ];
 
     public static WebApplication Build(string[] args)
@@ -35,6 +37,7 @@ internal static class ServerApp
         builder.Services.AddOptions<DebugOptions>().BindConfiguration(DebugOptions.Section);
         builder.Services.AddResearch();
         builder.Services.AddLogos();
+        builder.Services.AddWorkLog();
 
         var app = builder.Build();
         app.MapServerDefaults();
@@ -51,6 +54,7 @@ internal static class ServerApp
         api.MapPrices();
         api.MapConnection();
         api.MapDebug();
+        api.MapWorkLog();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

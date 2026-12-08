@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
 import { claudeResearches, researchFinished } from "../../e2e/research";
 import { done, OWNER } from "../../e2e/actions";
-import { historyOf } from "../../e2e/history";
+import { entriesOf } from "../../e2e/history";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -60,9 +60,7 @@ test("AC-thesis-threads-31 AC-ontology-actions-19 AC-interface-54: accepting the
     await expect(entries.filter({ hasText: `Ruch kursu ${RECENT_DAY}` })).toHaveCount(1);
     await expect(entries.filter({ hasText: `Ruch kursu ${ENDED_DAY}` })).toHaveCount(0);
 
-    await page.goto(`/spolki/${TICKER}`);
-    const started = (await historyOf(page)).filter({ hasText: text.journal.actions["research-company"] });
-    await expect(started.first()).toContainText(text.journal.actors["owner-via-agent"]);
+    expect((await entriesOf(page, TICKER, "research-company"))[0]?.actor).toBe("owner-via-agent");
 
     await claudeResearches(TICKER);
     await researchFinished(page, TICKER);

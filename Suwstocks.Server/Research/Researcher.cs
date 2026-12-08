@@ -6,6 +6,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
+using Suwstocks.Server.WorkLog;
 
 namespace Suwstocks.Server.Research;
 
@@ -26,6 +27,7 @@ internal sealed partial class Researcher(
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
+    WorkLogFiles workLog,
     ILogger<Researcher> logger
 )
 {
@@ -38,11 +40,12 @@ internal sealed partial class Researcher(
 
     public async Task RunAsync(Ticker ticker, long run, CancellationToken cancellationToken)
     {
+        var trail = new ResearchTrail(ticker.Value, run);
         var tally = new ResearchTally();
         ResearchEnd end;
         try
         {
-            end = await ResearchAsync(ticker, tally, cancellationToken);
+            end = await ResearchAsync(ticker, tally, trail, cancellationToken);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -54,6 +57,7 @@ internal sealed partial class Researcher(
             LogFailed(ticker.Value, failure);
         }
         await FinishAsync(pipeline, registry, run, end, tally, cancellationToken);
+        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure));
     }
 
     public static async Task FinishAsync(
@@ -85,7 +89,12 @@ internal sealed partial class Researcher(
         );
     }
 
-    private async Task<ResearchEnd> ResearchAsync(Ticker ticker, ResearchTally tally, CancellationToken cancellationToken)
+    private async Task<ResearchEnd> ResearchAsync(
+        Ticker ticker,
+        ResearchTally tally,
+        ResearchTrail trail,
+        CancellationToken cancellationToken
+    )
     {
         var found = await sec.FindCompanyAsync(ticker, cancellationToken);
         if (found.Match(company => (SecCompany?)company, _ => null) is not { } company)
@@ -145,7 +154,7 @@ internal sealed partial class Researcher(
         ResearchEnd end;
         try
         {
-            end = await TalkAsync(conversation, definitions, tools, grant.Searches, tally, cancellationToken);
+            end = await TalkAsync(conversation, definitions, tools, grant.Searches, tally, trail, cancellationToken);
         }
         finally
         {
@@ -273,17 +282,20 @@ internal sealed partial class Researcher(
         ResearchTools tools,
         int searches,
         ResearchTally tally,
+        ResearchTrail trail,
         CancellationToken cancellationToken
     )
     {
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
             var left = searches - tally.Searches;
+            var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
                 left > 0 ? [.. definitions, ChatTool.WebSearch(left)] : definitions,
                 cancellationToken
             );
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, reply.Match(answer => (TokenUsage?)answer.Usage, _ => null)));
             if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
@@ -306,7 +318,9 @@ internal sealed partial class Researcher(
             }
             foreach (var call in calls)
             {
+                var called = workLog.Now;
                 var outcome = await tools.CallAsync(call, cancellationToken);
+                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome.Result));
                 if (outcome.End is { } end)
                 {
                     return end;

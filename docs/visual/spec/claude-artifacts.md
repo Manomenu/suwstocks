@@ -12,3 +12,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Bliźniaki usług zewnętrznych | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-05 |
 | Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-06 |
 | Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |
+| Bogate logi pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |

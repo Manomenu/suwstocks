@@ -183,7 +183,6 @@ const pl = {
         closedAs: (closure: string) => `zamknięty, ${closure}`,
     },
     journal: {
-        title: "Historia",
         empty: "Nic się jeszcze nie wydarzyło.",
         reason: "Dlaczego",
         changed: (action: string, change: string) => `${action}: ${change}`,

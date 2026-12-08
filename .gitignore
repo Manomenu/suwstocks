@@ -11,6 +11,7 @@
 .artifacts/*
 !.artifacts/.gitkeep
 **/logs/
+**/work-log/
 .claude/worktrees/
 .claude/settings.local.json
 scratchpad/

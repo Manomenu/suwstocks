@@ -435,10 +435,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Każdy krok Claude'a i badacza zostawia wiersz w logu, z kosztem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
   <ul class="marks">
     <li class="mark">6 kryteriów</li>
     <li class="mark holds">pytania rozstrzygnięte</li>
+    <li class="mark">1 obietnica czeka na budżet badacza</li>
   </ul>
 </header>
 
@@ -455,14 +456,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Jeden plik na dzień, jeden wiersz na krok; Claude czyta go, gdy prosisz o analizę (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
+  <p>Jeden plik na dzień, jeden wiersz na krok; Claude czyta dzień narzędziem, gdy prosisz o analizę (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
   <div class="term"><span class="dim">2026-12-08.jsonl</span>
 {"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.031,"ms":4200}
-{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
-{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
-{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"profile":"recommended","budgetUsd":0.50,"leftUsd":0.09,"failure":"model-unavailable"}
-{"at":"21:03:11","actor":"claude","tool":"record-event","company":"IOT","journal":9132}
-{"at":"21:04:02","actor":"claude","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
+{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"tool","tool":"search_knowledge","input":{"query":"royalty rate"},"bytes":5120}
+{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.042,"searches":2}
+{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"failure":"model-unavailable"}
+{"at":"21:03:11","actor":"claude","step":"tool","tool":"record-event","company":"IOT","journal":9132}
+{"at":"21:04:02","actor":"claude","step":"tool","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
   <p class="muted">Przykład kształtu, nie ostateczne nazwy pól; liczby są ilustracją.</p>
 </section>
 
@@ -475,13 +476,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy badacz bada spółkę</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-13</code> <b>Każdy krok badacza daje wiersz z numerem przebiegu.</b> Zapytanie do modelu, użycie narzędzia i wyszukanie w sieci dają wiersz w kolejności wykonania, ze spółką i numerem przebiegu badania.</li>
+    <li><code>AC-work-trace-13</code> <b>Każdy krok badacza daje wiersz z numerem przebiegu.</b> Zapytanie do modelu i użycie narzędzia dają wiersz w kolejności wykonania, ze spółką i numerem przebiegu badania; wiersz zapytania podaje też, ile razy model szukał w sieci.</li>
     <li><code>AC-work-trace-14</code> <b>Zapytanie do modelu ma kwotę w dolarach.</b> Wiersz podaje kwotę od dostawcy, a gdy dostawca jej nie podał, puste pole zamiast zera.</li>
-    <li><code>AC-work-trace-15</code> <b>Koniec przebiegu podsumowuje go jednym wierszem.</b> Przebieg, także poranny i przerwany błędem, kończy się wierszem z liczbą kroków, sumą kwot, profilem i budżetem spółki w dolarach, tym, ile z budżetu zostało, i powodem przerwania, gdy był.</li>
+    <li><code>AC-work-trace-15</code> <b>Koniec przebiegu podsumowuje go jednym wierszem.</b> Przebieg, także poranny i przerwany błędem, kończy się wierszem z liczbą kroków, sumą kwot i powodem przerwania, gdy był.</li>
   </ul>
-  <h3>Gdzie log leży</h3>
+  <h3>Gdy czytasz log</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-16</code> <b>Log jest w plikach, które zostają.</b> Wiersze trafiają jako JSON, jeden na linię, do pliku danego dnia w folderze z konfiguracji, i przetrwają zatrzymanie aplikacji; aplikacja żadnego pliku nie kasuje.</li>
+    <li><code>AC-work-trace-16</code> <b>Log czyta się po dniu.</b> Narzędzie Claude'a „read-work-log” i API zwracają wiersze wybranego dnia (UTC), od najstarszego.</li>
   </ul>
 </section>
 
@@ -491,6 +492,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Log trzymamy zawsze.</b> Przy 20 spółkach to mało danych, a analiza po roku potrzebuje roku zapisów.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
     <li><b>Log nie kopiuje treści, którą Claude albo badacz dostali.</b> Podaje liczbę pozycji i rozmiar, co wystarcza, żeby zobaczyć „dostał 400 faktów, choć pytał o jeden”.<span class="note">Twoja decyzja z 8 grudnia 2026; pełna treść zrobiłaby z logu drugą kopię wiedzy</span></li>
     <li><b>Wywołania Claude'a nie są grupowane w rozmowy.</b> Połączenie MCP nie niesie rozmowy, więc wiersze idą po kolei w czasie, a serie rozpoznaje Claude przy analizie.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
+    <li><b>Pliki zostają.</b> Aplikacja nie kasuje żadnego pliku logu, a u Ciebie leżą na osobnym wolumenie, więc przetrwają zatrzymanie i aktualizację aplikacji.<span class="note">Bez kryterium: test nie zatrzyma aplikacji w trakcie, a kasowania w kodzie nie ma</span></li>
+  </ul>
+  <h3>Czeka na budżet badacza</h3>
+  <ul class="leads">
+    <li><b>Koniec przebiegu pokaże wydatek wobec budżetu spółki.</b> Wiersz końca przebiegu dostanie profil, budżet spółki w dolarach i to, ile z niego zostało.<span class="note">Czeka na: budżet badacza w $ (osobny spec), którego test dopisze te pola do testu AC-work-trace-15</span></li>
   </ul>
   <h3>Odrzucone podejścia</h3>
   <div class="cols">

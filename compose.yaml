@@ -37,6 +37,8 @@ services:
       Logos__BaseUrl:
       Debug__Enabled:
       Connection__PublicAddress: ${Connection__PublicAddress:-}
+    volumes:
+      - work-log:/var/lib/suwstocks/work-log
     depends_on:
       db:
         condition: service_healthy
@@ -86,3 +88,4 @@ services:
 
 volumes:
   db-data:
+  work-log:

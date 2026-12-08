@@ -169,7 +169,7 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = 0m,
+                Cost = turn.CostUsd,
                 ServerToolUseDetails = searched > 0
                     ? new
                     {

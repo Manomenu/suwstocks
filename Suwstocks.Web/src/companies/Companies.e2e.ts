@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { historyOf, historyWithoutResearch } from "../../e2e/history";
+import { entriesOf, journalWithoutResearch } from "../../e2e/history";
 import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { researchRead } from "../../e2e/research";
@@ -15,7 +15,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
 });
 
 test(
-    "AC-interface-3 AC-interface-11 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and following it there gives it its official name and records who added it",
+    "AC-interface-3 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and following it there gives it its official name and records who added it",
     RESEARCH,
     async ({ page }) => {
         await page.goto("/");
@@ -28,9 +28,9 @@ test(
 
         await expect(page.getByRole("heading", { level: 1, name: "Osprey Harbor Corp.", exact: true })).toBeVisible();
         await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-        const added = (await historyOf(page)).filter({ hasText: "Dodano spółkę" });
-        await expect(added).toHaveCount(1);
-        await expect(added).toContainText("Ty");
+        const added = await entriesOf(page, "OSPR", "add-company");
+        expect(added).toHaveLength(1);
+        expect(added[0]?.actor).toBe("owner");
         await researchRead(page, "OSPR");
     },
 );
@@ -124,7 +124,7 @@ test("a refused addition says why in Polish", async ({ page }) => {
     await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
 });
 
-test("stopping following shows before the server answers and is recorded first in the history", async ({ page }) => {
+test("stopping following shows before the server answers and is recorded last in the journal", async ({ page }) => {
     const ticker = fresh();
     await follow(page, ticker);
     await page.goto(`/spolki/${ticker}`);
@@ -142,10 +142,11 @@ test("stopping following shows before the server answers and is recorded first i
 
     await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
     answer();
-    const history = await historyWithoutResearch(page);
-    await expect(history).toHaveCount(3);
-    await expect(history.first()).toContainText("Zakończono śledzenie spółki");
     await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
+    await expect
+        .poll(async () => (await journalWithoutResearch(page, ticker)).map((entry) => entry.action)[0])
+        .toBe("stop-following-company");
+    expect(await journalWithoutResearch(page, ticker)).toHaveLength(3);
 });
 
 test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {

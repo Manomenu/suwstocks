@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { historyOf } from "../../e2e/history";
+import { entriesOf, journalOf } from "../../e2e/history";
 import { claudeResearches, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
@@ -106,8 +106,7 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
     await expect.poll(async () => (await summary.textContent())?.includes(`dokumentów, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
-    const history = await historyOf(page);
-    await expect(history.filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Automatycznie, po Twojej decyzji");
+    expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner-via-agent");
 });
 
 test("AC-ontology-actions-12: the researcher records knowledge as the agent after the company is added, and a correction in the conversation is Claude's", async ({
@@ -137,13 +136,13 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent afte
     );
     expect(correction.isError).not.toBe(true);
 
-    const history = await historyOf(page);
-    await expect(history.first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect(history.first()).toContainText("Zapisano fakt");
-    const research = history.filter({ hasText: "Zlecono badanie spółki" }).last();
-    await expect(research).toContainText("Automatycznie, po Twojej decyzji");
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    const recordedBy = async (action: "record-observation" | "record-event") =>
+        (await journalOf(page, "HLVD")).filter((entry) => entry.action === action).map((entry) => entry.actor);
+    await expect.poll(() => recordedBy("record-event"), WHILE_RESEARCHING).toContain("agent");
+    expect(await recordedBy("record-observation")).toContain("agent");
+    const journal = await journalOf(page, "HLVD");
+    expect(journal.find((entry) => entry.action === "record-observation")?.actor).toBe("claude");
+    expect(journal.filter((entry) => entry.action === "research-company").at(-1)?.actor).toBe("owner-via-agent");
 });
 
 test("AC-interface-54: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip", async ({
@@ -160,7 +159,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     await expect(page).toHaveURL("/spolki/QRNT");
     await shownAsGoing(page, "QRNT");
     await namedOnHoverAndFocus(page, "QRNT");
-    await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
+    expect((await entriesOf(page, "QRNT", "research-company"))[0]?.actor).toBe("owner-via-claude");
     await researchEnded(page, "QRNT");
     await shownAsEnded(page, "QRNT");
 });

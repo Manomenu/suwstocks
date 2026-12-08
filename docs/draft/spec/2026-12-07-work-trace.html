@@ -434,101 +434,73 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Każdy krok Claude'a i badacza zostawia ślad, z kosztem, o który możesz zapytać</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-07</span></div>
+  <h1>Każdy krok Claude'a i badacza zostawia wiersz w logu, z kosztem</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów</li>
-    <li class="mark waits">3 pytania czekają na Ciebie</li>
+    <li class="mark">6 kryteriów</li>
+    <li class="mark holds">pytania rozstrzygnięte</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> widzisz, co krok po kroku robili Claude i badacz w Twoich danych i ile to kosztowało, więc łatwo znajdziesz miejsca, gdzie praca jest niezgrabna. Na przykład przerwane badanie ARM pokazuje 23 kroki, cztery razy to samo wyszukanie i 0,41 $ wydane do chwili przerwania (liczby są ilustracją).</p>
+  <p><b>Cel:</b> zebrać dane o pracy Claude'a i badacza, z których Ty albo Claude znajdziecie, gdzie praca jest niezgrabna albo droga, bez żadnego ekranu do oglądania. Na przykład z logu przerwanego badania ARM widać 23 kroki, cztery razy to samo wyszukanie i 0,41 $ wydane do chwili przerwania (liczby są ilustracją).</p>
   <ul class="leads">
-    <li><b>Każdy fakt zapisany raz.</b> Zmiana danych już stoi w Historii spółki, więc ślad do niej odsyła i nie zapisuje jej drugi raz.<span class="note">Stała suwstocks, Twoja decyzja</span></li>
-    <li><b>Koszt podaje dostawca modelu.</b> Kwota przy kroku to ta, którą zwraca OpenRouter przy każdym zapytaniu, a nie przeliczenie z tokenów.<span class="note">Dokumentacja OpenRoutera; aplikacja już odbiera tę kwotę i ją wyrzuca</span></li>
-    <li><b>Kosztów Claude'a aplikacja nie widzi.</b> Claude pracuje na Twoim planie Claude, więc przy jego krokach jest to, co robił, bez kwoty.<span class="note">Fakt: Claude łączy się z aplikacją z zewnątrz, a jego zużycie liczy Anthropic</span></li>
+    <li><b>Każdy fakt zapisany raz.</b> Zmiana danych stoi w dzienniku aplikacji, więc wiersz logu podaje numer jej wpisu i nie opisuje zmiany drugi raz.<span class="note">Stała suwstocks, Twoja decyzja</span></li>
+    <li><b>Koszt podaje dostawca modelu.</b> Kwota przy kroku to ta, którą OpenRouter zwraca przy każdym zapytaniu, a nie przeliczenie z tokenów.<span class="note">Dokumentacja OpenRoutera; aplikacja już odbiera tę kwotę</span></li>
+    <li><b>Kosztów Claude'a aplikacja nie widzi.</b> Claude pracuje na Twoim planie Claude, więc jego wiersze mówią, co robił, bez kwoty.<span class="note">Fakt: Claude łączy się z aplikacją z zewnątrz, a jego zużycie liczy Anthropic</span></li>
   </ul>
-  <p class="muted">Usunięte: osobne logi serwera i gotowy dashboard analityczny, bo nie wiadomo jeszcze, jakie pytania zadasz. Na start pytasz Claude'a, który czyta ślad.</p>
+  <p class="muted">Usunięte: ekran śladu pracy, bo jako użytkownik nie musisz na to patrzeć, a ekran to kod do utrzymania; dashboard też, bo nie wiadomo jeszcze, jakie pytania padną.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Jeden ekran pokazuje wpisy, najnowsze na górze, a przebieg badania rozwija się do swoich kroków (AC-work-trace-2, AC-work-trace-4, AC-work-trace-6, AC-work-trace-8).</p>
-  <div class="wire after"><span class="wf-label">Szkic: Ślad pracy</span>
-    <div class="wf-bar"><span class="wf-grow"><b>Ślad pracy</b></span><span class="wf-input">Kto: wszyscy ▾</span><span class="wf-input">Spółka: wszystkie ▾</span></div>
-    <div class="wf-body">
-      <div class="wf-card"><div class="wf-row"><b>21:04</b><span>Claude</span><span class="wf-grow">szuka w wiedzy IOT: „konkurencja kamery”</span><span class="wf-muted">3 wyniki</span></div></div>
-      <div class="wf-card"><div class="wf-row"><b>21:03</b><span>Claude</span><span class="wf-grow">Zapisz zdarzenie przy IOT</span><span class="wf-muted">→ wpis w Historii</span></div></div>
-      <div class="wf-card wf-new"><div class="wf-row"><b>06:10</b><span>Badacz</span><span class="wf-grow">Badanie ARM, przerwane</span><span class="wf-muted">23 kroki · 0,41 $</span></div>
-        <div class="wf-muted">↳ 06:10 model, 0,03 $ · 06:11 wyszukanie „ARM royalty rate” · 06:11 to samo wyszukanie · …</div></div>
-    </div>
-  </div>
-  <p class="muted">Szkic, nie wygląd; liczby są ilustracją.</p>
+  <p>Jeden plik na dzień, jeden wiersz na krok; Claude czyta go, gdy prosisz o analizę (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
+  <div class="term"><span class="dim">2026-12-08.jsonl</span>
+{"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.031,"ms":4200}
+{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
+{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
+{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"failure":"model-unavailable"}
+{"at":"21:03:11","actor":"claude","tool":"record-event","company":"IOT","journal":9132}
+{"at":"21:04:02","actor":"claude","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
+  <p class="muted">Przykład kształtu, nie ostateczne nazwy pól; liczby są ilustracją.</p>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <h3>Gdy Claude pracuje w Twoich danych</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-2</code> <b>Każde wywołanie Claude'a ma wpis w śladzie.</b> Odczyt i akcja przez MCP dają wpis z godziną, nazwą narzędzia, tym, o co Claude prosił, i wynikiem: liczbą zwróconych pozycji albo odmową z jej powodem.</li>
-    <li><code>AC-work-trace-3</code> <b>Akcja w śladzie prowadzi do Historii.</b> Wpis akcji, która coś zmieniła, ma link do jej wpisu w Historii spółki zamiast opisu zmiany.</li>
+    <li><code>AC-work-trace-11</code> <b>Każde wywołanie Claude'a daje wiersz w logu.</b> Odczyt i akcja przez MCP dają wiersz z godziną, wykonawcą, narzędziem, tym, o co Claude prosił, i wynikiem: liczbą zwróconych pozycji z rozmiarem albo odmową z jej powodem.</li>
+    <li><code>AC-work-trace-12</code> <b>Wiersz akcji wskazuje wpis dziennika.</b> Wiersz akcji, która coś zmieniła, podaje numer jej wpisu w dzienniku zamiast opisu zmiany.</li>
   </ul>
   <h3>Gdy badacz bada spółkę</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-4</code> <b>Każdy krok badacza ma wpis pod swoim przebiegiem.</b> Zapytanie do modelu, użycie narzędzia i wyszukanie w sieci dają wpis w kolejności wykonania, zgrupowany pod przebiegiem badania tej spółki.</li>
-    <li><code>AC-work-trace-5</code> <b>Zapytanie do modelu ma kwotę w dolarach.</b> Wpis pokazuje kwotę podaną przez dostawcę, a gdy dostawca jej nie podał, napis „brak kwoty” zamiast zera.</li>
-    <li><code>AC-work-trace-6</code> <b>Przebieg pokazuje swoją sumę.</b> Przebieg badania podaje liczbę kroków i sumę kwot swoich zapytań do modelu.</li>
-    <li><code>AC-work-trace-7</code> <b>Przerwane badanie też zostawia ślad.</b> Przebieg zakończony błędem ma wszystkie kroki i kwoty sprzed przerwania oraz powód przerwania w słowach użytkownika.</li>
+    <li><code>AC-work-trace-13</code> <b>Każdy krok badacza daje wiersz z numerem przebiegu.</b> Zapytanie do modelu, użycie narzędzia i wyszukanie w sieci dają wiersz w kolejności wykonania, ze spółką i numerem przebiegu badania.</li>
+    <li><code>AC-work-trace-14</code> <b>Zapytanie do modelu ma kwotę w dolarach.</b> Wiersz podaje kwotę od dostawcy, a gdy dostawca jej nie podał, puste pole zamiast zera.</li>
+    <li><code>AC-work-trace-15</code> <b>Koniec przebiegu podsumowuje go jednym wierszem.</b> Przebieg, także przerwany błędem, kończy się wierszem z liczbą kroków, sumą kwot i powodem przerwania, gdy był.</li>
   </ul>
-  <h3>Gdy przeglądasz ślad</h3>
+  <h3>Gdzie log leży</h3>
   <ul class="checks">
-    <li><code>AC-work-trace-8</code> <b>Jeden ekran, najnowsze na górze.</b> Ekran „Ślad pracy” pokazuje wpisy Claude'a i przebiegi badacza od najnowszego.</li>
-    <li><code>AC-work-trace-9</code> <b>Filtr po tym, kto i przy której spółce.</b> Wybór „Claude” albo „Badacz” i wybór spółki zostawiają na ekranie tylko pasujące wpisy.</li>
-    <li><code>AC-work-trace-10</code> <b>Claude czyta ślad na Twoją prośbę.</b> Narzędzie odczytu w MCP zwraca wpisy śladu z wybranego okresu, spółki i wykonawcy, więc możesz poprosić Claude'a o analizę.</li>
+    <li><code>AC-work-trace-16</code> <b>Log jest w plikach, które zostają.</b> Wiersze trafiają jako JSON, jeden na linię, do pliku danego dnia w folderze z konfiguracji, i przetrwają zatrzymanie aplikacji; aplikacja żadnego pliku nie kasuje.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Wykres trendu kosztów przychodzi później.</b> Pomysł „wiem, na co idą dolary” z „Na później” stanie się widokiem tego samego śladu, gdy będzie z czego rysować trend.<span class="note">Najpierw dane, potem widok: bez tygodni zapisów wykres nic nie pokaże.</span></li>
-    <li><b>Czas kroku jest zapisany, ale niczego nie obiecuje.</b> Pomaga szukać wolnych kroków, a test na milisekundy sprawdzałby zegar, nie aplikację.<span class="note">Zasada repozytorium: żaden test nie obiecuje szybkości.</span></li>
-    <li><b>Twoje kliknięcia w aplikacji nie trafiają do śladu.</b> Twoje zmiany już są w Historii, a ślad ma pokazać pracę Claude'a i badacza.<span class="note">Gdy zechcesz mierzyć własną pracę, to cel licznika czasu czytania z „Na później”.</span></li>
+    <li><b>Log trzymamy zawsze.</b> Przy 20 spółkach to mało danych, a analiza po roku potrzebuje roku zapisów.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
+    <li><b>Log nie kopiuje treści, którą Claude albo badacz dostali.</b> Podaje liczbę pozycji i rozmiar, co wystarcza, żeby zobaczyć „dostał 400 faktów, choć pytał o jeden”.<span class="note">Twoja decyzja z 8 grudnia 2026; pełna treść zrobiłaby z logu drugą kopię wiedzy</span></li>
+    <li><b>Wywołania Claude'a nie są grupowane w rozmowy.</b> Połączenie MCP nie niesie rozmowy, więc wiersze idą po kolei w czasie, a serie rozpoznaje Claude przy analizie.<span class="note">Twoja decyzja z 8 grudnia 2026</span></li>
   </ul>
   <h3>Odrzucone podejścia</h3>
   <div class="cols">
-    <div class="rejected"><h4>Logi serwera w pliku</h4><p>Wpis „tool call search_knowledge 200 OK” ginie w terminalu, którego nie czytasz, nie da się go przefiltrować po spółce, a Claude nie może go przeczytać.</p></div>
-    <div class="rejected"><h4>Gotowe narzędzie obserwowalności</h4><p>Osobny serwis do śledzenia agentów to kolejna rzecz do utrzymania i drugi zapis tych samych zdarzeń, a przy jednym użytkowniku i 20 spółkach wystarczy tabela w tej samej bazie.</p></div>
+    <div class="rejected"><h4>Ekran śladu pracy</h4><p>Lista kroków z filtrem w aplikacji to kod, testy i tłumaczenia do utrzymania dla widoku, na który jako użytkownik nie patrzysz.</p></div>
+    <div class="rejected"><h4>Logi tylko na konsoli</h4><p>Wiersz „tool call 200 OK” znika po zatrzymaniu aplikacji i nie ma w nim spółki, kosztu ani przebiegu, więc nie ma czego analizować.</p></div>
+    <div class="rejected"><h4>Osobne narzędzie obserwowalności</h4><p>Serwis do śledzenia agentów to kolejna rzecz do utrzymania, a przy jednym użytkowniku plik czytany przez Claude'a wystarcza.</p></div>
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Jak długo trzymać ślad?</legend>
-      <p class="why">Przy 20 spółkach to kilka tysięcy wpisów dziennie, czyli mało, ale analiza po roku potrzebuje roku danych.</p>
-      <label data-recommended><input type="radio" value="always"><span><b>Zawsze</b><small>Pełna historia do porównań, kosztem trochę miejsca w bazie.</small></span></label>
-      <label><input type="radio" value="90d"><span><b>90 dni</b><small>Mniej danych, ale porównanie rok do roku przepada.</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Czy zapisywać pełną treść tego, co Claude i badacz dostali?</legend>
-      <p class="why">Do szukania niezgrabności zwykle wystarczy, ile dostali; pełna treść pozwala zobaczyć dokładnie, co czytali.</p>
-      <label data-recommended><input type="radio" value="size"><span><b>Tylko liczba pozycji i rozmiar</b><small>Widać „dostał 400 faktów, choć pytał o jeden”, bez kopiowania wiedzy.</small></span></label>
-      <label><input type="radio" value="full"><span><b>Pełna treść</b><small>Widać każde słowo, ale ślad staje się drugą kopią wiedzy.</small></span></label>
-    </fieldset>
-    <fieldset data-id="q3">
-      <legend>Jak grupować wywołania Claude'a?</legend>
-      <p class="why">Aplikacja nie wie, z której rozmowy z Claude'em przyszło wywołanie, bo połączenie MCP nie niesie rozmowy.</p>
-      <label data-recommended><input type="radio" value="none"><span><b>Bez grupowania, po kolei w czasie</b><small>Najprostsze; Claude przy analizie sam rozpozna serie.</small></span></label>
-      <label><input type="radio" value="pause"><span><b>Przerwa ponad 15 minut zaczyna nową wizytę</b><small>Czytelniej, ale to zgadywanie, które może skleić dwie rozmowy.</small></span></label>
-    </fieldset>
-  </form>
-</section>
-
-<p class="muted">Szczegóły na pytanie: jakie pytania analityczne da się zadać Claude'owi na tych danych, ile miejsca zajmie ślad, jak ślad wiąże się z Historią spółki.</p>
+<p class="muted">Szczegóły na pytanie: jakie pytania da się zadać Claude'owi na tym logu, ile miejsca zajmie rok zapisów, gdzie leży folder logu lokalnie i po wdrożeniu.</p>
 <!-- CONTENT END -->
 </main>
 </div>

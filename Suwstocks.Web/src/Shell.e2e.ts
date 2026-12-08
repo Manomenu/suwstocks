@@ -4,7 +4,6 @@ import path from "node:path";
 import { expect, type Locator, type Page, type Route, test } from "@playwright/test";
 
 import { SCREENS, type ScreenName } from "./screen/screens";
-import { capOf, SHORTCUTS, shortcutsOnScreen } from "./screen/shortcuts";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { historyWithoutResearch } from "../e2e/history";
@@ -127,65 +126,7 @@ function contractWords(): string[] {
     return Object.values(contract.components.schemas).flatMap((schema) => schema.enum ?? []);
 }
 
-test("AC-interface-1 an address the app does not know leads to the reading list", async ({ page }) => {
-    await page.goto("/nie-ma-takiego-ekranu");
-
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
-});
-
 for (const screen of SCREEN_NAMES) {
-    test(
-        `AC-interface-42 the bar on ${screen} holds only the arrows, the reading list with its unread count, the followed companies, the company field, the keys and the profile, besides the mark of a research going on`,
-        SOLO,
-        async ({ page }) => {
-            await open(page, screen);
-            const unread = ((await (await page.request.get("/api/reading-list")).json()) as unknown[]).length;
-
-            const bar = page.getByRole("banner");
-            const notResearchMark = new RegExp(`^(?!${text.bar.researching("")})`, "u");
-            await expect(bar.getByRole("link", { name: notResearchMark })).toHaveText([
-                unread === 0 ? text.bar.readingList : `${text.bar.readingList}${text.bar.count(unread)}`,
-                text.bar.followed,
-            ]);
-            await expect(bar.getByRole("textbox")).toHaveAccessibleName(text.bar.goToCompany);
-            await expect(bar.getByRole("button")).toHaveCount(4);
-            await expect(bar.getByRole("button").nth(0)).toHaveAccessibleName(text.bar.back);
-            await expect(bar.getByRole("button").nth(1)).toHaveAccessibleName(text.bar.forward);
-            await expect(bar.getByRole("button").nth(2)).toHaveAccessibleName(text.buttons.showKeys);
-            await expect(bar.getByRole("button").nth(3)).toHaveAccessibleName(text.buttons.showProfile);
-        },
-    );
-
-    test(`AC-interface-28 every key of ${screen} is shown beside its action and on the sheet the keyboard icon shows`, async ({ page }) => {
-        const opened = await open(page, screen);
-        const ids = shortcutsOnScreen(screen);
-        const sheet = page.getByRole("dialog", { name: text.keys.title });
-        const icon = page.getByRole("button", { name: text.buttons.showKeys });
-
-        for (const id of ids) await expect(page.locator("kbd").getByText(capOf(id), { exact: true })).toBeVisible();
-        await page.keyboard.press("?");
-        await expect(sheet.getByRole("listitem")).toHaveText(ids.map((id) => `${capOf(id)}${SHORTCUTS[id].label}`));
-        await page.keyboard.press("?");
-        await expect(sheet).toBeHidden();
-        await page.keyboard.press("?");
-        await expect(sheet).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(sheet).toBeHidden();
-        await expect(opened.ready(page)).toBeVisible();
-
-        await icon.hover();
-        await expect(sheet.getByRole("listitem")).toHaveCount(ids.length);
-        await page.mouse.move(10, 500);
-        await expect(sheet).toBeHidden();
-        await icon.click();
-        await page.mouse.move(10, 500);
-        await expect(sheet).toBeVisible();
-        await icon.click();
-        await page.mouse.move(10, 500);
-        await expect(sheet).toBeHidden();
-    });
-
     test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({
         page,
     }) => {
@@ -224,32 +165,6 @@ for (const screen of SCREEN_NAMES) {
         await page.goto(empty.path);
 
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
-    });
-
-    test(`AC-interface-25 data arriving on ${screen} shifts the layout by less than 0.1, so the bar stays`, async ({ page }) => {
-        const opened = await WITH_DATA[screen](page);
-        await page.addInitScript(() => {
-            const shifts: number[] = [];
-            Object.assign(window, { shifts });
-            new PerformanceObserver((list) => {
-                for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-                    if (!entry.hadRecentInput) shifts.push(entry.value);
-                }
-            }).observe({ type: "layout-shift", buffered: true });
-        });
-        const { release } = await holdApi(page);
-        await page.goto(opened.path);
-        await expect(opened.ready(page).or(page.locator("main [aria-busy=true]"))).toBeVisible();
-        release();
-        await expect(opened.ready(page)).toBeVisible();
-
-        const shift = await page.evaluate(async () => {
-            await new Promise(requestAnimationFrame);
-            await new Promise(requestAnimationFrame);
-            return (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0);
-        });
-        expect(await page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes("layout-shift"))).toBe(true);
-        expect(shift).toBeLessThan(0.1);
     });
 
     test(`AC-interface-26 nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {

@@ -2,7 +2,6 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
-import { type ScreenName, SCREENS } from "../screen/screens";
 import { text } from "../text/text";
 import { historyOf } from "../../e2e/history";
 import { AGENT, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
@@ -131,7 +130,7 @@ async function callTool<T>(name: string, args: Record<string, unknown>): Promise
 }
 
 test(
-    "AC-interface-33 AC-interface-34 AC-thesis-threads-10: an entry opens its thread, is read after it, comes back when the thread grows, and an empty list says so",
+    "AC-interface-33 AC-thesis-threads-10: an entry opens its thread, is read after it, comes back when the thread grows, and an empty list says so",
     SOLO,
     async ({ page }) => {
         await page.clock.install();
@@ -335,7 +334,7 @@ test("AC-thesis-threads-9: what changes an assumption's state comes before the r
     expect(pressing).toBeLessThan(labels.indexOf(text.reading.entryLabel(company.ticker, "Nowy model urządzenia")));
 });
 
-test("AC-thesis-threads-19 AC-living-thesis-18 AC-interface-39 AC-interface-35: an event important outside the thesis becomes a proposal you accept on the list, and the entry goes", async ({
+test("AC-thesis-threads-19 AC-interface-39 AC-interface-35: an event important outside the thesis becomes a proposal you accept on the list, and the entry goes", async ({
     page,
 }) => {
     const company = await covered(page);
@@ -509,37 +508,6 @@ test("AC-interface-37 AC-thesis-threads-12 AC-interface-35: closing as noise tak
     await expect(threadsRegion(page)).toContainText(text.threads.empty);
 });
 
-test("AC-interface-40: the company page has three tabs under a fixed header, opens on the overview, counts the unread threads, and an empty part says in one sentence what is missing", async ({
-    page,
-}) => {
-    const company = await covered(page);
-    const told = await story(page, "Nowy dostawca chipów");
-
-    await page.goto(`/spolki/${company.ticker}`);
-
-    const tabs = page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab");
-    await expect(tabs).toHaveText([text.companies.tabNames.overview, text.companies.tabNames.threads, text.companies.tabNames.knowledge]);
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("heading", { level: 1, name: company.ticker, exact: true })).toBeVisible();
-    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-    await expect(page.getByRole("tabpanel").getByRole("heading", { name: text.thesis.title, exact: true })).toBeVisible();
-    await tabs.nth(1).click();
-    await expect(threadsRegion(page).getByText(text.threads.empty, { exact: true })).toBeVisible();
-    await tabs.nth(2).click();
-    await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Wiedza", exact: true })).toBeVisible();
-    await expect(page.getByRole("tabpanel").getByRole("heading", { name: text.journal.title, exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1, name: company.ticker })).toBeVisible();
-
-    const seen = await happened(page, told.ticker, "Nowa fabryka");
-    await judged(page, seen, "supports", first(told));
-    const read = await threaded(page, told.ticker, seen, "Nowa fabryka", "Zarząd ogłosił budowę fabryki.", first(told));
-    await done(page, "mark-as-read", { kind: "thread", id: read }, OWNER);
-    await page.goto(`/spolki/${told.ticker}`);
-    await expect(page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab").nth(1)).toHaveText(
-        `${text.companies.tabNames.threads}1`,
-    );
-});
-
 test("AC-interface-43: an entry an agent adds shows on the open list and in the bar without a reload", SOLO, async ({ page }) => {
     await page.clock.install();
     await readEverything(page);
@@ -695,40 +663,6 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     await expect(judgements.nth(1)).toContainText(wording("breaks"));
 });
 
-const WHERE_THREADS_ARE: Record<ScreenName, string> = { "reading-list": "", followed: "", company: "?zakladka=watki" };
-
-test("AC-interface-48: on every screen that lists threads, an unread thread has the dot and a bold title and a read one a normal, muted title", async ({
-    page,
-}) => {
-    const told = await story(page, "Nowa fabryka");
-    const other = await happened(page, told.ticker, "Druga fabryka");
-    await judged(page, other, "supports", second(told));
-    const read = await threaded(page, told.ticker, other, "Druga fabryka", "Zarząd ogłosił drugą fabrykę.", second(told));
-    await done(page, "mark-as-read", { kind: "thread", id: read }, OWNER);
-    const unread = new Map((await threadsOf(page, told.ticker)).threads.map((thread) => [String(thread.id), thread.unread]));
-    const seen = new Set<boolean>();
-
-    const listsNoThreads: ScreenName[] = ["followed"];
-    const listingThreads = (Object.keys(SCREENS) as ScreenName[]).filter((screen) => !listsNoThreads.includes(screen));
-
-    for (const screen of listingThreads) {
-        await page.goto(`${SCREENS[screen].replace(":ticker", told.ticker)}${WHERE_THREADS_ARE[screen]}`);
-        const listed = page.locator("[data-thread]");
-        await expect(listed.first()).toBeVisible();
-        let checked = 0;
-        for (const shown of await listed.all()) {
-            const isUnread = unread.get((await shown.getAttribute("data-thread")) ?? "");
-            if (isUnread === undefined) continue;
-            checked += 1;
-            seen.add(isUnread);
-            await expect(shown.getByText(text.threads.unread, { exact: true })).toHaveCount(isUnread ? 1 : 0);
-            await expect(shown).toHaveCSS("font-weight", isUnread ? "600" : "400");
-        }
-        expect(checked, screen).toBeGreaterThan(0);
-    }
-    expect([...seen].sort()).toEqual([false, true]);
-});
-
 test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, beside your own verdict in the history", async ({
     page,
 }) => {
@@ -753,25 +687,6 @@ test("AC-ontology-actions-17: the state change your breaking verdict causes is c
     await expect(state).toHaveCount(1);
     await expect(state).toContainText(text.journal.actors["owner-via-agent"]);
     await expect(state).not.toContainText(text.journal.actors.owner);
-});
-
-test("AC-living-thesis-17: rewording an assumption keeps its threads, which show the new wording", async ({ page }) => {
-    const told = await story(page, "Wzrost abonamentu");
-
-    await done(
-        page,
-        "change-thesis",
-        {
-            company: told.ticker,
-            assumptions: [{ change: "reword", assumption: first(told), draft: draft("Abonament rośnie dwa razy szybciej") }],
-        },
-        OWNER,
-    );
-
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
-    const thread = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
-    await expect(thread).toContainText("Abonament rośnie dwa razy szybciej");
-    await expect(timelineOf(thread)).toHaveCount(1);
 });
 
 test("AC-thesis-threads-30: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({

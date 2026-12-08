@@ -465,15 +465,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy coś się zmienia</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-10</code> <b>Akcja bez spełnionych warunków jest odrzucana z powodem.</b> Zapis obserwacji bez źródła nie zmienia niczego i zwraca powód „brak źródła”.</li>
     <li><code>AC-ontology-actions-20</code> <b>Spółka ma zawsze oficjalną nazwę.</b> Spółkę dodajesz samym tickerem, na ekranie i przez Claude'a: nazwy nie da się wpisać ani zmienić. Spółka nosi oficjalną nazwę z listy spółek notowanych w USA, także konkurent dopisany przy fakcie, a spółka, której na tej liście nie ma, nosi swój ticker.</li>
     <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia pokazuje werdykt z wpisem „Ty” i zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”.</li>
   </ul>
   <h3>Gdy działa badacz</h3>
   <ul class="checks">
     <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, z wpisem „Automatycznie, po Twojej decyzji”, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami z wpisem „agent”, a poprawka zrobiona w rozmowie ma wpis „Claude”.</li>
-    <li><code>AC-ontology-actions-18</code> <b>Badanie zaczyna aplikacja sama, a wpis mówi dlaczego.</b> Co rano aplikacja uruchamia „Zbadaj spółkę” dla każdej śledzonej spółki z wpisem „Poranny przebieg”. Z ekranu badania nie zaczynasz, ani przyciskiem, ani przez API ekranów; przez Claude'a nadal możesz.</li>
-    <li><code>AC-ontology-actions-19</code> <b>Przyjęcie pierwszej tezy bada 90 dni wstecz.</b> Przyjęcie pierwszej tezy spółki, wprost albo przez przyjęcie propozycji, uruchamia „Zbadaj spółkę” od razu, z wpisem „Automatycznie, po Twojej decyzji”, a to badanie patrzy 90 dni wstecz (liczba dni jest ustawieniem).</li>
   </ul>
   <h3>Gdy działa Claude</h3>
   <ul class="checks">

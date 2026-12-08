@@ -58,7 +58,6 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
 
     [Fact]
     [Trait("criterion", "AC-thesis-threads-29")]
-    [Trait("criterion", "AC-ontology-actions-18")]
     public async Task At_the_morning_hour_every_followed_company_is_researched_by_the_morning_run_and_an_unfollowed_one_is_not()
     {
         database.SkipWhenUnavailable();
@@ -154,7 +153,6 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    [Trait("criterion", "AC-ontology-actions-18")]
     public async Task The_screens_cannot_start_a_research_and_claude_can_on_the_owners_word()
     {
         database.SkipWhenUnavailable();

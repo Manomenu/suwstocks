@@ -110,7 +110,7 @@ function chartAddress(ticker: string): string {
     return `/spolki/${ticker}?zakladka=watki&widok=wykres`;
 }
 
-test("AC-interface-56 AC-thesis-threads-27: the threads tab shows the threads as a list or on the price chart, which marks the thesis changes and the threads of the assumptions, settled ones too, over twelve months or, switched, two years", async ({
+test("AC-thesis-threads-27: the threads tab shows the threads as a list or on the price chart, which marks the thesis changes and the threads of the assumptions, settled ones too, over twelve months or, switched, two years", async ({
     page,
 }) => {
     const ticker = await story(page);

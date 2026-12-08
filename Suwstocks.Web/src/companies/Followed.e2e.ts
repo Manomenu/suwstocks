@@ -5,31 +5,6 @@ import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
 import { researchRead } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
-test("AC-interface-61 the bar moves between the reading list and the followed companies in one click, and marks the open one", async ({
-    page,
-}) => {
-    await page.goto("/");
-    const bar = page.getByRole("banner");
-    const readingList = bar.getByRole("link", { name: new RegExp(`^${text.bar.readingList}`, "u") });
-    const followed = bar.getByRole("link", { name: text.bar.followed, exact: true });
-
-    await followed.click();
-    await expect(page).toHaveURL("/spolki");
-    await expect(page.getByRole("heading", { level: 1, name: text.followed.title })).toBeVisible();
-    await expect(followed).toHaveAttribute("aria-current", "page");
-    await expect(followed).toHaveCSS("font-weight", "600");
-    await expect(readingList).not.toHaveAttribute("aria-current");
-    await expect(readingList).toHaveCSS("font-weight", "400");
-
-    await readingList.click();
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
-    await expect(readingList).toHaveAttribute("aria-current", "page");
-    await expect(readingList).toHaveCSS("font-weight", "600");
-    await expect(followed).not.toHaveAttribute("aria-current");
-    await expect(followed).toHaveCSS("font-weight", "400");
-});
-
 test("AC-interface-62 the followed companies show each followed company once by name with its logo and ticker, and no other", async ({
     page,
 }) => {

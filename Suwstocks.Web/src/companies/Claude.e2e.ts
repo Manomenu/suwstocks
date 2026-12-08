@@ -1,10 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
-import { historyOf, historyWithoutResearch } from "../../e2e/history";
+import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
+import { historyWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
-import { addCompany, researchEnded } from "../../e2e/research";
-import { text } from "../text/text";
+import { addCompany } from "../../e2e/research";
 
 function callTool(name: string, args: Record<string, unknown>) {
     return asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
@@ -73,21 +72,6 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
     await expect(history.first()).toContainText("Zmieniono tezę");
 });
 
-test("AC-ontology-actions-19: a first thesis Claude writes on the owner's word starts research automatically after the owner's decision", async ({
-    page,
-}) => {
-    const ticker = fresh();
-    await add(page, ticker);
-
-    await thesisThroughClaude(ticker, true);
-    await researchEnded(page, ticker);
-    await page.goto(`/spolki/${ticker}`);
-
-    const started = (await historyOf(page)).filter({ hasText: text.journal.actions["research-company"] });
-    await expect(started).toHaveCount(2);
-    await expect(started.first()).toContainText(text.journal.actors["owner-via-agent"]);
-});
-
 test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company has no thesis", async ({
     page,
 }) => {
@@ -121,19 +105,4 @@ test("AC-ontology-actions-11: a fact Claude records is the same action as an age
     await expect(history.nth(0)).toContainText("Zapisano fakt");
     await expect(history.nth(1)).toContainText("Badacz");
     await expect(history.nth(1)).toContainText("Zapisano fakt");
-});
-
-test("AC-ontology-actions-10: a fact Claude records without a source is refused with the reason source missing and changes nothing", async ({
-    page,
-}) => {
-    const ticker = fresh();
-    await add(page, ticker);
-
-    const result = await callTool("record-observation", { input: share(ticker, 34.5, false) });
-    await page.goto(`/spolki/${ticker}`);
-
-    expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain("source-missing");
-    await expect(await historyWithoutResearch(page)).toHaveCount(1);
-    await expect(page.getByRole("region", { name: "Wiedza", exact: true }).locator("[data-fact]")).toHaveCount(0);
 });

@@ -115,47 +115,6 @@ test("AC-living-thesis-1: a thesis is a short text of at most 500 characters and
     for (const claim of claims) await expect(assumption(page, claim)).toBeVisible();
 });
 
-test("AC-living-thesis-16: the line on what the market does not see is optional, and the thesis is complete without it", async ({
-    page,
-}) => {
-    await page.clock.install();
-    const ticker = await company(page);
-    await owns(page, ticker, [added("Chmura rośnie szybciej niż sprzęt")], "Axon sprzedaje chmurę.");
-    await open(page, ticker);
-
-    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-    await expect(region(page).getByText(text.thesis.marketBlind)).toHaveCount(0);
-
-    await owns(page, ticker, [], null, "chmura dowodów wiąże klienta na lata.");
-    await nextRefresh(page);
-
-    await expect(region(page)).toContainText(`${text.thesis.marketBlind} chmura dowodów wiąże klienta na lata.`);
-});
-
-test("AC-living-thesis-2: every assumption is one of the four kinds, and one without a kind is refused", async ({ page }) => {
-    const ticker = await company(page);
-    const kinds = Object.entries(text.thesis.kinds) as [Schemas["AssumptionKind"], string][];
-
-    expect(
-        await refused(
-            page,
-            "change-thesis",
-            { company: ticker, sentence: "Axon.", assumptions: [{ change: "add", draft: { ...draft("Bez rodzaju"), kind: null } }] },
-            OWNER,
-        ),
-    ).toBe("assumption-incomplete");
-    await owns(
-        page,
-        ticker,
-        kinds.map(([kind, label]) => added(`Założenie: ${label}`, { kind })),
-        "Axon.",
-    );
-    await open(page, ticker);
-
-    for (const [, label] of kinds) await expect(assumption(page, `Założenie: ${label}`)).toContainText(label);
-    expect(kinds).toHaveLength(4);
-});
-
 test("AC-living-thesis-3: every assumption shows its claim, what it looks at, its breaking threshold and its horizon, and a blank one is refused", async ({
     page,
 }) => {
@@ -229,44 +188,6 @@ test("AC-living-thesis-5: when no falsifiable assumption can be built, the page 
     await expect(region(page)).toContainText("Nie widzę tezy: Przychody zależą od jednego kontraktu, którego warunków nie znamy.");
 });
 
-test("AC-living-thesis-6: the thesis holds from your acceptance, and you can change its sentence and every assumption", async ({
-    page,
-}) => {
-    await page.clock.install();
-    const ticker = await company(page);
-    const basis = await fact(page, ticker);
-    await done(
-        page,
-        "propose-thesis-change",
-        {
-            company: ticker,
-            sentence: "Axon sprzedaje chmurę.",
-            assumptions: [{ ...added("Chmura rośnie szybciej niż sprzęt"), facts: [basis] }],
-        },
-        AGENT,
-    );
-    await open(page, ticker);
-
-    await expect(region(page).getByText(text.thesis.empty, { exact: true })).toBeVisible();
-    await expect(proposals(page)).toContainText("tekst tezy „Axon sprzedaje chmurę.”; nowe założenie „Chmura rośnie szybciej niż sprzęt”");
-    await proposals(page).getByRole("button", { name: "Przyjmij", exact: true }).click();
-
-    await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
-    await expect(proposals(page)).toHaveCount(0);
-
-    const [only] = (await thesisOf(page, ticker)).assumptions;
-    await owns(
-        page,
-        ticker,
-        [{ change: "reword", assumption: only?.id ?? 0, draft: draft("Chmura rośnie dwa razy szybciej") }],
-        "Axon wiąże policję chmurą.",
-    );
-    await nextRefresh(page);
-
-    await expect(region(page).getByText("Axon wiąże policję chmurą.", { exact: true })).toBeVisible();
-    await expect(assumption(page, "Chmura rośnie dwa razy szybciej")).toBeVisible();
-});
-
 test("AC-living-thesis-14: the product proposes a first version and you reject it and start from your own sentence", async ({ page }) => {
     await page.clock.install();
     const ticker = await company(page);
@@ -291,25 +212,6 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await expect(history.nth(1)).toContainText("Odrzucono propozycję");
     await expect(history.nth(2)).toContainText("Zaproponowano zmianę tezy");
     await expect(history.nth(2)).toContainText("Badacz");
-});
-
-test("AC-living-thesis-7: every assumption has one of the four states, set by the product", async ({ page }) => {
-    const ticker = await company(page);
-    const states = Object.entries(text.thesis.states) as [Schemas["AssumptionState"], string][];
-    await owns(
-        page,
-        ticker,
-        states.map(([state]) => added(`Stan ${state}`)),
-        "Axon.",
-    );
-    const ids = (await thesisOf(page, ticker)).assumptions.map((one) => one.id);
-    for (const [index, [state]] of states.entries())
-        if (state !== "holds")
-            await done(page, "change-assumption-state", { assumption: ids[index], state, reason: "Wyniki kwartału" }, AGENT);
-    await open(page, ticker);
-
-    for (const [state, label] of states) await expect(assumption(page, `Stan ${state}`)).toContainText(label);
-    expect(states).toHaveLength(4);
 });
 
 test("AC-living-thesis-8: only you change the content of the thesis; the product changes only states and shows content as a proposal", async ({

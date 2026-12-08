@@ -1,4 +1,3 @@
-using System.Globalization;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.WorkLog;
 
@@ -18,8 +17,6 @@ internal static class WorkLogEndpoints
 
     public static void MapWorkLog(this IEndpointRouteBuilder routes) => routes.MapGet("/work-log/{day}", DayAsync);
 
-    private static async Task<IReadOnlyList<WorkLine>> DayAsync(string day, WorkLogFiles log, CancellationToken cancellationToken) =>
-        DateOnly.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
-            ? await log.DayAsync(parsed, cancellationToken)
-            : [];
+    private static Task<IReadOnlyList<WorkLine>> DayAsync(DateOnly day, WorkLogFiles log, CancellationToken cancellationToken) =>
+        log.DayAsync(day, cancellationToken);
 }

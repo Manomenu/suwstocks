@@ -99,9 +99,7 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
     expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 
-test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and the journal records Claude", async ({
-    page,
-}) => {
+test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and the journal records Claude", async ({ page }) => {
     const ticker = fresh();
     await add(page, ticker);
     const byAgent = await page.request.post("/api/actions/record-observation", { data: share(ticker, 30), headers: { Actor: "agent" } });

@@ -169,8 +169,13 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
 
         foreach (var read in ServerApp.Reads)
         {
-            var path = read.Route.Replace("{ticker}", ticker, StringComparison.Ordinal);
-            var arguments = read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker) : [];
+            var path = read
+                .Route.Replace("{ticker}", ticker, StringComparison.Ordinal)
+                .Replace("{day}", QuietDay, StringComparison.Ordinal);
+            var arguments =
+                read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker)
+                : read.Route.Contains("{day}", StringComparison.Ordinal) ? new() { ["day"] = QuietDay }
+                : [];
             if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Text))
             {
                 arguments[Text] = ticker;
@@ -218,6 +223,8 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             new Dictionary<string, object?> { [OwnerAsked] = ownerAsked, ["input"] = new { ticker } },
             cancellationToken: Cancellation
         );
+
+    private const string QuietDay = "2000-01-01";
 
     private static Dictionary<string, object?> Ticker(string ticker) => new() { ["ticker"] = ticker };
 

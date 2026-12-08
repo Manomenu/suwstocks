@@ -44,10 +44,20 @@ internal sealed partial class WorkLogFiles(IOptions<WorkLogOptions> options, Tim
             return [];
         }
         var lines = await File.ReadAllLinesAsync(file, cancellationToken);
-        return
-        [
-            .. lines.Where(line => line.Length > 0).Select(line => JsonSerializer.Deserialize<WorkLine>(line, Json)).OfType<WorkLine>(),
-        ];
+        return [.. lines.Where(line => line.Length > 0).Select(line => Parsed(file, line)).OfType<WorkLine>().OrderBy(line => line.At)];
+    }
+
+    private WorkLine? Parsed(string file, string line)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<WorkLine>(line, Json);
+        }
+        catch (JsonException error)
+        {
+            LogNotRead(file, error);
+            return null;
+        }
     }
 
     public void Dispose() => gate.Dispose();
@@ -57,4 +67,7 @@ internal sealed partial class WorkLogFiles(IOptions<WorkLogOptions> options, Tim
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The work log could not write to {File}")]
     private partial void LogNotWritten(string file, Exception error);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The work log skipped a line of {File} it could not read")]
+    private partial void LogNotRead(string file, Exception error);
 }

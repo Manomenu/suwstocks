@@ -19,10 +19,9 @@ internal static partial class McpWorkLog
     ) =>
         async (context, cancellationToken) =>
         {
-            if (context.Services?.GetService<WorkLogFiles>() is not { } log)
-            {
-                return await next(context, cancellationToken);
-            }
+            var log = (
+                context.Services ?? throw new InvalidOperationException("The MCP call has no services")
+            ).GetRequiredService<WorkLogFiles>();
             var at = log.Now;
             var clock = Stopwatch.StartNew();
             var result = await next(context, cancellationToken);
@@ -72,9 +71,15 @@ internal static partial class McpWorkLog
         {
             { ValueKind: JsonValueKind.Array } list => list.GetArrayLength(),
             { ValueKind: JsonValueKind.Null } => 0,
+            { ValueKind: JsonValueKind.Object } found when IsListsOnly(found) => found
+                .EnumerateObject()
+                .Sum(field => field.Value.GetArrayLength()),
             null => null,
             _ => 1,
         };
+
+    private static bool IsListsOnly(JsonElement found) =>
+        found.EnumerateObject().Any() && found.EnumerateObject().All(field => field.Value.ValueKind == JsonValueKind.Array);
 
     private static string? CompanyOf(JsonElement arguments)
     {

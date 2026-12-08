@@ -30,7 +30,12 @@ async function busyCompany(page: Page): Promise<string> {
         OWNER,
     );
     for (let rewording = 1; rewording <= REWORDINGS; rewording++) {
-        await done(page, "change-thesis", { company: ticker, sentence: `Axon sprzedaje chmurę ${String(rewording)}.`, assumptions: [] }, OWNER);
+        await done(
+            page,
+            "change-thesis",
+            { company: ticker, sentence: `Axon sprzedaje chmurę ${String(rewording)}.`, assumptions: [] },
+            OWNER,
+        );
     }
     return ticker;
 }

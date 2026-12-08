@@ -41,7 +41,12 @@ const observation = {
     indicator: "shares-outstanding",
     period: "2026",
     value: { number: 18_400_000 },
-    source: { url: "https://www.sec.gov/Archives/edgar/data/9000004/kstl-10k.htm", kind: "filing", title: "10-K", publishedOn: "2026-03-02" },
+    source: {
+        url: "https://www.sec.gov/Archives/edgar/data/9000004/kstl-10k.htm",
+        kind: "filing",
+        title: "10-K",
+        publishedOn: "2026-03-02",
+    },
 };
 
 test("AC-work-trace-11 AC-work-trace-16: every call Claude makes leaves a line in the day's log with its tool, its request and its result", async ({
@@ -60,6 +65,7 @@ test("AC-work-trace-11 AC-work-trace-16: every call Claude makes leaves a line i
     expect(read?.bytes).toBeGreaterThan(0);
     expect(lines.find((line) => line.tool === "record-observation")).toMatchObject({ refusal: "source-missing" });
     expect(lines.map((line) => line.tool)).toEqual(["find-company", "record-observation"]);
+    expect((await page.request.get("/api/work-log/today")).status()).toBe(400);
 });
 
 test("AC-work-trace-12: the line of an action that changed something names its journal entry", async ({ page }) => {

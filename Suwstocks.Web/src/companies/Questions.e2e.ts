@@ -113,9 +113,10 @@ test("AC-thesis-threads-38: research of a company with a thesis may search the w
     await followed(page);
     const answers = Array.from({ length: 10 }, (_, index) => ({ question: index + 1, found: false, answer: "Nic nowego." }));
     await scriptResearch(page, BRANNOCK, [
+        { kind: "CallsTools", searches: 1, calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
         {
             kind: "CallsTools",
-            searches: 2,
+            searches: 1,
             calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", answers }) }],
         },
     ]);
@@ -133,7 +134,7 @@ test("AC-thesis-threads-38: research of a company without a thesis has no questi
         data: [
             {
                 kind: "CallsTools",
-                searches: 3,
+                searches: 1,
                 calls: [
                     {
                         name: "record_observation",
@@ -144,8 +145,13 @@ test("AC-thesis-threads-38: research of a company without a thesis has no questi
                             source: { url: "https://example.com/condor", kind: "press", title: "Condor", publishedOn: "2026-11-20" },
                         }),
                     },
-                    { name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", notFound: REQUIRED_FACTS }) },
                 ],
+            },
+            { kind: "CallsTools", searches: 1, calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez braków." }) }] },
+            {
+                kind: "CallsTools",
+                searches: 1,
+                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", notFound: REQUIRED_FACTS }) }],
             },
         ],
     });

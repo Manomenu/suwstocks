@@ -3707,6 +3707,7 @@
           "move-not-judged",
           "question-skipped",
           "turn-limit",
+          "nothing-recorded",
           "interrupted",
           "unexpected"
         ]

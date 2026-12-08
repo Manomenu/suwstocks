@@ -51,7 +51,7 @@ function share(ticker: string, number: number) {
     };
 }
 
-test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, the company is followed, and the journal records the owner through Claude", async ({
+test("AC-thesis-with-claude-3: a thesis Claude writes on the owner's word holds, the company is followed, and the journal records the owner through Claude", async ({
     page,
 }) => {
     const ticker = fresh();
@@ -67,7 +67,7 @@ test("AC-ontology-actions-8: a thesis Claude writes on the owner's word holds, t
     expect(journal[0]).toMatchObject({ actor: "owner-via-claude", action: "change-thesis" });
 });
 
-test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is refused and the company has no thesis", async ({
+test("AC-thesis-with-claude-3: a thesis Claude writes without the owner's word is refused and the company has no thesis", async ({
     page,
 }) => {
     const ticker = fresh();
@@ -81,7 +81,9 @@ test("AC-ontology-actions-8: a thesis Claude writes without the owner's word is 
     expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 
-test("AC-ontology-actions-11: a fact Claude records is the same action as an agent's, and the journal records Claude", async ({ page }) => {
+test("AC-thesis-with-claude-2: a fact Claude records is the same action as an agent's, and the journal records Claude", async ({
+    page,
+}) => {
     const ticker = fresh();
     await add(page, ticker);
     const byAgent = await page.request.post("/api/actions/record-observation", { data: share(ticker, 30), headers: { Actor: "agent" } });

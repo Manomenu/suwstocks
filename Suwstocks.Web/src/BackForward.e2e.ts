@@ -20,7 +20,7 @@ function arrow(page: Page, label: string) {
     return page.getByRole("banner").getByRole("button", { name: label, exact: true });
 }
 
-test("AC-interface-50 the back and forward arrows of the bar return to the company the competitor was opened from, go to it again, and still lead back after the address is typed and the page loads anew", async ({
+test("AC-thesis-threads-54 the back and forward arrows of the bar return to the company the competitor was opened from, go to it again, and still lead back after the address is typed and the page loads anew", async ({
     page,
 }) => {
     const axon = await added(page);

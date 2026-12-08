@@ -415,10 +415,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Badacz korzysta z dwóch usług zewnętrznych: taniego modelu przez OpenRouter i bazy dokumentów SEC. Prawdziwy model w teście kosztuje i za każdym razem odpowiada inaczej, a SEC ogranicza liczbę zapytań. Dlatego każda usługa ma bliźniaka: działającą kopię, która zachowuje się jak ona, nic nie kosztuje i zawsze odpowiada tak samo.</p>
-  <p>Przykład: badacz czyta raport roczny wymyślonej spółki HLVD. Test sprawdza całą rozmowę z modelem i z SEC, a ani jedno zapytanie nie wychodzi do sieci.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> testy i aplikacja uruchomiona u Ciebie nigdy nie wychodzą do sieci, a mimo to sprawdzają całą rozmowę badacza z usługami. Przykład: badacz czyta raport roczny wymyślonej spółki HLVD; test sprawdza całą rozmowę z modelem i z SEC, a ani jedno zapytanie nie wychodzi do sieci.</p>
+  <ul class="leads">
+    <li><b>Bramka i CI nigdy nie wołają modelu i nie wydają tokenów.</b> Prawdziwy model w teście kosztuje i za każdym razem odpowiada inaczej.<span class="note">AGENTS.md</span></li>
+    <li><b>SEC i Finnhub ograniczają liczbę zapytań.</b> Bliźniak trzyma te same limity.<span class="note">zasady usług</span></li>
+    <li><b>Adres usługi pochodzi tylko z konfiguracji.</b><span class="note">AGENTS.md</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">

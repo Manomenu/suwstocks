@@ -5,11 +5,11 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
-| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-05 |
-| Interfejs | [2026-12-05-interface.html](2026-12-05-interface.html) | <https://claude.ai/artifact/V3zDU6o5FTJDDUPckKeWMq> | 2026-12-05 |
-| Żywa teza spółki | [2026-12-05-living-thesis.html](2026-12-05-living-thesis.html) | <https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17> | 2026-12-05 |
-| Akcje ontologii | [2026-12-05-ontology-actions.html](2026-12-05-ontology-actions.html) | <https://claude.ai/artifact/MEvSoLQAvFq2CLTzrNN6dq> | 2026-12-06 |
-| Bliźniaki usług zewnętrznych | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-05 |
-| Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-06 |
+| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-08 |
+| Żywa teza spółki | [2026-12-05-living-thesis.html](2026-12-05-living-thesis.html) | <https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17> | 2026-12-08 |
+| Bliźniaki usług zewnętrznych | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-08 |
+| Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-08 |
 | Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |
 | Log pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |
+| Śledzone spółki | [2026-12-08-followed-companies.html](2026-12-08-followed-companies.html) | <https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX> | 2026-12-08 |
+| Teza z Claude'em | [2026-12-08-thesis-with-claude.html](2026-12-08-thesis-with-claude.html) | <https://claude.ai/artifact/9MEWUrHFUVoJnoNbb5bpda> | 2026-12-08 |

@@ -54,7 +54,7 @@ function expectEveryKindOfTool(tools: string[]) {
     expect(tools).toContain("list-companies");
 }
 
-test("AC-ontology-actions-14: an app on this machine shows the entry for Claude Desktop's configuration file with its working MCP address", async ({
+test("AC-thesis-with-claude-6: an app on this machine shows the entry for Claude Desktop's configuration file with its working MCP address", async ({
     page,
 }) => {
     const guide = await openGuide(page);
@@ -71,7 +71,7 @@ test("AC-ontology-actions-14: an app on this machine shows the entry for Claude 
     await expect(profile(page)).toBeFocused();
 });
 
-test("AC-ontology-actions-15: an app reached under a public name shows the custom connector steps with that address", async ({ page }) => {
+test("AC-thesis-with-claude-7: an app reached under a public name shows the custom connector steps with that address", async ({ page }) => {
     await serveAsPublicName(page);
 
     const guide = await openGuide(page);
@@ -81,7 +81,7 @@ test("AC-ontology-actions-15: an app reached under a public name shows the custo
     await expect(guide.getByText(text.connection.guides.deployed.code)).toBeVisible();
 });
 
-test("AC-ontology-actions-16: Claude connects to the address shown on this machine and sees its actions and reads", async ({ page }) => {
+test("AC-thesis-with-claude-8: Claude connects to the address shown on this machine and sees its actions and reads", async ({ page }) => {
     const guide = await openGuide(page);
     const { address } = await shownEntry(guide);
 
@@ -91,7 +91,7 @@ test("AC-ontology-actions-16: Claude connects to the address shown on this machi
     expect(seen.connection.mcpAddress).toBe(address);
 });
 
-test("AC-ontology-actions-16: the address shown under a public name keeps the scheme and port the request came with, and Claude, sent to that address, sees the actions and reads", async ({
+test("AC-thesis-with-claude-8: the address shown under a public name keeps the scheme and port the request came with, and Claude, sent to that address, sees the actions and reads", async ({
     page,
 }) => {
     await serveAsPublicName(page);

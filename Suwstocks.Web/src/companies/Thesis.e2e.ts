@@ -265,7 +265,7 @@ test("AC-living-thesis-10: a company with a broken assumption is marked thesis t
     await expect(mark).toHaveCount(0);
 });
 
-test("AC-living-thesis-11 AC-interface-11: every change of the thesis and of a state shows what changed, when, who did it and which event caused it", async ({
+test("AC-living-thesis-11 AC-thesis-threads-53: every change of the thesis and of a state shows what changed, when, who did it and which event caused it", async ({
     page,
 }) => {
     const ticker = await company(page);

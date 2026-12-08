@@ -407,23 +407,46 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Czytasz wątki, które dotyczą tezy, nigdy newsy</h1>
+  <h1>Rano w kilka minut wiesz, które założenia Twoich tez się ruszyły i dlaczego</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowane wątki, lista, nietypowy ruch kursu, codzienny przebieg, wątki wstecz, newsy, lista pytań, wyszukiwanie w sieci i wykres</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">23 kryteria z testem, 11 obietnic czeka na zbudowanie</li>
+    <li class="mark">40 kryteriów, 11 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Każdego ranka w kilka minut wiesz, które założenia Twoich tez się ruszyły i dlaczego, także w dniu, w którym dodajesz spółkę. Dostajesz tylko to, co dotyczy tezy, zebrane w historie zamiast w nagłówki, a dzień bez sygnału to pusta lista.</p>
-  <p>Miara: 5 minut dziennie na wszystko z 20 spółek i do tego 4 minuty na każdy wątek, który może zmienić tezę. Wszystko poza takimi wątkami (cisza, „sprawdzone”, gotowe badanie) mieści się w tych 5 minutach, a wpis o wątku daje się zrozumieć razem ze źródłami w 4 minuty. Dlatego na listę trafia tylko wątek przypięty do założenia albo do propozycji zmiany tezy: każdy inny kosztowałby minuty, a nie może niczego zmienić.</p>
-  <p>Przykład: pozew o kamery Axona to jeden wątek przez pół roku, a nie trzydzieści newsów.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> każdego ranka w kilka minut wiesz, które założenia Twoich tez się ruszyły i dlaczego, także w dniu, w którym dodajesz spółkę. Dostajesz tylko to, co dotyczy tezy, zebrane w historie zamiast w nagłówki, a dzień bez sygnału to pusta lista. Przykład: pozew o kamery Axona to jeden wątek przez pół roku, a nie trzydzieści newsów.</p>
+  <ul class="leads">
+    <li><b>5 minut dziennie na 20 spółek i 4 minuty na każdy wątek, który może zmienić tezę.</b> Dlatego na listę trafia tylko wątek przypięty do założenia albo do propozycji zmiany tezy: każdy inny kosztowałby minuty, a nie może niczego zmienić.<span class="note">Twoja miara z 6 grudnia</span></li>
+    <li><b>Jedno wydanie rano.</b> Nowe wpisy przychodzą w porannym przebiegu, a w ciągu dnia tylko jako skutek Twojej decyzji.<span class="note">Twoja decyzja</span></li>
+    <li><b>Produkt nie doradza.</b> Odsiewa sygnał od szumu względem tezy; decyzja należy do Ciebie.<span class="note">stała produktu</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
+  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Strona spółki dzieli się na trzy zakładki, a wykres jest drugim widokiem zakładki „Wątki”. Z paska jednym kliknięciem przechodzisz między listą do przeczytania a listą śledzonych spółek. Pokazuje: AC-thesis-threads-42.</p>
+  <div class="flow">
+    <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
+    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">zakładki: Przegląd, Wątki, Wiedza</p><ul><li>Wątki: lista albo wykres</li><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div><span class="tag accent">z paska</span><h4>Śledzone</h4><p class="when">wszystkie śledzone spółki, po nazwie</p><ul><li>spółka → jej strona</li></ul></div>
+  </div>
+
+  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-thesis-threads-43, AC-thesis-threads-47.</p>
+  <div class="wire after"><span class="wf-label">Szkic: pasek i lista do przeczytania</span>
+    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-muted">Śledzone</span><span class="wf-grow"></span><span class="wf-muted" title="Badam MSFT">⌕</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span><span class="wf-muted">⌨ ?</span><span class="wf-btn">profil</span></div>
+    <div class="wf-body">
+      <div class="wf-card">
+        <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
+        <div class="wf-muted">Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
+        <div class="wf-row"><span class="wf-btn primary">Przyjmij</span><span class="wf-btn">Odrzuć</span><span class="wf-grow"></span><span class="wf-muted">Enter: otwórz</span></div>
+      </div>
+      <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span><span class="wf-btn">Zamknij jako szum</span></div>
+      <div class="wf-row"><b>ASML</b><span class="wf-grow">Wiedza gotowa: 18 faktów z 6 dokumentów</span><span class="wf-muted">badanie</span></div>
+    </div>
+  </div>
   <p>Szkic codziennej listy, nie wygląd (przykłady są ilustracją). Pokazuje: AC-thesis-threads-9, 10, 19 oraz czekające obietnice o ruchu kursu, raporcie i ciszy.</p>
   <div class="wire"><span class="wf-label">Szkic: do przeczytania 4</span>
     <div class="wf-body">
@@ -452,7 +475,23 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-muted">Ostatnie 90 dni: 2 wątki wciąż otwarte, 3 zamknięte (widać na wykresie).</div>
     </div>
   </div>
-  <p>Szkic wykresu spółki. Pokazuje czekające obietnice o wykresie.</p>
+  <p>Szkic strony spółki: nad zakładkami zawsze nazwa, stan śledzenia i wynik badania; pusta część mówi jednym zdaniem, czego brakuje. Układ wybrany z trzech wersji pokazanych w aplikacji. Pokazuje: AC-thesis-threads-50.</p>
+  <div class="wire after"><span class="wf-label">Szkic: strona spółki, zakładka Przegląd</span>
+    <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
+    <div class="wf-body">
+      <div class="wf-row"><span class="wf-btn">Przestań śledzić</span></div>
+      <div class="wf-muted">Zbadano 5 gru, 14:20: 18 faktów z 6 dokumentów, 3 pola bez danych.</div>
+      <div class="wf-row"><b>Przegląd</b><span class="wf-muted">Wątki · 2</span><span class="wf-muted">Wiedza</span></div>
+      <div class="wf-card">
+        <div><b>Teza.</b> Axon zamienia sprzęt dla policji w abonament na chmurę dowodów.</div>
+        <div class="wf-row"><span class="wf-grow">1. Chmura rośnie szybciej niż sprzęt</span><span class="wf-muted">trzyma się</span></div>
+        <div class="wf-row"><span class="wf-grow">3. Pakiet kamera + chmura nie zostanie zakazany</span><span class="wf-muted">pod presją</span></div>
+        <div class="wf-row"><span class="wf-grow">Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”</span><span class="wf-btn primary">Przyjmij</span><span class="wf-btn">Odrzuć</span></div>
+        <div class="wf-muted">▸ Historia tezy</div>
+      </div>
+    </div>
+  </div>
+  <p>Szkic wykresu spółki. Pokazuje: AC-thesis-threads-27, 28, AC-thesis-threads-51, AC-thesis-threads-52.</p>
   <div class="wire"><span class="wf-label">Szkic: AXON, kurs i teza</span>
     <div class="wf-bar"><b>Kurs, 12 miesięcy</b><span class="wf-grow"></span><span class="wf-btn">Zakres: 12 miesięcy · 2 lata</span><span class="wf-btn">Nieistotne dla tezy: Ukryte · Widoczne</span></div>
     <div class="wf-body">
@@ -481,6 +520,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-thesis-threads-35</code> <b>Badacz odpowiada co najmniej na minimum pytań i mówi, co znalazł przy każdym.</b> Pytania wynikają z tego, co ontologia spółki dziś zawiera: czy coś dotknęło tego założenia (każde założenie tezy), co zrobił ten konkurent w tym, w czym konkuruje (każdy zapisany konkurent), co się zmieniło w tym silniku przychodu (każdy zapisany silnik) i jak posunęła się ta inicjatywa (każda zapisana inicjatywa), a do tego cztery stałe: czy ktoś pozwał spółkę albo wszczął postępowanie, co spółka ogłosiła, czy kurs ruszył się nietypowo i dlaczego, czy stało się coś ważnego poza tezą. Gdy w wiedzy przybywa konkurent, silnik albo inicjatywa, następne badanie ma o jedno pytanie więcej. Wynik badania na stronie spółki podaje, ile było pytań i przy których coś znalazł, z jego odpowiedzią, a pod spodem wszystkie pytania; własne pytania badacza stoją obok stałych.</li>
     <li><code>AC-thesis-threads-36</code> <b>Pytania nie da się pominąć, a „nic nie znaleziono” jest odpowiedzią.</b> Gdy badacz chce zakończyć badanie bez odpowiedzi na któreś pytanie z listy, dostaje odmowę z numerami brakujących pytań i pracuje dalej; badanie kończy się, gdy każde pytanie ma odpowiedź, także „nic nie znaleziono w badanym okresie”. Przerwane z powodem jest tylko wtedy, gdy badaczowi skończy się limit kroków, zanim odpowie; następny poranek bada spółkę znowu.</li>
     <li><code>AC-thesis-threads-39</code> <b>Badacz szuka w sieci w granicach limitu.</b> Każde badanie może szukać w sieci: najwyżej jedno wyszukanie na pytanie z listy i trzy na swobodny zwiad, a wszystkie badania jednego dnia razem najwyżej 200 razy (liczby z ustawień). Gdy dzienny limit się wyczerpie, badanie idzie dalej bez wyszukiwania.</li>
+    <li><code>AC-thesis-threads-41</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia założenia pokazuje zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”, a dziennik spółki zapisuje werdykt jako Twój.</li>
   </ul>
   <h3>Gdy czytasz</h3>
   <ul class="checks">
@@ -494,6 +534,31 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-thesis-threads-30</code> <b>Cisza znaczy „sprawdzone”.</b> Sprawdzona jest spółka, której ostatnie badanie skończyło się bez błędu. Pusta lista mówi „Nic nie wymaga uwagi” i ile śledzonych spółek sprawdzono i kiedy, na przykład „3 spółki sprawdzone dziś o 06:12”, a śledzona spółka niesprawdzona od ponad 24 godzin albo jeszcze nigdy stoi na liście jako „niesprawdzona od …” albo „jeszcze niesprawdzona”.</li>
     <li><code>AC-thesis-threads-40</code> <b>Lista mówi, czy poranne wydanie jest pełne.</b> Dopóki któraś śledzona spółka nie została sprawdzona od dzisiejszej godziny porannego przebiegu, lista, pusta czy nie, mówi nad wpisami, ile spółek już sprawdzono, na przykład „Od rana sprawdzono 12 z 20 spółek.”, żebyś nie wziął połowy wydania za całe. Gdy sprawdzone są wszystkie, tego zdania nie ma.</li>
   </ul>
+  <h3>Gdy przechodzisz listę</h3>
+  <ul class="checks">
+    <li><code>AC-thesis-threads-42</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki na zakładce, w której jest ten wątek albo propozycja, przewiniętą do niego, a wynik badania nad zakładkami.</li>
+    <li><code>AC-thesis-threads-43</code> <b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania.</li>
+    <li><code>AC-thesis-threads-44</code> <b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce.</li>
+    <li><code>AC-thesis-threads-45</code> <b>Zamknięcie jako szum cofasz w tym samym miejscu.</b> W miejscu zamkniętego wpisu stoi „Cofnij”, które do opuszczenia listy przywraca wpis i otwiera wątek z powrotem.</li>
+    <li><code>AC-thesis-threads-46</code> <b>Listę przejdziesz samą klawiaturą.</b> Klawisze j i k przenoszą zaznaczenie między wpisami, Enter otwiera zaznaczony wpis, a Esc na stronie spółki wraca na listę.</li>
+    <li><code>AC-thesis-threads-47</code> <b>Propozycję przyjmujesz tam, gdzie ją czytasz.</b> Propozycja zmiany tezy ma przy sobie „Przyjmij” i „Odrzuć”, na liście i na stronie spółki.</li>
+    <li><code>AC-thesis-threads-48</code> <b>Wynik akcji widać od razu.</b> Po „Przyjmij”, „Odrzuć” albo „Zamknij jako szum” wpis znika, zanim serwer odpowie.</li>
+    <li><code>AC-thesis-threads-49</code> <b>Odrzucona albo nieudana akcja nic nie gubi.</b> Gdy serwer akcję odrzuci albo nie odpowie, wpis wraca na swoje miejsce z powodem po polsku, a liczba w pasku jest taka jak przed kliknięciem.</li>
+  </ul>
+  <h3>Gdy oglądasz spółkę</h3>
+  <ul class="checks">
+    <li><code>AC-thesis-threads-50</code> <b>Zakładka zostaje, gdy wracasz.</b> Wybrana zakładka i widok wątków są w adresie, więc przeładowanie, „Wstecz” i odnośnik do strony prowadzą do tej samej zakładki i tego samego widoku.</li>
+    <li><code>AC-thesis-threads-51</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
+    <li><code>AC-thesis-threads-52</code> <b>Bliskie znaczniki łączą się w jeden z liczbą.</b> Znaczniki, które na wykresie stałyby prawie w tym samym miejscu, są jednym kółkiem z ich liczbą; kliknięcie pokazuje pod wykresem listę ich zdarzeń, a wybrane zdarzenie otwiera swój wątek.</li>
+    <li><code>AC-thesis-threads-53</code> <b>Ekran nie pokazuje surowych nazw z ontologii.</b> Na żadnym ekranie nie widać wartości wyliczeń z kontraktu API, takich jak nazwa akcji, wykonawcy albo powodu odmowy, a wpis historii tezy po Twojej akcji mówi „Ty” i zdanie po polsku.</li>
+    <li><code>AC-thesis-threads-54</code> <b>Wracasz tam, skąd przyszedłeś, jednym kliknięciem.</b> Na lewo od „Do przeczytania” pasek ma strzałki „Wstecz” i „Dalej”, które prowadzą po stronach otwartych w tej karcie tak jak strzałki przeglądarki, więc z konkurenta wracasz na spółkę, z której go otworzyłeś.</li>
+  </ul>
+  <h3>Na każdym ekranie</h3>
+  <ul class="checks">
+    <li><code>AC-thesis-threads-55</code> <b>Każdy ekran ma stan wczytywania, pusty i błędu.</b> Wczytywanie pokazuje kształt ekranu bez kręcącego się wskaźnika, pusty stan mówi jednym zdaniem, czego brak, a błąd mówi, co się stało, słowami użytkownika, bez nazw usług, ustawień i plików, i ma „Spróbuj ponownie”.</li>
+    <li><code>AC-thesis-threads-56</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
+    <li><code>AC-thesis-threads-57</code> <b>Ostatni znany stan zostaje na ekranie.</b> Po powrocie na ekran widać od razu ostatnio pokazaną treść, a gdy serwer nie odpowiada, zostaje ona z dopiskiem „Brak połączenia, stan z” i godziną.</li>
+  </ul>
 </section>
 
 <section data-role="waiting">
@@ -505,12 +570,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Ważne poza tezą rozpoznaje model.</b> Zdarzenie, którego nie obejmuje żadne założenie, a które zmienia fundamenty spółki albo podważa tezę, dostaje werdykt „ważne, poza tezą”. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
     <li><b>Wyzwalacz zawsze dostaje werdykt.</b> Oficjalny komunikat spółki, w tym raport kwartalny czytany jak każdy inny komunikat, daje wpis z werdyktem: którego założenia dotyczy, „ważne, poza tezą” albo „szum dla tezy”. <i>Czeka na: poranny przebieg (raport i komunikat); ruch kursu pilnuje już kryterium wyżej.</i></li>
     <li><b>W razie wątpliwości werdykt, nie szum.</b> Gdy badacz nie jest pewien, czy zdarzenie jest szumem, czy dotyczy założenia albo jest ważne poza tezą, daje werdykt, więc zdarzenie trafia na listę i oceniasz je sam ze źródłami. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
-    <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, werdykt i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach); spółkę, tytuł, założenie, werdykt, źródła i to, co jeszcze bywa na liście, pilnuje już AC-interface-33 i testy listy, a to, co się zmieniło od ostatniego czytania, kryterium wyżej.</i></li>
+    <li><b>Na liście jest wątek, nigdy news.</b> Wpis o wątku pokazuje spółkę, tytuł wątku, co się zmieniło od ostatniego czytania (najwyżej 3 zdania), założenie, werdykt i źródła. Poza wątkami na liście są tylko propozycje zmiany tezy i wiadomość, że badanie spółki się skończyło. <i>Czeka na: test jakości (opis najwyżej w 3 zdaniach); spółkę, tytuł, założenie, werdykt, źródła i to, co jeszcze bywa na liście, pilnuje już AC-thesis-threads-42 i testy listy, a to, co się zmieniło od ostatniego czytania, kryterium wyżej.</i></li>
     <li><b>Wątki wstecz układa model, a zamknięte widać na wykresie.</b> To, czy werdykty dla zdarzeń z okresu wstecz są trafne i czy wątek zamknięty jako rozstrzygnięty naprawdę się skończył, ocenia model; wątki zamknięte w tym okresie mają być widać na wykresie. <i>Czeka na: test jakości na prawdziwym modelu oraz kurs i wykres.</i></li>
     <li><b>Strona znaleziona w sieci jest źródłem jak każde inne.</b> Zdarzenie albo fakt z wyszukania ma adres i tytuł strony, którą badacz znalazł, i rodzaj źródła, jakim ta strona jest. <i>Czeka na: test jakości na prawdziwym modelu.</i></li>
     <li><b>Produkt pisze po polsku.</b> Interfejs i teksty pisane przez produkt są po polsku, a nazwy własne i terminy zostają w oryginale. <i>Czeka na: test jakości (teksty modelu); interfejs już bierze teksty tylko ze słownika po polsku.</i></li>
     <li><b>Przeczytane i sprawdzone to dane, nie stan ekranu.</b> To, co przeczytałeś, i kiedy sprawdzono spółkę, jest takie samo na każdym urządzeniu i widzi to także Claude. <i>Czeka na: test, który przez Claude'a przeczyta to samo, co pokazuje lista; oba są już danymi, które Claude czyta.</i></li>
-    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: test wpisu w historii założenia; z listy i ze strony spółki wątek już schodzi, a z wykresu otwiera go AC-interface-57.</i></li>
+    <li><b>Zamknięty wątek schodzi z bieżących widoków, ale nie przepada.</b> Wątek rozstrzygnięty, zamknięty jako szum albo taki, którego założenie usunięto, znika z listy i ze strony spółki, zostawia jeden wpis w historii założenia i nadal da się go otworzyć z wykresu. <i>Czeka na: test wpisu w historii założenia; z listy i ze strony spółki wątek już schodzi, a z wykresu otwiera go AC-thesis-threads-51.</i></li>
   </ul>
 </section>
 
@@ -518,7 +583,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Nie ma alertów cenowych ani oglądania kursu.</b> Kurs służy tylko do tego, żeby nic głośnego nie przeszło bez oceny.</li>
-    <li><b>Wygląd i szybkość interfejsu mają własną specyfikację.</b> Miarą jest tam lista 57 pojęć z notatek.</li>
     <li><b>Na start nie ma spółek spoza USA ani angielskiego interfejsu.</b> Prosty produkt ma najpierw zadziałać: potem dojdzie GPW, a teksty interfejsu są od początku gotowe na drugi język.</li>
     <li><b>Rynek odejmuję przez betę.</b> Spółka, która zwykle rusza się dwa razy mocniej niż rynek, w dniu spadku rynku o 5% spada o 10% z powodu rynku, nie z własnego. Sama różnica ruchów nazwałaby to nietypowym, a to szum. Beta z tych samych 60 sesji co typowe wahanie odejmuje dokładnie tę część, którą tłumaczy rynek.</li>
     <li><b>S&amp;P 500 mierzy SPY.</b> Darmowy dostawca notowań (Tiingo) nie podaje indeksów, a fundusz SPY odwzorowuje S&amp;P 500 dzień w dzień z dokładnością do setnych procenta. Kursy są skorygowane o splity i dywidendy, więc split nie wygląda jak spadek o połowę.</li>
@@ -534,9 +598,41 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Nie ma listy newsów na ekranie.</b> News jest tylko źródłem zdarzenia; czytasz wątki.</li>
     <li><b>Wyniki kwartalne i powiadomienia e-mail są osobnym etapem.</b> Analiza przed wynikami i po nich, sprawdzenie całej tezy po raporcie kwartalnym oraz e-mail o zmianie stanu założenia są w „Na później” i na mapie drogi jako osobny cel; ten etap obejmuje tylko codzienne sygnały, a raport kwartalny czyta jak każdy komunikat spółki, przy pytaniu „co spółka ogłosiła”.</li>
     <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
-    <li><b>Kto i jak zmienia wątki, mówi specyfikacja akcji.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
+    <li><b>Kto i jak zmienia wątki, mówi spec „Teza z Claude'em”.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
+    <li><b>Wszystko jedno pod drugim i „najpierw zmiana” odpadły.</b> Z trzech wersji pokazanych w aplikacji wybrałeś zakładki: to, co ruszyło tezę, jest o jeden klik dalej, ale każda zakładka mieści się na ekranie.</li>
+    <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
+    <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
+    <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je dziedziczy, a żaden ekran nie ustawia ich sam. Test w przeglądarce kosztowałby przy każdym przebiegu, a chroniłby tylko przed tym, że ktoś celowo wyłączy je w jednym miejscu.</li>
+    <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
+    <li><b>Nie ma przycisku „przeczytane”.</b> Odhaczanie to praca, której produkt ma oszczędzić: wpis znika sam po akcji albo po przejściu dalej.</li>
   </ul>
+  <p><b>Każde z 57 pojęć z notatek o interfejsie ma jedno miejsce.</b> Kryterium z testem, gdy to widać; strażnik bramki, gdy to zasada budowy ekranów; styl aplikacji, gdy ustawia to raz cała aplikacja; „nie dotyczy” albo „po co”, gdy to sposób oceniania.</p>
+  <table>
+    <tr><th>Grupa</th><th>Miejsce</th><th>Pojęcia i co je trzyma</th></tr>
+    <tr><td>Szybkość odczuwana</td><td>kryterium</td><td>optimistic UI (AC-thesis-threads-48), skeleton screen i animate the result, not the wait (AC-thesis-threads-55), stale-while-revalidate (AC-thesis-threads-57)</td></tr>
+    <tr><td></td><td>nie dotyczy</td><td>response time limits, Doherty threshold: bez obietnic w milisekundach; prefetch on intent: sposób budowy, niewidoczny</td></tr>
+    <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają AC-thesis-threads-55, AC-thesis-threads-48 i AC-thesis-threads-57</td></tr>
+    <tr><td>Ruch</td><td>kryterium</td><td>reduced motion (AC-thesis-threads-56)</td></tr>
+    <tr><td></td><td>nie dotyczy</td><td>frequency-gated motion, ease-out vs ease-in, interruptible animation, spatial continuity, rubber-banding, hitstop / juice: jedyny ruch to znikanie wpisu</td></tr>
+    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (AC-thesis-threads-42), information scent (specyfikacja wątków: na liście jest wątek, nigdy news), recognition over recall (AC-followed-companies-1), Hick's law, empty state (AC-thesis-threads-55), keyboard-first / command palette (AC-followed-companies-1)</td></tr>
+    <tr><td></td><td>strażnik</td><td>affordance / signifier: klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
+    <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (AC-thesis-threads-47), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
+    <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (AC-thesis-threads-44, AC-thesis-threads-45), poka-yoke i idempotency, error prevention / recovery i autosave / no lost work (AC-thesis-threads-49), complete state coverage (AC-thesis-threads-55), graceful degradation (AC-thesis-threads-57)</td></tr>
+    <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
+    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift, stable identity</td></tr>
+    <tr><td></td><td>styl aplikacji</td><td>tabular numerals: ustawione raz dla całej aplikacji, ekrany je dziedziczą</td></tr>
+    <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
+    <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
+    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
+    <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
+    <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults, peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
+    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: badanie zaczyna się samo po dodaniu spółki (AC-company-knowledge-31) i „Wiedza gotowa” na liście (AC-company-knowledge-36); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
+    <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (AC-thesis-threads-49), cold start (AC-thesis-threads-55), eventual consistency (AC-thesis-with-claude-5)</td></tr>
+    <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
+  </table>
   <div class="cols">
+    <div class="rejected"><h4>Aplikacja z menu bocznym i pulpitem</h4><p>Pulpit z 20 kafelkami spółek pokazuje to, co się nie zmieniło, i każe szukać tego, co się zmieniło.</p></div>
+    <div class="rejected"><h4>Tabele z filtrami</h4><p>Filtr „tylko pod presją” to decyzja, którą lista już podjęła za Ciebie; tabela się nie kończy.</p></div>
     <div class="rejected"><h4>Feed newsów z filtrem ważności</h4><p>Zmiana prezesa jest „ważna” dla każdej spółki i nieistotna dla tezy o chmurze; kończy się na 40 nagłówkach dziennie.</p></div>
     <div class="rejected"><h4>Codzienne podsumowanie każdej spółki</h4><p>20 akapitów, z których 18 mówi „nic istotnego”, uczy pomijania, i ten jeden ważny ginie.</p></div>
   </div>

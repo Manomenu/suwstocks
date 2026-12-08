@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-interface.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-08-followed-companies.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interfejs</title>
+<title>Śledzone spółki</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -314,7 +314,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 [data-kind="board"] main > section { padding-bottom: 22px; }
 /* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -338,10 +338,37 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
 /* the comment button of a spec or a plan sits quietly at the right of its heading */
-:is([data-kind="spec"], [data-kind="plan"]) main > section > h2:first-child { padding-right: 120px; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
+/* a prototype's variant (shared/blocks/variant.md): its idea above, read first, then the real screen at the column's width */
+.variant { margin: 0 0 32px; }
+[data-kind] .variant figcaption { color: var(--ink); font-size: 1rem; margin: 0 0 .6em; }
+.variant figcaption .note { display: block; color: var(--muted); font-size: .9rem; margin-top: .15em; }
+.variant img, .variant video { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+/* roadmap (shared/blocks/road.md): the goals in a fixed order, reached ones green, the current one ringed */
+.road { list-style: none; padding: 0; margin: 0; }
+.road > li { position: relative; padding: 0 0 26px 44px; }
+.road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
+.road > li.done::before { border-left-color: var(--ok); }
+.road > li.next::before { border-left-style: dashed; }
+.road > li:last-child::before { display: none; }
+.road .dot { position: absolute; left: 2px; top: 2px; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
+.road .done .dot { background: var(--ok); border-color: var(--ok); }
+.road .now .dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.road .later .dot { border-style: dashed; }
+.road .state { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.road .done .state { color: var(--ok); } .road .now .state { color: var(--accent); }
+.road h3 { font-size: 1.2rem; margin: .15em 0 .4em; text-wrap: balance; }
+.road p { margin: .3em 0; }
+.road .lbl { color: var(--muted); }
+.road .refs { font-size: .88rem; margin-top: .5em; }
+.road .refs a { margin-right: 1em; white-space: nowrap; }
+.road ul.ideas { list-style: none; padding: 0; margin: .4em 0 0; }
+.road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
+.road ul.ideas li:first-child { border-top: 0; }
+.road ul.ideas small { display: block; color: var(--muted); }
 /* recap blocks (shared/blocks/): lead lists, numbered actions, a who-does-what sequence, link rows;
    their text is page-text size, and on a phone they stack instead of shrinking */
 .leads { list-style: none; margin: 0; padding: 0; }
@@ -407,42 +434,27 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Trzy ekrany i jeden pasek: z listy do sedna jednym ruchem</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana powłoka, badacz, lista i wykres; badanie bez przycisku czeka</span></span><span>2026-12-06</span></div>
+  <h1>Śledzisz tylko wybrane spółki i do każdej dochodzisz w kilka liter</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">29 kryteriów z testem, 1 obietnica czeka na etap codziennych sygnałów</li>
+    <li class="mark">6 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Na 20 spółek masz kilka minut dziennie, więc interfejs ma tylko pokazać to, co już jest w ontologii, i dać zrobić w sekundy to, co robisz codziennie. Resztę mówisz Claude'owi w rozmowie obok, a ekran sam pokazuje skutek.</p>
-  <p>Przykład: rano otwierasz aplikację, czytasz trzy wpisy, jeden zamykasz jako szum, propozycję założenia przyjmujesz i lista mówi „Nic nie wymaga uwagi”.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> sam wybierasz, które spółki aplikacja monitoruje, i do każdej spółki, śledzonej albo nie, dochodzisz w kilka liter. Przykład: wpisujesz „nvidia”, otwierasz NVIDIA Corporation i klikasz „Zacznij śledzić”; od tej chwili spółka stoi na liście śledzonych, a jej badanie zaczyna się samo.</p>
+  <ul class="leads">
+    <li><b>Spółkę dodajesz samym tickerem.</b> Nazwa to fakt z listy spółek notowanych w USA, więc zapisuje się ją raz, z tej listy.<span class="note">Twoja decyzja z 6 grudnia, po nazwie „xd” zamiast NVIDIA</span></li>
+    <li><b>Śledzenie nie zależy od tezy.</b> Spółka jest śledzona albo nie; tezę może mieć dopiero potem albo wcale.<span class="note">Twoja decyzja</span></li>
+    <li><b>Na start tylko spółki z USA.</b> GPW dojdzie później.<span class="note">Twoja decyzja</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Strona spółki dzieli się na trzy zakładki, a wykres jest drugim widokiem zakładki „Wątki”. Z paska jednym kliknięciem przechodzisz między listą do przeczytania a listą śledzonych spółek. Pokazuje: AC-interface-3.</p>
-  <div class="flow">
-    <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
-    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">zakładki: Przegląd, Wątki, Wiedza</p><ul><li>Wątki: lista albo wykres</li><li>znacznik → wątek pod wykresem</li></ul></div>
-    <div><span class="tag accent">z paska</span><h4>Śledzone</h4><p class="when">wszystkie śledzone spółki, po nazwie</p><ul><li>spółka → jej strona</li></ul></div>
-  </div>
-
-  <p>Szkic paska i listy, nie wygląd (przykłady są ilustracją). Pasek jest taki sam na każdym ekranie, a profil na jego końcu otwiera listę opcji. Gdy trwa badanie, w pasku pulsuje tylko mała ikona „⌕”, bez słów; ticker mówi dopiero dymek po najechaniu. Pokazuje: AC-interface-3.</p>
-  <div class="wire after"><span class="wf-label">Szkic: pasek i lista do przeczytania</span>
-    <div class="wf-bar"><b>Do przeczytania · 3</b><span class="wf-muted">Śledzone</span><span class="wf-grow"></span><span class="wf-muted" title="Badam MSFT">⌕</span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span><span class="wf-muted">⌨ ?</span><span class="wf-btn">profil</span></div>
-    <div class="wf-body">
-      <div class="wf-card">
-        <div class="wf-row"><b>AXON</b><span class="wf-grow">Duży konkurent wchodzi w chmurę dowodów</span><span class="wf-muted">ważne, poza tezą</span></div>
-        <div class="wf-muted">Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”.</div>
-        <div class="wf-row"><span class="wf-btn primary">Przyjmij</span><span class="wf-btn">Odrzuć</span><span class="wf-grow"></span><span class="wf-muted">Enter: otwórz</span></div>
-      </div>
-      <div class="wf-row"><b>AXON</b><span class="wf-grow">Pozew o rynek kamer</span><span class="wf-muted">założenie 3 pod presją</span><span class="wf-btn">Zamknij jako szum</span></div>
-      <div class="wf-row"><b>ASML</b><span class="wf-grow">Wiedza gotowa: 18 faktów z 6 dokumentów</span><span class="wf-muted">badanie</span></div>
-    </div>
-  </div>
+  <p>Pole „Przejdź do spółki” stoi w pasku na każdym ekranie i otwiera się klawiszem „/”. Pokazuje: AC-followed-companies-1, AC-followed-companies-2.</p>
   <div class="wire after"><span class="wf-label">Szkic: po przeczytaniu, pole „Przejdź do spółki” otwarte</span>
     <div class="wf-bar"><b>Do przeczytania</b><span class="wf-grow"></span><span class="wf-input">ax</span></div>
     <div class="wf-body">
@@ -454,8 +466,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-muted">20 spółek sprawdzonych dziś o 6:40.</div>
     </div>
   </div>
-
-  <p>Szkic listy śledzonych spółek: jeden wiersz na spółkę, bez liczb i kafelków, bo stan spółki i to, co się zmieniło, mówią lista do przeczytania i strona spółki. Pokazuje: AC-interface-62.</p>
+  <p>Lista śledzonych spółek: jeden wiersz na spółkę, bez liczb i kafelków, bo stan spółki i to, co się zmieniło, mówią lista do przeczytania i strona spółki. Pokazuje: AC-followed-companies-3.</p>
   <div class="wire after"><span class="wf-label">Szkic: śledzone spółki</span>
     <div class="wf-bar"><span class="wf-muted">Do przeczytania · 3</span><b>Śledzone</b><span class="wf-grow"></span><span class="wf-input">Przejdź do spółki&nbsp;&nbsp;/</span></div>
     <div class="wf-body">
@@ -465,156 +476,35 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-row"><span class="wf-muted">▣</span><b>Microsoft</b><span class="wf-muted">MSFT</span></div>
     </div>
   </div>
-
-  <p>Szkic strony spółki: nad zakładkami zawsze nazwa, stan śledzenia i wynik badania; pusta część mówi jednym zdaniem, czego brakuje. Układ wybrany z trzech wersji pokazanych w aplikacji. Pokazuje: AC-interface-58.</p>
-  <div class="wire after"><span class="wf-label">Szkic: strona spółki, zakładka Przegląd</span>
-    <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
-    <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Przestań śledzić</span></div>
-      <div class="wf-muted">Zbadano 5 gru, 14:20: 18 faktów z 6 dokumentów, 3 pola bez danych.</div>
-      <div class="wf-row"><b>Przegląd</b><span class="wf-muted">Wątki · 2</span><span class="wf-muted">Wiedza</span></div>
-      <div class="wf-card">
-        <div><b>Teza.</b> Axon zamienia sprzęt dla policji w abonament na chmurę dowodów.</div>
-        <div class="wf-row"><span class="wf-grow">1. Chmura rośnie szybciej niż sprzęt</span><span class="wf-muted">trzyma się</span></div>
-        <div class="wf-row"><span class="wf-grow">3. Pakiet kamera + chmura nie zostanie zakazany</span><span class="wf-muted">pod presją</span></div>
-        <div class="wf-row"><span class="wf-grow">Propozycja: dodać założenie „Policja nie przenosi dowodów do konkurenta”</span><span class="wf-btn primary">Przyjmij</span><span class="wf-btn">Odrzuć</span></div>
-        <div class="wf-muted">▸ Historia tezy</div>
-      </div>
-    </div>
-  </div>
-  <div class="wire after"><span class="wf-label">Szkic: zakładka Wątki, widok wykresu</span>
-    <div class="wf-bar"><b>Axon Enterprise · AXON</b></div>
-    <div class="wf-body">
-      <div class="wf-row"><span class="wf-muted">Przegląd</span><b>Wątki · 2</b><span class="wf-muted">Wiedza</span></div>
-      <div class="wf-row"><span class="wf-btn">Lista</span><span class="wf-btn primary">Wykres</span></div>
-      <div class="wf-row"><span class="wf-btn">Zakres: 12 miesięcy · 2 lata</span><span class="wf-btn">Nieistotne dla tezy: Ukryte · Widoczne</span></div>
-      <div class="wf-row"><span class="wf-muted">marzec</span><span class="wf-grow">◆ zmiana tezy · czerwiec ● sygnał · wrzesień ● sygnał</span></div>
-      <div class="wf-card">
-        <div><b>Wybrany znacznik: Pozew o rynek kamer</b> <span class="wf-muted">zamknięty, rozstrzygnięty</span></div>
-        <div class="wf-muted">czerwiec: sąd dopuścił pozew zbiorowy · listopad: ugoda, założenie 3 trzyma się</div>
-      </div>
-    </div>
-  </div>
-  <p>Zakładka „Wątki” w widoku listy pokazuje otwarte wątki z osią czasu i „Zamknij jako szum”, a „Wiedza” fakty z badania ze źródłami.</p>
-  <p>Na ekranie są tylko akcje, które robisz codziennie w sekundy; resztę mówisz Claude'owi, który wykonuje te same akcje.</p>
-  <table>
-    <tr><th>Akcja</th><th>Na ekranie</th><th>Przez Claude'a</th></tr>
-    <tr><td>Przyjmij albo odrzuć propozycję</td><td>lista, strona spółki</td><td>tak</td></tr>
-    <tr><td>Zamknij wątek jako szum</td><td>lista, strona spółki, z „Cofnij”</td><td>tak</td></tr>
-    <tr><td>Zbadaj spółkę</td><td>bez przycisku: zaczyna się samo (po dodaniu spółki, po pierwszej tezie, co rano)</td><td>tak</td></tr>
-    <tr><td>Zacznij śledzić spółkę (także nową) albo przestań ją śledzić</td><td>strona spółki</td><td>tak</td></tr>
-    <tr><td>Oznacz jako przeczytane</td><td>bez przycisku: dzieje się samo</td><td>nie</td></tr>
-    <tr><td>Zmień tezę, zmień werdykt, popraw wiedzę, scal zdarzenia, otwórz ponownie wątek</td><td>nie</td><td>tak</td></tr>
-  </table>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy otwierasz aplikację</h3>
+  <h3>Gdy szukasz spółki</h3>
   <ul class="checks">
-    <li><code>AC-interface-3</code> <b>Do spółki dochodzisz w kilka liter, nawet gdy nie pamiętasz dokładnie tickera ani nazwy.</b> Pole „Przejdź do spółki”, otwierane kliknięciem albo klawiszem „/”, znajduje śledzoną spółkę także po literach z lukami albo z pominiętą literą, dokładny ticker jest zawsze pierwszy, a Enter otwiera stronę spółki, także takiej, której nie śledzisz.</li>
-    <li><code>AC-interface-53</code> <b>Każdą spółkę notowaną w USA znajdziesz po nazwie, nawet gdy nie znasz jej tickera.</b> Gdy wpiszesz początek albo fragment nazwy lub tickera, na przykład „nvidia”, pole podpowiada pasujące spółki z listy spółek notowanych w USA, także tych, których jeszcze tu nie ma, każdą z tickerem, nazwą i dopiskiem „nie śledzisz”; śledzone są przed nimi, a Enter otwiera stronę wybranej.</li>
+    <li><code>AC-followed-companies-1</code> <b>Do spółki dochodzisz w kilka liter, nawet gdy nie pamiętasz dokładnie tickera ani nazwy.</b> Pole „Przejdź do spółki”, otwierane kliknięciem albo klawiszem „/”, znajduje śledzoną spółkę także po literach z lukami albo z pominiętą literą, dokładny ticker jest zawsze pierwszy, a Enter otwiera stronę spółki, także takiej, której nie śledzisz.</li>
+    <li><code>AC-followed-companies-2</code> <b>Każdą spółkę notowaną w USA znajdziesz po nazwie, nawet gdy nie znasz jej tickera.</b> Gdy wpiszesz początek albo fragment nazwy lub tickera, na przykład „nvidia”, pole podpowiada pasujące spółki z listy spółek notowanych w USA, także tych, których jeszcze tu nie ma, każdą z tickerem, nazwą i dopiskiem „nie śledzisz”; śledzone są przed nimi, a Enter otwiera stronę wybranej.</li>
   </ul>
-  <h3>Gdy przeglądasz śledzone spółki</h3>
+  <h3>Gdy wybierasz, co śledzisz</h3>
   <ul class="checks">
-    <li><code>AC-interface-62</code> <b>Lista śledzonych pokazuje każdą śledzoną spółkę i tylko je.</b> Każda śledzona spółka stoi raz, w porządku nazw, z logo, nazwą i tickerem, a kliknięcie otwiera jej stronę; spółki, której przestałeś śledzić albo która jest tylko czyimś konkurentem, na niej nie ma, a gdy nie śledzisz żadnej, lista mówi „Nie śledzisz jeszcze żadnej spółki.”.</li>
-    <li><code>AC-interface-63</code> <b>Spółka jest śledzona od kliknięcia „Zacznij śledzić”.</b> Na stronie spółki, której tu jeszcze nie ma, przycisk mówi „Zacznij śledzić”; po kliknięciu strona mówi „Śledzisz tę spółkę.”, a spółka od razu stoi na liście śledzonych, zanim powstanie jej teza.</li>
-    <li><code>AC-interface-64</code> <b>Śledzenie kończysz tak samo dobrowolnie, w każdej chwili.</b> Śledzona spółka zawsze ma przycisk „Przestań śledzić”, także zaraz po kliknięciu „Zacznij śledzić” i zanim ma tezę; po kliknięciu strona mówi „Nie śledzisz tej spółki.”, przycisk znów mówi „Zacznij śledzić”, a spółki nie ma na liście śledzonych.</li>
-  </ul>
-  <h3>Gdy czytasz listę</h3>
-  <ul class="checks">
-    <li><code>AC-interface-33</code> <b>Wpis prowadzi do sedna jednym ruchem.</b> Kliknięcie wpisu albo Enter otwiera stronę spółki na zakładce, w której jest ten wątek albo propozycja, przewiniętą do niego, a wynik badania nad zakładkami.</li>
-    <li><code>AC-interface-35</code> <b>Wpis znika po akcji, o którą prosi.</b> Przyjęcie albo odrzucenie propozycji i zamknięcie wątku jako szum, zrobione na liście, usuwa wpis bez osobnego oznaczania.</li>
-    <li><code>AC-interface-36</code> <b>Przejście dalej oznacza poprzedni wpis jako przeczytany.</b> Po przejściu do następnego wpisu poprzedni znika z listy, a „Cofnij” przywraca go na miejsce.</li>
-    <li><code>AC-interface-37</code> <b>Zamknięcie jako szum cofasz w tym samym miejscu.</b> W miejscu zamkniętego wpisu stoi „Cofnij”, które do opuszczenia listy przywraca wpis i otwiera wątek z powrotem.</li>
-    <li><code>AC-interface-38</code> <b>Listę przejdziesz samą klawiaturą.</b> Klawisze j i k przenoszą zaznaczenie między wpisami, Enter otwiera zaznaczony wpis, a Esc na stronie spółki wraca na listę.</li>
-    <li><code>AC-interface-39</code> <b>Propozycję przyjmujesz tam, gdzie ją czytasz.</b> Propozycja zmiany tezy ma przy sobie „Przyjmij” i „Odrzuć”, na liście i na stronie spółki.</li>
-  </ul>
-  <h3>Gdy jesteś na stronie spółki</h3>
-  <ul class="checks">
-    <li><code>AC-interface-11</code> <b>Ekran nie pokazuje surowych nazw z ontologii.</b> Na żadnym ekranie nie widać wartości wyliczeń z kontraktu API, takich jak nazwa akcji, wykonawcy albo powodu odmowy, a wpis historii tezy po Twojej akcji mówi „Ty” i zdanie po polsku.</li>
-    <li><code>AC-interface-58</code> <b>Zakładka zostaje, gdy wracasz.</b> Wybrana zakładka i widok wątków są w adresie, więc przeładowanie, „Wstecz” i odnośnik do strony prowadzą do tej samej zakładki i tego samego widoku.</li>
-  </ul>
-  <h3>Gdy oglądasz wątki</h3>
-  <ul class="checks">
-    <li><code>AC-interface-57</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
-    <li><code>AC-interface-59</code> <b>Bliskie znaczniki łączą się w jeden z liczbą.</b> Znaczniki, które na wykresie stałyby prawie w tym samym miejscu, są jednym kółkiem z ich liczbą; kliknięcie pokazuje pod wykresem listę ich zdarzeń, a wybrane zdarzenie otwiera swój wątek.</li>
-  </ul>
-  <h3>Gdy badasz spółkę</h3>
-  <ul class="checks">
-    <li><code>AC-interface-54</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
-    <li><code>AC-interface-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
-    <li><code>AC-interface-32</code> <b>Przerwane badanie mówi dlaczego, kiedy będzie następne, i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i tym, kiedy aplikacja spróbuje znowu, a wiedza zapisana przed przerwaniem zostaje.</li>
-    <li><code>AC-interface-65</code> <b>Badanie kończy się w swoim limicie kroków, z tym, co zdążyło zapisać.</b> Badacz od pierwszego kroku wie, ile ma kroków i że ma zapisywać na bieżąco; po trzech przeczytanych fragmentach bez zapisu dalsze czytanie jest odrzucane, dopóki nie zapisze tego, co przeczytał, albo nie nazwie, czego w nich nie ma; w dwóch ostatnich krokach dostaje tylko „zakończ” i musi je wywołać, z poleceniem, by zakończył tym, co zapisał, a takie zakończenie daje skończone badanie, nie przerwane. W długim dokumencie znajduje miejsce po słowach (na przykład „Operating and Financial Review”) zamiast czytać go od początku. Lista dokumentów, którą dostaje, zna raporty spółek zagranicznych (20-F, 6-K) i pomija zgłoszenia transakcji insiderów.</li>
-    <li><code>AC-interface-66</code> <b>Pierwsze badanie, które nic nie zapisało, nie udaje skończonego.</b> Gdy spółka nie ma jeszcze żadnej wiedzy, a badacz kończy bez zapisania faktu ani zdarzenia, strona pokazuje „Badanie przerwane” z powodem „Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.” i tym, kiedy aplikacja spróbuje znowu. Spokojny dzień spółki, która już ma wiedzę albo tezę, nadal kończy się zwykle.</li>
-    <li><code>AC-interface-67</code> <b>Pierwsze badanie nie kończy się bez wymaganych faktów.</b> Gdy spółka nie ma tezy, badacz nie może zakończyć, dopóki każdy fakt silnika przychodu, kapitału i zarządu nie jest zapisany ze źródłem albo wprost nazwany jako „nie znaleziono w dokumentach”; zakończenie bez tego dostaje odmowę z listą brakujących faktów. Po każdym kroku aplikacja mówi badaczowi, których faktów jeszcze brakuje i ile kroków zostało. Gdy limit kroków skończy się wcześniej, strona pokazuje „Badanie przerwane” z tym powodem, a zapisane fakty zostają.</li>
-    <li><code>AC-interface-41</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>
-  </ul>
-  <h3>Na każdym ekranie</h3>
-  <ul class="checks">
-    <li><code>AC-interface-23</code> <b>Każdy ekran ma stan wczytywania, pusty i błędu.</b> Wczytywanie pokazuje kształt ekranu bez kręcącego się wskaźnika, pusty stan mówi jednym zdaniem, czego brak, a błąd mówi, co się stało, słowami użytkownika, bez nazw usług, ustawień i plików, i ma „Spróbuj ponownie”.</li>
-    <li><code>AC-interface-26</code> <b>Przy ograniczonym ruchu nic się nie animuje.</b> Gdy system prosi o ograniczenie ruchu, żaden element ekranu nie ma animacji ani przejścia.</li>
-    <li><code>AC-interface-43</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
-    <li><code>AC-interface-44</code> <b>Wynik akcji widać od razu.</b> Po „Przyjmij”, „Odrzuć” albo „Zamknij jako szum” wpis znika, zanim serwer odpowie.</li>
-    <li><code>AC-interface-45</code> <b>Odrzucona albo nieudana akcja nic nie gubi.</b> Gdy serwer akcję odrzuci albo nie odpowie, wpis wraca na swoje miejsce z powodem po polsku, a liczba w pasku jest taka jak przed kliknięciem.</li>
-    <li><code>AC-interface-46</code> <b>Ostatni znany stan zostaje na ekranie.</b> Po powrocie na ekran widać od razu ostatnio pokazaną treść, a gdy serwer nie odpowiada, zostaje ona z dopiskiem „Brak połączenia, stan z” i godziną.</li>
-    <li><code>AC-interface-50</code> <b>Wracasz tam, skąd przyszedłeś, jednym kliknięciem.</b> Na lewo od „Do przeczytania” pasek ma strzałki „Wstecz” i „Dalej”, które prowadzą po stronach otwartych w tej karcie tak jak strzałki przeglądarki, więc z konkurenta wracasz na spółkę, z której go otworzyłeś.</li>
-  </ul>
-</section>
-
-<section data-role="waiting">
-  <h2>Czeka na zbudowanie</h2>
-  <p>Te obietnice zostają, bez identyfikatora, aż zbuduje je część podana przy każdej; wtedy dostaną identyfikator i test w przeglądarce.</p>
-  <ul class="leads">
-    <li><b>Wątek mówi, do czego jest przypięty.</b> Na liście i na stronie spółki przy wątku stoi jego założenie albo „propozycja zmiany tezy” z tą propozycją i jej „Przyjmij” i „Odrzuć” obok. <i>Zbuduje i przypilnuje: kawałek „wątek przypięty do propozycji”.</i></li>
-    <li><b>Prawdziwy model kończy badanie w limicie kroków.</b> Badanie spółki z ogromnym raportem rocznym (ARM, 20-F na 800 tysięcy znaków) kończy się z zapisanymi faktami, a nie „Badanie przerwane”. <i>Czeka na: test jakości na prawdziwym modelu; dziś sprawdzone jednym przebiegiem ręcznie.</i></li>
+    <li><code>AC-followed-companies-3</code> <b>Lista śledzonych pokazuje każdą śledzoną spółkę i tylko je.</b> Każda śledzona spółka stoi raz, w porządku nazw, z logo, nazwą i tickerem, a kliknięcie otwiera jej stronę; spółki, której przestałeś śledzić albo która jest tylko czyimś konkurentem, na niej nie ma, a gdy nie śledzisz żadnej, lista mówi „Nie śledzisz jeszcze żadnej spółki.”.</li>
+    <li><code>AC-followed-companies-4</code> <b>Spółka jest śledzona od kliknięcia „Zacznij śledzić”.</b> Na stronie spółki, której tu jeszcze nie ma, przycisk mówi „Zacznij śledzić”; po kliknięciu strona mówi „Śledzisz tę spółkę.”, a spółka od razu stoi na liście śledzonych, zanim powstanie jej teza.</li>
+    <li><code>AC-followed-companies-5</code> <b>Śledzenie kończysz tak samo dobrowolnie, w każdej chwili.</b> Śledzona spółka zawsze ma przycisk „Przestań śledzić”, także zaraz po kliknięciu „Zacznij śledzić” i zanim ma tezę; po kliknięciu strona mówi „Nie śledzisz tej spółki.”, przycisk znów mówi „Zacznij śledzić”, a spółki nie ma na liście śledzonych.</li>
+    <li><code>AC-followed-companies-6</code> <b>Spółka ma zawsze oficjalną nazwę.</b> Spółkę dodajesz samym tickerem, na ekranie i przez Claude'a: nazwy nie da się wpisać ani zmienić. Spółka nosi oficjalną nazwę z listy spółek notowanych w USA, także konkurent dopisany przy fakcie, a spółka, której na tej liście nie ma, nosi swój ticker.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Wszystko jedno pod drugim i „najpierw zmiana” odpadły.</b> Z trzech wersji pokazanych w aplikacji wybrałeś zakładki: to, co ruszyło tezę, jest o jeden klik dalej, ale każda zakładka mieści się na ekranie.</li>
-    <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
-    <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
-    <li><b>Nie ma przycisku „przeczytane” ani edytora tezy i wiedzy.</b> Odhaczanie to praca, której produkt ma oszczędzić, a tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
-    <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je dziedziczy, a żaden ekran nie ustawia ich sam. Test w przeglądarce kosztowałby przy każdym przebiegu, a chroniłby tylko przed tym, że ktoś celowo wyłączy je w jednym miejscu.</li>
-    <li><b>Ruchu prawie nie ma.</b> Jedyne przejście to znikanie wpisu, bo lista do czytania nie potrzebuje efektów.</li>
-    <li><b>Co jest na liście i w jakiej kolejności, mówi specyfikacja wątków.</b> Pusta lista, „sprawdzone” i język tekstów to jej kryteria; ta specyfikacja mówi tylko, jak się po nich poruszasz.</li>
+    <li><b>Nie ma osobnego formularza dodawania spółki.</b> Spółkę dodajesz, otwierając jej stronę z pola „Przejdź do spółki” i klikając „Zacznij śledzić”, albo mówiąc to Claude'owi.</li>
   </ul>
-  <p><b>Każde z 57 pojęć z notatek o interfejsie ma jedno miejsce.</b> Kryterium z testem, gdy to widać; strażnik bramki, gdy to zasada budowy ekranów; styl aplikacji, gdy ustawia to raz cała aplikacja; „nie dotyczy” albo „po co”, gdy to sposób oceniania.</p>
-  <table>
-    <tr><th>Grupa</th><th>Miejsce</th><th>Pojęcia i co je trzyma</th></tr>
-    <tr><td>Szybkość odczuwana</td><td>kryterium</td><td>optimistic UI (44), skeleton screen i animate the result, not the wait (23), stale-while-revalidate (46)</td></tr>
-    <tr><td></td><td>nie dotyczy</td><td>response time limits, Doherty threshold: bez obietnic w milisekundach; prefetch on intent: sposób budowy, niewidoczny</td></tr>
-    <tr><td></td><td>po co</td><td>perceived latency: miara, którą trzymają 23, 44 i 46</td></tr>
-    <tr><td>Ruch</td><td>kryterium</td><td>reduced motion (26)</td></tr>
-    <tr><td></td><td>nie dotyczy</td><td>frequency-gated motion, ease-out vs ease-in, interruptible animation, spatial continuity, rubber-banding, hitstop / juice: jedyny ruch to znikanie wpisu</td></tr>
-    <tr><td>Informacja i nawigacja</td><td>kryterium</td><td>progressive disclosure (33), information scent (specyfikacja wątków: na liście jest wątek, nigdy news), recognition over recall (3, 28), Hick's law (42), empty state (23), keyboard-first / command palette (3, 28, 38)</td></tr>
-    <tr><td></td><td>strażnik</td><td>affordance / signifier: klikalny jest tylko przycisk albo odnośnik (jsx-a11y)</td></tr>
-    <tr><td></td><td>po co</td><td>Fitts's law: akcja stoi przy tym, czego dotyczy (39), a klawiatura omija mysz; Jakob's law: zwykły układ odrzucony niżej z powodem; mental model: lista to skrzynka, która się kończy, strona spółki to teczka</td></tr>
-    <tr><td>Odporność na błędy</td><td>kryterium</td><td>undo over confirm (36, 37), poka-yoke i idempotency (30), error prevention / recovery i autosave / no lost work (45), complete state coverage (23), graceful degradation (46)</td></tr>
-    <tr><td></td><td>nie dotyczy</td><td>local-first: stan to dane ontologii, które widzi też Claude (specyfikacja wątków: przeczytane i sprawdzone to dane, nie stan ekranu)</td></tr>
-    <tr><td>Spójność wizualna</td><td>kryterium</td><td>layout shift (25), stable identity (40)</td></tr>
-    <tr><td></td><td>styl aplikacji</td><td>tabular numerals: ustawione raz dla całej aplikacji, ekrany je dziedziczą</td></tr>
-    <tr><td></td><td>strażnik</td><td>design tokens, optical alignment, concentric radius: better-tailwindcss/no-unknown-classes, tylko klasy z motywu @maniumek/suwfrontkit</td></tr>
-    <tr><td></td><td>po co</td><td>visual hierarchy, information density: wpis to jeden wiersz i najwyżej 3 zdania, a na stronie spółki teza stoi na górze</td></tr>
-    <tr><td>Teksty</td><td>strażnik</td><td>microcopy: tekst tylko ze słownika (reguła lint odrzuca tekst wpisany wprost w ekran); verb-first labels: etykieta przycisku tylko ze słownika przycisków (reguła lint), a test słownika chce czasownika na początku; one verb per action: typ słownika, jedna etykieta na akcję</td></tr>
-    <tr><td></td><td>po co</td><td>let the layout explain: żadnych instrukcji na ekranie; front-loading: tytuł i lead mówią wynik pierwsze</td></tr>
-    <tr><td>Ocena produktu</td><td>kryterium</td><td>sensible defaults (1), peak-end rule (specyfikacja wątków: lista kończy się „Nic nie wymaga uwagi”)</td></tr>
-    <tr><td></td><td>po co</td><td>job to be done: minuty dziennie na 20 spółek; time to value: badanie zaczyna się samo po dodaniu spółki (31) i „Wiedza gotowa” na liście (41); pit of success, escape hatch, low floor, high ceiling: na ekranie codzienne akcje, resztę mówisz Claude'owi; paper cuts, friction log, Kano, dogfooding: miary Twojego codziennego używania</td></tr>
-    <tr><td>Słowa systemowe</td><td>kryterium</td><td>race condition / last-write-wins (45), cold start (23), eventual consistency (43)</td></tr>
-    <tr><td></td><td>nie dotyczy</td><td>debounce / throttle: nic nie zapisuje się w trakcie pisania; tail latency, backpressure: jeden użytkownik, bez milisekund</td></tr>
-  </table>
   <div class="cols">
-    <div class="rejected"><h4>Aplikacja z menu bocznym i pulpitem</h4><p>Pulpit z 20 kafelkami spółek pokazuje to, co się nie zmieniło, i każe szukać tego, co się zmieniło.</p></div>
-    <div class="rejected"><h4>Tabele z filtrami</h4><p>Filtr „tylko pod presją” to decyzja, którą lista już podjęła za Ciebie; tabela się nie kończy.</p></div>
-    <div class="rejected"><h4>Formularz do każdego pola</h4><p>Poprawka przychodu z chmury to pięć pól i źródło do wklejenia, zamiast jednego zdania do Claude'a.</p></div>
+    <div class="rejected"><h4>Własna nazwa spółki</h4><p>Nazwa wpisana przy dodaniu bywała pomyłką („xd” zamiast NVIDIA) i nie dało się jej cofnąć. Nazwa jest faktem z listy spółek notowanych, więc zapisuje się ją raz, z tej listy.</p></div>
   </div>
 </section>
 
-
-<p class="muted">Szczegóły na pytanie: jak ekran dowiaduje się o zmianie, co dokładnie widać w każdej części strony spółki, skróty klawiszowe poza listą, adresy ekranów.</p>
+<p class="muted">Szczegóły na pytanie: skąd pochodzi lista spółek notowanych w USA i jak często się odświeża.</p>
 <!-- CONTENT END -->
 </main>
 </div>
@@ -857,7 +747,7 @@ document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.paren
 
 const board = root.dataset.kind === "board";
 /* the owner comments section by section on what he approves: a spec and a plan */
-const commentable = ["spec", "plan"].includes(root.dataset.kind);
+const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];

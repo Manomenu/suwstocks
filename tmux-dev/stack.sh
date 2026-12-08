@@ -28,6 +28,10 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
        model through OpenRouter, the real SEC filings, Tiingo's prices and Finnhub's news, which needs
        OpenRouter__ApiKey, Sec__UserAgent, Tiingo__ApiKey and Finnhub__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
+       Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
+       or removes it) and whether to empty the database (no by default; yes drops and recreates only the app's
+       database, so the test databases of other checkouts stay).
+       Without a terminal it takes the defaults.
        The first run installs the web app's packages. When the server and the web app
        answer, the shell on the left prints the address to open in the browser.
        Run again while the session is up, it only opens the session.
@@ -52,20 +56,28 @@ has_value() {
     grep -Eq "^$1=[\"']?[^\"' ]" "$env_file" 2>/dev/null
 }
 
-forget_real_services() {
+forget_setting() {
     if [ -f "$env_file" ]; then
         cp -p "$env_file" "$env_file.tmp"
-        grep -Ev '^(OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|Logos__BaseUrl)=' "$env_file" >"$env_file.tmp" || true
+        grep -Ev "^($1)=" "$env_file" >"$env_file.tmp" || true
         mv "$env_file.tmp" "$env_file"
     fi
 }
 
-use_real_services() {
-    forget_real_services
+add_setting() {
     if [ -s "$env_file" ] && [ -n "$(tail -c 1 "$env_file")" ]; then
         echo >>"$env_file"
     fi
-    printf '%s\n' "${real_services[@]}" >>"$env_file"
+    printf '%s\n' "$@" >>"$env_file"
+}
+
+forget_real_services() {
+    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|Logos__BaseUrl'
+}
+
+use_real_services() {
+    forget_real_services
+    add_setting "${real_services[@]}"
 }
 
 choose_researcher() {
@@ -98,6 +110,36 @@ choose_researcher() {
     twins=1
 }
 
+choose_debug() {
+    local answer=t
+    if [ -t 0 ]; then
+        read -r -p "Włączyć tryb debug (pływająca ikonka z przyciskami, np. ponowne badanie spółki)? [T/n]: " answer || answer=t
+    fi
+    forget_setting Debug__Enabled
+    case "${answer:-t}" in
+        n | N) echo "Tryb debug wyłączony." ;;
+        *)
+            add_setting "Debug__Enabled=true"
+            echo "Tryb debug włączony."
+            ;;
+    esac
+}
+
+choose_clean_database() {
+    local answer=n
+    if [ -t 0 ]; then
+        read -r -p "Wyczyścić bazę (aplikacja zacznie pusta, bez spółek, tez i faktów)? [t/N]: " answer || answer=n
+    fi
+    case "${answer:-n}" in
+        t | T | y | Y)
+            "$suwgate" dev db up >/dev/null
+            "$suwgate" dev db psql -d postgres -q -c "drop database if exists suwstocks with (force)" -c "create database suwstocks"
+            echo "Baza wyczyszczona."
+            ;;
+        *) echo "Baza zostaje." ;;
+    esac
+}
+
 start_twins() {
     local pane
     pane="$(tmux split-window -v -d -t "$session:" -c "$root" -P -F '#{pane_id}')"
@@ -114,11 +156,13 @@ start() {
         echo "Suwstocks is already running: opening its session. The address: http://localhost:$(port web)"
     else
         choose_researcher
+        choose_debug
         echo "Starting Suwstocks: the database, the server and the web app, each in a pane of the tmux session $session."
         if [ ! -x "$suwgate" ]; then
             echo "First run: installing the web app's packages."
             (cd "$root/Suwstocks.Web" && pnpm install --frozen-lockfile)
         fi
+        choose_clean_database
         TMUX_DEV_NO_ATTACH=1 "$suwgate" dev tmux start
         if [ "$twins" = 1 ]; then
             start_twins

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Suwbackkit.Server;
 using Suwstocks.Ontology.Actions;
 
@@ -29,19 +30,19 @@ internal sealed class ActionEndpoints(IEndpointRouteBuilder actions) : ActionDoo
                     TInput input,
                     [FromHeader(Name = ActorHeader)] string? actor,
                     ActionPipeline pipeline,
+                    IOptions<DebugOptions> debug,
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var agent = KebabCase.Of(Actor.Agent);
-                    if (actor is not null && actor != agent)
+                    if (ActorOf(actor, debug.Value.Enabled) is not { } acting)
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status400BadRequest,
                             title: "Unknown actor",
-                            detail: $"Leave out the {ActorHeader} header to act as the owner, or send {ActorHeader}: {agent} to act as an agent."
+                            detail: $"Leave out the {ActorHeader} header to act as the owner, or send {ActorHeader}: {KebabCase.Of(Actor.Agent)} to act as an agent; {ActorHeader}: {KebabCase.Of(Actor.OwnerInDebug)} is taken only while the debug mode is on."
                         );
                     }
-                    var outcome = await pipeline.RunAsync(action, actor is null ? Actor.Owner : Actor.Agent, input, cancellationToken);
+                    var outcome = await pipeline.RunAsync(action, acting, input, cancellationToken);
                     return outcome.Match<Results<Ok<JournalEntry>, ProblemHttpResult>>(
                         entry => TypedResults.Ok(entry),
                         reason =>
@@ -55,4 +56,10 @@ internal sealed class ActionEndpoints(IEndpointRouteBuilder actions) : ActionDoo
                 }
             )
             .ProducesRefusal<ActionRefusal>(StatusCodes.Status422UnprocessableEntity);
+
+    private static Actor? ActorOf(string? header, bool debug) =>
+        header is null ? Actor.Owner
+        : header == KebabCase.Of(Actor.Agent) ? Actor.Agent
+        : debug && header == KebabCase.Of(Actor.OwnerInDebug) ? Actor.OwnerInDebug
+        : null;
 }

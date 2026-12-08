@@ -296,8 +296,8 @@ internal sealed partial class Researcher(
         var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
-            var last = turn == options.Value.MaxTurns - 1;
             var turnsLeft = options.Value.MaxTurns - turn;
+            var last = turnsLeft == 1;
             if (last)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
@@ -315,8 +315,9 @@ internal sealed partial class Researcher(
                     : definitions,
                 cancellationToken
             );
-            await workLog.WriteAsync(trail.Model(asked, workLog.Now, reply.Match(answer => (TokenUsage?)answer.Usage, _ => null)));
-            if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)
+            var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage));
+            if (replied is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }

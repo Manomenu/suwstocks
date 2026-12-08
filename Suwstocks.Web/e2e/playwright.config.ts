@@ -46,6 +46,7 @@ export default defineConfig(
                     Finnhub__BaseUrl: `${TWIN}/finnhub/api/v1/`,
                     Finnhub__ApiKey: TWIN_KEY,
                     Logos__BaseUrl: `${TWIN}/logos/`,
+                    Debug__Enabled: "true",
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

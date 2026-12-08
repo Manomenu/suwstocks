@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "@maniumek/suwfrontkit/theme.css";
 
+:root {
+    --content-reading-width: 56ch;
+}
+
 @layer base {
     body {
         font-variant-numeric: tabular-nums;

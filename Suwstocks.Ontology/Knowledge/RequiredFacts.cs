@@ -8,7 +8,10 @@ public static class RequiredFacts
         Indicator.RevenueEngineOffering,
         Indicator.RevenueEngineShare,
         Indicator.RevenueEngineGrowth,
-        .. IndicatorRule.InPart(FundamentalPart.Capital),
+        Indicator.SharesOutstanding,
+        Indicator.NetDebt,
+        Indicator.CashReturned,
+        Indicator.AcquisitionSpending,
         .. IndicatorRule.InPart(FundamentalPart.Management),
     ];
 }

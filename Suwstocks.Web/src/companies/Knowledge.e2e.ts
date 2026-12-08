@@ -346,12 +346,17 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await expect(findings.getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
 });
 
-test("AC-company-knowledge-16: capital shows four facts for every period, each empty one as no data", async ({ page }) => {
-    const capital: Record<"shares-outstanding" | "net-debt" | "cash-returned" | "acquisition-spending", string> = {
+test("AC-company-knowledge-16: capital shows six facts for every period, each empty one as no data", async ({ page }) => {
+    const capital: Record<
+        "shares-outstanding" | "net-debt" | "cash-returned" | "acquisition-spending" | "research-spending" | "capital-spending",
+        string
+    > = {
         "shares-outstanding": "Liczba akcji",
         "net-debt": "Dług netto",
         "cash-returned": "Gotówka oddana akcjonariuszom",
         "acquisition-spending": "Wydatki na przejęcia",
+        "research-spending": "Wydatki na badania i rozwój",
+        "capital-spending": "Nakłady inwestycyjne",
     };
     const ticker = await company(page);
     await observe(page, { company: ticker, indicator: "shares-outstanding", period: "2024", value: { number: 75_300_000 } });
@@ -364,7 +369,7 @@ test("AC-company-knowledge-16: capital shows four facts for every period, each e
     await expect(table.getByRole("rowheader")).toHaveText(Object.values(capital));
     await expect(table.getByRole("row", { name: /Liczba akcji/ })).toContainText("75,3 mln");
     await expect(table.getByRole("row", { name: /Dług netto/ })).toContainText(/-420\smln\sUSD/);
-    await expect(table.getByText("brak danych", { exact: true })).toHaveCount(6);
+    await expect(table.getByText("brak danych", { exact: true })).toHaveCount(10);
 });
 
 test("AC-company-knowledge-17: the page says who runs the company, whether a founder, since when and the management's stake, and a new leader is an event", async ({

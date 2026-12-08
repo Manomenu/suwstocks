@@ -511,17 +511,18 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_it_and_not_in_the_replies_that_offer_finish_alone()
+    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_twice_as_many_and_two_steps_after_them_and_not_in_the_replies_that_offer_finish_alone()
     {
+        await using var roomy = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.15" });
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
-            App,
+            roomy,
             Halvard,
             ModelTurn.CallsTools(Shares(Filing())) with
             {
                 Searches = 3,
-                Cost = 0.02m,
+                Cost = 0.05m,
             },
             ModelTurn.CallsTools(Finish()) with
             {

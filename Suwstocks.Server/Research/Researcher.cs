@@ -294,6 +294,7 @@ internal sealed partial class Researcher(
         var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
         var spent = 0m;
         var lastCost = 0m;
+        var costliest = 0m;
         var told = false;
         for (var turn = 1; spent + lastCost <= budget; turn++)
         {
@@ -312,7 +313,7 @@ internal sealed partial class Researcher(
                 told = true;
                 conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / lastCost))));
             }
-            var searches = last ? 0 : ChatTool.SearchesPaidFor(left - (FinishingTurns * lastCost));
+            var searches = last ? 0 : ChatTool.SearchesPaidFor(left, costliest, FinishingTurns);
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
@@ -335,6 +336,7 @@ internal sealed partial class Researcher(
             }
             spent += cost;
             lastCost = cost;
+            costliest = Math.Max(costliest, cost);
             tally.Searches += answer.Usage.Searches;
             LogTurn(
                 turn,
@@ -391,7 +393,9 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }
         }
-        return ResearchEnd.Failed(tools.FinishRefused ?? ResearchFailure.BudgetSpent);
+        var refused = tools.FinishRefused;
+        var closed = await tools.FinishedAsync(null, cancellationToken);
+        return closed.End ?? ResearchEnd.Failed(refused ?? ResearchFailure.BudgetSpent);
     }
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>

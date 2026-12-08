@@ -126,7 +126,7 @@ internal static class OpenRouterEndpoints
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "stop",
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
-        var searched = Math.Min(turn.Searches, OfferedTools.Searches(body));
+        var searched = OfferedTools.Searches(body) > 0 ? turn.Searches : 0;
         var promptTokens = body.GetRawText().Length / CharactersPerToken;
         var completionTokens = Math.Max(1, (turn.Text.Length + (turn.Calls ?? []).Sum(call => call.Arguments.Length)) / CharactersPerToken);
         return new

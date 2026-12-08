@@ -60,8 +60,8 @@ function list(cost: number) {
     return { kind: "CallsTools", cost, calls: [{ name: "list_filings", arguments: "{}" }] };
 }
 
-async function addedOnLight(page: Page, ticker: string): Promise<void> {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget: "light" } });
+async function addedOnLight(page: Page, ticker: string, budget = "light"): Promise<void> {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget } });
     expect(added.ok(), await added.text()).toBe(true);
 }
 
@@ -118,6 +118,34 @@ test("AC-research-budget-6 a research starts no step its budget cannot pay for a
     await expect(page.getByRole("alert")).toContainText(text.research.failures["budget-spent"], WHILE_RESEARCHING);
     expect(await requestsOf(page, "Budgley Corp.")).toHaveLength(3);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+});
+
+test("AC-research-budget-9 a research that gathered everything ends finished when a step with too many searches spends its budget", async ({
+    page,
+}) => {
+    const budget = await amountOf(page, "extended", "first");
+    const gathered = {
+        ...shares(4_400_000, Number((budget / 100).toFixed(6))),
+        calls: [
+            ...shares(4_400_000, 0).calls,
+            {
+                name: "note_not_found",
+                arguments: JSON.stringify({ indicators: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding") }),
+            },
+        ],
+    };
+    const searchedTooMuch = { ...list(Number((budget * 0.9).toFixed(6))), searches: 9 };
+    await scriptResearch(page, "OVRS", [gathered, searchedTooMuch]);
+
+    await addedOnLight(page, "OVRS", "extended");
+    await researchEnded(page, "OVRS");
+    await page.goto("/spolki/OVRS?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    const requests = await requestsOf(page, "Overson Corp.");
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.tools?.some((tool) => tool.type === "openrouter:web_search")).toBe(true);
 });
 
 test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing with named gaps is a finished research", async ({

@@ -458,12 +458,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Jak to wygląda</h2>
   <p>Jeden plik na dzień, jeden wiersz na krok; Claude czyta dzień narzędziem, gdy prosisz o analizę (AC-work-trace-11, AC-work-trace-13, AC-work-trace-14, AC-work-trace-16).</p>
   <div class="term"><span class="dim">2026-12-08.jsonl</span>
-{"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.031,"ms":4200}
-{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"tool","tool":"search_knowledge","input":{"query":"royalty rate"},"bytes":5120}
-{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.042,"searches":2}
+{"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model-call","costUsd":0.031,"ms":4200}
+{"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"tool-call","tool":"search_knowledge","input":{"query":"royalty rate"},"bytes":5120}
+{"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"model-call","costUsd":0.042,"searches":2}
 {"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"failure":"model-unavailable"}
-{"at":"21:03:11","actor":"claude","step":"tool","tool":"record-event","company":"IOT","journal":9132}
-{"at":"21:04:02","actor":"claude","step":"tool","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
+{"at":"21:03:11","actor":"claude","step":"tool-call","tool":"record-event","company":"IOT","journal":9132}
+{"at":"21:04:02","actor":"claude","step":"tool-call","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
   <p class="muted">Przykład kształtu, nie ostateczne nazwy pól; liczby są ilustracją.</p>
 </section>
 

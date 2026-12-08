@@ -6,7 +6,7 @@ namespace Suwstocks.Server.WorkLog;
 [JsonConverter(typeof(KebabCaseConverter<WorkStep>))]
 internal enum WorkStep
 {
-    Tool,
-    Model,
+    ToolCall,
+    ModelCall,
     RunEnd,
 }

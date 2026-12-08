@@ -37,7 +37,7 @@ internal static partial class McpWorkLog
         return new WorkLine(
             at,
             Actor.Claude,
-            WorkStep.Tool,
+            WorkStep.ToolCall,
             Tool: call?.Name,
             Company: arguments is { } input ? CompanyOf(input) : null,
             Input: arguments,

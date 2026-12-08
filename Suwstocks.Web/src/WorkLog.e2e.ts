@@ -61,7 +61,7 @@ test("AC-work-trace-11 AC-work-trace-16: every call Claude makes leaves a line i
     expect(refused.isError).toBe(true);
     const lines = (await workLog(page)).filter((line) => line.company === ticker && line.actor === "claude");
     const read = lines.find((line) => line.tool === "find-company");
-    expect(read).toMatchObject({ step: "tool", input: { ticker }, items: 1 });
+    expect(read).toMatchObject({ step: "tool-call", input: { ticker }, items: 1 });
     expect(read?.bytes).toBeGreaterThan(0);
     expect(lines.find((line) => line.tool === "record-observation")).toMatchObject({ refusal: "source-missing" });
     expect(lines.map((line) => line.tool)).toEqual(["find-company", "record-observation"]);
@@ -102,9 +102,9 @@ test.describe(() => {
         const run = runs.find((one) => one.ticker === RESEARCHED)?.id;
         const lines = (await workLog(page)).filter((line) => line.run === run);
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
-        expect(lines.map((line) => line.step)).toEqual(["model", "tool", "model", "tool", "model", "run-end"]);
-        expect(lines.filter((line) => line.step === "model").map((line) => line.costUsd ?? null)).toEqual([0.031, null, null]);
-        const tool = lines.find((line) => line.step === "tool");
+        expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "tool-call", "model-call", "run-end"]);
+        expect(lines.filter((line) => line.step === "model-call").map((line) => line.costUsd ?? null)).toEqual([0.031, null, null]);
+        const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: { indicator: "shares-outstanding" } });
         expect(tool?.bytes).toBeGreaterThan(0);
         const end = lines.at(-1);

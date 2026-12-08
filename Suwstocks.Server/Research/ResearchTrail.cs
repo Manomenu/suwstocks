@@ -18,7 +18,7 @@ internal sealed class ResearchTrail(string company, long run)
         return new WorkLine(
             asked,
             Actor.Agent,
-            WorkStep.Model,
+            WorkStep.ModelCall,
             Company: company,
             Run: run,
             CostUsd: usage?.Cost,
@@ -33,7 +33,7 @@ internal sealed class ResearchTrail(string company, long run)
         return new WorkLine(
             called,
             Actor.Agent,
-            WorkStep.Tool,
+            WorkStep.ToolCall,
             Tool: function.Name,
             Company: company,
             Run: run,

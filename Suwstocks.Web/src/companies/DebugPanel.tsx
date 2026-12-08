@@ -27,13 +27,13 @@ function ResearchAgain({ ticker }: { ticker: string }) {
     );
 }
 
-export function DebugPanel({ ticker }: { ticker: string | null }) {
+export function DebugPanel({ ticker }: { ticker: string }) {
     const [open, setOpen] = useState(false);
     const enabled = useQuery(debugQuery).data?.enabled === true;
     if (!enabled) return null;
     return (
         <div className="fixed right-6 bottom-6 z-50 flex flex-col items-end gap-3">
-            {open && ticker !== null && (
+            {open && (
                 <ul
                     aria-label={text.debug.title}
                     className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3 shadow-lg"

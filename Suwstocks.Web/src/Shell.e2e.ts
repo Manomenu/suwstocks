@@ -127,7 +127,7 @@ function contractWords(): string[] {
 }
 
 for (const screen of SCREEN_NAMES) {
-    test(`AC-interface-23 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({
+    test(`AC-thesis-threads-55 ${screen} shows its shape while the server is slow, and says what failed with a retry when it fails`, async ({
         page,
     }) => {
         const opened = await WITH_DATA[screen](page);
@@ -160,14 +160,14 @@ for (const screen of SCREEN_NAMES) {
         await expect(opened.ready(page)).toBeVisible();
     });
 
-    test(`AC-interface-23 ${screen} says in one sentence what is missing when it is empty`, SOLO, async ({ page }) => {
+    test(`AC-thesis-threads-55 ${screen} says in one sentence what is missing when it is empty`, SOLO, async ({ page }) => {
         const empty = await EMPTY[screen](page);
         await page.goto(empty.path);
 
         await expect(page.getByText(empty.sentence, { exact: true })).toBeVisible();
     });
 
-    test(`AC-interface-26 nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {
+    test(`AC-thesis-threads-56 nothing on ${screen} moves when the system asks for reduced motion`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await open(page, screen);
         await page.keyboard.press("/");
@@ -188,7 +188,7 @@ for (const screen of SCREEN_NAMES) {
         expect(moving).toBe(0);
     });
 
-    test(`AC-interface-11 ${screen} shows no raw value of the contract's enums`, async ({ page }) => {
+    test(`AC-thesis-threads-53 ${screen} shows no raw value of the contract's enums`, async ({ page }) => {
         await open(page, screen);
         const shown = await page.locator("body").innerText();
 
@@ -229,7 +229,7 @@ test("a change made elsewhere shows on the open company page without a reload", 
 });
 
 test(
-    "AC-interface-3 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first",
+    "AC-followed-companies-1 the company field opens with a click or /, finds a company by letters with a gap or a missing letter, and puts an exact ticker first",
     RESEARCH,
     async ({ page }) => {
         const word = "Pellam";

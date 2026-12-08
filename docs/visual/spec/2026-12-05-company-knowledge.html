@@ -407,18 +407,22 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Każdy fakt o spółce jest zapisany raz, a ekrany tylko go pokazują</h1>
+  <h1>Poznajesz spółkę z faktów, które zebrało badanie, a z każdej liczby dochodzisz do źródła</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; dwie obietnice czekają</span></span><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">20 kryteriów, 2 obietnice czekają</li>
+    <li class="mark">27 kryteriów, 3 obietnice czekają</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Wiedza o spółce ma jedno miejsce, bo zebrana dwa razy rozjeżdża się i przestaje być wiarygodna. Teza, wątki i wszystkie ekrany wskazują te same fakty, zamiast pisać je od nowa.</p>
-  <p>Przykład: przychód Axona z chmury za III kwartał to jeden wpis. Widzą go strona spółki, założenie tezy i sprawdzenie po raporcie.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> w dniu dodania spółki wiesz, z czego zarabia, na czym traci, kto nią kieruje i kto z nią konkuruje, z faktów, które badanie zebrało samo, każdy ze źródłem. Przykład: przychód Axona z chmury za III kwartał to jeden wpis; widzą go strona spółki, założenie tezy i sprawdzenie po raporcie.</p>
+  <ul class="leads">
+    <li><b>Każdy fakt jest zapisany raz, a ekrany tylko go pokazują.</b> Wiedza zebrana dwa razy rozjeżdża się i przestaje być wiarygodna.<span class="note">stała produktu</span></li>
+    <li><b>Badanie zaczyna się samo.</b> Po dodaniu spółki, po przyjęciu pierwszej tezy i co rano; ekran nie ma przycisku „Zbadaj”.<span class="note">Twoja decyzja z 6 grudnia</span></li>
+    <li><b>Wiedza trzyma tylko to, co da się wskazać w źródle.</b> Wniosek pisze teza, nie wiedza.<span class="note">ADR 0001</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">
@@ -455,6 +459,16 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
+  <h3>Gdy badanie zbiera wiedzę</h3>
+  <ul class="checks">
+    <li><code>AC-company-knowledge-30</code> <b>Badanie zaczyna się samo, a trwające widać.</b> Strona spółki nie ma przycisku „Zbadaj spółkę” ani „Zbadaj ponownie”: badanie zaczyna się samo po dodaniu spółki, po przyjęciu pierwszej tezy i co rano. Dopóki trwa, strona spółki ma bursztynowy znacznik z ikoną badania i „Badanie trwa od” z godziną startu, a pasek tylko tę ikonę, bez słów, która po najechaniu albo fokusie mówi w dymku „Badam” z tickerem spółki i prowadzi na jej stronę, także gdy badanie zlecił Claude.</li>
+    <li><code>AC-company-knowledge-31</code> <b>Koniec badania mówi, co znalazło.</b> Strona spółki podaje, kiedy zbadano, ile faktów zapisano z ilu dokumentów i ile pól zostało „brak danych”.</li>
+    <li><code>AC-company-knowledge-32</code> <b>Przerwane badanie mówi dlaczego, kiedy będzie następne, i nic nie gubi.</b> Strona pokazuje „Badanie przerwane” z powodem po polsku i tym, kiedy aplikacja spróbuje znowu, a wiedza zapisana przed przerwaniem zostaje.</li>
+    <li><code>AC-company-knowledge-33</code> <b>Badanie kończy się w swoim limicie kroków, z tym, co zdążyło zapisać.</b> Badacz od pierwszego kroku wie, ile ma kroków i że ma zapisywać na bieżąco; po trzech przeczytanych fragmentach bez zapisu dalsze czytanie jest odrzucane, dopóki nie zapisze tego, co przeczytał, albo nie nazwie, czego w nich nie ma; w dwóch ostatnich krokach dostaje tylko „zakończ” i musi je wywołać, z poleceniem, by zakończył tym, co zapisał, a takie zakończenie daje skończone badanie, nie przerwane. W długim dokumencie znajduje miejsce po słowach (na przykład „Operating and Financial Review”) zamiast czytać go od początku. Lista dokumentów, którą dostaje, zna raporty spółek zagranicznych (20-F, 6-K) i pomija zgłoszenia transakcji insiderów.</li>
+    <li><code>AC-company-knowledge-34</code> <b>Pierwsze badanie, które nic nie zapisało, nie udaje skończonego.</b> Gdy spółka nie ma jeszcze żadnej wiedzy, a badacz kończy bez zapisania faktu ani zdarzenia, strona pokazuje „Badanie przerwane” z powodem „Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.” i tym, kiedy aplikacja spróbuje znowu. Spokojny dzień spółki, która już ma wiedzę albo tezę, nadal kończy się zwykle.</li>
+    <li><code>AC-company-knowledge-35</code> <b>Pierwsze badanie nie kończy się bez wymaganych faktów.</b> Gdy spółka nie ma tezy, badacz nie może zakończyć, dopóki każdy fakt silnika przychodu, kapitału i zarządu nie jest zapisany ze źródłem albo wprost nazwany jako „nie znaleziono w dokumentach”; zakończenie bez tego dostaje odmowę z listą brakujących faktów. Po każdym kroku aplikacja mówi badaczowi, których faktów jeszcze brakuje i ile kroków zostało. Gdy limit kroków skończy się wcześniej, strona pokazuje „Badanie przerwane” z tym powodem, a zapisane fakty zostają.</li>
+    <li><code>AC-company-knowledge-36</code> <b>Skończone badanie trafia na listę.</b> Po zakończeniu lista ma wpis „Wiedza gotowa” tej spółki, który prowadzi do wyniku badania.</li>
+  </ul>
   <h3>Gdy wiedza powstaje</h3>
   <ul class="checks">
     <li><code>AC-company-knowledge-1</code> <b>Slot ma jeden wpis.</b> Ta sama spółka, ten sam wskaźnik i ten sam okres dają jeden slot, niezależnie od tego, ile razy i z ilu źródeł zebrano wartość.</li>
@@ -495,6 +509,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: widok relacji na stronie spółki.</i></li>
     <li><b>Badacz pyta o koszty i programy zarządu.</b> Pierwsze badanie szuka w dokumentach największych kosztów i ich udziału w przychodach, marży operacyjnej, jednostki każdego silnika, czynników, od których zależą silniki i koszty, oraz programów, które zarząd zapowiada, pilotuje albo wdraża; kolejne badania pytają o każdą zapisaną pozycję kosztów. <i>Czeka na: test jakości na prawdziwym modelu, bo to obietnica o tym, czego model szuka.</i></li>
+    <li><b>Prawdziwy model kończy badanie w limicie kroków.</b> Badanie spółki z ogromnym raportem rocznym (ARM, 20-F na 800 tysięcy znaków) kończy się z zapisanymi faktami, a nie „Badanie przerwane”. <i>Czeka na: test jakości na prawdziwym modelu; dziś sprawdzone jednym przebiegiem ręcznie.</i></li>
   </ul>
 </section>
 
@@ -512,7 +527,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
     <li><b>Nie ma listy zakazanych adresów.</b> Zaufanie bierze się z widocznego źródła i z pierwszeństwa dokumentów pierwotnych, więc wpis na forum jest po prostu źródłem niepierwotnym.</li>
     <li><b>Odczyt wiedzy nie jest źródłem.</b> Badacz czyta wiedzę, żeby nie szukać drugi raz tego, co już wiadomo, ale fakt, który potem zapisze, nadal wskazuje dokument, z którego pochodzi, bo obserwacja bez źródła nie istnieje (AC-company-knowledge-2).</li>
-    <li><b>Kto i jak zmienia wiedzę, mówi specyfikacja akcji.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
+    <li><b>Kto i jak zmienia wiedzę, mówi spec „Teza z Claude'em”.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Research pisany za każdym razem od nowa</h4><p>Dwa ekrany pokazują dwie różne wartości tego samego przychodu i nie wiadomo, która jest prawdziwa.</p></div>

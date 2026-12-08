@@ -32,6 +32,7 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
     private const int WarnedTurns = 4;
+    private const int FinishingTurns = 2;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -292,11 +293,15 @@ internal sealed partial class Researcher(
         var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
         for (var turn = 0; turn < options.Value.MaxTurns; turn++)
         {
-            var last = turn == options.Value.MaxTurns - 1;
             var turnsLeft = options.Value.MaxTurns - turn;
-            if (last)
+            var last = turnsLeft <= FinishingTurns;
+            if (turnsLeft == 1)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
+            }
+            else if (last)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.FinishingTurns(turnsLeft)));
             }
             else if (turnsLeft == WarnedTurns || turnsLeft == options.Value.MaxTurns / 2)
             {
@@ -308,6 +313,7 @@ internal sealed partial class Researcher(
                 last ? finishing
                     : left > 0 ? [.. definitions, ChatTool.WebSearch(left)]
                     : definitions,
+                last ? ResearchTools.Finish : null,
                 cancellationToken
             );
             if (reply.Match(answer => (ModelReply?)answer, _ => null) is not { } answer)
@@ -345,7 +351,10 @@ internal sealed partial class Researcher(
             }
             foreach (var call in calls)
             {
-                var outcome = await tools.CallAsync(call, cancellationToken);
+                var outcome =
+                    last && call.Function.Name != ResearchTools.Finish
+                        ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                        : await tools.CallAsync(call, cancellationToken);
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     var asked = Clipped(call.Function.Arguments);

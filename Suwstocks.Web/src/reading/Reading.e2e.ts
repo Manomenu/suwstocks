@@ -94,10 +94,6 @@ async function story(page: Page, title: string, verdict: Schemas["VerdictKind"] 
     return { ...company, thread, title, summary };
 }
 
-async function unread(page: Page): Promise<Schemas["ReadingEntry"][]> {
-    return (await (await page.request.get("/api/reading-list")).json()) as Schemas["ReadingEntry"][];
-}
-
 function entries(page: Page): Locator {
     return page.getByRole("list", { name: text.reading.entries, exact: true }).getByRole("listitem");
 }
@@ -130,38 +126,141 @@ async function callTool<T>(name: string, args: Record<string, unknown>): Promise
 }
 
 test(
-    "AC-interface-33 AC-thesis-threads-10: an entry opens its thread, is read after it, comes back when the thread grows, and an empty list says so",
+    "AC-interface-33 AC-interface-36 AC-interface-38 AC-interface-43 AC-interface-44 AC-interface-45 AC-thesis-threads-10: entries an agent adds show without a reload, j, k, Cofnij, Enter and Esc walk them, an opened entry is read and comes back when its thread grows, and a refused close brings it back",
     SOLO,
     async ({ page }) => {
         await page.clock.install();
-        const told = await story(page, "Skup akcji");
-        await page.goto("/");
-        const shown = entry(page, told.ticker, told.title);
-        await expect(shown).toContainText(told.summary);
-        const before = (await unread(page)).length;
-        await expect(barLink(page)).toHaveText(counted(before));
-
-        await shown.getByRole("link", { name: told.title, exact: true }).click();
-
-        await expect(page).toHaveURL(`/spolki/${told.ticker}?zakladka=watki#watek-${String(told.thread)}`);
-        await expect(threadsRegion(page).getByRole("article", { name: told.title, exact: true })).toBeInViewport();
-        await expect(barLink(page)).toHaveText(counted(before - 1));
-        await barLink(page).click();
-        await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
-        await expect(shown).toHaveCount(0);
-
-        const next = await happened(page, told.ticker, "Druga transza skupu");
-        await judged(page, next, "supports", first(told));
-        await done(page, "extend-thread", { thread: told.thread, event: next, summary: "Spółka skupiła połowę planu." });
-        await nextRefresh(page);
-        await expect(shown).toContainText("Spółka skupiła połowę planu.");
-
         await readEverything(page);
-        await nextRefresh(page);
+        const company = await covered(page);
+        await page.goto("/");
         await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
         await expect(barLink(page)).toHaveText(counted(0));
+
+        const threads: Id[] = [];
+        for (const title of ["Pierwszy kontrakt", "Drugi kontrakt", "Trzeci kontrakt"]) {
+            const event = await happened(page, company.ticker, title, "contract");
+            await judged(page, event, "supports", first(company));
+            threads.push(await threaded(page, company.ticker, event, title, `${title} podpisany.`, first(company)));
+        }
+        await nextRefresh(page);
+        const one = entry(page, company.ticker, "Pierwszy kontrakt");
+        const two = entry(page, company.ticker, "Drugi kontrakt");
+        const three = entry(page, company.ticker, "Trzeci kontrakt");
+        await expect(entries(page)).toHaveCount(3);
+        await expect(one).toContainText("Pierwszy kontrakt podpisany.");
+        await expect(barLink(page)).toHaveText(counted(3));
+        await expect(three).toHaveAttribute("aria-current", "true");
+
+        await page.keyboard.press("j");
+        await expect(three).toHaveCount(0);
+        await expect(two).toHaveAttribute("aria-current", "true");
+        await page.getByRole("button", { name: text.buttons.undo, exact: true }).click();
+        await expect(three).toBeVisible();
+        await expect(entries(page)).toHaveCount(3);
+        await page.keyboard.press("k");
+        await expect(three).toHaveAttribute("aria-current", "true");
+        await page.keyboard.press("j");
+        await expect(two).toHaveAttribute("aria-current", "true");
+        await page.keyboard.press("Enter");
+
+        await expect(page).toHaveURL(`/spolki/${company.ticker}?zakladka=watki#watek-${String(threads[1])}`);
+        await expect(threadsRegion(page).getByRole("article", { name: "Drugi kontrakt", exact: true })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page).toHaveURL("/");
+        await expect(entries(page)).toHaveCount(1);
+        await expect(barLink(page)).toHaveText(counted(1));
+
+        await one.getByRole("link", { name: "Pierwszy kontrakt", exact: true }).click();
+
+        await expect(page).toHaveURL(`/spolki/${company.ticker}?zakladka=watki#watek-${String(threads[0])}`);
+        await expect(threadsRegion(page).getByRole("article", { name: "Pierwszy kontrakt", exact: true })).toBeInViewport();
+        await expect(barLink(page)).toHaveText(counted(0));
+        await barLink(page).click();
+        await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
+        await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
+
+        const next = await happened(page, company.ticker, "Aneks do kontraktu", "contract");
+        await judged(page, next, "supports", first(company));
+        await done(page, "extend-thread", { thread: threads[0] ?? 0, event: next, summary: "Kontrakt wydłużono o rok." });
+        await nextRefresh(page);
+        await expect(one).toContainText("Kontrakt wydłużono o rok.");
+        await expect(barLink(page)).toHaveText(counted(1));
+
+        let answer: () => void = () => undefined;
+        const answered = new Promise<void>((resolve) => {
+            answer = resolve;
+        });
+        await page.route("**/api/actions/close-thread", async (route) => {
+            await answered;
+            await route.fulfill({
+                status: 422,
+                contentType: "application/problem+json",
+                body: JSON.stringify({ code: "thread-closed", message: "The thread is closed." }),
+            });
+        });
+
+        await one.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
+
+        await expect(one).toHaveCount(0);
+        answer();
+        await expect(one.getByRole("alert")).toHaveText(text.refusals["thread-closed"]);
+        await expect(barLink(page)).toHaveText(counted(1));
     },
 );
+
+test("AC-interface-35 AC-interface-37 AC-interface-39 AC-thesis-threads-12 AC-thesis-threads-19: closing as noise takes an entry off, Cofnij reopens it and later news does not, and an event important outside the thesis becomes a proposal you accept on the list", async ({
+    page,
+}) => {
+    const told = await story(page, "Plotka o przejęciu");
+    const rival = await happened(page, told.ticker, "Konkurent wchodzi w abonament", "competition");
+    const claim = "Klienci nie przechodzą do konkurenta";
+    await done(page, "assign-verdict", {
+        event: rival,
+        verdict: "outside-thesis",
+        proposal: draft(claim),
+        reason: "Żadne założenie nie obejmuje konkurencji.",
+    });
+    await page.goto(`/spolki/${told.ticker}`);
+    const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
+    const proposal = thesis.getByRole("article", { name: text.reading.proposal, exact: true });
+    await expect(proposal).toContainText(claim);
+    await expect(proposal.getByRole("button", { name: text.buttons.accept, exact: true })).toBeVisible();
+
+    await page.goto("/");
+    const shown = entry(page, told.ticker, told.title);
+    const closed = entries(page).filter({ hasText: text.reading.closedAsNoise });
+    const state = async () =>
+        (await threadsOf(page, told.ticker)).threads.find((thread) => String(thread.id) === String(told.thread))?.closedAs;
+
+    await shown.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
+    await expect(shown).toHaveCount(0);
+    await expect.poll(state).toBe("noise");
+    await closed.getByRole("button", { name: text.buttons.undo, exact: true }).click();
+    await expect(shown).toBeVisible();
+    await expect.poll(state).toBeNull();
+
+    await shown.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
+    await expect(closed).toBeVisible();
+    await expect.poll(state).toBe("noise");
+    const later = await happened(page, told.ticker, "Kolejna plotka o przejęciu");
+    await judged(page, later, "supports", first(told));
+    const refused = await act(page, "extend-thread", { thread: told.thread, event: later, summary: "Znów plotka." });
+    expect(refused.status()).toBe(422);
+    expect(((await refused.json()) as { code: Schemas["ActionRefusal"] }).code).toBe("thread-closed");
+
+    const offered = entry(page, told.ticker, text.reading.proposal);
+    await expect(offered).toContainText(claim);
+    await offered.getByRole("button", { name: text.buttons.accept, exact: true }).click();
+    await expect(offered).toHaveCount(0);
+
+    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
+    await expect(threadsRegion(page)).toContainText(text.threads.empty);
+    await page.goto(`/spolki/${told.ticker}`);
+    await expect(
+        thesis.getByRole("list", { name: text.thesis.assumptions, exact: true }).getByRole("listitem", { name: claim, exact: true }),
+    ).toBeVisible();
+    await expect(proposal).toHaveCount(0);
+});
 
 test("AC-thesis-threads-37: an entry tells every change since you last read it, the three newest at most, and noise brings no thread back", async ({
     page,
@@ -334,37 +433,6 @@ test("AC-thesis-threads-9: what changes an assumption's state comes before the r
     expect(pressing).toBeLessThan(labels.indexOf(text.reading.entryLabel(company.ticker, "Nowy model urządzenia")));
 });
 
-test("AC-thesis-threads-19 AC-interface-39 AC-interface-35: an event important outside the thesis becomes a proposal you accept on the list, and the entry goes", async ({
-    page,
-}) => {
-    const company = await covered(page);
-    const rival = await happened(page, company.ticker, "Konkurent wchodzi w abonament", "competition");
-    const claim = "Klienci nie przechodzą do konkurenta";
-    await done(page, "assign-verdict", {
-        event: rival,
-        verdict: "outside-thesis",
-        proposal: draft(claim),
-        reason: "Żadne założenie nie obejmuje konkurencji.",
-    });
-    await page.goto(`/spolki/${company.ticker}`);
-    const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
-    const proposal = thesis.getByRole("article", { name: text.reading.proposal, exact: true });
-    await expect(proposal).toContainText(claim);
-    await expect(proposal.getByRole("button", { name: text.buttons.accept, exact: true })).toBeVisible();
-
-    await page.goto("/");
-    const shown = entry(page, company.ticker, text.reading.proposal);
-    await expect(shown).toContainText(claim);
-    await shown.getByRole("button", { name: text.buttons.accept, exact: true }).click();
-
-    await expect(shown).toHaveCount(0);
-    await page.goto(`/spolki/${company.ticker}`);
-    await expect(
-        thesis.getByRole("list", { name: text.thesis.assumptions, exact: true }).getByRole("listitem", { name: claim, exact: true }),
-    ).toBeVisible();
-    await expect(proposal).toHaveCount(0);
-});
-
 interface Outside extends Covered {
     thread: Id;
     title: string;
@@ -439,121 +507,6 @@ test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumpt
     await page.reload();
     await expect(thread).toContainText(text.threads.proposal);
 });
-
-test(
-    "AC-interface-36 AC-interface-38: j moves on and marks the entry read, Cofnij puts it back, k goes up, Enter opens and Esc returns",
-    SOLO,
-    async ({ page }) => {
-        await readEverything(page);
-        const company = await covered(page);
-        for (const title of ["Pierwszy kontrakt", "Drugi kontrakt", "Trzeci kontrakt"]) {
-            const event = await happened(page, company.ticker, title, "contract");
-            await judged(page, event, "supports", first(company));
-            await threaded(page, company.ticker, event, title, `${title} podpisany.`, first(company));
-        }
-        await page.goto("/");
-        const one = entry(page, company.ticker, "Pierwszy kontrakt");
-        const two = entry(page, company.ticker, "Drugi kontrakt");
-        const three = entry(page, company.ticker, "Trzeci kontrakt");
-        await expect(entries(page)).toHaveCount(3);
-        await expect(three).toHaveAttribute("aria-current", "true");
-
-        await page.keyboard.press("j");
-        await expect(three).toHaveCount(0);
-        await expect(two).toHaveAttribute("aria-current", "true");
-        await page.getByRole("button", { name: text.buttons.undo, exact: true }).click();
-        await expect(three).toBeVisible();
-        await expect(entries(page)).toHaveCount(3);
-        await page.keyboard.press("k");
-        await expect(three).toHaveAttribute("aria-current", "true");
-        await page.keyboard.press("j");
-        await expect(two).toHaveAttribute("aria-current", "true");
-        await page.keyboard.press("Enter");
-
-        await expect(page).toHaveURL(new RegExp(`/spolki/${company.ticker}\\?zakladka=watki#watek-\\d+$`, "u"));
-        await expect(threadsRegion(page).getByRole("article", { name: "Drugi kontrakt", exact: true })).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(page).toHaveURL("/");
-        await expect(one).toBeVisible();
-        await expect(entries(page)).toHaveCount(1);
-    },
-);
-
-test("AC-interface-37 AC-thesis-threads-12 AC-interface-35: closing as noise takes the entry off, Cofnij in its place reopens it, and later news does not reopen it", async ({
-    page,
-}) => {
-    const told = await story(page, "Plotka o przejęciu");
-    await page.goto("/");
-    const shown = entry(page, told.ticker, told.title);
-    const closed = entries(page).filter({ hasText: text.reading.closedAsNoise });
-    const state = async () =>
-        (await threadsOf(page, told.ticker)).threads.find((thread) => String(thread.id) === String(told.thread))?.closedAs;
-
-    await shown.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
-    await expect(shown).toHaveCount(0);
-    await expect.poll(state).toBe("noise");
-    await closed.getByRole("button", { name: text.buttons.undo, exact: true }).click();
-    await expect(shown).toBeVisible();
-    await expect.poll(state).toBeNull();
-
-    await shown.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
-    await expect(closed).toBeVisible();
-    await expect.poll(state).toBe("noise");
-    const later = await happened(page, told.ticker, "Kolejna plotka o przejęciu");
-    await judged(page, later, "supports", first(told));
-    const refused = await act(page, "extend-thread", { thread: told.thread, event: later, summary: "Znów plotka." });
-    expect(refused.status()).toBe(422);
-    expect(((await refused.json()) as { code: Schemas["ActionRefusal"] }).code).toBe("thread-closed");
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
-    await expect(threadsRegion(page)).toContainText(text.threads.empty);
-});
-
-test("AC-interface-43: an entry an agent adds shows on the open list and in the bar without a reload", SOLO, async ({ page }) => {
-    await page.clock.install();
-    await readEverything(page);
-    const company = await covered(page);
-    await page.goto("/");
-    await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
-
-    const event = await happened(page, company.ticker, "Nowy kontrakt rządowy", "contract");
-    await judged(page, event, "supports", first(company));
-    await threaded(page, company.ticker, event, "Nowy kontrakt rządowy", "Rząd podpisał umowę na pięć lat.", first(company));
-    await nextRefresh(page);
-
-    await expect(entry(page, company.ticker, "Nowy kontrakt rządowy")).toBeVisible();
-    await expect(barLink(page)).toHaveText(counted(1));
-});
-
-test(
-    "AC-interface-44 AC-interface-45: an entry goes before the server answers, and a refusal brings it back with the reason and the same count",
-    SOLO,
-    async ({ page }) => {
-        const told = await story(page, "Zmiana dostawcy");
-        await page.goto("/");
-        const shown = entry(page, told.ticker, told.title);
-        await expect(shown).toBeVisible();
-        const before = await barLink(page).textContent();
-        let answer: () => void = () => undefined;
-        const answered = new Promise<void>((resolve) => {
-            answer = resolve;
-        });
-        await page.route("**/api/actions/close-thread", async (route) => {
-            await answered;
-            await route.fulfill({
-                status: 422,
-                contentType: "application/problem+json",
-                body: JSON.stringify({ code: "thread-closed", message: "The thread is closed." }),
-            });
-        });
-
-        await shown.getByRole("button", { name: text.buttons.closeAsNoise, exact: true }).click();
-
-        await expect(shown).toHaveCount(0);
-        answer();
-        await expect(shown.getByRole("alert")).toHaveText(text.refusals["thread-closed"]);
-        await expect(barLink(page)).toHaveText(before ?? "");
-    },
-);
 
 test("AC-interface-46: the last shown list stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
     const told = await story(page, "Nowa fabryka");

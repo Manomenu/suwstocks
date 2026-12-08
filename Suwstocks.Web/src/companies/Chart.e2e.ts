@@ -110,29 +110,9 @@ function chartAddress(ticker: string): string {
     return `/spolki/${ticker}?zakladka=watki&widok=wykres`;
 }
 
-test("AC-thesis-threads-27: the threads tab shows the threads as a list or on the price chart, which marks the thesis changes and the threads of the assumptions, settled ones too, over twelve months or, switched, two years", async ({
+test("AC-thesis-threads-27 AC-thesis-threads-28 AC-interface-57 AC-interface-58 AC-interface-59: the threads tab shows the threads as a list or on the price chart over twelve months or two years, its tab and view stay in the address, a marker opens its thread, close markers merge, and what is irrelevant stays hidden until the switch is on", async ({
     page,
 }) => {
-    const ticker = await story(page);
-    await page.goto(`/spolki/${ticker}`);
-
-    await tab(page, text.companies.tabNames.threads).click();
-    await page.getByRole("radio", { name: text.chart.viewNames.chart, exact: true }).click();
-
-    await expect(page.getByText(text.chart.noPrices)).toHaveCount(0);
-    await expect(page.locator("main svg path")).toBeVisible();
-    await expect(markers(page).filter({ hasText: "Zmiana tezy" })).toHaveCount(2);
-    await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
-    await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
-    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
-    await switchTo(page, text.chart.range, text.chart.ranges[2]);
-    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(1);
-    await expect(page.getByRole("heading", { name: text.chart.price[2] })).toBeVisible();
-    await page.getByRole("radio", { name: text.chart.viewNames.list, exact: true }).click();
-    await expect(page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article")).not.toHaveCount(0);
-});
-
-test("AC-interface-58: the chosen tab and view of the threads stay in the address, through a reload, Back and a link", async ({ page }) => {
     const ticker = await story(page);
     await page.goto(`/spolki/${ticker}`);
     await expect(tab(page, text.companies.tabNames.overview)).toHaveAttribute("aria-selected", "true");
@@ -143,54 +123,41 @@ test("AC-interface-58: the chosen tab and view of the threads stay in the addres
     await page.reload();
 
     await expect(tab(page, text.companies.tabNames.threads)).toHaveAttribute("aria-selected", "true");
-    await expect(markers(page).first()).toBeVisible();
+    await expect(page.getByText(text.chart.noPrices)).toHaveCount(0);
+    await expect(page.locator("main svg path")).toBeVisible();
+    await expect(markers(page).filter({ hasText: "Zmiana tezy" })).toHaveCount(2);
+    await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
+    await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
+    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
     await page.goBack();
     await expect(page.getByRole("radio", { name: text.chart.viewNames.list, exact: true })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article")).not.toHaveCount(0);
     await page.goBack();
     await expect(tab(page, text.companies.tabNames.overview)).toHaveAttribute("aria-selected", "true");
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     await expect(tab(page, text.companies.tabNames.knowledge)).toHaveAttribute("aria-selected", "true");
-});
 
-test("AC-interface-57: a marker opens its thread with its timeline under the chart, a closed thread too", async ({ page }) => {
-    const ticker = await story(page);
     await page.goto(chartAddress(ticker));
-
     await markers(page).filter({ hasText: "Pozew o rynek kamer" }).click();
+    const settled = page.getByRole("article", { name: "Pozew o rynek kamer", exact: true });
+    await expect(settled).toContainText(text.chart.closedAs(text.threads.closures.resolved));
+    await expect(settled.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem")).toHaveCount(1);
+    await expect(settled).toContainText("Pozew o rynek kamer: opis.");
 
-    const thread = page.getByRole("article", { name: "Pozew o rynek kamer", exact: true });
-    await expect(thread).toContainText(text.chart.closedAs(text.threads.closures.resolved));
-    await expect(thread.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem")).toHaveCount(1);
-    await expect(thread).toContainText("Pozew o rynek kamer: opis.");
-});
-
-test("AC-thesis-threads-28: noise price moves, threads closed as noise and threads of a removed assumption stay hidden until the switch is on", async ({
-    page,
-}) => {
-    const ticker = await story(page);
-    await page.goto(chartAddress(ticker));
     const hidden = ["Plotka o przejęciu", "Regulator kamer", text.chart.moveOf("Ruch kursu")];
-    await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(0);
-
     await switchTo(page, text.chart.irrelevant, text.chart.irrelevantStates.shown);
-
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(1);
     await markers(page)
         .filter({ hasText: text.chart.moveOf("Ruch kursu") })
         .click();
     await expect(page.getByRole("article", { name: "Ruch kursu", exact: true })).toContainText("Wyprzedaż całego sektora.");
-});
+    await switchTo(page, text.chart.irrelevant, text.chart.irrelevantStates.hidden);
 
-test("AC-interface-59: markers close to each other merge into one with their number, and clicking it lists their events under the chart, each opening its thread", async ({
-    page,
-}) => {
-    const ticker = await story(page);
-    await page.goto(chartAddress(ticker));
     await switchTo(page, text.chart.range, text.chart.ranges[2]);
-
+    await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: text.chart.price[2] })).toBeVisible();
     await page.getByRole("button", { name: text.chart.group(2, daysAgo(150)), exact: true }).click();
-
     const grouped = page.getByRole("list", { name: text.chart.grouped, exact: true }).getByRole("button");
     await expect(grouped).toHaveCount(2);
     await grouped.filter({ hasText: "Apelacja konkurentów" }).click();

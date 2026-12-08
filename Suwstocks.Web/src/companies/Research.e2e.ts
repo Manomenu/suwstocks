@@ -94,7 +94,7 @@ async function shownAsEnded(page: Page, ticker: string): Promise<void> {
     await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
 }
 
-test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12: adding a company starts its research with no button, the bar and the page say it goes, and its end says what it found", async ({
+test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-ontology-actions-12: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
     page,
 }) => {
     await page.goto("/spolki/HLVD");
@@ -113,13 +113,6 @@ test("AC-interface-54 AC-interface-31 AC-service-twin-11 AC-ontology-actions-12:
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     const history = await historyOf(page);
     await expect(history.filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Automatycznie, po Twojej decyzji");
-});
-
-test("AC-ontology-actions-12: the researcher records knowledge as the agent after the company is added, and a correction in the conversation is Claude's", async ({
-    page,
-}) => {
-    await known(page, "HLVD");
-    await page.goto("/spolki/HLVD");
 
     const correction = await asClaude(MCP_DOOR, (claude) =>
         claude.callTool({
@@ -142,16 +135,53 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent afte
     );
     expect(correction.isError).not.toBe(true);
 
-    const history = await historyOf(page);
-    await expect(history.first()).toContainText("Claude", WHILE_RESEARCHING);
-    await expect(history.first()).toContainText("Zapisano fakt");
-    const research = history.filter({ hasText: "Zlecono badanie spółki" }).last();
+    const journal = await historyOf(page);
+    await expect(journal.first()).toContainText("Claude", WHILE_RESEARCHING);
+    await expect(journal.first()).toContainText("Zapisano fakt");
+    const research = journal.filter({ hasText: "Zlecono badanie spółki" }).last();
     await expect(research).toContainText("Automatycznie, po Twojej decyzji");
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
-    await expect(history.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+    await expect(journal.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano fakt" }).first()).toBeVisible();
+    await expect(journal.filter({ hasText: "Badacz" }).filter({ hasText: "Zapisano zdarzenie" }).first()).toBeVisible();
+
+    const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
+    if (thesis.status.kind !== "accepted") {
+        const accepted = await page.request.post("/api/actions/change-thesis", {
+            data: {
+                company: "HLVD",
+                sentence: "Halvard zarabia na przyrządach, a nadwyżkę gotówki oddaje akcjonariuszom.",
+                assumptions: [
+                    {
+                        change: "add",
+                        draft: {
+                            kind: "must-happen",
+                            claim: "Spółka ma wolną gotówkę ponad potrzeby inwestycji",
+                            watch: { event: "capital" },
+                            threshold: "skup akcji wstrzymany albo nowy dług",
+                            horizon: "do końca 2027",
+                        },
+                    },
+                ],
+            },
+        });
+        expect(accepted.ok(), await accepted.text()).toBe(true);
+    }
+    await page.goto("/spolki/HLVD?zakladka=watki");
+
+    if (thesis.status.kind === "accepted") await claudeResearches("HLVD");
+
+    const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
+    await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);
+    await expect(thread).toContainText("Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.");
+    await researchEnded(page, "HLVD");
+    await page.goto("/");
+    const finished = page.getByRole("list", { name: "Wpisy", exact: true }).getByRole("listitem", { name: "HLVD badanie", exact: true });
+    await expect(finished).toContainText(/^.*Wiedza gotowa: \d+ fakt/u);
+    await finished.getByRole("link", { name: "badanie", exact: true }).click();
+    await expect(page).toHaveURL("/spolki/HLVD#badanie");
+    await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
 });
 
-test("AC-interface-54: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip", async ({
+test("AC-interface-54 AC-interface-32: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip, and a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "QRNT");
@@ -171,10 +201,7 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     await expect((await historyOf(page)).filter({ hasText: "Zlecono badanie spółki" }).first()).toContainText("Ty, przez Claude'a");
     await researchEnded(page, "QRNT");
     await shownAsEnded(page, "QRNT");
-});
 
-test("AC-interface-32: a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({ page }) => {
-    await known(page, "QRNT");
     const before = (await (await page.request.get("/api/companies/QRNT/thesis")).json()) as Schemas["CompanyThesis"];
     await scriptResearch(page, "QRNT", [
         {
@@ -226,48 +253,6 @@ test("AC-interface-32: a failed research says why in Polish and when the app tri
     );
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-03-02");
-});
-
-test("AC-interface-41: with a thesis the researcher judges the buy-back toward an assumption and opens its thread, and the finished research reaches the list", async ({
-    page,
-}) => {
-    await known(page, "HLVD");
-    const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
-    if (thesis.status.kind !== "accepted") {
-        const accepted = await page.request.post("/api/actions/change-thesis", {
-            data: {
-                company: "HLVD",
-                sentence: "Halvard zarabia na przyrządach, a nadwyżkę gotówki oddaje akcjonariuszom.",
-                assumptions: [
-                    {
-                        change: "add",
-                        draft: {
-                            kind: "must-happen",
-                            claim: "Spółka ma wolną gotówkę ponad potrzeby inwestycji",
-                            watch: { event: "capital" },
-                            threshold: "skup akcji wstrzymany albo nowy dług",
-                            horizon: "do końca 2027",
-                        },
-                    },
-                ],
-            },
-        });
-        expect(accepted.ok(), await accepted.text()).toBe(true);
-    }
-    await page.goto("/spolki/HLVD?zakladka=watki");
-
-    if (thesis.status.kind === "accepted") await claudeResearches("HLVD");
-
-    const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
-    await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);
-    await expect(thread).toContainText("Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.");
-    await researchEnded(page, "HLVD");
-    await page.goto("/");
-    const finished = page.getByRole("list", { name: "Wpisy", exact: true }).getByRole("listitem", { name: "HLVD badanie", exact: true });
-    await expect(finished).toContainText(/^.*Wiedza gotowa: \d+ fakt/u);
-    await finished.getByRole("link", { name: "badanie", exact: true }).click();
-    await expect(page).toHaveURL("/spolki/HLVD#badanie");
-    await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
 });
 
 test("AC-company-knowledge-24: during a research the researcher reads a company's knowledge, the facts pointing at a competitor and finds facts by words, and a wrong ticker is told what to correct", async ({

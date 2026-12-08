@@ -142,7 +142,7 @@ test("AC-ontology-actions-12: the researcher records knowledge as the agent afte
     expect(correction.isError).not.toBe(true);
 
     const recordedBy = async (action: "record-observation" | "record-event") =>
-        (await journalOf(page, "HLVD")).filter((entry) => entry.action === action).map((entry) => entry.actor);
+        (await entriesOf(page, "HLVD", action)).map((entry) => entry.actor);
     await expect.poll(() => recordedBy("record-event"), WHILE_RESEARCHING).toContain("agent");
     expect(await recordedBy("record-observation")).toContain("agent");
     const journal = await journalOf(page, "HLVD");

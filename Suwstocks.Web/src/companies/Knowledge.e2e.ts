@@ -2,11 +2,12 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { historyOf } from "../../e2e/history";
+import { historyOf, historyWithoutResearch } from "../../e2e/history";
 import { act, done, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 
 type Schemas = components["schemas"];
+type Indicator = Schemas["Indicator"];
 
 const DAY = "2025-10-28";
 const SHARE = "Udział w przychodach · III kw. 2025";
@@ -102,6 +103,47 @@ test("AC-company-knowledge-2: a fact or an event without a source is refused, an
     }
 });
 
+test("AC-company-knowledge-13: every source shows whether it is primary, and a forum is a non-primary source that does not outweigh a primary one", async ({
+    page,
+}) => {
+    const kinds: Record<Schemas["SourceKind"], string> = {
+        filing: "raport spółki",
+        announcement: "komunikat spółki",
+        transcript: "transkrypt",
+        regulator: "urząd",
+        court: "sąd",
+        press: "prasa",
+        prices: "notowania",
+        other: "inne",
+    };
+    const ticker = await company(page);
+    for (const kind of Object.keys(kinds) as Schemas["SourceKind"][]) {
+        await observe(page, {
+            company: ticker,
+            indicator: "revenue-engine-payer",
+            subject: { name: `Silnik ${kind}` },
+            value: { text: "policja" },
+            source: source(kind),
+        });
+    }
+    const forum = { ...source("other", "Wpis na forum"), url: `https://www.reddit.com/r/stocks/comments/${fresh(8)}` };
+    await share(page, ticker, 34.5, source("filing"));
+    await share(page, ticker, 40, forum);
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+
+    for (const [kind, label] of Object.entries(kinds)) {
+        const engine = part(page, "Silniki przychodu").getByRole("region", { name: `Silnik ${kind}` });
+        await expect(row(engine, "Kto płaci").getByRole("link")).toHaveText(`${label}, ${DAY}`);
+    }
+    const shared = facts(row(part(page, "Silniki przychodu"), SHARE));
+    await expect(shared.filter({ hasText: "34,5%" })).toContainText("obowiązuje");
+    const fromForum = shared.filter({ hasText: "40%" });
+    await expect(fromForum).toContainText("sporna");
+    await expect(fromForum.getByRole("link")).toHaveAttribute("href", forum.url);
+    await expect(fromForum.getByRole("link")).toHaveText(`inne, ${DAY}`);
+});
+
 test("AC-company-knowledge-14: a value from a primary source holds even when the press reports another", async ({ page }) => {
     const ticker = await company(page);
     await share(page, ticker, 40, source("press"));
@@ -128,6 +170,19 @@ test("AC-company-knowledge-15: an event known only from the press is unconfirmed
 
     await expect(lawsuit).not.toContainText("niepotwierdzone");
     await expect(lawsuit.getByRole("link")).toHaveCount(2);
+});
+
+test("AC-company-knowledge-3: a new observation replaces the old one, which stays marked superseded", async ({ page }) => {
+    const ticker = await company(page);
+    await share(page, ticker, 34.5);
+    await share(page, ticker, 36);
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+    const slot = row(part(page, "Silniki przychodu"), SHARE);
+    await slot.getByText("Wcześniejsze wartości: 1").click();
+
+    await expect(facts(slot).first()).toContainText("36%");
+    await expect(facts(slot).filter({ hasText: "34,5%" })).toContainText("zastąpiona");
 });
 
 test("AC-company-knowledge-10: two sources that disagree are shown side by side with the one that holds", async ({ page }) => {
@@ -218,6 +273,50 @@ test("AC-company-knowledge-12: two events can be merged and one split, and their
     await expect(row(part(page, "Zdarzenia"), "Dochodzenie urzędu").getByRole("link")).toHaveAttribute("href", probe.url);
 });
 
+test("AC-company-knowledge-19: a history entry names its fact or event after the event was merged and on a day before the entry", async ({
+    page,
+}) => {
+    const ticker = await company(page);
+    const kept = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
+    await event(page, ticker, "Dochodzenie urzędu", source("press", "Bloomberg"), "regulatory").then((merged) =>
+        done(page, "merge-events", { event: kept.subject?.id, merged: merged.subject?.id }),
+    );
+    await share(page, ticker, 34.5);
+    const worded = [
+        "Zapisano zdarzenie: Spór prawny: Pozew o rynek kamer",
+        "Zapisano zdarzenie: Regulacje: Dochodzenie urzędu",
+        "Scalono zdarzenia: Spór prawny: Pozew o rynek kamer",
+        `Zapisano fakt: ${SHARE}, Chmura dowodów: 34,5%`,
+    ];
+
+    for (const shown of [`/spolki/${ticker}?zakladka=wiedza`, `/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(kept.at)}`]) {
+        await page.goto(shown);
+        const history = await historyWithoutResearch(page);
+        await expect(history).toHaveCount(5);
+        for (const wording of worded) await expect(history.filter({ hasText: wording })).toHaveCount(1);
+    }
+});
+
+test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, each empty one as no data", async ({
+    page,
+}) => {
+    const engine: Record<Extract<Indicator, `revenue-engine-${string}`>, string> = {
+        "revenue-engine-payer": "Kto płaci",
+        "revenue-engine-offering": "Za co",
+        "revenue-engine-share": "Udział w przychodach",
+        "revenue-engine-growth": "Tempo wzrostu",
+    };
+    const ticker = await company(page);
+    await observe(page, { company: ticker, indicator: "revenue-engine-payer", subject: { name: "Kamery" }, value: { text: "policja" } });
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+
+    const kamery = part(page, "Silniki przychodu").getByRole("region", { name: "Kamery" });
+    await expect(kamery.getByRole("listitem")).toHaveText(Object.values(engine).map((label) => new RegExp(`^${label}`)));
+    await expect(row(kamery, "Kto płaci")).toContainText("policja");
+    await expect(kamery.getByText("brak danych", { exact: true })).toHaveCount(3);
+});
+
 test("AC-company-knowledge-6: a competitor is another company, the same one for two followed companies", async ({ page }) => {
     const first = await company(page);
     const second = await company(page);
@@ -290,6 +389,27 @@ test("AC-company-knowledge-7: an initiative is one entry through its whole life,
     }
 });
 
+test("AC-company-knowledge-16: capital shows four facts for every period, each empty one as no data", async ({ page }) => {
+    const capital: Record<"shares-outstanding" | "net-debt" | "cash-returned" | "acquisition-spending", string> = {
+        "shares-outstanding": "Liczba akcji",
+        "net-debt": "Dług netto",
+        "cash-returned": "Gotówka oddana akcjonariuszom",
+        "acquisition-spending": "Wydatki na przejęcia",
+    };
+    const ticker = await company(page);
+    await observe(page, { company: ticker, indicator: "shares-outstanding", period: "2024", value: { number: 75_300_000 } });
+    await observe(page, { company: ticker, indicator: "net-debt", period: "2025", value: { number: -420_000_000 } });
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+
+    const table = part(page, "Kapitał i ludzie").getByRole("table", { name: "Kapitał" });
+    await expect(table.getByRole("columnheader")).toHaveText(["Kapitał", "2025", "2024"]);
+    await expect(table.getByRole("rowheader")).toHaveText(Object.values(capital));
+    await expect(table.getByRole("row", { name: /Liczba akcji/ })).toContainText("75,3 mln");
+    await expect(table.getByRole("row", { name: /Dług netto/ })).toContainText(/-420\smln\sUSD/);
+    await expect(table.getByText("brak danych", { exact: true })).toHaveCount(6);
+});
+
 test("AC-company-knowledge-17: the page says who runs the company, whether a founder, since when and the management's stake, and a new leader is an event", async ({
     page,
 }) => {
@@ -309,6 +429,37 @@ test("AC-company-knowledge-17: the page says who runs the company, whether a fou
     await expect(row(management, "Udział zarządu w akcjach · 2025")).toContainText("3,2%");
     const change = row(part(page, "Zdarzenia"), "Jane Doe");
     await expect(change).toContainText("Zmiana w zarządzie");
+});
+
+test("AC-company-knowledge-18: management is shown only as facts with their sources, beside the initiatives and the capital, without a rating", async ({
+    page,
+}) => {
+    const management: Record<"leader" | "leader-founder" | "leader-since" | "management-shareholding", string> = {
+        leader: "Kto kieruje",
+        "leader-founder": "Założyciel",
+        "leader-since": "Od kiedy",
+        "management-shareholding": "Udział zarządu w akcjach",
+    };
+    const ticker = await company(page);
+    await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
+    await observe(page, { company: ticker, indicator: "leader-founder", value: { flag: true } });
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+
+    await expect(knowledgeOf(page).getByRole("heading", { level: 3 })).toHaveText([
+        "Silniki przychodu",
+        "Konkurenci",
+        "Inicjatywy",
+        "Kapitał i ludzie",
+        "Zdarzenia",
+    ]);
+    const people = part(page, "Kapitał i ludzie").getByRole("region", { name: "Zarząd" });
+    await expect(people.getByRole("listitem")).toHaveText(Object.values(management).map((label) => new RegExp(`^${label}`)));
+    for (const item of await people.getByRole("listitem").all()) {
+        const fact = facts(item);
+        if ((await fact.count()) === 0) await expect(item).toContainText("brak danych");
+        else await expect(fact.getByRole("link")).toHaveCount(1);
+    }
 });
 
 test("AC-company-knowledge-8: after the value that holds changes, the company page shows the new one", async ({ page }) => {

@@ -511,7 +511,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_model_may_search_the_web_once_a_reply_and_not_in_the_replies_that_offer_finish_alone()
+    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_it_and_not_in_the_replies_that_offer_finish_alone()
     {
         var before = App.Twin.OpenRouter.Received.Count;
 
@@ -530,8 +530,8 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal((true, 1), (run.Finished(), run.Searches));
-        Assert.Equal((1, 0), (requests[0].SearchesOffered, requests[1].SearchesOffered));
+        Assert.Equal((true, 3), (run.Finished(), run.Searches));
+        Assert.Equal((3, 0), (requests[0].SearchesOffered, requests[1].SearchesOffered));
     }
 
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);

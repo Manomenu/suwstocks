@@ -302,9 +302,12 @@ internal sealed partial class Researcher(
                 told = true;
                 conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / lastCost))));
             }
+            var searches = last ? 0 : ChatTool.SearchesPaidFor(left - (FinishingTurns * lastCost));
             var reply = await model.CompleteAsync(
                 conversation,
-                last ? finishing : [.. definitions, ChatTool.WebSearch()],
+                last ? finishing
+                    : searches > 0 ? [.. definitions, ChatTool.WebSearch(searches)]
+                    : definitions,
                 last ? ResearchTools.Finish : null,
                 cancellationToken
             );

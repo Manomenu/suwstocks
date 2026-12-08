@@ -204,7 +204,7 @@ internal static class ResearchPrompt
     public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search costs about as much as several replies: spend on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
+            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search costs about ${ChatTool.SearchPrice:0.000}, as much as several replies: one reply may search at most {ChatTool.MostSearchesPerReply} times and only as often as what is left pays for, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
         );
 
     public const string CallsAsText =

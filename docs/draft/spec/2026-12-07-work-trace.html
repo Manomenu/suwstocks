@@ -448,6 +448,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Każdy fakt zapisany raz.</b> Zmiana danych stoi w dzienniku aplikacji, więc wiersz logu podaje numer jej wpisu i nie opisuje zmiany drugi raz.<span class="note">Stała suwstocks, Twoja decyzja</span></li>
     <li><b>Koszt podaje dostawca modelu.</b> Kwota przy kroku to ta, którą OpenRouter zwraca przy każdym zapytaniu, a nie przeliczenie z tokenów.<span class="note">Dokumentacja OpenRoutera; aplikacja już odbiera tę kwotę</span></li>
+    <li><b>Koszt liczy się raz, tam gdzie budżet.</b> Serwer liczy koszt tury badacza raz, do pilnowania budżetu spółki, a log tylko wypisuje tę samą liczbę.<span class="note">Spec budżetu badacza: budżet w $ na spółkę, trzy profile, także dla porannego przebiegu</span></li>
     <li><b>Kosztów Claude'a aplikacja nie widzi.</b> Claude pracuje na Twoim planie Claude, więc jego wiersze mówią, co robił, bez kwoty.<span class="note">Fakt: Claude łączy się z aplikacją z zewnątrz, a jego zużycie liczy Anthropic</span></li>
   </ul>
   <p class="muted">Usunięte: ekran śladu pracy, bo jako użytkownik nie musisz na to patrzeć, a ekran to kod do utrzymania; dashboard też, bo nie wiadomo jeszcze, jakie pytania padną.</p>
@@ -460,7 +461,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 {"at":"06:10:02","actor":"agent","run":412,"company":"ARM","step":"model","costUsd":0.031,"ms":4200}
 {"at":"06:11:15","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
 {"at":"06:11:40","actor":"agent","run":412,"company":"ARM","step":"web-search","input":"ARM royalty rate","items":5}
-{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"failure":"model-unavailable"}
+{"at":"06:19:58","actor":"agent","run":412,"company":"ARM","step":"run-end","steps":23,"costUsd":0.41,"profile":"recommended","budgetUsd":0.50,"leftUsd":0.09,"failure":"model-unavailable"}
 {"at":"21:03:11","actor":"claude","tool":"record-event","company":"IOT","journal":9132}
 {"at":"21:04:02","actor":"claude","tool":"search-knowledge","input":{"query":"konkurencja kamery"},"items":3,"bytes":2140}</div>
   <p class="muted">Przykład kształtu, nie ostateczne nazwy pól; liczby są ilustracją.</p>
@@ -477,7 +478,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-work-trace-13</code> <b>Każdy krok badacza daje wiersz z numerem przebiegu.</b> Zapytanie do modelu, użycie narzędzia i wyszukanie w sieci dają wiersz w kolejności wykonania, ze spółką i numerem przebiegu badania.</li>
     <li><code>AC-work-trace-14</code> <b>Zapytanie do modelu ma kwotę w dolarach.</b> Wiersz podaje kwotę od dostawcy, a gdy dostawca jej nie podał, puste pole zamiast zera.</li>
-    <li><code>AC-work-trace-15</code> <b>Koniec przebiegu podsumowuje go jednym wierszem.</b> Przebieg, także przerwany błędem, kończy się wierszem z liczbą kroków, sumą kwot i powodem przerwania, gdy był.</li>
+    <li><code>AC-work-trace-15</code> <b>Koniec przebiegu podsumowuje go jednym wierszem.</b> Przebieg, także poranny i przerwany błędem, kończy się wierszem z liczbą kroków, sumą kwot, profilem i budżetem spółki w dolarach, tym, ile z budżetu zostało, i powodem przerwania, gdy był.</li>
   </ul>
   <h3>Gdzie log leży</h3>
   <ul class="checks">

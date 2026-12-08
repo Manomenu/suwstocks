@@ -35,6 +35,7 @@ services:
       Finnhub__ApiKey: ${Finnhub__ApiKey:-}
       Finnhub__BaseUrl:
       Logos__BaseUrl:
+      Debug__Enabled:
       Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:
       db:

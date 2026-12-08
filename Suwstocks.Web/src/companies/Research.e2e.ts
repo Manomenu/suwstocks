@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { historyOf } from "../../e2e/history";
-import { claudeResearches, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -28,6 +28,7 @@ interface ModelMessage {
 interface ModelRequest {
     messages: ModelMessage[];
     tools?: { type: string; function?: { name: string } }[];
+    tool_choice?: { type: string; function: { name: string } };
 }
 
 async function researchSeen(page: Page, marker: string): Promise<{ offered: string[]; replies: [string, string][] }> {
@@ -41,6 +42,10 @@ async function researchSeen(page: Page, marker: string): Promise<{ offered: stri
             .filter((message) => message.role === "tool")
             .map((message) => [names.get(message.tool_call_id ?? "") ?? "", message.content ?? ""]),
     };
+}
+
+function call(name: string, args: object): { kind: string; calls: { name: string; arguments: string }[] } {
+    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] };
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -150,12 +155,15 @@ test("AC-interface-54: research Claude starts on the owner's word shows as a mar
     page,
 }) => {
     await known(page, "QRNT");
-    await scriptResearch(page, "QRNT", [{ kind: "Says", text: "Gotowe.", delayMs: 10_000 }]);
+    await scriptResearch(page, "QRNT", [{ ...call("finish", { summary: "Gotowe.", notFound: REQUIRED_FACTS }), delayMs: 10_000 }]);
 
     await claudeResearches("QRNT");
     await page.goto("/");
 
-    await researchMark(page, "QRNT").click();
+    await page
+        .getByRole("banner")
+        .getByRole("link", { name: text.bar.researching("QRNT"), exact: true })
+        .click();
 
     await expect(page).toHaveURL("/spolki/QRNT");
     await shownAsGoing(page, "QRNT");
@@ -276,13 +284,12 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
         value: { text: finding },
         source: { url: `https://example.com/${marker}`, kind: "press", title: "Merrow", publishedOn: "2026-11-20" },
     });
-    const call = (name: string, args: object) => ({ kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] });
     await scriptResearch(page, "HLVD", [
         call("read_knowledge", { ticker: "HLVD" }),
         call("read_relations", { ticker: rival }),
         call("search_knowledge", { text: marker }),
         call("read_relations", { ticker: "not a ticker" }),
-        call("finish", { summary: "Przeczytano wiedzę." }),
+        call("finish", { summary: "Przeczytano wiedzę.", notFound: REQUIRED_FACTS }),
     ]);
 
     await claudeResearches("HLVD");
@@ -296,4 +303,159 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[1]?.[1]).toContain(finding);
     expect(reads[2]?.[1]).toContain(finding);
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
+});
+
+test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its turns from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+    page,
+}) => {
+    await known(page, "WRNF");
+    const marker = fresh(10);
+    const annual = "0009000013-26-000003";
+    await scriptResearch(page, "WRNF", [
+        call("list_filings", {}),
+        call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 30_500_000 },
+            source: {
+                url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
+                kind: "filing",
+                title: "20-F za 2025",
+                publishedOn: "2026-04-28",
+            },
+        }),
+        ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
+        call("note_not_found", { indicators: ["net-debt"] }),
+        ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
+        call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
+    ]);
+
+    await claudeResearches("WRNF");
+    await researchEnded(page, "WRNF");
+    await page.goto("/spolki/WRNF?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+    const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const ofCompany = all.filter((body) => JSON.stringify(body).includes("Wrenfield Corp."));
+    const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
+    const last = ofCompany.at(-1);
+    const finishing = ofCompany.slice(-2);
+    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("You have 20 replies in this research");
+    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
+    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
+    expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
+    const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
+    expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
+    expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
+    expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
+    expect(reads[5]?.content).toMatch(/^Characters /u);
+    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: your last replies offer finish alone/u);
+    expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
+    const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
+    expect(listed).toContain('"form":"20-F"');
+    expect(listed).not.toContain('"form":"4"');
+    const found = last?.messages.filter((message) => message.role === "tool")[1]?.content ?? "";
+    expect(found).toMatch(
+        /^"operating and financial review" occurs here in the \d+ characters; .*\n- offset \d+: Operating and Financial Review/u,
+    );
+    await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-04-28");
+});
+
+test("AC-interface-66: a first research that ends without recording anything says so instead of passing for finished", async ({ page }) => {
+    await known(page, "LRKM");
+    await scriptResearch(page, "LRKM", [call("finish", { summary: "Gotowe.", notFound: REQUIRED_FACTS })]);
+
+    await claudeResearches("LRKM");
+    await page.goto("/spolki/LRKM?zakladka=wiedza");
+
+    await expect(page.getByRole("alert")).toHaveText(
+        /^Badanie przerwane\. Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
+        WHILE_RESEARCHING,
+    );
+});
+
+test("AC-interface-66: a quiet research of a company that already has knowledge still ends finished", async ({ page }) => {
+    await known(page, "BRKL");
+    const marker = fresh(10);
+    await scriptResearch(page, "BRKL", [
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 9_000_000 },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Brackley", publishedOn: "2026-11-22" },
+        }),
+        call("finish", {
+            summary: `Zapisano liczbę akcji ${marker}.`,
+            notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding"),
+        }),
+    ]);
+    await claudeResearches("BRKL");
+    await researchEnded(page, "BRKL");
+    await scriptResearch(page, "BRKL", [call("finish", { summary: `Nic nowego ${marker}.`, notFound: REQUIRED_FACTS })]);
+
+    await claudeResearches("BRKL");
+    await researchEnded(page, "BRKL");
+    await page.goto("/spolki/BRKL?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+});
+
+test("AC-interface-67: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
+    page,
+}) => {
+    await known(page, "CRVN");
+    const marker = fresh(10);
+    await scriptResearch(page, "CRVN", [
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 12_000_000 },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Corvane", publishedOn: "2026-11-20" },
+        }),
+        call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }),
+        call("finish", {
+            summary: `Zapisano liczbę akcji ${marker}.`,
+            notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding"),
+        }),
+    ]);
+
+    await claudeResearches("CRVN");
+    await researchEnded(page, "CRVN");
+    await page.goto("/spolki/CRVN?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-20");
+    const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const last = all.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
+    const told = (last?.messages ?? []).map((message) => message.content ?? "");
+    const missing = told.find((content) => content.startsWith("Not recorded yet: ")) ?? "";
+    expect(missing).toContain("net-debt");
+    expect(missing).not.toContain("shares-outstanding");
+    expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
+});
+
+test("AC-interface-67: a first research whose turns run out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+    page,
+}) => {
+    await known(page, "PBWH");
+    const marker = fresh(10);
+    await scriptResearch(page, "PBWH", [
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 8_000_000 },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
+        }),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` })),
+    ]);
+
+    await claudeResearches("PBWH");
+    await researchEnded(page, "PBWH");
+    await page.goto("/spolki/PBWH?zakladka=wiedza");
+
+    await expect(page.getByRole("alert")).toContainText(text.research.failed(text.research.failures["fact-skipped"]), WHILE_RESEARCHING);
+    await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");
 });

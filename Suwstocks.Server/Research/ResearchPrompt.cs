@@ -14,14 +14,18 @@ internal static class ResearchPrompt
         You fill the knowledge about one US-listed company from its primary sources: its filings with the SEC.
 
         How to work:
-        1. Call list_filings, then read the latest annual report (10-K) with read_filing, and the quarterly (10-Q) and
-           current (8-K) reports filed after it. A long document comes in parts: call read_filing again with the offset it names.
+        1. Call list_filings, then read the latest annual report (10-K, or 20-F or 40-F of a foreign company) with
+           read_filing, and the quarterly (10-Q) and current (8-K, or 6-K of a foreign company) reports filed after it. A
+           long document is far longer than your replies: never read it part after part from the start. Find the parts
+           that matter with read_filing's find (the business, the revenue by segment or product, the customers, the
+           competition, the management) and read each at the offset found.
         2. Call read_company_facts for reported figures (shares outstanding, cash, debt); each figure names the accession
-           number of the filing it comes from.
-        3. Record what the documents say: record_observation for a value of one fact (an indicator, with the revenue
+           number of the filing it comes from: record them right away.
+        3. Record what the documents say as soon as you read it, not at the end: record_observation for a value of one fact (an indicator, with the revenue
            engine's or initiative's name as subject, or a competitor's ticker and name; capital and management take no
            subject), record_event for something that happened (a kind, a title, the day).
-        4. Call finish with a short summary of what you recorded.
+        4. Call finish with a short summary of what you recorded: what you read and did not record is not in the knowledge,
+           so the summary does not name it.
 
         Rules:
         - Record only what a document you read in this run states. Never record from memory, never guess, never estimate.
@@ -195,6 +199,38 @@ internal static class ResearchPrompt
         string.Create(
             CultureInfo.InvariantCulture,
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
+        );
+
+    public static string Turns(int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"\nYou have {turns} replies in this research, and one reply may call several tools at once: plan for them. Read only the parts of a document that matter, record as you go, and keep the last two replies for finish: they offer finish alone."
+        );
+
+    public const string CallsAsText =
+        "Your reply wrote tool calls as text, so nothing was run or recorded and it is not a summary: call the tools as tool calls.";
+
+    public const string LastTurn =
+        "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, naming nothing you read and did not record, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
+
+    public static string FinishingTurns(int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Your last {turns} replies offer finish alone: call finish now with a summary in Polish of what you recorded, and list in notFound every fact you did not record, and an answer to every question of the task by its number; if it is refused, the next reply corrects it."
+        );
+
+    public const string FinishOnly = "Refused, nothing run: your last replies offer finish alone, so call finish with what you recorded.";
+
+    public static string TurnsLeft(int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"{turns} replies are left, the last two of them only for finish: record now what you have read and not recorded yet."
+        );
+
+    public static string Missing(IReadOnlyList<string> facts, int turns) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Not recorded yet: {string.Join(", ", facts)}. {turns} replies are left. Finish is refused until each is recorded from a document or listed in finish's notFound."
         );
 
     public static string Searches(int searches) =>

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { claudeResearches, researchEnded, type Run, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { claudeResearches, REQUIRED_FACTS, researchEnded, type Run, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -134,7 +134,18 @@ test("AC-thesis-threads-38: research of a company without a thesis has no questi
             {
                 kind: "CallsTools",
                 searches: 3,
-                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci." }) }],
+                calls: [
+                    {
+                        name: "record_observation",
+                        arguments: JSON.stringify({
+                            indicator: "shares-outstanding",
+                            period: "2025",
+                            value: { number: 52_000_000 },
+                            source: { url: "https://example.com/condor", kind: "press", title: "Condor", publishedOn: "2026-11-20" },
+                        }),
+                    },
+                    { name: "finish", arguments: JSON.stringify({ summary: "Szukano w sieci.", notFound: REQUIRED_FACTS }) },
+                ],
             },
         ],
     });

@@ -22,7 +22,7 @@ public sealed class OpenRouterClientTests(TestDatabase database, ClassServer ser
         WebApplicationFactory<Program> app,
         IReadOnlyList<ChatMessage> messages,
         params ChatTool[] tools
-    ) => app.Services.GetRequiredService<OpenRouterClient>().CompleteAsync(messages, tools, TestContext.Current.CancellationToken);
+    ) => app.Services.GetRequiredService<OpenRouterClient>().CompleteAsync(messages, tools, null, TestContext.Current.CancellationToken);
 
     private static ModelReply Answered(ServiceReply<ModelReply, ModelFailure> reply) =>
         reply.Match(answer => answer, failure => throw new InvalidOperationException($"expected an answer, got {failure}"));

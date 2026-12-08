@@ -24,7 +24,7 @@ export function App() {
         <AppTitle value={text.app.name}>
             <LinkProvider navigate={navigate}>
                 <TopBar screen={open.name} />
-                <main className="p-8">
+                <main className="mx-auto box-content max-w-reading p-8">
                     <ErrorBoundary
                         key={pathname}
                         fallback={({ retry }) => (

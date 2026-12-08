@@ -16,7 +16,7 @@ function byName(left: Company, right: Company): number {
 export function FollowedScreen() {
     const companies = useQuery({ ...companiesQuery, select: (all) => all.filter((company) => company.followed).sort(byName) });
     return (
-        <Page title={followed.title} width="reading">
+        <Page title={followed.title}>
             <ScreenState
                 query={companies}
                 skeleton={<Bone className="h-6 w-1/2" />}

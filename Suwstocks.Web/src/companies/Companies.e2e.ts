@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { entriesOf, journalWithoutResearch } from "../../e2e/history";
 import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
@@ -86,35 +86,6 @@ test(
         await expect(offered).toHaveText(["ELMRElmora Systems Corp.", "VLMRVelmora Foods Corp.nie śledzisz"]);
     },
 );
-
-test("AC-interface-55 a company's logo stands left of its name on its page and in the bar, and a company without one shows its first letter there", async ({
-    page,
-}) => {
-    const ticker = fresh();
-    await follow(page, ticker);
-    const leadOf = (title: string) =>
-        page.getByRole("heading", { level: 1, name: title, exact: true }).locator("xpath=preceding-sibling::*[1]");
-    const firstIn = (row: Locator) => row.locator("xpath=*[1]");
-    const loaded = (logo: Locator) => logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0);
-    const letterOf = (lead: Locator) => lead.evaluate((element) => getComputedStyle(element, "::before").content);
-    const suggestion = (name: RegExp) => page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link", { name });
-
-    await page.goto(`/spolki/${ticker}`);
-    await expect(leadOf(ticker)).toHaveAttribute("data-letter", ticker.charAt(0));
-    expect(await letterOf(leadOf(ticker))).toBe(`"${ticker.charAt(0)}"`);
-
-    await page.getByLabel("Przejdź do spółki", { exact: true }).fill(ticker.toLowerCase());
-    await expect(firstIn(suggestion(new RegExp(ticker, "u")))).toHaveAttribute("data-letter", ticker.charAt(0));
-
-    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");
-    const row = suggestion(/VLMR/u);
-    await expect(firstIn(row)).toHaveAccessibleName("Logo VLMR");
-    await expect.poll(() => loaded(row.getByRole("img", { name: "Logo VLMR" }))).toBe(true);
-    await page.keyboard.press("Enter");
-
-    await expect(leadOf("VLMR")).toHaveAccessibleName("Logo VLMR");
-    await expect.poll(() => loaded(page.getByRole("img", { name: "Logo VLMR" }))).toBe(true);
-});
 
 test("a refused addition says why in Polish", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");

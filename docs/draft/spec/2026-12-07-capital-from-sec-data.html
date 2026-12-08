@@ -434,10 +434,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Liczby kapitału zawsze z danych SEC, za darmo i co do dolara</h1>
+  <h1>Liczby kapitału spółki są zawsze takie jak w jej raporcie</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">5 kryteriów</li>
+    <li class="mark">1 kryterium</li>
     <li class="mark waits">1 pytanie czeka na Ciebie</li>
   </ul>
 </header>
@@ -460,21 +460,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div><span class="tag accent">badacz</span><h4>Reszta faktów</h4><p class="when">20 tur</p><ul><li>nie dostaje próśb o to, co już jest</li><li>szuka tego, czego SEC nie podał</li></ul></div>
     <div class="alt"><span class="tag note">Ty</span><h4>Wiedza o spółce</h4><p class="when">po badaniu</p><ul><li>każda liczba z raportem jako źródłem</li></ul></div>
   </div>
-  <p class="muted">Pokazuje AC 1–5.</p>
+  <p class="muted">Pokazuje AC-capital-from-sec-data-1; to, że brakującej liczby szuka badacz i że nie jest proszony o zapisaną, trzyma AC-interface-67.</p>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy zaczyna się badanie</h3>
   <ul class="checks">
-    <li><code>AC-capital-from-sec-data-1</code> <b>Liczby kapitału są w wiedzy, zanim badacz zacznie.</b> Dla spółki, której dane SEC podają liczbę akcji, dług, gotówkę, skup akcji, dywidendy i przejęcia, po badaniu kapitał ma za ostatni rok obrotowy liczbę akcji, dług netto (dług minus gotówka), zwrot gotówki (skup plus dywidendy) i wydatki na przejęcia równe tym danym.</li>
-    <li><code>AC-capital-from-sec-data-2</code> <b>Źródłem każdej liczby jest raport, z którego pochodzi.</b> Fakt wskazuje raport roczny (np. „10-K za 2025”) z jego adresem w SEC i datą publikacji, a historia wiedzy mówi, że zapisały go dane SEC, a nie badacz.</li>
-    <li><code>AC-capital-from-sec-data-3</code> <b>Ten sam raport nie dubluje liczb.</b> Kolejne badanie przy tym samym raporcie nie dodaje nowych wartości, a po nowym raporcie rocznym dopisuje nowy rok obok poprzedniego.</li>
-  </ul>
-  <h3>Gdy dane SEC czegoś nie podają</h3>
-  <ul class="checks">
-    <li><code>AC-capital-from-sec-data-4</code> <b>Brakującą liczbę szuka badacz, jak każdy wymagany fakt.</b> Gdy dane SEC nie mają którejś liczby (np. spółka z 20-F w MSSF albo bez przejęć w danych), ten fakt zostaje na liście wymaganych, a badanie kończy się dopiero, gdy badacz go zapisze albo nazwie jako nie znaleziony.</li>
-    <li><code>AC-capital-from-sec-data-5</code> <b>Badacz nie jest proszony o to, co już wpisano.</b> Lista „jeszcze nie zapisane” w trakcie badania nie wymienia liczb, które zapisały dane SEC.</li>
+    <li><code>AC-capital-from-sec-data-1</code> <b>Po badaniu liczby kapitału są w wiedzy takie jak w raporcie, ze wskazanym raportem.</b> Dla spółki, której dane SEC podają liczbę akcji, dług, gotówkę, skup akcji, dywidendy i przejęcia, po badaniu kapitał ma za ostatni rok obrotowy liczbę akcji, dług netto (dług minus gotówka), zwrot gotówki (skup plus dywidendy) i wydatki na przejęcia równe tym danym, a źródłem każdej jest raport roczny, z którego pochodzi.</li>
   </ul>
 </section>
 
@@ -483,6 +475,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Tylko ostatni rok obrotowy, bez kwartałów.</b> Teza patrzy na lata; kwartały dojdą z monitoringiem kwartalnym.<span class="note">Kwartał to kolejny okres tego samego faktu, więc nic tu nie blokuje.</span></li>
     <li><b>Udziały zarządu dalej szuka badacz.</b> SEC nie podaje ich w danych liczbowych, tylko w zawiadomieniu dla akcjonariuszy (proxy).<span class="note">To pierwszy kandydat do „hierarchii źródeł” z „Na później”.</span></li>
+    <li><b>Czego dane SEC nie podają, to nie nowa obietnica.</b> Taka liczba zostaje wymaganym faktem badacza: zapisze ją albo nazwie jako nie znalezioną (AC-interface-67). Powtórne badanie przy tym samym raporcie nie dubluje wartości, bo tak działa każdy fakt wiedzy.<span class="note">Kryterium żyje w jednym specu; tu tylko jego id.</span></li>
     <li><b>Wartość z danych SEC nie przegrywa z modelem po cichu.</b> Gdy badacz zapisze inną liczbę za ten sam rok, obie są widoczne jak każde dwa źródła jednego faktu.<span class="note">Tak działa już wiedza o spółce; nic nowego.</span></li>
   </ul>
   <div class="cols">

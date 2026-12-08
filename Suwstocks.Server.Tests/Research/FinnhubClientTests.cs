@@ -73,7 +73,6 @@ public sealed class FinnhubClientTests(TestDatabase database, ClassServer server
     }
 
     [Fact]
-    [Trait("criterion", "AC-service-twin-14")]
     public async Task At_most_fifty_requests_for_news_go_out_in_a_minute_even_when_more_are_sent_at_once()
     {
         database.SkipWhenUnavailable();

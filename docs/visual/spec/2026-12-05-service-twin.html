@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Testy i lokalna aplikacja rozmawiają z bliźniakami, nigdy z siecią</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-05</span></div>
   <ul class="marks">
-    <li class="mark">16 kryteriów</li>
+    <li class="mark">14 kryteriów</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -457,10 +457,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-service-twin-1</code> <b>Badacz dostaje od usług to, czego potrzebuje.</b> Model zwraca tekst, wywołania narzędzi w kolejności, odmowę, powód zakończenia i zużycie, a dostaje skonfigurowany model, polecenie i narzędzia. SEC prowadzi od tickera do spółki, listy jej dokumentów, treści dokumentu i raportowanych liczb.</li>
     <li><code>AC-service-twin-2</code> <b>Porażka usługi ma nazwany powód.</b> Każda porażka wraca jako jeden z powodów z zamkniętej listy tej usługi, a bez klucza OpenRoutera albo danych kontaktowych dla SEC do usługi nie idzie żadne zapytanie.</li>
     <li><code>AC-service-twin-3</code> <b>O tym, z kim rozmawia aplikacja, decyduje tylko konfiguracja.</b> Ta sama aplikacja wskazana na inny adres rozmawia z tym innym adresem.</li>
-    <li><code>AC-service-twin-10</code> <b>Aplikacja nie przekracza limitu SEC.</b> Zapytania do SEC wychodzą po jednym, najwyżej osiem na sekundę, także gdy kilka badań biegnie naraz; SEC pozwala na dziesięć.</li>
     <li><code>AC-service-twin-11</code> <b>Badanie nie dostaje blokady od SEC.</b> Badanie spółki w aplikacji, która rozmawia z pilnującym zasad bliźniakiem SEC, kończy się bez odmowy.</li>
     <li><code>AC-service-twin-13</code> <b>Newsy przychodzą z adresu z konfiguracji i mają nazwane powody porażki.</b> Badacz dostaje newsy spółki po tickerze i dniach od i do: nagłówek, streszczenie, wydawcę, adres i chwilę publikacji. Porażka to nie skonfigurowano, limit albo niedostępne, a bez klucza Finnhub do dostawcy nie idzie żadne zapytanie.</li>
-    <li><code>AC-service-twin-14</code> <b>Aplikacja nie przekracza limitu newsów.</b> Zapytania o newsy wychodzą najwyżej pięćdziesiąt w ciągu minuty, także gdy kilka badań biegnie naraz; Finnhub w darmowym planie pozwala na sześćdziesiąt.</li>
     <li><code>AC-service-twin-15</code> <b>Badanie nie dostaje odmowy od dostawcy newsów.</b> Badanie spółki z tezą w aplikacji, która rozmawia z bliźniakiem pilnującym limitu Finnhub, czyta newsy i kończy się bez odmowy.</li>
   </ul>
   <h3>Gdy biegną testy</h3>

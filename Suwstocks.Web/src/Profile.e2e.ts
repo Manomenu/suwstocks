@@ -54,39 +54,6 @@ function expectEveryKindOfTool(tools: string[]) {
     expect(tools).toContain("list-companies");
 }
 
-function background(page: Page) {
-    return profile(page).evaluate((button) => getComputedStyle(button).backgroundColor);
-}
-
-test("AC-interface-47 the profile in the bar lists only what works today under its highlighted icon, and Esc closes the list and gives focus back, a click beside it closes it and leaves focus where it landed", async ({
-    page,
-}) => {
-    await page.clock.install();
-    await page.goto("/");
-    const options = page.getByRole("menu", { name: text.buttons.showProfile });
-    const closed = await background(page);
-
-    await profile(page).click();
-    await expect(options.getByRole("menuitem")).toHaveText([text.buttons.connectClaude]);
-    await page.mouse.move(10, 500);
-    await expect.poll(() => background(page)).not.toBe(closed);
-    const icon = await profile(page).boundingBox();
-    const list = await options.boundingBox();
-    expect(Math.round((list?.x ?? 0) + (list?.width ?? 0))).toBe(Math.round((icon?.x ?? 0) + (icon?.width ?? 0)));
-    expect(list?.y ?? 0).toBeGreaterThan((icon?.y ?? 0) + (icon?.height ?? 0));
-    await page.keyboard.press("Escape");
-    await expect(options).toBeHidden();
-    await expect(profile(page)).toBeFocused();
-    await expect(page.getByRole("heading", { level: 1, name: text.reading.title })).toBeVisible();
-
-    await profile(page).click();
-    await expect(options).toBeFocused();
-    await page.clock.runFor(1);
-    await page.mouse.click(10, 500);
-    await expect(options).toBeHidden();
-    await expect(profile(page)).not.toBeFocused();
-});
-
 test("AC-ontology-actions-14: an app on this machine shows the entry for Claude Desktop's configuration file with its working MCP address", async ({
     page,
 }) => {

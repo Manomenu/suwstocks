@@ -41,6 +41,18 @@ internal sealed class ResearchTools(
     private const int FactsPerConcept = 12;
     private const int MaxAnswer = 500;
 
+    private static readonly HashSet<string> OwnershipForms = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "3",
+        "3/A",
+        "4",
+        "4/A",
+        "5",
+        "5/A",
+        "144",
+        "144/A",
+    };
+
     private IReadOnlyList<SecFiling>? filings;
 
     public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
@@ -89,12 +101,12 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 ListFilings,
-                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K...), filing date, report date, description and the url to cite as a source.",
+                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K, or 20-F and 6-K of a foreign company; insider trade notices left out), filing date, report date, description and the url to cite as a source.",
                 JsonSerializer.SerializeToElement(new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() })
             ),
             ChatTool.Of(
                 ReadFiling,
-                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first).",
+                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first); with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\").",
                 Schema<ReadFilingArguments>(json)
             ),
             ChatTool.Of(
@@ -294,6 +306,7 @@ internal sealed class ResearchTools(
                 ToolOutcome.Answer(
                     JsonSerializer.Serialize(
                         found
+                            .Where(filing => !OwnershipForms.Contains(filing.Form))
                             .Take(ListedFilings)
                             .Select(filing => new ListedFiling(
                                 filing.AccessionNumber,
@@ -330,7 +343,9 @@ internal sealed class ResearchTools(
         return (await sec.ReadDocumentAsync(chosen, cancellationToken)).Match(
             html =>
                 ToolOutcome.Answer(
-                    FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
+                    asked?.Find?.Trim() is { Length: > 0 } find
+                        ? FilingText.Find(FilingText.Of(html), find, $"call {ReadFiling} with that offset")
+                        : FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
                 ),
             failure =>
                 failure == SecFailure.NotFound

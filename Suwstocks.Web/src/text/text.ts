@@ -363,6 +363,7 @@ const pl = {
             "question-skipped":
                 "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
             "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył.",
+            "nothing-recorded": "Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",
             unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",
         } satisfies Record<Schemas["ResearchFailure"], string>,

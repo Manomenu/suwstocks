@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fresh } from "../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../e2e/claude-desktop";
-import { addCompany, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
+import { addCompany, amountOf, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
 import { RESEARCH } from "../e2e/tags";
 
 interface WorkLine {
@@ -109,10 +109,11 @@ test.describe(() => {
         const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
         expect(added.ok() || added.status() === 422).toBe(true);
         await researchEnded(page, RESEARCHED);
+        const cost = Number(((await amountOf(page, "light", "daily")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [
             {
                 kind: "CallsTools",
-                cost: 0.031,
+                cost,
                 searches: 2,
                 calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
             },
@@ -128,7 +129,7 @@ test.describe(() => {
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
         expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "run-end"]);
         const modelCalls = lines.filter((line) => line.step === "model-call");
-        expect(modelCalls.map((line) => line.cost_usd)).toEqual([0.031, null]);
+        expect(modelCalls.map((line) => line.cost_usd)).toEqual([cost, null]);
         expect(modelCalls[0]?.searches).toBe(2);
         const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: null });

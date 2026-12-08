@@ -18,7 +18,6 @@ internal sealed record WorkLine(
     long? Journal = null,
     decimal? CostUsd = null,
     int? Searches = null,
-    int? Steps = null,
     ResearchFailure? Failure = null,
     long? Ms = null
 );

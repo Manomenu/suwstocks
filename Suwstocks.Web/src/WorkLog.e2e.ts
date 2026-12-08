@@ -18,7 +18,6 @@ interface WorkLine {
     journal: number | null;
     cost_usd: number | null;
     searches: number | null;
-    steps: number | null;
     failure: string | null;
 }
 
@@ -63,20 +62,25 @@ const observation = {
     },
 };
 
-test("AC-work-trace-11: every call Claude makes leaves a line in the log with its tool, its request and its result", async ({ page }) => {
+test("AC-work-trace-11: every call Claude makes leaves a line in the log with its request and its result, a change with its journal entry", async ({
+    page,
+}) => {
     const ticker = fresh();
     await addCompany(page, ticker);
 
     await callTool("find-company", { ticker });
     const refused = await callTool("record-observation", { input: share(ticker, false) });
+    const recorded = await callTool("record-observation", { input: share(ticker, true) });
 
     expect(refused.isError).toBe(true);
+    const entry = JSON.parse(textOf(recorded)) as { id: number };
     const lines = await workLog(page, `select * from work_log where company = '${ticker}' and actor = 'claude' order by id`);
     const read = lines.find((line) => line.tool === "find-company");
     expect(read).toMatchObject({ step: "tool-call", input: { ticker }, items: 1 });
     expect(read?.bytes).toBeGreaterThan(0);
-    expect(lines.find((line) => line.tool === "record-observation")).toMatchObject({ refusal: "source-missing" });
-    expect(lines.map((line) => line.tool)).toEqual(["find-company", "record-observation"]);
+    expect(lines.map((line) => line.tool)).toEqual(["find-company", "record-observation", "record-observation"]);
+    expect(lines[1]).toMatchObject({ refusal: "source-missing", journal: null });
+    expect(lines[2]).toMatchObject({ refusal: null, journal: entry.id, input: null });
 });
 
 test("AC-work-trace-16: Claude asks the log any read-only SQL question and a change of the log is refused", async ({ page }) => {
@@ -96,22 +100,10 @@ test("AC-work-trace-16: Claude asks the log any read-only SQL question and a cha
     expect((await callTool("query-work-log", { sql: "select from nowhere" })).isError).toBe(true);
 });
 
-test("AC-work-trace-12: the line of an action that changed something names its journal entry", async ({ page }) => {
-    const ticker = fresh();
-    await addCompany(page, ticker);
-
-    const recorded = await callTool("record-observation", { input: share(ticker, true) });
-
-    expect(recorded.isError).not.toBe(true);
-    const entry = JSON.parse(textOf(recorded)) as { id: number };
-    const [line] = await workLog(page, `select * from work_log where company = '${ticker}' and tool = 'record-observation'`);
-    expect(line?.journal).toBe(entry.id);
-});
-
 test.describe(() => {
     test.describe.configure({ mode: "serial", ...RESEARCH });
 
-    test("AC-work-trace-13 AC-work-trace-14 AC-work-trace-15: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its sum", async ({
+    test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
         page,
     }) => {
         const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
@@ -143,7 +135,6 @@ test.describe(() => {
         expect(tool).toMatchObject({ tool: "record_observation", input: { indicator: "shares-outstanding" } });
         expect(tool?.bytes).toBeGreaterThan(0);
         const end = lines.at(-1);
-        expect(end).toMatchObject({ steps: 5, cost_usd: 0.031 });
         expect(end?.failure).toBeTruthy();
     });
 });

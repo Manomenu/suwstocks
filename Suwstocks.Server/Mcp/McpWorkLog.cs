@@ -34,22 +34,24 @@ internal static partial class McpWorkLog
         var arguments = call?.Arguments is { } given ? JsonSerializer.SerializeToElement(given) : (JsonElement?)null;
         var text = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
         var shown = result.IsError == true ? null : Parsed(text);
+        var journal =
+            !read
+            && shown is { ValueKind: JsonValueKind.Object } entry
+            && entry.TryGetProperty("id", out var id)
+            && id.TryGetInt64(out var number)
+                ? number
+                : (long?)null;
         return new WorkLine(
             at,
             Actor.Claude,
             WorkStep.ToolCall,
             Tool: call?.Name,
             Company: arguments is { } input ? CompanyOf(input) : null,
-            Input: arguments,
+            Input: journal is null ? arguments : null,
             Items: read ? ItemsOf(shown) : null,
             Bytes: Encoding.UTF8.GetByteCount(text),
             Refusal: result.IsError == true ? RefusalOf(text) : null,
-            Journal: !read
-            && shown is { ValueKind: JsonValueKind.Object } entry
-            && entry.TryGetProperty("id", out var id)
-            && id.TryGetInt64(out var number)
-                ? number
-                : null,
+            Journal: journal,
             Ms: ms
         );
     }

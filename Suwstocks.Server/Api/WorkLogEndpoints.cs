@@ -19,11 +19,11 @@ internal static class WorkLogEndpoints
             "Runs one read-only PostgreSQL SELECT over the work log and returns its rows as JSON (at most "
                 + $"{WorkLogStore.MaxRows}, 10 seconds). The log is kept forever in a database of its own and has one table, "
                 + "work_log: id bigint, at timestamptz (UTC), actor text (claude, agent, owner), step text (tool-call, model-call, "
-                + "run-end), tool text, company text (ticker), run bigint (research run), input jsonb (the request), items integer "
+                + "run-end), tool text, company text (ticker), run bigint (research run), input jsonb (the request; empty when a change names its journal entry), items integer "
                 + "(rows a read returned), bytes integer (size of the result), refusal text, journal bigint (journal entry of a "
                 + "change), cost_usd numeric (dollars from the model provider, null when it gave none), searches integer (web "
-                + "searches of a model call), steps integer and failure text (a run end), ms bigint (duration). A line comes from "
-                + "every tool Claude called at this door and every step of the product's researcher. Use it to find clumsy or "
+                + "searches of a model call), failure text (why a run ended early), ms bigint (duration). A line comes from "
+                + "every tool Claude called at this door and every step of the product's researcher, and a run-end line closes each research run. Use it to find clumsy or "
                 + "costly work.",
             QueryAsync
         ),

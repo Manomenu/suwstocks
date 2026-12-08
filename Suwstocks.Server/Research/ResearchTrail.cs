@@ -8,13 +8,8 @@ namespace Suwstocks.Server.Research;
 
 internal sealed class ResearchTrail(string company, long run)
 {
-    private int steps;
-    private decimal cost;
-
     public WorkLine Model(DateTimeOffset asked, DateTimeOffset answered, TokenUsage? usage)
     {
-        steps++;
-        cost += usage?.Cost ?? 0;
         return new WorkLine(
             asked,
             Actor.Agent,
@@ -29,7 +24,6 @@ internal sealed class ResearchTrail(string company, long run)
 
     public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, string result)
     {
-        steps++;
         return new WorkLine(
             called,
             Actor.Agent,
@@ -44,7 +38,7 @@ internal sealed class ResearchTrail(string company, long run)
     }
 
     public WorkLine Ended(DateTimeOffset at, ResearchFailure? failure) =>
-        new(at, Actor.Agent, WorkStep.RunEnd, Company: company, Run: run, CostUsd: cost, Steps: steps, Failure: failure);
+        new(at, Actor.Agent, WorkStep.RunEnd, Company: company, Run: run, Failure: failure);
 
     private static long MillisecondsBetween(DateTimeOffset from, DateTimeOffset to) => (long)(to - from).TotalMilliseconds;
 

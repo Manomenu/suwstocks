@@ -27,7 +27,6 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
             journal bigint,
             cost_usd numeric,
             searches integer,
-            steps integer,
             failure text,
             ms bigint
         )
@@ -45,8 +44,8 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         await connection.OpenAsync();
         await using var insert = new NpgsqlCommand(
             """
-            insert into work_log (at, actor, step, tool, company, run, input, items, bytes, refusal, journal, cost_usd, searches, steps, failure, ms)
-            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+            insert into work_log (at, actor, step, tool, company, run, input, items, bytes, refusal, journal, cost_usd, searches, failure, ms)
+            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
             """,
             connection
         );
@@ -65,7 +64,6 @@ internal sealed class WorkLogStore(IConfiguration configuration, TimeProvider cl
         insert.Parameters.Add(Nullable(line.Journal));
         insert.Parameters.Add(Nullable(line.CostUsd));
         insert.Parameters.Add(Nullable(line.Searches));
-        insert.Parameters.Add(Nullable(line.Steps));
         insert.Parameters.Add(Nullable(line.Failure is { } failure ? KebabCase.Of(failure) : null));
         insert.Parameters.Add(Nullable(line.Ms));
         await insert.ExecuteNonQueryAsync();

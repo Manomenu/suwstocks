@@ -309,11 +309,37 @@ test("AC-living-thesis-11: every change of the thesis and of a state shows what 
     );
 });
 
-test("AC-living-thesis-13: rewording an assumption keeps its history and replacing it with another starts a new one", async ({ page }) => {
+test("AC-living-thesis-13: rewording an assumption keeps its history and its threads, which show the new wording, and replacing it with another starts a new one", async ({
+    page,
+}) => {
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie"), added("Drony to opcja")], "Axon.");
     const [cloud, drones] = (await thesisOf(page, ticker)).assumptions;
     await done(page, "change-assumption-state", { assumption: cloud?.id, state: "strengthened", reason: "Mocny kwartał" }, AGENT);
+    const contract = await done(
+        page,
+        "record-event",
+        {
+            company: ticker,
+            kind: "announcement",
+            title: "Kontrakt na chmurę",
+            occurredOn: "2026-11-02",
+            source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: "Komunikat", publishedOn: "2026-11-02" },
+        },
+        AGENT,
+    );
+    await done(
+        page,
+        "assign-verdict",
+        { event: contract.subject?.id, verdict: "supports", assumption: cloud?.id, reason: "Dotyczy chmury." },
+        AGENT,
+    );
+    await done(
+        page,
+        "open-thread",
+        { event: contract.subject?.id, title: "Kontrakt na chmurę", summary: "Zarząd ogłosił kontrakt.", assumption: cloud?.id },
+        AGENT,
+    );
     await owns(page, ticker, [
         { change: "reword", assumption: cloud?.id ?? 0, draft: draft("Chmura rośnie szybciej niż sprzęt") },
         { change: "replace", assumption: drones?.id ?? 0, draft: draft("Drony to osobna linia przychodów") },
@@ -331,10 +357,17 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and replaci
 
     const replaced = assumption(page, "Drony to osobna linia przychodów");
     await replaced.getByText(text.thesis.assumptionHistory, { exact: true }).click();
-    const fresh = replaced.getByRole("list", { name: text.thesis.assumptionHistory, exact: true }).getByRole("listitem");
-    await expect(fresh).toHaveCount(1);
-    await expect(fresh.first()).toContainText("założenie zastąpione przez „Drony to osobna linia przychodów”");
+    const restarted = replaced.getByRole("list", { name: text.thesis.assumptionHistory, exact: true }).getByRole("listitem");
+    await expect(restarted).toHaveCount(1);
+    await expect(restarted.first()).toContainText("założenie zastąpione przez „Drony to osobna linia przychodów”");
     await expect(assumption(page, "Drony to opcja")).toHaveCount(0);
+
+    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    const thread = page
+        .getByRole("region", { name: text.threads.title, exact: true })
+        .getByRole("article", { name: "Kontrakt na chmurę", exact: true });
+    await expect(thread).toContainText("Chmura rośnie szybciej niż sprzęt");
+    await expect(thread.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem")).toHaveCount(1);
 });
 
 test("a proposal accepted on the page disappears before the server answers, and one the server refuses comes back with the reason", async ({

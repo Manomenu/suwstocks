@@ -373,6 +373,33 @@ test("AC-interface-66: a first research that ends without recording anything say
     );
 });
 
+test("AC-interface-66: a quiet research of a company that already has knowledge still ends finished", async ({ page }) => {
+    await known(page, "BRKL");
+    const marker = fresh(10);
+    await scriptResearch(page, "BRKL", [
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 9_000_000 },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Brackley", publishedOn: "2026-11-22" },
+        }),
+        call("finish", {
+            summary: `Zapisano liczbę akcji ${marker}.`,
+            notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding"),
+        }),
+    ]);
+    await claudeResearches("BRKL");
+    await researchEnded(page, "BRKL");
+    await scriptResearch(page, "BRKL", [call("finish", { summary: `Nic nowego ${marker}.`, notFound: REQUIRED_FACTS })]);
+
+    await claudeResearches("BRKL");
+    await researchEnded(page, "BRKL");
+    await page.goto("/spolki/BRKL?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+});
+
 test("AC-interface-67: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
     page,
 }) => {
@@ -405,4 +432,27 @@ test("AC-interface-67: a first research cannot finish until every required fact 
     expect(missing).toContain("net-debt");
     expect(missing).not.toContain("shares-outstanding");
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
+});
+
+test("AC-interface-67: a first research whose turns run out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+    page,
+}) => {
+    await known(page, "PBWH");
+    const marker = fresh(10);
+    await scriptResearch(page, "PBWH", [
+        call("record_observation", {
+            indicator: "shares-outstanding",
+            period: "2025",
+            value: { number: 8_000_000 },
+            source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
+        }),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` })),
+    ]);
+
+    await claudeResearches("PBWH");
+    await researchEnded(page, "PBWH");
+    await page.goto("/spolki/PBWH?zakladka=wiedza");
+
+    await expect(page.getByRole("alert")).toContainText(text.research.failed(text.research.failures["fact-skipped"]), WHILE_RESEARCHING);
+    await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");
 });

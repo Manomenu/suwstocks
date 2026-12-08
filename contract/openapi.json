@@ -72,6 +72,25 @@
         }
       }
     },
+    "/api/debug": {
+      "get": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebugMode"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies": {
       "get": {
         "tags": [
@@ -1683,7 +1702,8 @@
           "claude",
           "owner-via-claude",
           "owner-via-agent",
-          "morning-run"
+          "morning-run",
+          "owner-in-debug"
         ]
       },
       "AddCompanyInput": {
@@ -2417,6 +2437,17 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "DebugMode": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
           }
         }
       },
@@ -4597,6 +4628,9 @@
       "name": "ConnectionEndpoints"
     },
     {
+      "name": "Suwstocks.Server"
+    },
+    {
       "name": "CompanyEndpoints"
     },
     {
@@ -4613,9 +4647,6 @@
     },
     {
       "name": "PriceEndpoints"
-    },
-    {
-      "name": "Suwstocks.Server"
     }
   ]
 }

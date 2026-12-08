@@ -361,7 +361,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(ResearchPrompt.CallsAsText, afterText.GetProperty("content").GetString());
     }
 
-    private static readonly string[] NetDebt = ["net-debt"];
+    private static readonly string[] Acquisitions = ["acquisition-spending"];
 
     private static ScriptedCall ReadAt(int offset) => new("read_filing", Arguments(new { accessionNumber = AnnualReport, offset }));
 
@@ -370,14 +370,14 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     {
         await using var limited = With(App, new() { ["Research:MaxTurns"] = "5" });
         var before = App.Twin.OpenRouter.Received.Count;
-        var noteNetDebt = new ScriptedCall("note_not_found", Arguments(new { indicators = NetDebt }));
+        var noteAcquisitions = new ScriptedCall("note_not_found", Arguments(new { indicators = Acquisitions }));
 
         var run = await ResearchedAsync(
             limited,
             Halvard,
             ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)),
-            ModelTurn.CallsTools(noteNetDebt),
-            ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteNetDebt, ReadAt(60), Shares(Filing())),
+            ModelTurn.CallsTools(noteAcquisitions),
+            ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteAcquisitions, ReadAt(60), Shares(Filing())),
             ModelTurn.CallsTools(ReadAt(0)),
             ModelTurn.CallsTools(Finish())
         );
@@ -387,7 +387,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.StartsWith("Characters 20 to ", ToolMessage(requests[1], 2), StringComparison.Ordinal);
         Assert.StartsWith("Refused, nothing read", ToolMessage(requests[1], 3), StringComparison.Ordinal);
         Assert.Contains("Not recorded yet: ", ToolMessage(requests[1], 3), StringComparison.Ordinal);
-        Assert.StartsWith("Noted as not found: net-debt", ToolMessage(requests[2]), StringComparison.Ordinal);
+        Assert.StartsWith("Noted as not found: acquisition-spending", ToolMessage(requests[2]), StringComparison.Ordinal);
         Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3], -6), StringComparison.Ordinal);
         Assert.StartsWith("Refused, nothing read", ToolMessage(requests[3], -2), StringComparison.Ordinal);
         Assert.Equal(ResearchPrompt.FinishOnly, ToolMessage(requests[4]));

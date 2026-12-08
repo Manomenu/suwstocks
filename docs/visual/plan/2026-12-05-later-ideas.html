@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Szesnaście pomysłów czeka na później; pierwszy w kolejce to koszt w dolarach</h1>
+  <h1>Siedemnaście pomysłów czeka na później; pierwszy w kolejce to koszt w dolarach</h1>
   <div class="doc-meta"><span>2026-12-07</span></div>
   <ul class="marks">
-    <li class="mark">16 pomysłów, 1 z wysokim priorytetem</li>
+    <li class="mark">17 pomysłów, 1 z wysokim priorytetem</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -571,7 +571,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </li>
     <li><b>Koszt procesu w dolarach.</b> Dashboard suwgate pokazuje obok czasu, ile dolarów kosztuje jeden PR i który etap kosztuje najwięcej.<span class="note">Po co: proces może być szybki, a mimo to drogi, więc optymalizacja samego czasu może przenieść koszt w dolary. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne kwoty (koszt sesji Claude Code w dolarach, który podaje jego telemetria, a nie przeliczenie z tokenów) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
-    <li><b>Otoczenie makro i sektor, od których zależy teza.</b> Gdy czynnik spoza spółki, od którego zależy teza (realne płace dla sieci sklepów, cykl półprzewodników dla producenta chipów), zmienia kierunek, wiesz o tym rano, bez śledzenia makro samemu.<span class="note">Po co: dobra teza może czekać na otoczenie, np. „wchodzę dopiero, gdy płace zaczną rosnąć”. Dużo już jest: czynnik to fakt „zależy od” przy silniku albo koszcie, a Twój warunek to założenie „musi się wydarzyć” z progiem i horyzontem; gdy się potwierdzi, założenie jest „wzmocnione”, a decyzja zostaje u Ciebie. Brakuje dwóch rzeczy: stanu czynnika w czasie (dziś zmianę widać tylko z newsów, nie z serii danych) i czynnika zapisanego raz dla wielu spółek, żeby ten sam ruch sektora nie był czytany pięć razy. Niezamknięte pytania: (1) czy cel jest dobrze nazwany; (2) czy teza sektorowa ma coś ponad wspólny czynnik kilku spółek, czyli co się stanie, jeśli nie będzie osobnym bytem; (3) skąd brać serie danych makro. Pierwsza wersja zna tylko spółki z USA.</span>
+    <li><b>Otoczenie makro i sektor, od których zależy teza.</b> Gdy czynnik spoza spółki, od którego zależy teza (realne płace dla sieci sklepów, cykl półprzewodników dla producenta chipów), zmienia kierunek, wiesz o tym rano, bez śledzenia makro samemu.<span class="note">Po co: dobra teza może czekać na otoczenie, np. „wchodzę dopiero, gdy płace zaczną rosnąć”. Dużo już jest: czynnik to fakt „zależy od” przy silniku albo koszcie, a Twój warunek to założenie „musi się wydarzyć” z progiem i horyzontem; gdy się potwierdzi, założenie jest „wzmocnione”, a decyzja zostaje u Ciebie. Brakuje dwóch rzeczy: stanu czynnika w czasie (dziś zmianę widać tylko z newsów, nie z serii danych) i czynnika zapisanego raz dla wielu spółek, żeby ten sam ruch sektora nie był czytany pięć razy. Niezamknięte pytania: (1) czy cel jest dobrze nazwany; (2) czy teza sektorowa ma coś ponad wspólny czynnik kilku spółek, czyli co się stanie, jeśli nie będzie osobnym bytem; (3) skąd brać serie danych makro; (4) gdzie w ontologii żyje fakt ogólny, który dotyczy spółki, ale nie jest jej, np. prognoza „miedź stanieje” albo sygnał, zanim rynek go wyceni, i jak łączy się z faktem „zależy od” (dziś „zależy od” to tekst przy silniku albo koszcie, nie odnośnik do czynnika zapisanego raz). Takie sygnały tylko z jawnych źródeł, np. zgłoszonych transakcji insiderów. Pytanie (4) właściciela z 8 grudnia 2026. Pierwsza wersja zna tylko spółki z USA.</span>
       <div class="media-pair">
         <figure class="media before"><ol class="seq">
           <li><span class="who">Ty</span>masz tezę, ale czekasz na lepsze otoczenie</li>
@@ -584,6 +584,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
         </ol><figcaption>Później: zwrot czynnika jako sygnał dla tezy (przykład jest ilustracją)</figcaption></figure>
       </div>
     </li>
+    <li><b>Wiedza, na której stoi teza, jest aktualna albo oznaczona jako stara.</b> Fakt i prognoza mają swój czas: „miedź stanieje” z marca w grudniu nic już nie znaczy. Produkt odświeża, sprawdza albo wycofuje to, co zebrał, a założenie, które wskazuje przeterminowany fakt, widzisz jako oparte na starej wiedzy.<span class="note">Po co: żeby teza nie stała na faktach, które zgniły, i żeby sygnał nie przychodził ze starej wiedzy. Dziś obserwacje tylko się dokładają, a najnowsza wygrywa w widoku. Do rozstrzygnięcia przy specyfikacji: jak długo fakt jest ważny (czy zależy od wskaźnika: prognoza krótko, opis silnika długo), kto go odświeża (codzienne badanie czy osobny przegląd), co znaczy „zwalidować” fakt i czy nowa obserwacja unieważnia starą, czy tylko ją uzupełnia. Pomysł właściciela z 8 grudnia 2026.</span></li>
   </ol>
 </section>
 

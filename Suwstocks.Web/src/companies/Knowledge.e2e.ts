@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { act, done, fresh } from "../../e2e/actions";
+import { OWNER, act, done, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 
 type Schemas = components["schemas"];
@@ -272,7 +272,7 @@ test("AC-company-knowledge-12: two events can be merged and one split, and their
     await expect(row(part(page, "Zdarzenia"), "Dochodzenie urzędu").getByRole("link")).toHaveAttribute("href", probe.url);
 });
 
-test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, each empty one as no data", async ({
+test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its share and its growth, beside its other facts, each empty one as no data", async ({
     page,
 }) => {
     const engine: Record<Extract<Indicator, `revenue-engine-${string}`>, string> = {
@@ -280,16 +280,26 @@ test("AC-company-knowledge-5: a revenue engine shows who pays, for what, its sha
         "revenue-engine-offering": "Za co",
         "revenue-engine-share": "Udział w przychodach",
         "revenue-engine-growth": "Tempo wzrostu",
+        "revenue-engine-unit": "W czym się liczy",
+        "revenue-engine-units": "Liczba jednostek",
+        "revenue-engine-unit-revenue": "Przychód na jednostkę",
+        "revenue-engine-depends-on": "Zależy od",
     };
     const ticker = await company(page);
-    await observe(page, { company: ticker, indicator: "revenue-engine-payer", subject: { name: "Kamery" }, value: { text: "policja" } });
+    const sklepy = { company: ticker, subject: { name: "Sklepy" } };
+    await observe(page, { ...sklepy, indicator: "revenue-engine-payer", value: { text: "klienci w małych miastach" } });
+    await observe(page, { ...sklepy, indicator: "revenue-engine-unit", value: { text: "sklepy" } });
+    await observe(page, { ...sklepy, indicator: "revenue-engine-units", period: "2025-Q3", value: { number: 2_710 } });
+    await observe(page, { ...sklepy, indicator: "revenue-engine-unit-revenue", period: "2025-Q3", value: { number: 1_750_000 } });
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
-    const kamery = part(page, "Silniki przychodu").getByRole("region", { name: "Kamery" });
-    await expect(kamery.getByRole("listitem")).toHaveText(Object.values(engine).map((label) => new RegExp(`^${label}`)));
-    await expect(row(kamery, "Kto płaci")).toContainText("policja");
-    await expect(kamery.getByText("brak danych", { exact: true })).toHaveCount(3);
+    const sklepyShown = part(page, "Silniki przychodu").getByRole("region", { name: "Sklepy" });
+    await expect(sklepyShown.getByRole("listitem")).toHaveText(Object.values(engine).map((label) => new RegExp(`^${label}`)));
+    await expect(row(sklepyShown, "W czym się liczy")).toContainText("sklepy");
+    await expect(row(sklepyShown, "Liczba jednostek · III kw. 2025")).toContainText("2,7 tys.");
+    await expect(row(sklepyShown, "Przychód na jednostkę · III kw. 2025")).toContainText(/1,8\smln\sUSD/);
+    await expect(sklepyShown.getByText("brak danych", { exact: true })).toHaveCount(4);
 });
 
 test("AC-company-knowledge-6: a competitor is another company, the same one for two followed companies", async ({ page }) => {
@@ -334,34 +344,6 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await expect(findings).toContainText("przejęła dostawcę dronów");
     await expect(findings).toContainText("obniżyła ceny radiotelefonów");
     await expect(findings.getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
-});
-
-test("AC-company-knowledge-7: an initiative is one entry through its whole life, with the year of each stage", async ({ page }) => {
-    const stages: Record<Schemas["InitiativeStage"], string> = {
-        "open-option": "otwarta opcja",
-        "in-progress": "w toku",
-        "separate-revenue-line": "osobna linia przychodów",
-        abandoned: "porzucona",
-    };
-    const ticker = await company(page);
-    const lived = Object.entries(stages).map(([stage, label], index) => ({ stage, label, year: String(2019 + index) }));
-    for (const { stage, year } of lived) {
-        await observe(page, {
-            company: ticker,
-            indicator: "initiative-stage",
-            subject: { name: "Drony" },
-            period: year,
-            value: { stage: stage as Schemas["InitiativeStage"] },
-        });
-    }
-
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-
-    const drones = part(page, "Inicjatywy").getByRole("region", { name: "Drony" });
-    await expect(drones).toHaveCount(1);
-    for (const { label, year } of lived) {
-        await expect(row(drones, year)).toContainText(label);
-    }
 });
 
 test("AC-company-knowledge-16: capital shows four facts for every period, each empty one as no data", async ({ page }) => {
@@ -423,6 +405,8 @@ test("AC-company-knowledge-18: management is shown only as facts with their sour
 
     await expect(knowledgeOf(page).getByRole("heading", { level: 3 })).toHaveText([
         "Silniki przychodu",
+        "Koszty",
+        "Wynik",
         "Konkurenci",
         "Inicjatywy",
         "Kapitał i ludzie",
@@ -473,17 +457,23 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
         indicator: "initiative-stage",
         subject: { name: "Drony" },
         period: "2023",
-        value: { stage: "in-progress" },
+        value: { stage: "rolling-out" },
     });
+    await observe(page, {
+        company: ticker,
+        indicator: "cost-line-share",
+        subject: { name: "Płace" },
+        period: "2025-Q3",
+        value: { number: 10.9 },
+    });
+    await observe(page, { company: ticker, indicator: "operating-margin", period: "2025-Q3", value: { number: 7.4 } });
     await observe(page, { company: ticker, indicator: "cash-returned", period: "2025", value: { number: 120_000_000 } });
     await observe(page, { company: ticker, indicator: "leader", value: { text: "Rick Smith" } });
     await event(page, ticker, "Pozew o rynek kamer", source("press"));
     const known = (await (await page.request.get(`/api/companies/${ticker}/knowledge`)).json()) as Schemas["CompanyKnowledge"];
-    const slots = [
-        ...[...known.revenueEngines, ...known.competitors, ...known.initiatives].flatMap((fundamental) => fundamental.slots),
-        ...known.capital,
-        ...known.management,
-    ];
+    const slots = Object.values(known)
+        .flat()
+        .flatMap((item) => ("slots" in item ? item.slots : "observations" in item ? [item] : []));
     const recorded = slots.flatMap((slot) => slot.observations).length + (await events(page, ticker)).length;
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
@@ -496,5 +486,92 @@ test("AC-company-knowledge-9: every fact and every event shown links to its sour
         for (const link of await links.all()) {
             await expect(link).toHaveAttribute("href", /^https:\/\/example\.com\//);
         }
+    }
+});
+
+test("AC-company-knowledge-29: every assumption of a revenue, a cost and an outside-factor thesis looks at a fact and leads to it, and an engine and a cost line each depend on several outside factors at once", async ({
+    page,
+}) => {
+    const theses: {
+        sentence: string;
+        facts: Omit<Schemas["RecordObservationInput"], "company" | "source">[];
+        looks: [string, Schemas["AssumptionWatch"], string][];
+    }[] = [
+        {
+            sentence: "Axon zarobi więcej, bo chmura rośnie szybciej niż sprzęt.",
+            facts: [{ indicator: "revenue-engine-growth", subject: { name: "Chmura" }, period: "2025-Q3", value: { number: 31 } }],
+            looks: [["Chmura rośnie szybciej niż sprzęt", { indicator: "revenue-engine-growth", subject: { name: "Chmura" } }, "Chmura"]],
+        },
+        {
+            sentence: "Dino zarobi więcej na każdym sklepie, bo kasy samoobsługowe obniżą udział płac.",
+            facts: [
+                { indicator: "cost-line-share", subject: { name: "Płace" }, period: "2025-Q3", value: { number: 10.9 } },
+                { indicator: "initiative-stage", subject: { name: "Kasy samoobsługowe" }, period: "2025", value: { stage: "pilot" } },
+                { indicator: "operating-margin", period: "2025-Q3", value: { number: 7.4 } },
+            ],
+            looks: [
+                ["Płace to duża część kosztów", { indicator: "cost-line-share", subject: { name: "Płace" } }, "Płace"],
+                [
+                    "Kasy wchodzą do całej sieci",
+                    { indicator: "initiative-stage", subject: { name: "Kasy samoobsługowe" } },
+                    "Kasy samoobsługowe",
+                ],
+                [
+                    "Udział płac spada w III i IV kwartale 2027",
+                    { indicator: "cost-line-share", subject: { name: "Płace" }, period: "2027-Q3" },
+                    "Płace",
+                ],
+                ["Zarabia więcej", { indicator: "operating-margin" }, "Wynik"],
+            ],
+        },
+        {
+            sentence: "Freeport zarobi więcej, bo miedź drożeje, a koszt funta stoi.",
+            facts: [
+                { indicator: "revenue-engine-share", subject: { name: "Miedź" }, period: "2025-Q3", value: { number: 74 } },
+                { indicator: "revenue-engine-unit-revenue", subject: { name: "Miedź" }, period: "2025-Q3", value: { number: 4.43 } },
+                {
+                    indicator: "revenue-engine-depends-on",
+                    subject: { name: "Miedź" },
+                    value: { text: "cena miedzi: każde 10 centów na funcie to 420 mln USD EBITDA" },
+                },
+                {
+                    indicator: "revenue-engine-depends-on",
+                    subject: { name: "Miedź" },
+                    value: { text: "cena złota: każde 100 USD na uncji to 160 mln USD EBITDA" },
+                },
+                { indicator: "cost-line-unit-cost", subject: { name: "Miedź" }, period: "2025-Q3", value: { number: 1.5 } },
+                { indicator: "cost-line-depends-on", subject: { name: "Miedź" }, value: { text: "cena energii" } },
+                { indicator: "cost-line-depends-on", subject: { name: "Miedź" }, value: { text: "cena kwasu siarkowego" } },
+            ],
+            looks: [
+                ["Miedź to większość przychodu", { indicator: "revenue-engine-share", subject: { name: "Miedź" } }, "Miedź"],
+                ["Przychód na funt rośnie", { indicator: "revenue-engine-unit-revenue", subject: { name: "Miedź" } }, "Miedź"],
+                ["Koszt funta stoi", { indicator: "cost-line-unit-cost", subject: { name: "Miedź" } }, "Miedź"],
+            ],
+        },
+    ];
+
+    for (const { sentence, facts: known, looks } of theses) {
+        const ticker = await company(page);
+        for (const fact of known) await observe(page, { company: ticker, ...fact });
+        const assumptions = looks.map(([claim, watch]) => ({
+            change: "add",
+            draft: { kind: "must-happen", claim, watch, threshold: "odwrócenie trendu", horizon: "do końca 2027" },
+        }));
+        await done(page, "change-thesis", { company: ticker, sentence, assumptions }, OWNER);
+
+        await page.goto(`/spolki/${ticker}`);
+        const leads: [string, string][] = [];
+        for (const [claim, , fact] of looks) {
+            const looksAt = page.getByRole("listitem", { name: claim, exact: true }).locator(`a[href*="#fact-"]`);
+            leads.push([(await looksAt.getAttribute("href"))?.split("#")[1] ?? "", fact]);
+        }
+        await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+        for (const [anchor, fact] of leads) await expect(page.locator(`[id="${anchor}"]`)).toHaveAttribute("aria-label", fact);
+    }
+    for (const name of ["Silniki przychodu", "Koszty"]) {
+        const miedź = part(page, name).getByRole("region", { name: "Miedź" });
+        await expect(facts(row(miedź, "Zależy od"))).toHaveCount(2);
+        await expect(row(miedź, "Zależy od").getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
     }
 });

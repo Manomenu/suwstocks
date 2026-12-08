@@ -57,19 +57,21 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
     [InlineData("revenue-engine-share", "Chmura", null, "2025-Q3", "{\"text\":\"dużo\"}", "value-invalid")]
     [InlineData("revenue-engine-share", "Chmura", null, null, "{\"number\":34.5}", "period-invalid")]
     [InlineData("revenue-engine-payer", "Chmura", null, "2025", "{\"text\":\"policja\"}", "period-invalid")]
-    [InlineData("initiative-stage", "Drony", null, "2025-Q3", "{\"stage\":\"open-option\"}", "period-invalid")]
+    [InlineData("initiative-stage", "Drony", null, "2025-Q3", "{\"stage\":\"announced\"}", "period-invalid")]
     [InlineData("revenue-engine-payer", null, null, null, "{\"text\":\"policja\"}", "subject-invalid")]
     [InlineData("net-debt", "Chmura", null, "2025", "{\"number\":10}", "subject-invalid")]
     [InlineData("competitor-strength", "Motorola", "TOOLONGX", null, "{\"text\":\"radio\"}", "subject-invalid")]
     [InlineData("shares-outstanding", null, null, "2025", "{\"number\":1.5}", "value-invalid")]
     [InlineData("leader-since", null, null, null, "{\"number\":20}", "value-invalid")]
-    public async Task A_value_that_does_not_fit_its_indicator_is_refused(
+    [InlineData("cost-line-share", "Płace", null, "2025-Q3", "{\"number\":-1}", "value-invalid")]
+    [InlineData("operating-margin", null, null, "2025-Q3", "{\"number\":-12.5}", null)]
+    public async Task A_value_is_checked_against_its_indicator(
         string indicator,
         string? subject,
         string? subjectTicker,
         string? period,
         string value,
-        string refusal
+        string? refusal
     )
     {
         var (client, ticker) = await CompanyAsync();

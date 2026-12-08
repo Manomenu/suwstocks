@@ -407,10 +407,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
-  <h1>Osiem pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
+  <h1>Czternaście pomysłów czeka na później, a codzienny monitoring ich nie potrzebuje</h1>
   <div class="doc-meta"><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">8 pomysłów</li>
+    <li class="mark">14 pomysłów</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -535,6 +535,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </li>
     <li><b>Tańsze codzienne badanie: włączanie i wyłączanie pytań i wyszukiwania.</b> Codzienne badanie z tezą przechodzi minimum pytań i szuka w sieci, a to kosztuje: na start 1 wyszukanie na pytanie i 3 na swobodny zwiad, najwyżej 200 wyszukań dziennie dla wszystkich spółek razem. Do sprawdzenia, czy każde pytanie musi być co dzień: na przykład włączać i wyłączać śledzenie pytania albo całej spółki w codziennym badaniu, rzadziej pytać o to, co rzadko się zmienia, albo szukać tylko wtedy, gdy newsy coś sygnalizują.<span class="note">Po co: żeby badanie nie paliło pieniędzy na pytania, przy których co dzień wychodzi „nic nie znaleziono”. Do rozstrzygnięcia przy specyfikacji: ile naprawdę kosztuje miesiąc przy 20 spółkach (z rachunku OpenRouter), które pytania najczęściej kończą się na „nic” i czy wyłączenie pytania nie otwiera drogi do „zapomnienia” konkurenta. Pomysł właściciela z 6 grudnia 2026; limit 200 dziennie przyjęty na razie.</span></li>
     <li><b>Koszt procesu w tokenach.</b> Dashboard suwgate pokazuje obok czasu, ile tokenów zużywa jeden PR i który etap zużywa ich najwięcej.<span class="note">Po co: proces może być szybki, a mimo to wyczerpywać Twój limit planu, więc optymalizacja samego czasu może przenieść koszt w tokeny. Do rozstrzygnięcia przy specyfikacji: skąd wziąć rzetelne liczby (zużycie sesji Claude Code, a nie szacunek) i czy liczyć na PR, czy na etap. Pomysł właściciela z 6 grudnia 2026, odłożony przy przebudowie dashboardu.</span></li>
+    <li><b>Otoczenie makro i sektor, od których zależy teza.</b> Gdy czynnik spoza spółki, od którego zależy teza (realne płace dla sieci sklepów, cykl półprzewodników dla producenta chipów), zmienia kierunek, wiesz o tym rano, bez śledzenia makro samemu.<span class="note">Po co: dobra teza może czekać na otoczenie, np. „wchodzę dopiero, gdy płace zaczną rosnąć”. Dużo już jest: czynnik to fakt „zależy od” przy silniku albo koszcie, a Twój warunek to założenie „musi się wydarzyć” z progiem i horyzontem; gdy się potwierdzi, założenie jest „wzmocnione”, a decyzja zostaje u Ciebie. Brakuje dwóch rzeczy: stanu czynnika w czasie (dziś zmianę widać tylko z newsów, nie z serii danych) i czynnika zapisanego raz dla wielu spółek, żeby ten sam ruch sektora nie był czytany pięć razy. Niezamknięte pytania: (1) czy cel jest dobrze nazwany; (2) czy teza sektorowa ma coś ponad wspólny czynnik kilku spółek, czyli co się stanie, jeśli nie będzie osobnym bytem; (3) skąd brać serie danych makro. Pierwsza wersja zna tylko spółki z USA.</span>
+      <div class="media-pair">
+        <figure class="media before"><ol class="seq">
+          <li><span class="who">Ty</span>masz tezę, ale czekasz na lepsze otoczenie</li>
+          <li class="bad"><span class="who">Ty</span>sam śledzisz płace i koniunkturę, żeby nie przegapić zwrotu</li>
+        </ol><figcaption>Dziś: zwrot otoczenia widać tylko w newsach</figcaption></figure>
+        <figure class="media after"><ol class="seq">
+          <li><span class="who">Teza</span>założenie „płace zaczną rosnąć”, przy fakcie „zależy od”</li>
+          <li><span class="who">Produkt</span>widzi zwrot w danych czynnika, wspólnych dla kilku spółek</li>
+          <li class="ok"><span class="who">Ty</span>rano: „założenie wzmocnione”, bez słowa o tym, co zrobić</li>
+        </ol><figcaption>Później: zwrot czynnika jako sygnał dla tezy (przykład jest ilustracją)</figcaption></figure>
+      </div>
+    </li>
   </ol>
 </section>
 

@@ -156,7 +156,11 @@ test("AC-research-budget-9 a research whose budget a costly step spends ends fin
 });
 
 function searching(...queries: string[]) {
-    return { kind: "CallsTools", cost: 0.001, calls: queries.map((query) => ({ name: "web_search", arguments: JSON.stringify({ query }) })) };
+    return {
+        kind: "CallsTools",
+        cost: 0.001,
+        calls: queries.map((query) => ({ name: "web_search", arguments: JSON.stringify({ query }) })),
+    };
 }
 
 async function searchesOf(page: Page, ticker: string): Promise<string[]> {
@@ -173,6 +177,9 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
 
     await expect(page.getByText(text.research.searches(2), { exact: true })).toBeVisible();
     expect(await searchesOf(page, "QWLL")).toEqual(["QWLL customers", "QWLL suppliers"]);
+    const sql = "select cost_usd from work_log where company = 'QWLL' and step = 'model-call' and searches = 1";
+    const paid = (await (await page.request.get(`/api/work-log?sql=${encodeURIComponent(sql)}`)).json()) as { cost_usd: number }[];
+    expect(paid.map((line) => line.cost_usd > 0.007)).toEqual([true, true]);
 });
 
 test("AC-research-budget-12 a search the budget cannot pay for does not run, and the researcher works on", async ({ page }) => {

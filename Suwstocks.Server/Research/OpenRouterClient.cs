@@ -11,6 +11,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
     private const int MaxLoggedBody = 500;
 
     private const string WebPlugin = "web";
+    private const string SearchEngine = "exa";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -87,7 +88,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
                 null,
                 replyTokens,
                 options.Value.MaxPrice?.Preferences,
-                [new ChatPlugin(WebPlugin, results)]
+                [new ChatPlugin(WebPlugin, SearchEngine, results)]
             ),
             cancellationToken
         );
@@ -95,7 +96,6 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             found =>
                 ServiceReply<WebSearchFound, ModelFailure>.Of(
                     new WebSearchFound(
-                        found.Message.Content ?? "",
                         [
                             .. (found.Message.Annotations ?? [])
                                 .Select(annotation => annotation.UrlCitation)

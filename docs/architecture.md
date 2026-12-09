@@ -161,12 +161,14 @@ company by its ticker), `read_relations` (the facts other companies recorded abo
 The model may also search the web with its own tool `web_search`, one query a call, which the server runs itself, not the
 provider: OpenRouter's server tool `openrouter:web_search` does not hold `max_uses` on Chat Completions (a real research
 searched 5 times where 3 were offered), so a budget would have to reserve 30 searches a step. The server sends the query
-as its own request with OpenRouter's `web` plugin (one search a request, `Research:SearchPrice`, $0.007 at Exa, and
-`Research:ResultsPerSearch` pages, cited as `url_citation` annotations) and gives the pages back as the tool's result.
+as its own request with OpenRouter's `web` plugin on the Exa engine (one search a request at a price per request,
+`Research:SearchPrice`, its pages cited as `url_citation` annotations; the engine is named, because without it a model with
+a search of its own would search natively, as often as it likes) and gives the pages back as the tool's result.
 Before a search the server checks that what is left pays for it, for reading its pages and for the two finishing steps,
 and refuses it otherwise; its cost counts into what the research spent, and the work log gets its own model-call line.
-OpenRouter marks the `web` plugin deprecated (checked 2026-12-09), so the search lives in one method of the OpenRouter
-client, the one place to change when the search provider changes. The OpenRouter twin answers a request with the `web`
+OpenRouter recommends its server tool over the `web` plugin (checked 2026-12-09), so the search lives in one method of the
+OpenRouter client, the one place to change when the search provider changes. A search that fails is answered to the model
+as a refusal, and the research goes on; only missing credits or key end it. The OpenRouter twin answers a request with the `web`
 plugin as one search of made-up pages and keeps the queries it got.
 
 ### Logos: what the company looks like

@@ -21,6 +21,11 @@ internal static class OfferedTools
                 .FirstOrDefault()
             : null;
 
+    public static bool SearchesWithExa(JsonElement body) =>
+        body.GetProperty("plugins")
+            .EnumerateArray()
+            .Any(plugin => plugin.TryGetProperty("engine", out var engine) && engine.GetString() == "exa");
+
     private static IReadOnlyList<JsonElement> Tools(JsonElement body) =>
         body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array ? [.. tools.EnumerateArray()] : [];
 }

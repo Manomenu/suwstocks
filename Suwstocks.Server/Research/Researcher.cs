@@ -38,6 +38,8 @@ internal sealed partial class Researcher(
     private const int CharactersPerTokenAtLeast = 2;
     private const int TokensPerFoundPage = 2000;
     private const int TokensPerQuery = 200;
+    private const int ResultsPerSearch = 5;
+    private const int SearchReplyTokens = 64;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -373,6 +375,7 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.User(finished.Result));
                 continue;
             }
+            var pagesRead = 0m;
             foreach (var call in calls)
             {
                 var called = workLog.Now;
@@ -383,9 +386,20 @@ internal sealed partial class Researcher(
                 }
                 else if (call.Function.Name == ResearchTools.WebSearch)
                 {
-                    (outcome, var searchCost) = await SearchedAsync(call, budget - spent, step, price, trail, cancellationToken);
-                    spent += searchCost;
-                    tally.Searches += searchCost > 0 ? 1 : 0;
+                    (outcome, var searchCost) = await SearchedAsync(
+                        call,
+                        budget - spent,
+                        step + pagesRead,
+                        price,
+                        trail,
+                        cancellationToken
+                    );
+                    if (searchCost > 0)
+                    {
+                        spent += searchCost;
+                        pagesRead += FoundPages(price);
+                        tally.Searches++;
+                    }
                 }
                 else
                 {
@@ -421,31 +435,31 @@ internal sealed partial class Researcher(
         CancellationToken cancellationToken
     )
     {
-        var research = options.Value;
-        var query = JsonSerializer.Deserialize<WebSearchArguments>(call.Function.Arguments, json.Value.SerializerOptions)?.Query?.Trim();
-        if (query is not { Length: > 0 })
+        if (QueryOf(call) is not { Length: > 0 } query)
         {
             return (ToolOutcome.Answer(ResearchPrompt.NoQuery), 0);
         }
-        var results = price.Of(research.ResultsPerSearch * TokensPerFoundPage, 0);
-        var search =
-            research.SearchPrice + price.Of(TokensPerQuery + (research.ResultsPerSearch * TokensPerFoundPage), research.SearchReplyTokens);
-        if (left < search + (FinishingTurns * (step + results)))
+        var search = options.Value.SearchPrice + price.Of(TokensPerQuery, SearchReplyTokens) + FoundPages(price);
+        if (left < search + (FinishingTurns * (step + FoundPages(price))))
         {
             return (ToolOutcome.Answer(ResearchPrompt.SearchUnpaid), 0);
         }
         var asked = workLog.Now;
-        var reply = await model.SearchAsync(query, research.ResultsPerSearch, research.SearchReplyTokens, cancellationToken);
+        var reply = await model.SearchAsync(query, ResultsPerSearch, SearchReplyTokens, cancellationToken);
         var found = reply.Match(answer => (WebSearchFound?)answer, _ => null);
         await workLog.WriteAsync(
-            trail.Model(asked, workLog.Now, found is null ? null : found.Usage with { ServerToolUseDetails = new ServerToolUse(1) })
+            trail.Model(
+                asked,
+                workLog.Now,
+                found is null ? null : found.Usage with { ServerToolUseDetails = found.Usage.ServerToolUseDetails ?? new ServerToolUse(1) }
+            )
         );
         if (found is null)
         {
-            return (
-                ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)))),
-                0
-            );
+            var failure = reply.Match(_ => ModelFailure.Unavailable, failed => failed);
+            return failure is ModelFailure.OutOfCredits or ModelFailure.NotConfigured or ModelFailure.TooExpensive
+                ? (ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure))), 0)
+                : (ToolOutcome.Answer(ResearchPrompt.SearchFailed), 0);
         }
         if (found.Usage.Cost is not { } cost || cost <= 0)
         {
@@ -454,6 +468,20 @@ internal sealed partial class Researcher(
         LogSearch(query, found.Pages.Count, cost);
         return (ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions)), cost);
     }
+
+    private string? QueryOf(ToolCall call)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<WebSearchArguments>(call.Function.Arguments, json.Value.SerializerOptions)?.Query?.Trim();
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static decimal FoundPages(ModelPrice price) => price.Of(ResultsPerSearch * TokensPerFoundPage, 0);
 
     private int Characters<T>(IReadOnlyList<T> items) => JsonSerializer.Serialize(items, json.Value.SerializerOptions).Length;
 

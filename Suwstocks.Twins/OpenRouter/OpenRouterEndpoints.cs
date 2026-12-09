@@ -92,6 +92,10 @@ internal static class OpenRouterEndpoints
         }
         if (OfferedTools.WebResults(body) is { } results)
         {
+            if (!OfferedTools.SearchesWithExa(body))
+            {
+                return Error(StatusCodes.Status400BadRequest, "the twin searches only with engine exa, whose price is per request");
+            }
             return Results.Json(Searched(body, results, state.Search(body), state, clock), Wire);
         }
         var (turn, generation) = state.Answer(body);

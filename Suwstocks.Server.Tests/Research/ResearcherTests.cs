@@ -543,7 +543,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_one_the_budget_cannot_pay_for_is_refused()
+    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_one_without_a_query_or_that_the_budget_cannot_pay_for_is_refused()
     {
         await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.02" });
         var before = App.Twin.OpenRouter.Received.Count;
@@ -552,7 +552,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var run = await ResearchedAsync(
             tight,
             Halvard,
-            ModelTurn.CallsTools(WebSearch("halvard calibration market"), WebSearch("halvard customers")) with
+            ModelTurn.CallsTools(WebSearch("halvard calibration market"), WebSearch("halvard customers"), new("web_search", "")) with
             {
                 Cost = 0.001m,
             },
@@ -567,6 +567,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal((true, 1), (run.Finished(), run.Searches));
         Assert.StartsWith("[{\"url\":\"https://search.example/", ToolMessage(requests[1], 0), StringComparison.Ordinal);
         Assert.StartsWith("Refused, nothing searched: what is left of the budget", ToolMessage(requests[1], 1), StringComparison.Ordinal);
+        Assert.Equal("Refused, nothing searched: give web_search a query.", ToolMessage(requests[1], 2));
     }
 
     private static ScriptedCall WebSearch(string query) => new("web_search", Arguments(new { query }));

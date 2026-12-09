@@ -303,7 +303,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
@@ -333,7 +333,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
                 ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
                 call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
             ],
-            budget / 20,
+            budget / 16,
         ),
     );
 
@@ -349,16 +349,17 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     const last = ofCompany.at(-1);
     const finishing = ofCompany.slice(-2);
     expect(task?.messages.find((message) => message.role === "user")?.content).toContain(told(budget));
-    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
-    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
+    const closing = ["record_observation", "record_event", "note_not_found", "finish"];
+    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([closing, closing]);
+    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual([undefined, "finish"]);
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
     const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
     expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
     expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
     expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
     expect(reads[5]?.content).toMatch(/^Characters /u);
-    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: your last replies offer finish alone/u);
-    expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
+    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: the budget is spent/u);
+    expect(last?.messages.some((message) => message.role === "user" && message.content?.startsWith("The budget is spent"))).toBe(true);
     const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
     expect(listed).toContain('"form":"20-F"');
     expect(listed).not.toContain('"form":"4"');

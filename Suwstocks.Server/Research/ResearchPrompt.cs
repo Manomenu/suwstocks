@@ -206,30 +206,27 @@ internal static class ResearchPrompt
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
         );
 
-    public static string Budget(decimal budget, decimal searchPrice) =>
+    public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and each web search costs ${searchPrice:0.000} and more for reading what it found, as much as several replies, and runs only when what is left pays for it, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
+            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search with reading what it found costs as much as several replies, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. Once the budget is spent, you may only record what you have read and finish, for at most two more replies."
         );
 
     public const string CallsAsText =
         "Your reply wrote tool calls as text, so nothing was run or recorded and it is not a summary: call the tools as tool calls.";
 
-    public const string LastTurn =
-        "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, naming nothing you read and did not record, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
-
-    public static string FinishingTurns(int turns) =>
+    public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Your last {turns} replies offer finish alone: call finish now with a summary in Polish of what you recorded and an answer to every question of the task by its number; facts you did not record stay without data, so do not list them in notFound."
+            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number and the facts you did not find in notFound, within two replies; the second of them may only call finish."
         );
 
-    public const string FinishOnly = "Refused, nothing run: your last replies offer finish alone, so call finish with what you recorded.";
+    public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";
 
-    public static string Spent(decimal spent, decimal budget, int replies) =>
+    public static string Spent(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Spent ${spent:0.0000} of ${budget:0.000}: about {replies} replies are left, the last two of them only for finish. Record now what you have read and not recorded yet."
+            $"Spent ${spent:0.0000} of ${budget:0.000}. Record now what you have read and not recorded yet."
         );
 
     public static string Missing(IReadOnlyList<string> facts) =>
@@ -245,6 +242,5 @@ internal static class ResearchPrompt
 
     public const string SearchFailed = "The search did not answer, nothing was spent on it: work on with the filings and the news.";
 
-    public const string SearchUnpaid =
-        "Refused, nothing searched: what is left of the budget does not pay for a search, reading what it finds and the two finishing replies. Work on with the filings and the news.";
+    public const string SearchOverBudget = "Refused, nothing searched: the budget is spent, so only record what you have read and finish.";
 }

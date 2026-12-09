@@ -7,5 +7,4 @@ internal enum ModelFailure
     RateLimited,
     Rejected,
     Unavailable,
-    TooExpensive,
 }

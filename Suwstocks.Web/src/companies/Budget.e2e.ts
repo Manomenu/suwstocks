@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { follow } from "../../e2e/actions";
 import { amountOf, budgets, claudeResearches, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
-import { RESEARCH, SOLO } from "../../e2e/tags";
+import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
@@ -74,7 +74,7 @@ test("AC-research-budget-1 you pick the budget of the first research before it s
     expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain(told(options[2]?.first ?? 0));
 });
 
-test("AC-research-budget-4 a followed company keeps its daily budget, and the next research with its thesis spends no more", async ({
+test("AC-research-budget-4 a followed company keeps its daily budget, and the next research with its thesis is told it", async ({
     page,
 }) => {
     const options = await budgets(page);
@@ -97,53 +97,49 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     expect(taskOf((await requestsOf(page, "Finsham Corp.")).at(before))).toContain(told(options[0]?.daily ?? 0));
 });
 
-test("AC-research-budget-6 a research starts no step its budget cannot pay for and keeps what it recorded", async ({ page }) => {
-    const step = Number((0.3 * (await amountOf(page, "light", "first"))).toFixed(6));
-    await scriptResearch(page, "BDGL", [shares(9_100_000, step), ...Array<object>(6).fill(list(step))]);
+async function workLog<T>(page: Page, sql: string): Promise<T[]> {
+    const response = await page.request.get(`/api/work-log?sql=${encodeURIComponent(sql)}`);
+    expect(response.ok(), await response.text()).toBe(true);
+    return (await response.json()) as T[];
+}
+
+test("AC-research-budget-16 AC-research-budget-18 after its budget the researcher may only record and finish, within two steps, and the trace says how much it went over", async ({
+    page,
+}) => {
+    const budget = await amountOf(page, "light", "first");
+    const step = Number((0.6 * budget).toFixed(6));
+    await scriptResearch(page, "BDGL", [shares(9_100_000, step), list(step), list(0.001), list(0.001), list(0.001)]);
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");
     await page.goto("/spolki/BDGL?zakladka=wiedza");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    expect(await requestsOf(page, "Budgley Corp.")).toHaveLength(3);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    const requests = await requestsOf(page, "Budgley Corp.");
+    expect(requests).toHaveLength(4);
+    expect(requests.slice(2).map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([
+        ["record_observation", "record_event", "note_not_found", "finish"],
+        ["record_observation", "record_event", "note_not_found", "finish"],
+    ]);
+    expect(requests.map((body) => body.tool_choice?.function.name)).toEqual([undefined, undefined, undefined, "finish"]);
+    const [end] = await workLog<{ over_budget_usd: number; over_budget_percent: number }>(
+        page,
+        "select over_budget_usd, over_budget_percent from work_log where company = 'BDGL' and step = 'run-end'",
+    );
+    expect(end?.over_budget_usd).toBeCloseTo(0.2 * budget + 0.002, 6);
+    expect(end?.over_budget_percent).toBeCloseTo((100 * (0.2 * budget + 0.002)) / budget, 1);
 });
 
-test("AC-research-budget-6 a research starts no step whose full price could exceed its budget, however cheap the last step was", async ({
-    page,
-}) => {
-    await scriptResearch(page, "HVPR", [{ ...shares(5_200_000, 0.0001), promptTokens: 600_000 }, list(0.0001)]);
-
-    await addedOnLight(page, "HVPR");
-    await researchEnded(page, "HVPR");
-    await page.goto("/spolki/HVPR?zakladka=wiedza");
-
-    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    expect(await requestsOf(page, "Heavyprompt Corp.")).toHaveLength(1);
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
-});
-
-test("AC-research-budget-10 a researcher dearer than the set price starts no research and says so", SOLO, async ({ page }) => {
-    const priced = await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: 1 } });
-    expect(priced.ok(), await priced.text()).toBe(true);
-    try {
-        await addedOnLight(page, "PRCY");
-        await researchEnded(page, "PRCY");
-    } finally {
-        await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: null } });
-    }
-    await page.goto("/spolki/PRCY");
-
-    await expect(page.getByText(text.research.failed(text.research.failures["model-too-expensive"]))).toBeVisible();
-    expect(await requestsOf(page, "Pricey Corp.")).toHaveLength(0);
-});
-
-test("AC-research-budget-9 a research whose budget a costly step spends ends finished, with what it recorded and the rest without data", async ({
+test("AC-research-budget-9 a research that spent its budget ends finished, with what it recorded and the rest without data", async ({
     page,
 }) => {
     const budget = await amountOf(page, "extended", "first");
-    await scriptResearch(page, "OVRS", [shares(4_400_000, Number((budget / 100).toFixed(6))), list(Number((budget * 0.9).toFixed(6)))]);
+    await scriptResearch(page, "OVRS", [
+        shares(4_400_000, Number((budget / 100).toFixed(6))),
+        list(Number((budget * 1.2).toFixed(6))),
+        { kind: "CallsTools", cost: 0.001, calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Zapisano akcje." }) }] },
+    ]);
 
     await addedOnLight(page, "OVRS", "extended");
     await researchEnded(page, "OVRS");
@@ -152,7 +148,7 @@ test("AC-research-budget-9 a research whose budget a costly step spends ends fin
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
-    expect(await requestsOf(page, "Overson Corp.")).toHaveLength(2);
+    expect(await requestsOf(page, "Overson Corp.")).toHaveLength(3);
 });
 
 function searching(...queries: string[]) {
@@ -177,13 +173,17 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
 
     await expect(page.getByText(text.research.searches(2), { exact: true })).toBeVisible();
     expect(await searchesOf(page, "QWLL")).toEqual(["QWLL customers", "QWLL suppliers"]);
-    const sql = "select cost_usd from work_log where company = 'QWLL' and step = 'model-call' and searches = 1";
-    const paid = (await (await page.request.get(`/api/work-log?sql=${encodeURIComponent(sql)}`)).json()) as { cost_usd: number }[];
-    expect(paid.map((line) => line.cost_usd > 0.007)).toEqual([true, true]);
+    const paid = await workLog<{ cost_usd: number }>(
+        page,
+        "select cost_usd from work_log where company = 'QWLL' and step = 'model-call' and searches = 1",
+    );
+    expect(paid.map((line) => line.cost_usd > 0)).toEqual([true, true]);
 });
 
-test("AC-research-budget-12 a search the budget cannot pay for does not run, and the researcher works on", async ({ page }) => {
-    const asked = Math.ceil((await amountOf(page, "light", "first")) / 0.007) + 2;
+test("AC-research-budget-17 a search asked for after the budget is spent does not run, also in the step of earlier searches", async ({
+    page,
+}) => {
+    const asked = Math.ceil((await amountOf(page, "light", "first")) / 0.007) + 3;
     const queries = Array.from({ length: asked }, (_, index) => `SPFD market ${String(index)}`);
     await scriptResearch(page, "SPFD", [searching(...queries), shares(3_100_000, 0.001)]);
 
@@ -198,33 +198,24 @@ test("AC-research-budget-12 a search the budget cannot pay for does not run, and
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
 
-test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing without a list of gaps is a finished research", async ({
+test("AC-research-budget-19 a step dearer than the whole budget or five times the typical step is marked in the trace, and the research goes on", async ({
     page,
 }) => {
-    const step = Number((0.2 * (await amountOf(page, "light", "first"))).toFixed(6));
+    const budget = await amountOf(page, "light", "first");
     await scriptResearch(page, "SPNW", [
-        shares(7_300_000, step),
-        list(step),
-        list(step),
-        list(step),
-        {
-            ...list(step),
-            calls: [
-                {
-                    name: "finish",
-                    arguments: JSON.stringify({ summary: "Zapisano akcje." }),
-                },
-            ],
-        },
+        shares(7_300_000, 0.001),
+        list(0.001),
+        list(0.001),
+        list(Number((budget / 10).toFixed(6))),
+        list(Number((budget * 1.5).toFixed(6))),
     ]);
 
     await addedOnLight(page, "SPNW");
     await researchEnded(page, "SPNW");
-    await page.goto("/spolki/SPNW?zakladka=wiedza");
 
-    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
-    const finishing = (await requestsOf(page, "Spenwick Corp.")).slice(-2);
-    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
-    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
+    const warnings = await workLog<{ warning: string | null }>(
+        page,
+        "select warning from work_log where company = 'SPNW' and step = 'model-call' order by at, id",
+    );
+    expect(warnings.map((line) => line.warning).slice(0, 5)).toEqual([null, null, null, "step-spike", "step-over-budget"]);
 });

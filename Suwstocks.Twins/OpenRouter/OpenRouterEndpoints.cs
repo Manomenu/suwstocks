@@ -21,46 +21,6 @@ internal static class OpenRouterEndpoints
             state.Script(turns);
             return Results.NoContent();
         });
-        routes.MapGet("/api/v1/models/{author}/{slug}/endpoints", (string author, string slug, OpenRouterState state) =>
-        {
-            var model = $"{author}/{slug}";
-            if (!state.Models.Contains(model))
-            {
-                return Error(StatusCodes.Status404NotFound, $"Model {model} not found");
-            }
-            return Results.Json(
-                new
-                {
-                    Data = new
-                    {
-                        Id = model,
-                        Endpoints = new[]
-                        {
-                            new
-                            {
-                                ProviderName = "Twin",
-                                Pricing = new { Prompt = PriceText(state.PricePerToken), Completion = PriceText(state.PricePerToken) },
-                            },
-                            new
-                            {
-                                ProviderName = "Twin premium",
-                                Pricing = new
-                                {
-                                    Prompt = PriceText(OpenRouterState.PremiumPromptPerToken),
-                                    Completion = PriceText(OpenRouterState.PremiumCompletionPerToken),
-                                },
-                            },
-                        },
-                    },
-                },
-                Wire
-            );
-        });
-        routes.MapPost("/twin/price", (TwinPrice price, OpenRouterState state) =>
-        {
-            state.Price(price.PerToken);
-            return Results.NoContent();
-        });
         routes.MapGet("/twin/requests", (OpenRouterState state) => state.Received.Select(request => request.Body));
         routes.MapGet("/twin/searches", (OpenRouterState state) => state.Searches);
     }
@@ -203,7 +163,7 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = turn.Cost ?? ((promptTokens + completionTokens) * state.PricePerToken),
+                Cost = turn.Cost ?? ((promptTokens + completionTokens) * OpenRouterState.PricePerToken),
             },
         };
     }
@@ -252,7 +212,7 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens,
                 TotalTokens = promptTokens + CompletionTokens,
-                Cost = OpenRouterState.SearchPrice + ((promptTokens + CompletionTokens) * state.PricePerToken),
+                Cost = OpenRouterState.ExaSearchCost + ((promptTokens + CompletionTokens) * OpenRouterState.PricePerToken),
                 ServerToolUseDetails = new { WebSearchRequests = 1 },
             },
         };
@@ -260,6 +220,4 @@ internal static class OpenRouterEndpoints
 
     private static IResult Error(int status, string message) =>
         Results.Json(new { Error = new { Code = status, Message = message } }, Wire, statusCode: status);
-
-    private static string PriceText(decimal price) => price.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

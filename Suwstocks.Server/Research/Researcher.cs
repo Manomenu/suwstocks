@@ -35,9 +35,14 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
     private const int FinishingTurns = 2;
-    private const int CharactersPerTokenAtLeast = 2;
-    private const int TokensPerFoundPage = 2000;
-    private const int TokensPerQuery = 200;
+
+    private static readonly HashSet<string> ClosingTools =
+    [
+        ResearchTools.RecordFact,
+        ResearchTools.RecordHappening,
+        ResearchTools.NoteNotFound,
+        ResearchTools.Finish,
+    ];
     private const int ResultsPerSearch = 5;
     private const int SearchReplyTokens = 64;
     private const int LookBackDays = 100;
@@ -65,7 +70,7 @@ internal sealed partial class Researcher(
             LogFailed(ticker.Value, failure);
         }
         await FinishAsync(pipeline, registry, run, end, tally, cancellationToken);
-        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure));
+        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure, tally.Over()));
     }
 
     public static async Task FinishAsync(
@@ -151,7 +156,7 @@ internal sealed partial class Researcher(
             return ResearchEnd.Failed(ResearchFailure.Unexpected);
         }
         var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget, options.Value.SearchPrice) + ResearchPrompt.Searches;
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?
             [
@@ -161,12 +166,7 @@ internal sealed partial class Researcher(
                 ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var priced = await model.PriceAsync(cancellationToken);
-        if (priced.Match(found => (ModelPrice?)found, _ => null) is not { } price)
-        {
-            return ResearchEnd.Failed(ResearchFailures.Of(priced.Match(_ => ModelFailure.Unavailable, failure => failure)));
-        }
-        var end = await TalkAsync(conversation, definitions, tools, budget, price, tally, trail, cancellationToken);
+        var end = await TalkAsync(conversation, definitions, tools, budget, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -297,50 +297,46 @@ internal sealed partial class Researcher(
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
         decimal budget,
-        ModelPrice price,
         ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
     )
     {
-        var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
-        var spent = 0m;
-        var lastCost = 0m;
+        var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
         var told = false;
-        var knownTokens = Characters(definitions) / CharactersPerTokenAtLeast;
-        var charactersKnown = 0;
+        var turnsOver = 0;
+        tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var left = budget - spent;
-            var promptTokens = knownTokens + ((Characters(conversation) - charactersKnown) / CharactersPerTokenAtLeast);
-            var step = Math.Max(lastCost, price.Of(promptTokens, options.Value.MaxReplyTokens));
-            if (step > left)
+            var over = tally.Spent >= budget;
+            if (over)
             {
-                break;
+                if (turnsOver == FinishingTurns)
+                {
+                    break;
+                }
+                turnsOver++;
+                tools.OnlyFinishing = true;
+                if (turnsOver == 1)
+                {
+                    conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
+                }
             }
-            var last = left < (FinishingTurns + 1) * step;
-            tools.OnlyFinishing = last;
-            if (last)
-            {
-                conversation.Add(
-                    ChatMessage.User(left < FinishingTurns * step ? ResearchPrompt.LastTurn : ResearchPrompt.FinishingTurns(FinishingTurns))
-                );
-            }
-            else if (!told && spent * 2 >= budget)
+            else if (!told && tally.Spent * 2 >= budget)
             {
                 told = true;
-                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / step))));
+                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(tally.Spent, budget)));
             }
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                last ? finishing : definitions,
-                last ? ResearchTools.Finish : null,
+                over ? closing : definitions,
+                turnsOver == FinishingTurns ? ResearchTools.Finish : null,
                 options.Value.MaxReplyTokens,
                 cancellationToken
             );
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
-            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage));
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage, tally.Step(replied?.Usage.Cost)));
             if (replied is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
@@ -350,16 +346,13 @@ internal sealed partial class Researcher(
                 LogNoCost(turn);
                 return ResearchEnd.Failed(ResearchFailure.ModelUnavailable);
             }
-            spent += cost;
-            lastCost = cost;
-            knownTokens = answer.Usage.PromptTokens + answer.Usage.CompletionTokens;
-            LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, spent, budget);
+            tally.Spent += cost;
+            LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, tally.Spent, budget);
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
             }
             conversation.Add(answer.Message);
-            charactersKnown = Characters(conversation);
             if (answer.Message.ToolCalls is not [_, ..] && WritesCalls(answer.Message.Content))
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.CallsAsText));
@@ -375,36 +368,13 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.User(finished.Result));
                 continue;
             }
-            var pagesRead = 0m;
             foreach (var call in calls)
             {
                 var called = workLog.Now;
-                ToolOutcome outcome;
-                if (last && call.Function.Name != ResearchTools.Finish)
-                {
-                    outcome = ToolOutcome.Answer(ResearchPrompt.FinishOnly);
-                }
-                else if (call.Function.Name == ResearchTools.WebSearch)
-                {
-                    (outcome, var searchCost) = await SearchedAsync(
-                        call,
-                        budget - spent,
-                        step + pagesRead,
-                        price,
-                        trail,
-                        cancellationToken
-                    );
-                    if (searchCost > 0)
-                    {
-                        spent += searchCost;
-                        pagesRead += FoundPages(price);
-                        tally.Searches++;
-                    }
-                }
-                else
-                {
-                    outcome = await tools.CallAsync(call, cancellationToken);
-                }
+                var outcome =
+                    tools.OnlyFinishing && !ClosingTools.Contains(call.Function.Name) ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                    : call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, budget, tally, trail, cancellationToken)
+                    : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
@@ -418,7 +388,7 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
-            if (await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            if (!over && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }
@@ -426,23 +396,21 @@ internal sealed partial class Researcher(
         return tools.Closed();
     }
 
-    private async Task<(ToolOutcome Outcome, decimal Cost)> SearchedAsync(
+    private async Task<ToolOutcome> SearchedAsync(
         ToolCall call,
-        decimal left,
-        decimal step,
-        ModelPrice price,
+        decimal budget,
+        ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
     )
     {
         if (QueryOf(call) is not { Length: > 0 } query)
         {
-            return (ToolOutcome.Answer(ResearchPrompt.NoQuery), 0);
+            return ToolOutcome.Answer(ResearchPrompt.NoQuery);
         }
-        var search = options.Value.SearchPrice + price.Of(TokensPerQuery, SearchReplyTokens) + FoundPages(price);
-        if (left < search + (FinishingTurns * (step + FoundPages(price))))
+        if (tally.Spent >= budget)
         {
-            return (ToolOutcome.Answer(ResearchPrompt.SearchUnpaid), 0);
+            return ToolOutcome.Answer(ResearchPrompt.SearchOverBudget);
         }
         var asked = workLog.Now;
         var reply = await model.SearchAsync(query, ResultsPerSearch, SearchReplyTokens, cancellationToken);
@@ -457,16 +425,18 @@ internal sealed partial class Researcher(
         if (found is null)
         {
             var failure = reply.Match(_ => ModelFailure.Unavailable, failed => failed);
-            return failure is ModelFailure.OutOfCredits or ModelFailure.NotConfigured or ModelFailure.TooExpensive
-                ? (ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure))), 0)
-                : (ToolOutcome.Answer(ResearchPrompt.SearchFailed), 0);
+            return failure is ModelFailure.OutOfCredits or ModelFailure.NotConfigured
+                ? ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+                : ToolOutcome.Answer(ResearchPrompt.SearchFailed);
         }
         if (found.Usage.Cost is not { } cost || cost <= 0)
         {
-            return (ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailure.ModelUnavailable)), 0);
+            return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailure.ModelUnavailable));
         }
+        tally.Spent += cost;
+        tally.Searches++;
         LogSearch(query, found.Pages.Count, cost);
-        return (ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions)), cost);
+        return ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions));
     }
 
     private string? QueryOf(ToolCall call)
@@ -480,10 +450,6 @@ internal sealed partial class Researcher(
             return null;
         }
     }
-
-    private static decimal FoundPages(ModelPrice price) => price.Of(ResultsPerSearch * TokensPerFoundPage, 0);
-
-    private int Characters<T>(IReadOnlyList<T> items) => JsonSerializer.Serialize(items, json.Value.SerializerOptions).Length;
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
         Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken))

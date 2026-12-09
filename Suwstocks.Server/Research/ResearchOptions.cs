@@ -11,9 +11,6 @@ internal sealed class ResearchOptions
     [Range(256, 32_768)]
     public int MaxReplyTokens { get; init; } = 4096;
 
-    [Range(0.0001, 1)]
-    public decimal SearchPrice { get; init; } = 0.007m;
-
     [Range(1, 365)]
     public int BackDays { get; init; } = 90;
 

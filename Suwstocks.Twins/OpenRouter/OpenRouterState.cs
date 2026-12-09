@@ -13,19 +13,11 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     private readonly List<string> searches = [];
     private int generation;
 
-    public const decimal UsualPricePerToken = 0.0000001m;
+    public const decimal PricePerToken = 0.0000001m;
 
-    public const decimal SearchPrice = 0.007m;
-
-    public const decimal PremiumPromptPerToken = 0.00000021m;
-
-    public const decimal PremiumCompletionPerToken = 0.00000056m;
+    public const decimal ExaSearchCost = 0.007m;
 
     public string ApiKey { get; } = apiKey;
-
-    public decimal PricePerToken { get; private set; } = UsualPricePerToken;
-
-    public void Price(decimal? perToken) => PricePerToken = perToken ?? UsualPricePerToken;
 
     public IReadOnlySet<string> Models { get; } = models.ToHashSet(StringComparer.Ordinal);
 

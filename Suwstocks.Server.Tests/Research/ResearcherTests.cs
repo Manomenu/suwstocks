@@ -300,7 +300,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_run_ends_finished_when_its_budget_cannot_pay_for_another_reply_and_a_read_is_cut_to_the_size_limit()
+    public async Task The_run_ends_finished_two_replies_after_its_budget_is_spent_and_a_read_is_cut_to_the_size_limit()
     {
         await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
         var before = App.Twin.OpenRouter.Received.Count;
@@ -314,13 +314,22 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             },
             ModelTurn.CallsTool("list_filings", "{}") with
             {
-                Cost = 0.02m,
+                Cost = 0.04m,
+            },
+            ModelTurn.CallsTool("list_filings", "{}") with
+            {
+                Cost = 0.001m,
+            },
+            ModelTurn.CallsTool("list_filings", "{}") with
+            {
+                Cost = 0.001m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
         Assert.True(run.Finished());
-        Assert.Equal(2, requests.Count);
+        Assert.Equal(4, requests.Count);
+        Assert.Equal(ResearchPrompt.FinishOnly, ToolMessage(requests[3]));
         var read = ToolMessage(requests[1]);
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
         Assert.Contains("with offset 1000", read, StringComparison.Ordinal);
@@ -403,7 +412,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turns_run_only_finish()
+    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_after_its_budget_only_records_and_finishes()
     {
         var before = App.Twin.OpenRouter.Received.Count;
         var noteAcquisitions = new ScriptedCall("note_not_found", Arguments(new { indicators = Acquisitions }));
@@ -425,11 +434,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             },
             ModelTurn.CallsTools(ReadAt(0)) with
             {
-                Cost = 0.01m,
+                Cost = 0.02m,
+            },
+            ModelTurn.CallsTools(ReadAt(0)) with
+            {
+                Cost = 0.001m,
             },
             ModelTurn.CallsTools(Finish()) with
             {
-                Cost = 0.01m,
+                Cost = 0.001m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
@@ -441,8 +454,13 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.StartsWith("Noted as not found: acquisition-spending", ToolMessage(requests[2]), StringComparison.Ordinal);
         Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3], -6), StringComparison.Ordinal);
         Assert.StartsWith("Refused, nothing read", ToolMessage(requests[3], -2), StringComparison.Ordinal);
-        Assert.Equal(ResearchPrompt.FinishOnly, ToolMessage(requests[4]));
-        Assert.All(requests.SkipLast(2), request => Assert.False(request.Body.TryGetProperty("tool_choice", out _)));
+        Assert.Equal(6, requests.Count);
+        Assert.Equal(
+            ["record_observation", "record_event", "note_not_found", "finish"],
+            new ReceivedCompletion(requests[4].Body).ToolNames
+        );
+        Assert.Equal(ResearchPrompt.FinishOnly, ToolMessage(requests[5]));
+        Assert.All(requests.SkipLast(1), request => Assert.False(request.Body.TryGetProperty("tool_choice", out _)));
         Assert.Equal("finish", requests[^1].Body.GetProperty("tool_choice").GetProperty("function").GetProperty("name").GetString());
     }
 
@@ -543,9 +561,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_one_without_a_query_or_that_the_budget_cannot_pay_for_is_refused()
+    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_after_the_budget_is_spent()
     {
-        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.02" });
+        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.005" });
         var before = App.Twin.OpenRouter.Received.Count;
         var searched = App.Twin.OpenRouter.Searches.Count;
 
@@ -559,15 +577,19 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(Shares(Filing())) with
             {
                 Cost = 0.001m,
+            },
+            ModelTurn.CallsTools(Finish()) with
+            {
+                Cost = 0.001m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
         Assert.Equal(["halvard calibration market"], App.Twin.OpenRouter.Searches.Skip(searched));
-        Assert.Equal((true, 1), (run.Finished(), run.Searches));
+        Assert.Equal((true, 1, 1), (run.Finished(), run.Searches, run.Facts));
         Assert.StartsWith("[{\"url\":\"https://search.example/", ToolMessage(requests[1], 0), StringComparison.Ordinal);
-        Assert.StartsWith("Refused, nothing searched: what is left of the budget", ToolMessage(requests[1], 1), StringComparison.Ordinal);
-        Assert.Equal("Refused, nothing searched: give web_search a query.", ToolMessage(requests[1], 2));
+        Assert.Equal(ResearchPrompt.SearchOverBudget, ToolMessage(requests[1], 1));
+        Assert.Equal(ResearchPrompt.NoQuery, ToolMessage(requests[1], 2));
     }
 
     private static ScriptedCall WebSearch(string query) => new("web_search", Arguments(new { query }));

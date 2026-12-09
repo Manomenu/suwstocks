@@ -20,7 +20,7 @@ export async function amountOf(page: Page, profile: BudgetOption["profile"], kin
 }
 
 export function told(amount: number | string): string {
-    return `This research may spend $${Number(amount).toFixed(3)}.`;
+    return `This research has a budget of $${Number(amount).toFixed(3)}.`;
 }
 
 export async function researchEnded(page: Page, ticker: string): Promise<void> {

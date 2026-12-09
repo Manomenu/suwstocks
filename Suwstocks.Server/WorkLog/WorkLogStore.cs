@@ -30,8 +30,16 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
             cost_usd numeric,
             searches integer,
             failure text,
-            ms bigint
+            ms bigint,
+            over_budget_usd numeric,
+            over_budget_percent numeric,
+            warning text
         )
+        """;
+
+    private const string OverBudgetColumns = """
+        alter table work_log add column if not exists over_budget_usd numeric, add column if not exists over_budget_percent numeric,
+            add column if not exists warning text
         """;
 
     private readonly SemaphoreSlim opening = new(1, 1);
@@ -58,8 +66,8 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
         await connection.OpenAsync();
         await using var insert = new NpgsqlCommand(
             """
-            insert into work_log (at, actor, step, tool, company, run, input, items, bytes, refusal, journal, cost_usd, searches, failure, ms)
-            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+            insert into work_log (at, actor, step, tool, company, run, input, items, bytes, refusal, journal, cost_usd, searches, failure, ms, over_budget_usd, over_budget_percent, warning)
+            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
             """,
             connection
         );
@@ -80,6 +88,9 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
         insert.Parameters.Add(Nullable(line.Searches));
         insert.Parameters.Add(Nullable(line.Failure is { } failure ? KebabCase.Of(failure) : null));
         insert.Parameters.Add(Nullable(line.Ms));
+        insert.Parameters.Add(Nullable(line.OverBudgetUsd));
+        insert.Parameters.Add(Nullable(line.OverBudgetPercent));
+        insert.Parameters.Add(Nullable(line.Warning is { } warning ? KebabCase.Of(warning) : null));
         await insert.ExecuteNonQueryAsync();
     }
 
@@ -150,6 +161,7 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
         await using var schema = new NpgsqlBatch(connection, transaction);
         schema.BatchCommands.Add(new NpgsqlBatchCommand("select pg_advisory_xact_lock(hashtext('work_log'))"));
         schema.BatchCommands.Add(new NpgsqlBatchCommand(Table));
+        schema.BatchCommands.Add(new NpgsqlBatchCommand(OverBudgetColumns));
         schema.BatchCommands.Add(new NpgsqlBatchCommand("create index if not exists work_log_at on work_log (at)"));
         schema.BatchCommands.Add(
             new NpgsqlBatchCommand(

@@ -3915,7 +3915,6 @@
           "model-rate-limited",
           "model-rejected",
           "model-unavailable",
-          "model-too-expensive",
           "model-refused",
           "sec-not-configured",
           "sec-unknown-company",

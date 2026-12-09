@@ -773,10 +773,12 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(Finish("Bez odpowiedzi.")),
             ModelTurn.CallsTools(FinishAnswering("Odpowiedziano po odmowie."))
         );
-        var refusal = ToolMessage(
-            App.Twin.OpenRouter.Received.Skip(beforeTheRefusal)
-                .Last(request => request.Body.GetRawText().Contains("Brannock", StringComparison.Ordinal))
-        );
+        var refusal = App
+            .Twin.OpenRouter.Received.Skip(beforeTheRefusal)
+            .Where(request => request.Body.GetRawText().Contains("Brannock", StringComparison.Ordinal))
+            .SelectMany(request => request.Messages.Where(message => message.GetProperty("role").GetString() == "tool"))
+            .Select(message => message.GetProperty("content").GetString() ?? "")
+            .LastOrDefault(content => content.StartsWith("Not finished", StringComparison.Ordinal));
         var foundWithoutAnswer = await ResearchedAsync(
             App,
             Brannock,

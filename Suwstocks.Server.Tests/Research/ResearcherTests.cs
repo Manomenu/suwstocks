@@ -218,7 +218,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     private Uri Statement(int number) =>
         new(App.Twin.AlphaVantageBaseAddress, $"query?function=EARNINGS_CALL_TRANSCRIPT&symbol=HLVD&quarter=2026Q3#statement-{number}");
 
-    private ScriptedCall Offering(int statement, string text) =>
+    private ScriptedCall Offering(int statement, string text, string kind = "transcript") =>
         new(
             "record_observation",
             Arguments(
@@ -230,7 +230,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     source = new
                     {
                         url = Statement(statement),
-                        kind = "transcript",
+                        kind,
                         title = "Rozmowa wynikowa 2026Q3",
                         publishedOn = "2026-10-29",
                     },
@@ -275,6 +275,33 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Contains("without losing a single utility customer", source.Statement?.Words, StringComparison.Ordinal);
         Assert.DoesNotContain("apikey", source.Url.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("test-alphavantage-key", source.Url.AbsoluteUri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_statement_url_first_cited_as_another_kind_shows_its_statement_once_a_fact_cites_it_as_a_transcript()
+    {
+        await ResearchedAsync(App, Halvard);
+        var marker = Guid.NewGuid().ToString("N")[..8];
+
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q3" })),
+            ModelTurn.CallsTools(Offering(3, $"Najpierw jako inne źródło {marker}", "other")),
+            ModelTurn.CallsTools(Offering(3, $"Potem jako transkrypt {marker}")),
+            ModelTurn.CallsTools(Finish())
+        );
+        using var client = App.CreateClient();
+        var sources = (await Facts.KnowledgeAsync(client, Halvard))
+            .RevenueEngines.SelectMany(engine => engine.Slots)
+            .SelectMany(slot => slot.Observations)
+            .Where(observation => observation.Value is TextValue { Text: var text } && text.Contains(marker, StringComparison.Ordinal))
+            .SelectMany(observation => observation.Sources)
+            .ToList();
+
+        Assert.True(run.Finished());
+        Assert.Equal(2, sources.Count);
+        Assert.All(sources, source => Assert.Equal((SourceKind.Transcript, 3), (source.Kind, source.Statement?.Number)));
     }
 
     [Fact]

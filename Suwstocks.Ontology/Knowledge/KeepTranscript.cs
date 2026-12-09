@@ -1,10 +1,9 @@
-using System.Text.RegularExpressions;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-public sealed partial class KeepTranscript : ActionDefinition<KeepTranscriptInput>
+public sealed class KeepTranscript : ActionDefinition<KeepTranscriptInput>
 {
     public override ActionName Name => ActionName.KeepTranscript;
 
@@ -28,7 +27,7 @@ public sealed partial class KeepTranscript : ActionDefinition<KeepTranscriptInpu
             return Refuse(ActionRefusal.CompanyUnknown);
         }
         if (
-            !Quarter().IsMatch(input.Quarter ?? "")
+            FiscalQuarter.Parse(input.Quarter) != input.Quarter
             || input.Url is not { IsAbsoluteUri: true, Scheme: "https" or "http", Fragment: "" }
             || input.Statements is not [_, ..]
             || input.Statements.Any(statement => string.IsNullOrWhiteSpace(statement.Speaker) || string.IsNullOrWhiteSpace(statement.Words))
@@ -39,7 +38,4 @@ public sealed partial class KeepTranscript : ActionDefinition<KeepTranscriptInpu
         await TranscriptStore.KeepAsync(scope, company.Value, input, cancellationToken);
         return Done(company.Value);
     }
-
-    [GeneratedRegex(@"^\d{4}Q[1-4]$")]
-    private static partial Regex Quarter();
 }

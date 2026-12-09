@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
-using System.Text.RegularExpressions;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
@@ -10,7 +9,7 @@ using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Server.Research;
 
-internal sealed partial class ResearchTools(
+internal sealed class ResearchTools(
     SecCompany company,
     SecClient sec,
     AlphaVantageClient calls,
@@ -594,8 +593,7 @@ internal sealed partial class ResearchTools(
 
     private async Task<ToolOutcome> TranscriptAsync(string? asked, CancellationToken cancellationToken)
     {
-        var quarter = asked?.Trim().ToUpperInvariant() ?? "";
-        if (!Quarter().IsMatch(quarter))
+        if (FiscalQuarter.Parse(asked) is not { } quarter)
         {
             return ToolOutcome.Answer("Send the fiscal quarter as YYYYQn, such as 2026Q3.");
         }
@@ -648,9 +646,6 @@ internal sealed partial class ResearchTools(
             TranscriptFailure.Unavailable => "The transcripts did not answer: work from the filings.",
             _ => throw new UnreachableException($"The transcript failure {failure} has no answer: add it here."),
         };
-
-    [GeneratedRegex(@"^\d{4}Q[1-4]$")]
-    private static partial Regex Quarter();
 
     private string Facts(SecCompanyFacts found, IReadOnlyList<string> concepts)
     {

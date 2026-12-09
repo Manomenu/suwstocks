@@ -71,7 +71,9 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 INSERT INTO sources (url, kind, title, published_on, statement) VALUES (@url, @kind, @title, @publishedOn, @statement)
-                ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
+                ON CONFLICT (url) DO UPDATE SET
+                    kind = CASE WHEN EXCLUDED.statement IS NULL THEN sources.kind ELSE EXCLUDED.kind END,
+                    statement = COALESCE(EXCLUDED.statement, sources.statement)
                 RETURNING id
                 """,
                 new

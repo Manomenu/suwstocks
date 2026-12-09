@@ -51,7 +51,7 @@ internal static class ResearchPrompt
     public const string FirstCalls = """
 
         This is the company's first research: also read the earnings calls of the last four fiscal quarters with
-        read_transcript, the latest first (such as 2026Q3, then 2026Q2), and record what management said as in step 3.
+        read_transcript and record what management said as in step 3.
         Read as much of a call as you need; a quarter with no call is told so: go to the one before.
         """;
 
@@ -78,8 +78,6 @@ internal static class ResearchPrompt
            you found something new about it in this run, and the answer is one sentence in Polish on what you found or that
            nothing was found. Ask yourself more questions when something leads you to them, and list them in ownQuestions
            with what you found. A finish that leaves a question out is refused: nothing found is an answer too.
-        10. When the company held an earnings call since the last research, read its transcript with read_transcript and
-           record what management said that bears on the thesis, as in steps 3, 5 and 6.
         """;
 
     public const string LookingBack = """

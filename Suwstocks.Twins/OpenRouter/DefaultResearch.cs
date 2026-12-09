@@ -416,7 +416,12 @@ internal static partial class DefaultResearch
                 };
             })
             .ToList();
-        var notFound = NotRecorded().Matches(task).LastOrDefault()?.Groups[1].Value.Split(", ") ?? [];
+        var notFound = (
+            NotRecorded().Matches(task).LastOrDefault()
+            ?? NeitherRecorded().Matches(string.Join('\n', messages.Select(Text))).LastOrDefault()
+        )
+            ?.Groups[1]
+            .Value.Split(", ") ?? [];
         return ModelTurn.CallsTool(
             "finish",
             Json(
@@ -434,6 +439,9 @@ internal static partial class DefaultResearch
 
     [GeneratedRegex(@"Not recorded yet: ([a-z, -]+)\.")]
     private static partial Regex NotRecorded();
+
+    [GeneratedRegex(@"Not finished: the facts ([a-z, -]+) are neither recorded nor listed")]
+    private static partial Regex NeitherRecorded();
 
     [GeneratedRegex(@"^- question (\d+): (.+)$", RegexOptions.Multiline)]
     private static partial Regex Question();

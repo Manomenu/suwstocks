@@ -1,16 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { follow } from "../../e2e/actions";
-import {
-    amountOf,
-    budgets,
-    claudeResearches,
-    REQUIRED_FACTS,
-    researchEnded,
-    scriptResearch,
-    told,
-    TWIN,
-} from "../../e2e/research";
+import { amountOf, budgets, claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 

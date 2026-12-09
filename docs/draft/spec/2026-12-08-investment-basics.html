@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Podstawy inwestycji</title>
-<meta name="claude:search" content="Draft specification page for a red-flag screen on a company page, shown after the first research and before a thesis: eight rules about growth, analyst revisions, valuation, debt, cash, dilution, asset growth and price against the market, each with one fixed rule and a natural threshold.">
+<meta name="claude:search" content="Draft specification page for a red-flag screen on a company page, shown after the first research and before a thesis: two flags confirmed on 2015 to 2025 data, five-year share issuance and net external financing in micro caps, each computed as in its study.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -438,46 +438,37 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Zanim zbudujesz tezę, widzisz czerwone flagi spółki</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">6 kryteriów</li>
-    <li class="mark">8 reguł</li>
+    <li class="mark">7 kryteriów</li>
+    <li class="mark">2 flagi potwierdzone na danych 2015–2025</li>
     <li class="mark waits">czeka na Twoją akceptację</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> po pierwszym badaniu mało znanej spółki w pół minuty widzisz, czy ma czerwone flagi, przy których nie warto budować tezy. Każda flaga to przesłanka powiązana z gorszymi wynikami w długim terminie, liczona jedną regułą dla każdej spółki, więc nie da się jej dopasować pod chęć. Przykład (liczby ilustracyjne): przychody rosną o 4% rocznie, a liczba akcji o 6%, więc Twój kawałek firmy maleje i jest flaga; przy wzroście przychodów o 30% te same 6% flagi nie dają.</p>
+  <p><b>Cel:</b> po pierwszym badaniu mało znanej spółki w pół minuty widzisz, czy ma czerwone flagi, przy których nie warto budować tezy. Flagą jest tylko sygnał, który na danych z lat 2015–2025 nadal łączy się z gorszymi zwrotami w horyzoncie lat, policzony tak jak w badaniu, więc ani okna, ani progu nie wybieramy sami. Przykład (liczby ilustracyjne): spółka, której liczba akcji urosła w 5 lat o 60%, jest w najwyższej dziesiątce i dostaje flagę.</p>
   <ul class="leads">
     <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">Twoja decyzja, zasada produktu</span></li>
     <li><b>Praca AI kosztuje dolary.</b> Liczby z raportów SEC i kursu liczy kod, bez modelu, za 0 $.<span class="note">Twoja decyzja, zasada produktu</span></li>
     <li><b>Każdy fakt zapisany raz.</b> Podstawy to widok na fakty wiedzy, nie ich kopia.<span class="note">Twoja decyzja, zasada produktu</span></li>
   </ul>
-  <p class="muted">Usunięte: okres wybierany przy spółce, bo pozwala znaleźć okno, w którym „rośnie”; dobrane progi typu „2%” albo „+10%”: każdy próg jest naturalny, czyli zero albo porównanie z inną liczbą tej samej spółki lub z rynkiem.</p>
+  <p class="muted">Usunięte: rosnące przychody, prognozy analityków, rentowność z gotówki, ryzyko upadłości, wycena relatywna, wzrost aktywów i kurs wobec rynku, bo na danych 2015–2025 nie dają istotnego efektu albo działają tylko miesiącami (wzrost sprzedaży zapowiada wręcz niższe zwroty); okna 3 i 5 lat, bo badania ich nie używają.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Każda reguła ma jedną definicję i te same okna dla każdej spółki: 4 ostatnie kwartały wobec 4 wcześniejszych (bez sezonowości) i 3 pełne lata obrotowe (nie jeden dobry kwartał). Pokazuje: AC-investment-basics-2, 3, 4.</p>
+  <p>Każda flaga liczy się tak, jak w badaniu, które ją sprawdziło; próg to dziesiątka, którą badanie wskazało jako najgorszą, z granicami liczonymi według spółek z NYSE, a obok stoi pozycja na skali 0–100. Skąd te trzy: <a href="https://claude.ai/artifact/4GKnJtfoxnkeBmeAc9sR8g">przegląd badań</a>. Pokazuje: AC-investment-basics-2, 3, 4.</p>
   <table>
-    <tr><th>Reguła</th><th>Co dokładnie liczymy</th><th>Flaga, gdy</th><th>Źródło</th></tr>
-    <tr><td>Przychody i zyski rosną</td><td>Przychody i zysk operacyjny: 4 kw. r/r oraz średni roczny wzrost z 3 lat</td><td>oba okna poniżej zera; mieszane, gdy jedno</td><td>SEC</td></tr>
-    <tr><td>Prognozy rosną, rewizje dodatnie</td><td>Konsensus zysku na akcję na najbliższy pełny rok obrotowy: dziś wobec 90 dni temu, ilu analityków podniosło, ilu obniżyło w 30 dni</td><td>konsensus niższy niż 90 dni temu; bez pokrycia analityków: „brak danych”</td><td>Alpha Vantage, do sprawdzenia</td></tr>
-    <tr><td>Wycena relatywna jest atrakcyjna</td><td>Wartość firmy / zysk operacyjny z 4 kw. (przy stracie / przychody) wobec własnego zakresu z 5 lat</td><td>bez flagi, tylko fakt: niżej, jak zwykle, wyżej niż zwykle</td><td>SEC + kurs</td></tr>
-    <tr><td>Dług nie trzyma firmy przy życiu</td><td>Wolna gotówka z 4 kw.; gdy ujemna, czym łatana (przyrost długu, nowe akcje) i na ile kwartałów starcza gotówki</td><td>łata długiem albo akcjami; gotówki na mniej niż 4 kwartały albo dług płatny w rok większy niż gotówka</td><td>SEC</td></tr>
-    <tr><td>Fundamenty się spinają</td><td>Gotówka z działalności wobec zysku netto: 4 kw. i suma 3 lat</td><td>gotówki mniej niż zysku w obu oknach; mieszane, gdy w jednym</td><td>SEC</td></tr>
-    <tr><td>Akcje nie są rozwadniane</td><td>Średni roczny wzrost liczby akcji z 3 lat wobec wzrostu przychodów i zysku operacyjnego</td><td>akcji przybywa szybciej niż przychodów albo zysku, czyli na akcję spada</td><td>SEC</td></tr>
-    <tr><td>Aktywa nie puchną</td><td>Średni roczny wzrost aktywów z 3 lat wobec wzrostu przychodów</td><td>aktywa rosną szybciej niż przychody, czyli każdy dolar majątku sprzedaje mniej</td><td>SEC</td></tr>
-    <tr><td>Kurs nie odstaje od rynku</td><td>Zwrot z akcji z 12 miesięcy wobec S&amp;P 500</td><td>słabszy niż S&amp;P 500</td><td>kurs</td></tr>
+    <tr><th>Flaga</th><th>Co dokładnie liczymy</th><th>Flaga, gdy</th><th>Badanie i wynik 2015–2025</th><th>Źródło danych</th></tr>
+    <tr><td>Akcje nie są rozwadniane</td><td>Wzrost liczby akcji przez 5 lat (Daniel i Titman 2006)</td><td>najwyższa dziesiątka, granice wg spółek z NYSE</td><td>1,12% mies. (t 2,8); działa też w dużych spółkach (t 3,4)</td><td>SEC</td></tr>
+    <tr><td>Firma nie żyje z pieniędzy z zewnątrz</td><td>Finansowanie zewnętrzne netto: nowe akcje i dług minus spłaty i skupy, do aktywów, z ostatniego roku (Bradshaw i in. 2006)</td><td>najwyższa dziesiątka; tylko mikrospółki, przy większych „nie dotyczy”</td><td>1,63% mies. (t 3,1) we wszystkich, poza mikrospółkami nieistotne</td><td>SEC</td></tr>
   </table>
-  <p>Szkic sekcji na stronie spółki (liczby przykładowe), nie wygląd; pokazane 5 z 8 reguł. Pokazuje: AC-investment-basics-2, 6.</p>
+  <p>Szkic sekcji na stronie spółki (liczby przykładowe), nie wygląd. Pokazuje: AC-investment-basics-2, 6.</p>
   <div class="wire"><span class="wf-label">Szkic</span>
-  <div class="wf-bar"><b>Czerwone flagi · mała spółka</b><span class="wf-grow"></span><span class="wf-muted">1 flaga z 7 · po raporcie za III kw. 2026</span></div>
+  <div class="wf-bar"><b>Czerwone flagi · mała spółka</b><span class="wf-grow"></span><span class="wf-muted">1 flaga z 2 · po raporcie za III kw. 2026</span></div>
   <div class="wf-body">
-    <div class="wf-card wf-row"><span class="wf-grow">Przychody i zysk operacyjny: <b>bez flagi</b></span><span class="wf-muted">+18% (4 kw.), +15%/rok (3 lata)</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Akcje: <b>flaga</b></span><span class="wf-muted">+19%/rok akcji przy +15%/rok przychodów · było: bez flagi</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Dług: <b>bez flagi</b></span><span class="wf-muted">+12 mln $ wolnej gotówki</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Wycena</span><span class="wf-muted">31× zysku op., zakres 5 lat 18–40×, jak zwykle</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Prognozy: <b>brak danych</b></span><span class="wf-muted">żaden analityk nie wydaje prognozy</span></div>
+    <div class="wf-card wf-row"><span class="wf-grow">Rozwadnianie: <b>flaga</b></span><span class="wf-muted">+60% akcji w 5 lat · 95 na 100 · było: bez flagi</span></div>
+    <div class="wf-card wf-row"><span class="wf-grow">Pieniądze z zewnątrz: <b>bez flagi</b></span><span class="wf-muted">+3% aktywów w roku · 48 na 100</span></div>
   </div>
 </div>
 </section>
@@ -489,12 +480,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-investment-basics-2</code> <b>Flagi widać przed tezą.</b> Po pierwszym badaniu strona spółki pokazuje każdą regułę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a liczba flag stoi przy spółce na liście.</li>
     <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej śledzonej spółki po jej najbliższym badaniu.</li>
     <li><code>AC-investment-basics-3</code> <b>Reguła jest jedna dla wszystkich spółek.</b> Okna i miary są stałe i podane przy odpowiedzi; przy spółce nie da się wybrać innego okresu ani miary.</li>
+    <li><code>AC-investment-basics-8</code> <b>Przy fladze widać, skąd jest.</b> Każda flaga pokazuje pozycję spółki na skali 0–100 i nazwę badania, z którego pochodzi jej reguła.</li>
     <li><code>AC-investment-basics-4</code> <b>Brak liczby to odpowiedź „brak danych” z powodem.</b> Odpowiedź nigdy nie powstaje z niepełnych okien ani z liczby zgadniętej przez model.</li>
     <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania spółki.</li>
   </ul>
-  <h3>Gdy przychodzi kolejny kwartał</h3>
+  <h3>Gdy spółka publikuje raport kwartalny</h3>
   <ul class="checks">
-    <li><code>AC-investment-basics-6</code> <b>Widzisz, co zmieniło się od poprzedniego kwartału.</b> Odpowiedź inna niż kwartał wcześniej pokazuje obok poprzednią, np. „było: jak zwykle”.</li>
+    <li><code>AC-investment-basics-6</code> <b>Po nowym raporcie sito liczy się od nowa i pokazuje zmiany.</b> Gdy w SEC pojawia się nowy raport kwartalny albo roczny, flagi liczą się z nowych liczb, a odpowiedź inna niż przed raportem pokazuje obok poprzednią, np. „było: bez flagi”.</li>
   </ul>
 </section>
 
@@ -502,11 +494,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
-    <li><b>Prognozy z darmowego planu Alpha Vantage, jeśli pokrywa małe spółki.</b> Daje dokładnie rewizje i konsensus sprzed 90 dni, przy 25 zapytaniach dziennie; gdy test na małych spółkach wypadnie źle, reguła idzie do „Na później”.<span class="note">Research 2026-12-08: EODHD to samo za ok. 50 $/mies., FMP za darmo tylko ~84 duże spółki, Twelve Data i Finnhub w drogich planach</span></li>
-    <li><b>Porównanie z konkurentami poczeka.</b> Dobór grupy porównawczej to drugie miejsce na dopasowanie pod tezę; własna historia spółki go nie ma.</li>
+    <li><b>Prognozy analityków nie są flagą.</b> Ich związek ze zwrotami mija w ciągu miesięcy, a horyzont to 2–10 lat; darmowe źródło (Alpha Vantage, sprawdzone na 6 spółkach) czeka, gdyby były potrzebne gdzie indziej.<span class="note">Twoja decyzja 2026-12-09: inwestujesz na 2, 5, 10 lat</span></li>
+    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna z 2 flag nie potrzebuje modelu; reguła, która kiedyś będzie go potrzebować, bierze z budżetu pierwszego badania, nie z osobnej puli.<span class="note">Twoja decyzja 2026-12-09, zasada „prawdziwy limit to dolary”</span></li>
+    <li><b>Wycena relatywna jest pracą przy tezie, nie flagą.</b> Każdy sektor i każda firma wycenia się inaczej, a „wartość” po 2005 roku nie daje przewagi, więc jedna reguła by tu kłamała.</li>
+    <li><b>Wynik testu na 10 latach ma małą moc.</b> To 132 miesiące, a portfele w badaniach trzymano 12 miesięcy, nie lata; rentowność z gotówki miała właściwy znak, ale bez istotności, więc może wrócić, gdy dojdą dane.<span class="note">Test na seriach Open Source Asset Pricing, wydanie 2026.10</span></li>
+    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane po publikacji pokazujące gorsze zwroty; inaczej zostaje poza sitem.</li>
   </ul>
   <div class="cols">
-    <div class="rejected"><h4>Dobrany próg, np. rozwadnianie ponad 2% rocznie.</h4><p>2% przy wzroście o 30% nic nie znaczy, a przy wzroście o 1% zjada cały zysk na akcję; badania pokazują, że gorzej jest tym bardziej, im więcej akcji przybywa, bez progu.</p></div>
+    <div class="rejected"><h4>Okna i progi z głowy, np. 3 lata albo 2% rocznie.</h4><p>„Czemu 3, a nie 5?” nie ma odpowiedzi; badania liczą z ostatniego roku i porównują skrajne dziesiątki.</p></div>
     <div class="rejected"><h4>Cena docelowa analityków jako „prognoza”.</h4><p>Cena docelowa podąża za kursem, więc mówi głównie, że kurs już wzrósł; rewizje prognoz zysku mówią o firmie.</p></div>
   </div>
 </section>

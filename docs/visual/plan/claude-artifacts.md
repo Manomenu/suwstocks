@@ -14,3 +14,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Ocena dashboardu suwgate | [2026-12-06-suwgate-dashboard-review.html](2026-12-06-suwgate-dashboard-review.html) | <https://claude.ai/artifact/EFvCw9XctZzsbM8dBmMRAr> | 2026-12-07 |
 | Optymalizacja procesu ship | [2026-12-06-suwgate-dashboard-ship.html](2026-12-06-suwgate-dashboard-ship.html) | <https://claude.ai/artifact/1j8AheUrwr9rDjJbuMN1fy> | 2026-12-07 |
 | Szybsze testy e2e | [2026-12-06-szybkie-testy-e2e.html](2026-12-06-szybkie-testy-e2e.html) | <https://claude.ai/artifact/Cttxm28tyRa8PPMXKTi5TG> | 2026-12-06 |
+| Czerwone flagi w badaniach | [2026-12-09-red-flags-research.html](2026-12-09-red-flags-research.html) | <https://claude.ai/artifact/4GKnJtfoxnkeBmeAc9sR8g> | 2026-12-09 |

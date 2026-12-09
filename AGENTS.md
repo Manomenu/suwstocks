@@ -40,7 +40,7 @@ same change, or it is not finished. A later idea that adds to the ontology is dr
 - For the owner: `just tmux-dev start` starts the app and `just tmux-dev stop` stops it (`tmux-dev/`). He builds, edits and verifies
   nothing by hand, so the `justfile` holds only his start and the recipes the gate or an agent needs; agents call
   `suwgate` (`Suwstocks.Web/node_modules/.bin/suwgate`) directly, configured in `suwgate.yml`: [docs/development.md](docs/development.md).
-- `suwgate step e2e -- --headed` after changing anything a user clicks; the full gate in CI also runs them, against a fresh database of their own.
+- `suwgate step e2e -- --headed` when you want to watch a flow before shipping; ship runs the changed e2e tests and CI all of them, against a fresh database of their own.
 - A video or a picture for a page the owner reads (a PR proof, a recap): `just record` and `just screenshot`, the project's own tools for the app
   running locally. Both are built from blocks, one action on the page each; their `--help` explains the idea, lists the blocks and says how to
   add one. What they make is not a test and proves nothing to the gate: it only goes into a page. Never record or shoot with a script of your own.

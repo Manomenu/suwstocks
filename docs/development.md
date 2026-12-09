@@ -16,7 +16,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
 `suwgate` below is `Suwstocks.Web/node_modules/.bin/suwgate`; each command takes `--help`.
 
 - `suwgate check --quick`: the repository guards, and build, csharpier, the .NET guards, eslint, tsc and shellcheck for what differs
-  from `master`. The Stop hook runs it after every turn, within 20 seconds (`SUWGATE_QUICK_LIMIT=<seconds>` on a slow machine).
+  from `master`. The Stop hook runs it after a turn that left uncommitted changes, within 20 seconds (`SUWGATE_QUICK_LIMIT=<seconds>` on a slow machine).
 - `suwgate step <step> [-- <tool args>]`: one step of the gate; `suwgate step` lists them. `suwgate step e2e -- --headed` after
   changing anything a user clicks: the browser tests with their own server, ports and empty database. `suwgate step criteria --verbose`
   lists every acceptance criterion with the test that guards it.

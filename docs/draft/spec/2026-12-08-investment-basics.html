@@ -461,7 +461,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <table>
     <tr><th>Reguła</th><th>Co dokładnie liczymy</th><th>Flaga, gdy</th><th>Źródło</th></tr>
     <tr><td>Przychody i zyski rosną</td><td>Przychody i zysk operacyjny: 4 kw. r/r oraz średni roczny wzrost z 3 lat</td><td>oba okna poniżej zera; mieszane, gdy jedno</td><td>SEC</td></tr>
-    <tr><td>Prognozy rosną, rewizje dodatnie</td><td>Konsensus zysku na akcję na najbliższy pełny rok obrotowy: dziś wobec 90 dni temu, ilu analityków podniosło, ilu obniżyło w 30 dni</td><td>konsensus niższy niż 90 dni temu; bez pokrycia analityków: „brak danych”</td><td>Alpha Vantage, do sprawdzenia</td></tr>
+    <tr><td>Prognozy rosną, rewizje dodatnie</td><td>Konsensus zysku na akcję na najbliższy niezamknięty rok obrotowy: dziś wobec 90 dni temu, ilu analityków podniosło, ilu obniżyło w 30 dni</td><td>konsensus niższy niż 90 dni temu; bez pokrycia analityków: „brak danych”</td><td>Alpha Vantage, darmowy plan</td></tr>
     <tr><td>Wycena relatywna jest atrakcyjna</td><td>Wartość firmy / zysk operacyjny z 4 kw. (przy stracie / przychody) wobec własnego zakresu z 5 lat</td><td>bez flagi, tylko fakt: niżej, jak zwykle, wyżej niż zwykle</td><td>SEC + kurs</td></tr>
     <tr><td>Dług nie trzyma firmy przy życiu</td><td>Wolna gotówka z 4 kw.; gdy ujemna, czym łatana (przyrost długu, nowe akcje) i na ile kwartałów starcza gotówki</td><td>łata długiem albo akcjami; gotówki na mniej niż 4 kwartały albo dług płatny w rok większy niż gotówka</td><td>SEC</td></tr>
     <tr><td>Fundamenty się spinają</td><td>Gotówka z działalności wobec zysku netto: 4 kw. i suma 3 lat</td><td>gotówki mniej niż zysku w obu oknach; mieszane, gdy w jednym</td><td>SEC</td></tr>
@@ -502,7 +502,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
-    <li><b>Prognozy z darmowego planu Alpha Vantage, jeśli pokrywa małe spółki.</b> Daje dokładnie rewizje i konsensus sprzed 90 dni, przy 25 zapytaniach dziennie; gdy test na małych spółkach wypadnie źle, reguła idzie do „Na później”.<span class="note">Research 2026-12-08: EODHD to samo za ok. 50 $/mies., FMP za darmo tylko ~84 duże spółki, Twelve Data i Finnhub w drogich planach</span></li>
+    <li><b>Prognozy z darmowego planu Alpha Vantage.</b> Daje rewizje z 30 dni i konsensus sprzed 90 dni, 25 zapytań na dobę, czyli jedno na spółkę przy badaniu; brak konsensusu sprzed 90 dni to „brak danych”, nie zero.<span class="note">Test 2026-12-09: 6 z 6 spółek z danymi, także małe z 1–5 analitykami (UFPT, LMB, IESC, NSSC, ESOA); EODHD to samo za ok. 50 $/mies., FMP za darmo tylko ~84 duże spółki</span></li>
     <li><b>Porównanie z konkurentami poczeka.</b> Dobór grupy porównawczej to drugie miejsce na dopasowanie pod tezę; własna historia spółki go nie ma.</li>
   </ul>
   <div class="cols">

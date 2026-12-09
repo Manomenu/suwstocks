@@ -1,0 +1,76 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { act, done, fresh } from "../../e2e/actions";
+import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
+import { RESEARCH } from "../../e2e/tags";
+import { text } from "../text/text";
+
+test.describe.configure({ mode: "serial", ...RESEARCH });
+
+const WORDS = "we raised prices by six percent without losing a single utility customer";
+
+interface ModelRequest {
+    messages: { role: string; content?: string | null }[];
+}
+
+function call(name: string, args: object): { kind: string; calls: { name: string; arguments: string }[] } {
+    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] };
+}
+
+async function statementRead(page: Page): Promise<string> {
+    const response = await page.request.post("/api/actions/add-company", { data: { ticker: "HLVD" } });
+    expect(response.ok() || response.status() === 422).toBe(true);
+    await researchEnded(page, "HLVD");
+    await scriptResearch(page, "HLVD", [
+        call("read_transcript", { quarter: "2026Q3" }),
+        call("finish", { summary: "Przeczytano rozmowę.", notFound: REQUIRED_FACTS }),
+    ]);
+    await claudeResearches("HLVD");
+    await researchEnded(page, "HLVD");
+    const bodies = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
+    const reply = bodies
+        .flatMap((body) => body.messages)
+        .filter((message) => message.role === "tool" && (message.content ?? "").includes(WORDS))
+        .at(-1);
+    const url = /"url":"([^"]+#statement-2)"/.exec(reply?.content ?? "")?.[1];
+    expect(url).toBeDefined();
+    return url ?? "";
+}
+
+function offering(ticker: string, engine: string, url: string) {
+    return {
+        company: ticker,
+        indicator: "revenue-engine-offering",
+        subject: { name: engine },
+        value: { text: "Oprogramowanie kalibracyjne dla zakładów energetycznych" },
+        source: { url, kind: "transcript", title: "Rozmowa wynikowa 2026Q3", publishedOn: "2026-10-29" },
+    };
+}
+
+test("AC-call-transcripts-1: a fact recorded from a call shows the speaker, the role and, opened, the words", async ({ page }) => {
+    const url = await statementRead(page);
+    const engine = `Kalibracja ${fresh()}`;
+    await done(page, "record-observation", offering("HLVD", engine, url));
+
+    await page.goto("/spolki/HLVD?zakladka=wiedza");
+    const said = page
+        .getByRole("region", { name: engine, exact: true })
+        .getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
+    await expect(said).toBeVisible();
+    await expect(page.getByText(WORDS, { exact: false })).toBeHidden();
+    await said.click();
+    await expect(page.getByRole("region", { name: engine, exact: true }).getByText(WORDS, { exact: false })).toBeVisible();
+});
+
+test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited and nothing changes", async ({ page }) => {
+    const url = (await statementRead(page)).replace("#statement-2", "#statement-99");
+    const engine = `Kalibracja ${fresh()}`;
+
+    const refused = await act(page, "record-observation", offering("HLVD", engine, url));
+
+    expect(refused.status()).toBe(422);
+    expect(await refused.text()).toContain("statement-unknown");
+    await page.goto("/spolki/HLVD?zakladka=wiedza");
+    await expect(page.getByRole("region", { name: "Wiedza", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: engine, exact: true })).toHaveCount(0);
+});

@@ -29,5 +29,7 @@ jobs:
         Tiingo__ApiKey=twin-key
         Finnhub__BaseUrl=http://twins:6770/finnhub/api/v1/
         Finnhub__ApiKey=twin-key
+        AlphaVantage__BaseUrl=http://twins:6770/alphavantage/
+        AlphaVantage__ApiKey=twin-key
         Logos__BaseUrl=http://twins:6770/logos/
         Debug__Enabled=true

@@ -38,7 +38,8 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
                     messages,
                     tools.Count == 0 ? null : tools,
                     forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
-                    maxReplyTokens
+                    maxReplyTokens,
+                    options.Value.MaxPrice?.Preferences
                 ),
                 options: Wire
             ),
@@ -85,12 +86,21 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
                 await response.Content.ReadAsStreamAsync(cancellationToken),
                 cancellationToken: cancellationToken
             );
-            if (HighestPrice(document.RootElement) is { } price)
+            var prices = Prices(document.RootElement);
+            if (prices.Count == 0)
             {
-                return ServiceReply<ModelPrice, ModelFailure>.Of(price);
+                LogNoPrice("no endpoint with a prompt and a completion price");
+                return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.Unavailable);
             }
-            LogNoPrice("no endpoint with a prompt and a completion price");
-            return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.Unavailable);
+            var admitted = prices.Where(price => options.Value.MaxPrice?.Admits(price) ?? true).ToList();
+            if (admitted.Count == 0)
+            {
+                LogNoPrice("no endpoint within the configured maximum price");
+                return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.TooExpensive);
+            }
+            return ServiceReply<ModelPrice, ModelFailure>.Of(
+                new ModelPrice(admitted.Max(price => price.Prompt), admitted.Max(price => price.Completion))
+            );
         }
         catch (Exception error)
             when (error is HttpRequestException or JsonException or OperationCanceledException && !cancellationToken.IsCancellationRequested
@@ -101,7 +111,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         }
     }
 
-    private static ModelPrice? HighestPrice(JsonElement root)
+    private static List<ModelPrice> Prices(JsonElement root)
     {
         if (
             !root.TryGetProperty("data", out var data)
@@ -109,15 +119,16 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             || endpoints.ValueKind != JsonValueKind.Array
         )
         {
-            return null;
+            return [];
         }
-        var prices = endpoints
-            .EnumerateArray()
-            .Select(endpoint => endpoint.TryGetProperty("pricing", out var pricing) ? pricing : default)
-            .Select(pricing => (Prompt: PriceOf(pricing, "prompt"), Completion: PriceOf(pricing, "completion")))
-            .Where(price => price is { Prompt: > 0, Completion: > 0 })
-            .ToList();
-        return prices.Count == 0 ? null : new ModelPrice(prices.Max(price => price.Prompt), prices.Max(price => price.Completion));
+        return
+        [
+            .. endpoints
+                .EnumerateArray()
+                .Select(endpoint => endpoint.TryGetProperty("pricing", out var pricing) ? pricing : default)
+                .Select(pricing => new ModelPrice(PriceOf(pricing, "prompt"), PriceOf(pricing, "completion")))
+                .Where(price => price is { Prompt: > 0, Completion: > 0 }),
+        ];
     }
 
     private static decimal PriceOf(JsonElement pricing, string name) =>

@@ -368,7 +368,38 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static readonly string[] Acquisitions = ["acquisition-spending"];
 
+    private static readonly string[] Leader = ["leader"];
+
     private static ScriptedCall ReadAt(int offset) => new("read_filing", Arguments(new { accessionNumber = AnnualReport, offset }));
+
+    [Fact]
+    public async Task A_fact_is_named_not_found_only_after_the_filing_that_would_state_it_was_read()
+    {
+        var before = App.Twin.OpenRouter.Received.Count;
+        var noteLeader = new ScriptedCall("note_not_found", Arguments(new { indicators = Leader }));
+
+        await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTools(noteLeader) with
+            {
+                Cost = 0.001m,
+            },
+            ModelTurn.CallsTools(new ScriptedCall("list_filings", "{}"), noteLeader) with
+            {
+                Cost = 0.001m,
+            },
+            ModelTurn.CallsTools(ReadAt(0), noteLeader) with
+            {
+                Cost = 0.001m,
+            }
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+
+        Assert.Contains("call list_filings first", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Contains("read the company's DEF 14A or 10-K", ToolMessage(requests[2]), StringComparison.Ordinal);
+        Assert.StartsWith("Noted as not found: leader", ToolMessage(requests[3]), StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turns_run_only_finish()

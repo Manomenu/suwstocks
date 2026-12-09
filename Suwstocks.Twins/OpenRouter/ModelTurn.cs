@@ -8,7 +8,8 @@ internal sealed record ModelTurn(
     int DelayMs = 0,
     int Searches = 0,
     string? Company = null,
-    decimal? Cost = null
+    decimal? Cost = null,
+    int? PromptTokens = null
 )
 {
     public static ModelTurn Says(string text) => new(ModelTurnKind.Says, text);

@@ -13,6 +13,7 @@ internal static class ResearchFailures
             ModelFailure.RateLimited => ResearchFailure.ModelRateLimited,
             ModelFailure.Rejected => ResearchFailure.ModelRejected,
             ModelFailure.Unavailable => ResearchFailure.ModelUnavailable,
+            ModelFailure.TooExpensive => ResearchFailure.ModelTooExpensive,
             _ => throw new UnreachableException($"The model failure {failure} has no research failure: add it here."),
         };
 

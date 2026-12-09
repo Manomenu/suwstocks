@@ -33,6 +33,9 @@ internal static partial class DefaultResearch
         var movesFrom = researched ? 4 : 1;
         var turn = (answered, researched, filings) switch
         {
+            _ when ToldToRead(messages) => Sources(messages) is [_, ..] sources
+                ? ModelTurn.CallsTools([.. sources.Select(Read)])
+                : ModelTurn.CallsTool("list_filings", "{}"),
             _ when moves.Count > 0 && answered == movesFrom => RecordMoves(moves, KnownEvents(messages)),
             _ when moves.Count > 0 && answered == movesFrom + 1 && Assumption(messages) is { } judgedAgainst => JudgeMoves(
                 moves,
@@ -82,9 +85,42 @@ internal static partial class DefaultResearch
     private static string Text(JsonElement message) =>
         message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String ? content.GetString() ?? "" : "";
 
+    private static bool ToldToRead(List<JsonElement> messages) =>
+        messages
+            .AsEnumerable()
+            .Reverse()
+            .SkipWhile(message => Role(message) == "user")
+            .TakeWhile(message => Role(message) == "tool")
+            .Any(message => Text(message).Contains("may be named not found only after reading", StringComparison.Ordinal));
+
+    private static readonly string[] SourceForms = ["DEF 14A", "10-K", "20-F", "40-F"];
+
+    private static List<JsonObject> Sources(List<JsonElement> messages)
+    {
+        var listed = messages.FirstOrDefault(message => Role(message) == "tool" && Text(message).TrimStart().StartsWith('['));
+        if (listed.ValueKind != JsonValueKind.Object)
+        {
+            return [];
+        }
+        try
+        {
+            var filings = (JsonNode.Parse(Text(listed)) as JsonArray ?? []).OfType<JsonObject>().ToList();
+            return
+            [
+                .. SourceForms
+                    .Select(form => filings.FirstOrDefault(filing => filing["form"]?.GetValue<string>() == form))
+                    .OfType<JsonObject>(),
+            ];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
     private static (JsonObject? Annual, JsonObject? Current) Filings(List<JsonElement> messages)
     {
-        var listed = messages.FirstOrDefault(message => Role(message) == "tool");
+        var listed = messages.FirstOrDefault(message => Role(message) == "tool" && Text(message).TrimStart().StartsWith('['));
         if (listed.ValueKind != JsonValueKind.Object)
         {
             return (null, null);

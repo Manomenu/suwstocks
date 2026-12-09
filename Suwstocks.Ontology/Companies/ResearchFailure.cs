@@ -11,6 +11,7 @@ public enum ResearchFailure
     ModelRateLimited,
     ModelRejected,
     ModelUnavailable,
+    ModelTooExpensive,
     ModelRefused,
     SecNotConfigured,
     SecUnknownCompany,

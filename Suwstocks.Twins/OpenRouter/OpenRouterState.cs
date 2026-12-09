@@ -12,7 +12,11 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     private readonly List<ReceivedCompletion> received = [];
     private int generation;
 
-    public const decimal UsualPricePerToken = 0.0000002m;
+    public const decimal UsualPricePerToken = 0.0000001m;
+
+    public const decimal PremiumPromptPerToken = 0.00000021m;
+
+    public const decimal PremiumCompletionPerToken = 0.00000056m;
 
     public string ApiKey { get; } = apiKey;
 

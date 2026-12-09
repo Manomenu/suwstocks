@@ -38,6 +38,8 @@ internal sealed class ResearchTools(
     public const string SearchKnowledge = "search_knowledge";
     public const string Finish = "finish";
     public const string NoteNotFound = "note_not_found";
+    private const string Proxy = "DEF 14A";
+    private static readonly string[] AnnualReports = ["10-K", "20-F", "40-F"];
     private const int ReadsBeforeRecord = 3;
     private const int EmptyRead = 50;
 
@@ -58,6 +60,8 @@ internal sealed class ResearchTools(
     };
 
     private readonly HashSet<string> notedNotFound = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> formsRead = new(StringComparer.OrdinalIgnoreCase);
+    private bool factsRead;
 
     private IReadOnlyList<SecFiling>? filings;
 
@@ -223,6 +227,10 @@ internal sealed class ResearchTools(
                 $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}."
             );
         }
+        if (Unread(named) is { Count: > 0 } unread)
+        {
+            return ToolOutcome.Answer($"Refused, nothing noted: {string.Join(" ", unread)}");
+        }
         var missingBefore = (await MissingAsync([], cancellationToken)).Count;
         notedNotFound.UnionWith(named);
         if ((await MissingAsync([], cancellationToken)).Count < missingBefore)
@@ -322,9 +330,16 @@ internal sealed class ResearchTools(
         ];
     }
 
+    public bool OnlyFinishing { get; set; }
+
     public async Task<ToolOutcome> FinishedAsync(FinishArguments? arguments, CancellationToken cancellationToken)
     {
-        var missing = await MissingAsync(arguments?.NotFound ?? [], cancellationToken);
+        if (OnlyFinishing)
+        {
+            return Finished(arguments);
+        }
+        var named = arguments?.NotFound ?? [];
+        var missing = await MissingAsync(named, cancellationToken);
         if (missing.Count > 0)
         {
             return ToolOutcome.Answer(
@@ -332,8 +347,51 @@ internal sealed class ResearchTools(
                     + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
             );
         }
+        if (Unanswered(arguments) is { } refused)
+        {
+            return refused;
+        }
+        if (Unread(named) is { Count: > 0 } unread)
+        {
+            return ToolOutcome.Answer($"Not finished: {string.Join(" ", unread)}");
+        }
         return Finished(arguments);
     }
+
+    private List<string> Unread(IReadOnlyList<string> indicators)
+    {
+        var named = indicators.Select(indicator => indicator.Trim()).ToList();
+        if (named.Count == 0)
+        {
+            return [];
+        }
+        if (filings is null)
+        {
+            return
+            [
+                $"{string.Join(", ", named)} may be named not found only after reading where they would be stated: call {ListFilings} first, then read the filings that would state them.",
+            ];
+        }
+        var management = RequiredFacts.Management.Select(KebabCase.Of).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var groups = new (List<string> Facts, string[] Forms, bool OrFigures)[]
+        {
+            ([.. named.Where(management.Contains)], [Proxy, .. AnnualReports], false),
+            ([.. named.Where(indicator => !management.Contains(indicator))], AnnualReports, true),
+        };
+        return
+        [
+            .. groups
+                .Where(group => group.Facts.Count > 0 && !Looked(group.Forms, group.OrFigures))
+                .Select(group =>
+                    $"{string.Join(", ", group.Facts)} may be named not found only after reading where they would be stated: read the company's {string.Join(" or ", group.Forms)} filing{(group.OrFigures ? $" or its figures with {ReadCompanyFacts}" : "")} first."
+                ),
+        ];
+    }
+
+    private bool Looked(string[] forms, bool orFigures) =>
+        (orFigures && factsRead)
+        || formsRead.Any(read => forms.Any(form => read.StartsWith(form, StringComparison.OrdinalIgnoreCase)))
+        || !(filings ?? []).Any(filing => forms.Any(form => filing.Form.StartsWith(form, StringComparison.OrdinalIgnoreCase)));
 
     public ResearchEnd Closed()
     {
@@ -341,20 +399,29 @@ internal sealed class ResearchTools(
         return ResearchEnd.Finished(null);
     }
 
-    private ToolOutcome Finished(FinishArguments? arguments)
+    private static Dictionary<int, AnswerArguments> AnswersOf(FinishArguments? arguments) =>
+        (arguments?.Answers ?? []).GroupBy(answer => answer.Question).ToDictionary(group => group.Key, group => group.First());
+
+    private ToolOutcome? Unanswered(FinishArguments? arguments)
     {
-        var summary = arguments?.Summary;
-        var answers = (arguments?.Answers ?? [])
-            .GroupBy(answer => answer.Question)
-            .ToDictionary(group => group.Key, group => group.First());
+        var answers = AnswersOf(arguments);
         var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
-        if (unanswered.Count > 0)
-        {
-            return ToolOutcome.Answer(
+        return unanswered.Count == 0
+            ? null
+            : ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
                     + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
             );
+    }
+
+    private ToolOutcome Finished(FinishArguments? arguments)
+    {
+        if (Unanswered(arguments) is { } refused)
+        {
+            return refused;
         }
+        var summary = arguments?.Summary;
+        var answers = AnswersOf(arguments);
         tally.Answers =
         [
             .. questions.Select(question => new ResearchAnswer(
@@ -466,7 +533,12 @@ internal sealed class ResearchTools(
                 $"No filing has this accession number: call {ListFilings} and use one of its accessionNumber values."
             );
         }
-        return (await sec.ReadDocumentAsync(chosen, cancellationToken)).Match(
+        var read = await sec.ReadDocumentAsync(chosen, cancellationToken);
+        if (read.Match(_ => true, _ => false))
+        {
+            formsRead.Add(chosen.Form);
+        }
+        return read.Match(
             html =>
                 ToolOutcome.Answer(
                     asked?.Find?.Trim() is { Length: > 0 } find
@@ -483,7 +555,9 @@ internal sealed class ResearchTools(
     private async Task<ToolOutcome> FactsAsync(JsonObject arguments, CancellationToken cancellationToken)
     {
         var asked = Parsed<ReadFactsArguments>(arguments);
-        return (await sec.ReadFactsAsync(company.Cik, cancellationToken)).Match(
+        var read = await sec.ReadFactsAsync(company.Cik, cancellationToken);
+        factsRead |= read.Match(_ => true, failure => failure == SecFailure.NotFound);
+        return read.Match(
             found =>
                 ToolOutcome.Answer(
                     FilingText.Slice(

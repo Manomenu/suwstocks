@@ -12,4 +12,6 @@ internal sealed class OpenRouterOptions
     public string Model { get; init; } = "";
 
     public string ApiKey { get; init; } = "";
+
+    public ModelPriceCap? MaxPrice { get; init; }
 }

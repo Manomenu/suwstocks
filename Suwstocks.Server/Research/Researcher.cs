@@ -315,6 +315,7 @@ internal sealed partial class Researcher(
                 break;
             }
             var last = left < (FinishingTurns + 1) * step;
+            tools.OnlyFinishing = last;
             if (last)
             {
                 conversation.Add(

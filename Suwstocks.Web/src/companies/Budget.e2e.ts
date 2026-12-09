@@ -110,7 +110,21 @@ test("AC-research-budget-6 a research starts no step its budget cannot pay for a
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
 
-test("AC-research-budget-6 a research starts no step whose full price could exceed its budget", SOLO, async ({ page }) => {
+test("AC-research-budget-6 a research starts no step whose full price could exceed its budget, however cheap the last step was", async ({
+    page,
+}) => {
+    await scriptResearch(page, "HVPR", [{ ...shares(5_200_000, 0.0001), promptTokens: 600_000 }, list(0.0001)]);
+
+    await addedOnLight(page, "HVPR");
+    await researchEnded(page, "HVPR");
+    await page.goto("/spolki/HVPR?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    expect(await requestsOf(page, "Heavyprompt Corp.")).toHaveLength(1);
+    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+});
+
+test("AC-research-budget-10 a researcher dearer than the set price starts no research and says so", SOLO, async ({ page }) => {
     const priced = await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: 1 } });
     expect(priced.ok(), await priced.text()).toBe(true);
     try {
@@ -119,7 +133,9 @@ test("AC-research-budget-6 a research starts no step whose full price could exce
     } finally {
         await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: null } });
     }
+    await page.goto("/spolki/PRCY");
 
+    await expect(page.getByText(text.research.failed(text.research.failures["model-too-expensive"]))).toBeVisible();
     expect(await requestsOf(page, "Pricey Corp.")).toHaveLength(0);
 });
 

@@ -358,6 +358,7 @@ const pl = {
             "model-rate-limited": "Badacz jest chwilowo przeciążony.",
             "model-rejected": "Badacz jest źle podłączony i nie przyjął zlecenia.",
             "model-unavailable": "Badacz chwilowo nie odpowiada.",
+            "model-too-expensive": "Badacz jest dziś droższy niż ustalona cena za jego pracę, więc nie zaczął badania. Spróbuj później.",
             "model-refused": "Badacz odmówił pracy nad tą spółką.",
             "sec-not-configured": "Badacz nie jest jeszcze podłączony do rejestru raportów spółek z USA, więc nie może zbadać spółki.",
             "sec-unknown-company": "W rejestrze raportów spółek z USA nie ma spółki o tym tickerze.",

@@ -28,14 +28,29 @@ internal static class OpenRouterEndpoints
             {
                 return Error(StatusCodes.Status404NotFound, $"Model {model} not found");
             }
-            var price = state.PricePerToken.ToString(System.Globalization.CultureInfo.InvariantCulture);
             return Results.Json(
                 new
                 {
                     Data = new
                     {
                         Id = model,
-                        Endpoints = new[] { new { ProviderName = "Twin", Pricing = new { Prompt = price, Completion = price } } },
+                        Endpoints = new[]
+                        {
+                            new
+                            {
+                                ProviderName = "Twin",
+                                Pricing = new { Prompt = PriceText(state.PricePerToken), Completion = PriceText(state.PricePerToken) },
+                            },
+                            new
+                            {
+                                ProviderName = "Twin premium",
+                                Pricing = new
+                                {
+                                    Prompt = PriceText(OpenRouterState.PremiumPromptPerToken),
+                                    Completion = PriceText(OpenRouterState.PremiumCompletionPerToken),
+                                },
+                            },
+                        },
                     },
                 },
                 Wire
@@ -151,7 +166,7 @@ internal static class OpenRouterEndpoints
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
         var searched = OfferedTools.Searches(body) > 0 ? turn.Searches : 0;
-        var promptTokens = body.GetRawText().Length / CharactersPerToken;
+        var promptTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken);
         var completionTokens = Math.Max(1, (turn.Text.Length + (turn.Calls ?? []).Sum(call => call.Arguments.Length)) / CharactersPerToken);
         return new
         {
@@ -209,4 +224,6 @@ internal static class OpenRouterEndpoints
 
     private static IResult Error(int status, string message) =>
         Results.Json(new { Error = new { Code = status, Message = message } }, Wire, statusCode: status);
+
+    private static string PriceText(decimal price) => price.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

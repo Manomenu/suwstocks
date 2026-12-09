@@ -8,6 +8,11 @@ weekly gardening.
 - **The real limit is dollars.** Goal: the owner decides what knowing a company is worth. Every piece of work a model does (the first
   research of a company, the daily monitoring) runs within a budget in dollars, counted from the cost the model's provider reports.
   Refuses: a limit counted in turns, calls or tokens as a stand-in for cost, and model work with no budget at all.
+- **Autonomy up to the budget, few guardrails.** Goal: the researcher reaches the goal cheaper and better its own way, as a minimal
+  harness with few constraints does. Up to its budget it may read, search and call tools as often as it likes; the budget is a
+  threshold after which it may only record and finish, and the trace records how far it went over, so the owner can tighten it
+  only if the data says so. Refuses: a limit on what the model may do before its budget is spent (searches a step, reads, turns)
+  and a worst-case reserve that keeps it from working.
 - **Enforce by structure, not by prose.** Goal: a rule holds with the weakest model too. What the researcher must do is held by the
   server: a refusal, a required field, a tool that is not offered. Refuses: a sentence added to a prompt that asks the model to behave,
   where the server could refuse or the tool could say what it takes before the mistake is made.

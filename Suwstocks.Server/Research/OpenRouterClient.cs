@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -20,6 +21,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
+        int maxReplyTokens,
         CancellationToken cancellationToken
     )
     {
@@ -35,7 +37,8 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
                     options.Value.Model,
                     messages,
                     tools.Count == 0 ? null : tools,
-                    forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool))
+                    forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
+                    maxReplyTokens
                 ),
                 options: Wire
             ),
@@ -60,6 +63,70 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
         }
     }
+
+    public async Task<ServiceReply<ModelPrice, ModelFailure>> PriceAsync(CancellationToken cancellationToken)
+    {
+        if (options.Value.ApiKey.Length == 0)
+        {
+            LogNoKey();
+            return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.NotConfigured);
+        }
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"models/{options.Value.Model}/endpoints");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.ApiKey);
+        try
+        {
+            using var response = await http.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                LogNoPrice($"HTTP {(int)response.StatusCode}");
+                return ServiceReply<ModelPrice, ModelFailure>.Of(FailureOf((int)response.StatusCode));
+            }
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken
+            );
+            if (HighestPrice(document.RootElement) is { } price)
+            {
+                return ServiceReply<ModelPrice, ModelFailure>.Of(price);
+            }
+            LogNoPrice("no endpoint with a prompt and a completion price");
+            return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.Unavailable);
+        }
+        catch (Exception error)
+            when (error is HttpRequestException or JsonException or OperationCanceledException && !cancellationToken.IsCancellationRequested
+            )
+        {
+            LogNoPrice(error.GetType().Name);
+            return ServiceReply<ModelPrice, ModelFailure>.Of(ModelFailure.Unavailable);
+        }
+    }
+
+    private static ModelPrice? HighestPrice(JsonElement root)
+    {
+        if (
+            !root.TryGetProperty("data", out var data)
+            || !data.TryGetProperty("endpoints", out var endpoints)
+            || endpoints.ValueKind != JsonValueKind.Array
+        )
+        {
+            return null;
+        }
+        var prices = endpoints
+            .EnumerateArray()
+            .Select(endpoint => endpoint.TryGetProperty("pricing", out var pricing) ? pricing : default)
+            .Select(pricing => (Prompt: PriceOf(pricing, "prompt"), Completion: PriceOf(pricing, "completion")))
+            .Where(price => price is { Prompt: > 0, Completion: > 0 })
+            .ToList();
+        return prices.Count == 0 ? null : new ModelPrice(prices.Max(price => price.Prompt), prices.Max(price => price.Completion));
+    }
+
+    private static decimal PriceOf(JsonElement pricing, string name) =>
+        pricing.ValueKind == JsonValueKind.Object
+        && pricing.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+        && decimal.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var price)
+            ? price
+            : 0;
 
     private static ModelFailure FailureOf(int status) =>
         status switch
@@ -103,6 +170,9 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         LogFailedGeneration(ProblemOf(completion));
         return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "OpenRouter gave no price of the model: {Problem}")]
+    private partial void LogNoPrice(string problem);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "OpenRouter has no API key: set OpenRouter__ApiKey in .env")]
     private partial void LogNoKey();

@@ -89,13 +89,15 @@ export function StartFollowing({ ticker }: { ticker: string }) {
                 }
             >
                 {options.data !== undefined && (
-                    <BudgetChoice
-                        label={text.budget.research}
-                        options={options.data}
-                        amount={(option) => option.first}
-                        value={budget}
-                        onValueChange={setBudget}
-                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <BudgetChoice
+                            label={text.budget.research}
+                            options={options.data}
+                            amount={(option) => option.first}
+                            value={budget}
+                            onValueChange={setBudget}
+                        />
+                    </div>
                 )}
                 {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}
             </Dialog>

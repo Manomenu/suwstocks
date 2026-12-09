@@ -296,8 +296,6 @@ internal sealed class ResearchTools(
             _ => ToolOutcome.Answer($"There is no tool {tool}: use one of the tools this request lists."),
         };
 
-    public ResearchFailure? FinishRefused { get; private set; }
-
     public async Task<IReadOnlyList<string>> MissingAsync(IReadOnlyList<string> notFound, CancellationToken cancellationToken)
     {
         if (!requiresFacts)
@@ -329,13 +327,18 @@ internal sealed class ResearchTools(
         var missing = await MissingAsync(arguments?.NotFound ?? [], cancellationToken);
         if (missing.Count > 0)
         {
-            FinishRefused = ResearchFailure.FactSkipped;
             return ToolOutcome.Answer(
                 $"Not finished: the facts {string.Join(", ", missing)} are neither recorded nor listed in notFound. "
                     + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
             );
         }
         return Finished(arguments);
+    }
+
+    public ResearchEnd Closed()
+    {
+        tally.Answers = [.. questions.Select(question => new ResearchAnswer(question.Kind, question.Subject, false, null))];
+        return ResearchEnd.Finished(null);
     }
 
     private ToolOutcome Finished(FinishArguments? arguments)
@@ -347,7 +350,6 @@ internal sealed class ResearchTools(
         var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
         if (unanswered.Count > 0)
         {
-            FinishRefused = ResearchFailure.QuestionSkipped;
             return ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
                     + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""

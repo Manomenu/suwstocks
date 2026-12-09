@@ -10,9 +10,8 @@ import {
     scriptResearch,
     told,
     TWIN,
-    WHILE_RESEARCHING,
 } from "../../e2e/research";
-import { RESEARCH } from "../../e2e/tags";
+import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
@@ -115,27 +114,30 @@ test("AC-research-budget-6 a research starts no step its budget cannot pay for a
     await researchEnded(page, "BDGL");
     await page.goto("/spolki/BDGL?zakladka=wiedza");
 
-    await expect(page.getByRole("alert")).toContainText(text.research.failures["budget-spent"], WHILE_RESEARCHING);
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     expect(await requestsOf(page, "Budgley Corp.")).toHaveLength(3);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
 
-test("AC-research-budget-9 a research that gathered everything ends finished when a step with too many searches spends its budget", async ({
+test("AC-research-budget-6 a research starts no step whose full price could exceed its budget", SOLO, async ({ page }) => {
+    const priced = await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: 1 } });
+    expect(priced.ok(), await priced.text()).toBe(true);
+    try {
+        await addedOnLight(page, "PRCY");
+        await researchEnded(page, "PRCY");
+    } finally {
+        await page.request.post(`${TWIN}/openrouter/twin/price`, { data: { perToken: null } });
+    }
+
+    expect(await requestsOf(page, "Pricey Corp.")).toHaveLength(0);
+});
+
+test("AC-research-budget-9 a research whose budget a step with too many searches spends ends finished, with what it recorded and the rest without data", async ({
     page,
 }) => {
     const budget = await amountOf(page, "extended", "first");
-    const gathered = {
-        ...shares(4_400_000, Number((budget / 100).toFixed(6))),
-        calls: [
-            ...shares(4_400_000, 0).calls,
-            {
-                name: "note_not_found",
-                arguments: JSON.stringify({ indicators: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding") }),
-            },
-        ],
-    };
     const searchedTooMuch = { ...list(Number((budget * 0.9).toFixed(6))), searches: 9 };
-    await scriptResearch(page, "OVRS", [gathered, searchedTooMuch]);
+    await scriptResearch(page, "OVRS", [shares(4_400_000, Number((budget / 100).toFixed(6))), searchedTooMuch]);
 
     await addedOnLight(page, "OVRS", "extended");
     await researchEnded(page, "OVRS");
@@ -143,6 +145,7 @@ test("AC-research-budget-9 a research that gathered everything ends finished whe
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
     const requests = await requestsOf(page, "Overson Corp.");
     expect(requests).toHaveLength(2);
     expect(requests[1]?.tools?.some((tool) => tool.type === "openrouter:web_search")).toBe(true);

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
@@ -34,6 +35,7 @@ internal sealed partial class Researcher(
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
     private const int FinishingTurns = 2;
+    private const int CharactersPerTokenAtLeast = 2;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -155,7 +157,12 @@ internal sealed partial class Researcher(
                 ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var end = await TalkAsync(conversation, definitions, tools, budget, tally, trail, cancellationToken);
+        var priced = await model.PriceAsync(cancellationToken);
+        if (priced.Match(found => (ModelPrice?)found, _ => null) is not { } price)
+        {
+            return ResearchEnd.Failed(ResearchFailures.Of(priced.Match(_ => ModelFailure.Unavailable, failure => failure)));
+        }
+        var end = await TalkAsync(conversation, definitions, tools, budget, price, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -286,6 +293,7 @@ internal sealed partial class Researcher(
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
         decimal budget,
+        ModelPrice price,
         ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
@@ -294,26 +302,31 @@ internal sealed partial class Researcher(
         var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
         var spent = 0m;
         var lastCost = 0m;
-        var costliest = 0m;
         var told = false;
-        for (var turn = 1; spent + lastCost <= budget; turn++)
+        var knownTokens = Characters(definitions) / CharactersPerTokenAtLeast;
+        var charactersKnown = 0;
+        for (var turn = 1; ; turn++)
         {
             var left = budget - spent;
-            var last = lastCost > 0 && left < (FinishingTurns + 1) * lastCost;
+            var promptTokens = knownTokens + ((Characters(conversation) - charactersKnown) / CharactersPerTokenAtLeast);
+            var step = Math.Max(lastCost, price.Of(promptTokens, options.Value.MaxReplyTokens));
+            if (step > left)
+            {
+                break;
+            }
+            var last = left < (FinishingTurns + 1) * step;
             if (last)
             {
                 conversation.Add(
-                    ChatMessage.User(
-                        left < FinishingTurns * lastCost ? ResearchPrompt.LastTurn : ResearchPrompt.FinishingTurns(FinishingTurns)
-                    )
+                    ChatMessage.User(left < FinishingTurns * step ? ResearchPrompt.LastTurn : ResearchPrompt.FinishingTurns(FinishingTurns))
                 );
             }
-            else if (!told && lastCost > 0 && spent * 2 >= budget)
+            else if (!told && spent * 2 >= budget)
             {
                 told = true;
-                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / lastCost))));
+                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / step))));
             }
-            var searches = last ? 0 : ChatTool.SearchesPaidFor(left, costliest, FinishingTurns);
+            var searches = !last && ChatTool.SearchesFit(left, step, FinishingTurns, price) ? ChatTool.MostSearchesPerReply : 0;
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
@@ -321,6 +334,7 @@ internal sealed partial class Researcher(
                     : searches > 0 ? [.. definitions, ChatTool.WebSearch(searches)]
                     : definitions,
                 last ? ResearchTools.Finish : null,
+                options.Value.MaxReplyTokens,
                 cancellationToken
             );
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
@@ -336,7 +350,7 @@ internal sealed partial class Researcher(
             }
             spent += cost;
             lastCost = cost;
-            costliest = Math.Max(costliest, cost);
+            knownTokens = answer.Usage.PromptTokens + answer.Usage.CompletionTokens;
             tally.Searches += answer.Usage.Searches;
             LogTurn(
                 turn,
@@ -353,6 +367,7 @@ internal sealed partial class Researcher(
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
             }
             conversation.Add(answer.Message);
+            charactersKnown = Characters(conversation);
             if (answer.Message.ToolCalls is not [_, ..] && WritesCalls(answer.Message.Content))
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.CallsAsText));
@@ -393,10 +408,10 @@ internal sealed partial class Researcher(
                 conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }
         }
-        var refused = tools.FinishRefused;
-        var closed = await tools.FinishedAsync(null, cancellationToken);
-        return closed.End ?? ResearchEnd.Failed(refused ?? ResearchFailure.BudgetSpent);
+        return tools.Closed();
     }
+
+    private int Characters<T>(IReadOnlyList<T> items) => JsonSerializer.Serialize(items, json.Value.SerializerOptions).Length;
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
         Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken))

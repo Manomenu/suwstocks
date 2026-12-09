@@ -445,7 +445,7 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 
-test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found ends finished and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "PBWH");
@@ -465,6 +465,7 @@ test("AC-company-knowledge-35: a first research whose budget runs out before eve
     await researchEnded(page, "PBWH");
     await page.goto("/spolki/PBWH?zakladka=wiedza");
 
-    await expect(page.getByRole("alert")).toContainText(text.research.failed(text.research.failures["fact-skipped"]), WHILE_RESEARCHING);
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");
 });

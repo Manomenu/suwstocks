@@ -97,7 +97,7 @@ public sealed class SecClientTests(TestDatabase database, ClassServer server) : 
         var sec = await Sec(silent).FindCompanyAsync(Halvard, TestContext.Current.CancellationToken);
         var model = await silent
             .Services.GetRequiredService<OpenRouterClient>()
-            .CompleteAsync([ChatMessage.User("Research HLVD.")], [], null, TestContext.Current.CancellationToken);
+            .CompleteAsync([ChatMessage.User("Research HLVD.")], [], null, 4096, TestContext.Current.CancellationToken);
 
         Assert.Equal(SecFailure.Unavailable, FailureOf(sec));
         Assert.Equal(ModelFailure.Unavailable, model.Match(_ => (ModelFailure?)null, failure => failure));

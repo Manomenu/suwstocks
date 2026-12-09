@@ -21,7 +21,7 @@ interface WorkLine {
     failure: string | null;
 }
 
-const RESEARCHED = "KSTL";
+const RESEARCHED = "TRCW";
 
 function asked(sql: string) {
     return `/api/work-log?sql=${encodeURIComponent(sql)}`;
@@ -106,10 +106,10 @@ test.describe(() => {
     test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
         page,
     }) => {
-        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
-        expect(added.ok() || added.status() === 422).toBe(true);
+        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED, budget: "extended" } });
+        expect(added.ok(), await added.text()).toBe(true);
         await researchEnded(page, RESEARCHED);
-        const cost = Number(((await amountOf(page, "light", "daily")) / 10).toFixed(6));
+        const cost = Number(((await amountOf(page, "extended", "first")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [
             {
                 kind: "CallsTools",

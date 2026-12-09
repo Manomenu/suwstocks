@@ -4,5 +4,6 @@ internal sealed record ChatRequest(
     string Model,
     IReadOnlyList<ChatMessage> Messages,
     IReadOnlyList<ChatTool>? Tools,
-    ToolChoice? ToolChoice
+    ToolChoice? ToolChoice,
+    int MaxCompletionTokens
 );

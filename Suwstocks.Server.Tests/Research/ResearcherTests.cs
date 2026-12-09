@@ -299,7 +299,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_run_stops_when_its_budget_cannot_pay_for_another_reply_and_a_read_is_cut_to_the_size_limit()
+    public async Task The_run_ends_finished_when_its_budget_cannot_pay_for_another_reply_and_a_read_is_cut_to_the_size_limit()
     {
         await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
         var before = App.Twin.OpenRouter.Received.Count;
@@ -318,7 +318,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal(ResearchFailure.BudgetSpent, run.Failure());
+        Assert.True(run.Finished());
         Assert.Equal(2, requests.Count);
         var read = ToolMessage(requests[1]);
         Assert.StartsWith("Characters 0 to 1000 of ", read, StringComparison.Ordinal);
@@ -511,9 +511,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_twice_as_many_and_two_steps_after_them_and_not_in_the_replies_that_offer_finish_alone()
+    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_the_most_searches_the_provider_allows_and_two_steps_after_them_and_not_in_the_replies_that_offer_finish_alone()
     {
-        await using var roomy = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.15" });
+        await using var roomy = With(App, new() { ["Research:Budgets:Recommended:First"] = "1.00" });
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(
@@ -522,7 +522,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(Shares(Filing())) with
             {
                 Searches = 3,
-                Cost = 0.05m,
+                Cost = 0.35m,
             },
             ModelTurn.CallsTools(Finish()) with
             {
@@ -781,7 +781,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal("Condor Glass Inc. (CNDR)", answered.Questions[1].Subject);
         Assert.Equal((true, 7), (refusedFirst.Finished(), refusedFirst.Questions.Count));
         Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
-        Assert.Equal(ResearchFailure.QuestionSkipped, foundWithoutAnswer.Failure());
+        Assert.Equal((true, false), (foundWithoutAnswer.Finished(), foundWithoutAnswer.Questions.Any(question => question.Found)));
         Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
         Assert.Equal(
             [new FinnhubAsked(Brannock, Day(today.AddDays(-1))), new FinnhubAsked("CNDR", Day(today.AddDays(-1)))],

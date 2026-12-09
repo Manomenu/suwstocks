@@ -7,7 +7,6 @@ internal static class OpenRouterEndpoints
 {
     private const string BearerPrefix = "Bearer ";
     private const int CharactersPerToken = 4;
-    private const decimal DollarsPerToken = 0.0000002m;
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -20,6 +19,31 @@ internal static class OpenRouterEndpoints
         routes.MapPost("/twin/script", (ModelTurn[] turns, OpenRouterState state) =>
         {
             state.Script(turns);
+            return Results.NoContent();
+        });
+        routes.MapGet("/api/v1/models/{author}/{slug}/endpoints", (string author, string slug, OpenRouterState state) =>
+        {
+            var model = $"{author}/{slug}";
+            if (!state.Models.Contains(model))
+            {
+                return Error(StatusCodes.Status404NotFound, $"Model {model} not found");
+            }
+            var price = state.PricePerToken.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Results.Json(
+                new
+                {
+                    Data = new
+                    {
+                        Id = model,
+                        Endpoints = new[] { new { ProviderName = "Twin", Pricing = new { Prompt = price, Completion = price } } },
+                    },
+                },
+                Wire
+            );
+        });
+        routes.MapPost("/twin/price", (TwinPrice price, OpenRouterState state) =>
+        {
+            state.Price(price.PerToken);
             return Results.NoContent();
         });
         routes.MapGet("/twin/requests", (OpenRouterState state) => state.Received.Select(request => request.Body));
@@ -170,7 +194,7 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = turn.Cost ?? ((promptTokens + completionTokens) * DollarsPerToken),
+                Cost = turn.Cost ?? ((promptTokens + completionTokens) * state.PricePerToken),
                 ServerToolUseDetails = searched > 0
                     ? new
                     {

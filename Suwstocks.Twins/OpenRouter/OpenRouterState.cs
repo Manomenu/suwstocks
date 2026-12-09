@@ -63,8 +63,8 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
 
     private ModelTurn? TakeScripted(JsonElement body)
     {
-        var text = body.GetRawText();
-        var index = script.FindIndex(turn => turn.Company is null || text.Contains(turn.Company, StringComparison.Ordinal));
+        var task = Task(body);
+        var index = script.FindIndex(turn => turn.Company is null || task.Contains($"({turn.Company})", StringComparison.Ordinal));
         if (index < 0)
         {
             return null;
@@ -73,4 +73,18 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         script.RemoveAt(index);
         return turn;
     }
+
+    private static string Task(JsonElement body) =>
+        body.TryGetProperty("messages", out var messages) && messages.ValueKind == JsonValueKind.Array
+            ? messages
+                .EnumerateArray()
+                .Where(message => message.TryGetProperty("role", out var role) && role.GetString() == "user")
+                .Select(message =>
+                    message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String
+                        ? content.GetString()
+                        : null
+                )
+                .FirstOrDefault(content => content is not null)
+                ?? ""
+            : "";
 }

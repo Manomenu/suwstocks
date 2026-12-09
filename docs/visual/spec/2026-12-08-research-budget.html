@@ -458,7 +458,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="flow">
     <div><h4>Zacznij śledzić</h4><p>Wybierasz jeden z trzech budżetów pierwszego badania.</p></div>
     <div><h4>Badacz pracuje</h4><p>Żaden krok nie zaczyna się ponad budżet; plan pracy dobiera sam.</p></div>
-    <div><h4>Koniec w budżecie</h4><p>Gdy zostaje na dwa kroki, tylko „zakończ”, z listą braków.</p></div>
+    <div><h4>Koniec w budżecie</h4><p>Gdy zostaje na dwa kroki, tylko „zakończ”; braki zostają „brak danych”.</p></div>
     <div class="alt"><h4>Co rano</h4><p>Monitoring w dziennym budżecie, który wybrałeś na stronie spółki.</p></div>
   </div>
 </section>
@@ -471,7 +471,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-research-budget-6</code> <b>Badanie nie zaczyna kroku, który mógłby przekroczyć budżet.</b> Krok zaczyna się tylko wtedy, gdy wydana kwota plus najwyższy możliwy koszt tego kroku mieści się w budżecie: cała rozmowa i najdłuższa odpowiedź po najwyższej cenie spośród dostawców modelu nie droższych niż ustalona górna cena, bez zniżki za zapamiętaną rozmowę, i nie mniej niż koszt ostatniego kroku; inaczej badanie kończy się bez kolejnego kroku, a zapisana wiedza zostaje.</li>
     <li><code>AC-research-budget-10</code> <b>Badacz droższy niż ustalona cena nie zaczyna badania.</b> Gdy żaden dostawca modelu nie mieści się w górnej cenie, badanie kończy się przed pierwszym krokiem modelu jako przerwane z wyjaśnieniem „Badacz jest dziś droższy niż ustalona cena za jego pracę, więc nie zaczął badania. Spróbuj później.” i nic nie kosztuje.</li>
     <li><code>AC-research-budget-9</code> <b>Skończony budżet nigdy nie przerywa badania.</b> Gdy budżet nie zapłaci za kolejny krok, badanie kończy się jako skończone bez dodatkowego kroku modelu: zapisane fakty zostają, wymagane, do których badacz nie doszedł, zostają „brak danych”, a pytania bez odpowiedzi jako nieznalezione; „przerwane” zostaje dla prawdziwych błędów.</li>
-    <li><code>AC-research-budget-8</code> <b>Na dwa ostatnie kroki tylko „zakończ”.</b> Gdy reszta budżetu starcza najwyżej na dwa kroki po koszcie ostatniego, badacz może już tylko zakończyć; zakończenie z nazwanymi brakami daje skończone badanie, nie przerwane.</li>
+    <li><code>AC-research-budget-8</code> <b>Na dwa ostatnie kroki tylko „zakończ”.</b> Gdy reszta budżetu starcza najwyżej na dwa kroki po koszcie ostatniego, badacz może już tylko zakończyć, bez listy braków; to daje skończone badanie, nie przerwane, a niezapisane fakty zostają „brak danych”.</li>
   </ul>
 </section>
 

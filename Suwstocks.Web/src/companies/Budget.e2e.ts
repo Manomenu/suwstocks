@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { follow } from "../../e2e/actions";
-import { amountOf, budgets, claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
+import { amountOf, budgets, claudeResearches, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -158,7 +158,7 @@ test("AC-research-budget-9 a research whose budget a step with too many searches
     expect(requests[1]?.tools?.some((tool) => tool.type === "openrouter:web_search")).toBe(true);
 });
 
-test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing with named gaps is a finished research", async ({
+test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing without a list of gaps is a finished research", async ({
     page,
 }) => {
     const step = Number((0.2 * (await amountOf(page, "light", "first"))).toFixed(6));
@@ -172,10 +172,7 @@ test("AC-research-budget-8 when what is left pays for two steps, the researcher 
             calls: [
                 {
                     name: "finish",
-                    arguments: JSON.stringify({
-                        summary: "Zapisano akcje.",
-                        notFound: REQUIRED_FACTS.filter((fact) => fact !== "shares-outstanding"),
-                    }),
+                    arguments: JSON.stringify({ summary: "Zapisano akcje." }),
                 },
             ],
         },
@@ -186,6 +183,7 @@ test("AC-research-budget-8 when what is left pays for two steps, the researcher 
     await page.goto("/spolki/SPNW?zakladka=wiedza");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
     const finishing = (await requestsOf(page, "Spenwick Corp.")).slice(-2);
     expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
     expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);

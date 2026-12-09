@@ -64,7 +64,7 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     private ModelTurn? TakeScripted(JsonElement body)
     {
         var task = Task(body);
-        var index = script.FindIndex(turn => turn.Company is null || task.Contains($"({turn.Company})", StringComparison.Ordinal));
+        var index = script.FindIndex(turn => turn.Company is null || Researched(task) == turn.Company);
         if (index < 0)
         {
             return null;
@@ -87,4 +87,12 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
                 .FirstOrDefault(content => content is not null)
                 ?? ""
             : "";
+
+    private static string? Researched(string task)
+    {
+        var research = task.IndexOf("Research ", StringComparison.Ordinal);
+        var open = research < 0 ? -1 : task.IndexOf('(', research);
+        var close = open < 0 ? -1 : task.IndexOf(')', open);
+        return close < 0 ? null : task[(open + 1)..close];
+    }
 }

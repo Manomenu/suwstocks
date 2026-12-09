@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-05-ontology-actions.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-08-thesis-with-claude.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akcje ontologii</title>
+<title>Teza z Claude'em</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -314,7 +314,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 [data-kind="board"] main > section { padding-bottom: 22px; }
 /* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -338,10 +338,37 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
 /* the comment button of a spec or a plan sits quietly at the right of its heading */
-:is([data-kind="spec"], [data-kind="plan"]) main > section > h2:first-child { padding-right: 120px; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
+/* a prototype's variant (shared/blocks/variant.md): its idea above, read first, then the real screen at the column's width */
+.variant { margin: 0 0 32px; }
+[data-kind] .variant figcaption { color: var(--ink); font-size: 1rem; margin: 0 0 .6em; }
+.variant figcaption .note { display: block; color: var(--muted); font-size: .9rem; margin-top: .15em; }
+.variant img, .variant video { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+/* roadmap (shared/blocks/road.md): the goals in a fixed order, reached ones green, the current one ringed */
+.road { list-style: none; padding: 0; margin: 0; }
+.road > li { position: relative; padding: 0 0 26px 44px; }
+.road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
+.road > li.done::before { border-left-color: var(--ok); }
+.road > li.next::before { border-left-style: dashed; }
+.road > li:last-child::before { display: none; }
+.road .dot { position: absolute; left: 2px; top: 2px; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
+.road .done .dot { background: var(--ok); border-color: var(--ok); }
+.road .now .dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.road .later .dot { border-style: dashed; }
+.road .state { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.road .done .state { color: var(--ok); } .road .now .state { color: var(--accent); }
+.road h3 { font-size: 1.2rem; margin: .15em 0 .4em; text-wrap: balance; }
+.road p { margin: .3em 0; }
+.road .lbl { color: var(--muted); }
+.road .refs { font-size: .88rem; margin-top: .5em; }
+.road .refs a { margin-right: 1em; white-space: nowrap; }
+.road ul.ideas { list-style: none; padding: 0; margin: .4em 0 0; }
+.road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
+.road ul.ideas li:first-child { border-top: 0; }
+.road ul.ideas small { display: block; color: var(--muted); }
 /* recap blocks (shared/blocks/): lead lists, numbered actions, a who-does-what sequence, link rows;
    their text is page-text size, and on a phone they stack instead of shrinking */
 .leads { list-style: none; margin: 0; padding: 0; }
@@ -407,19 +434,23 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Ontologię zmienia się tylko przez nazwane akcje, a każda zostawia ślad</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-06</span></div>
+  <h1>Tezę i wiedzę prowadzisz w rozmowie z Claude'em, a aplikacja sama pokazuje skutek</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">9 kryteriów</li>
-    <li class="mark">9 obietnic czeka na zbudowanie</li>
+    <li class="mark">8 kryteriów</li>
+    <li class="mark">7 obietnic czeka na zbudowanie</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Wiedzę, tezę i wątki zmieniają trzy strony. Ty, na ekranach albo przez Claude'a. Badacz, czyli agent wewnątrz aplikacji na tanim modelu, który wypełnia wiedzę o spółce. Claude w rozmowie, który buduje z Tobą tezę i poprawia wiedzę. Gdy Twoja decyzja pociąga za sobą akcję, którą wykonuje tylko agent, na przykład Twój werdykt „łamie” zmienia stan założenia, aplikacja wykonuje ją sama, a wpis mówi „Automatycznie, po Twojej ocenie”. Jedna zamknięta lista akcji sprawia, że wszyscy zmieniają je tak samo i zawsze wiadomo, kto, kiedy i dlaczego.</p>
-  <p>Przykład: „zamknij wątek jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie z Claude'em.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> to, czego nie robisz codziennie w sekundy, mówisz Claude'owi w rozmowie obok aplikacji, a on zmienia tezę, wiedzę i wątki tak samo jak ekran i widzi je tak samo jak Ty. Przykład: „zamknij wątek o pozwie jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie, a otwarta lista od razu ją pokazuje.</p>
+  <ul class="leads">
+    <li><b>Ontologię zmienia tylko nazwana akcja z jednej zamkniętej listy.</b> Ty na ekranie, Claude w rozmowie i badacz w aplikacji zmieniają ją tak samo, a każda akcja zostawia wpis: kto, kiedy i dlaczego.<span class="note">ADR 0001 i 0003</span></li>
+    <li><b>Treść tezy zmieniasz tylko Ty.</b> Claude wykonuje Twoje akcje wyłącznie na Twoje wyraźne polecenie, a wpis mówi „Ty, przez Claude'a”.<span class="note">ADR 0004</span></li>
+    <li><b>U Ciebie i na serwerze Claude łączy się inaczej, tylko tam, gdzie musi.</b> Łącznik Claude'a łączy się z chmury Anthropic i nie widzi aplikacji na Twoim komputerze.<span class="note">reguła: środowisko lokalne jak najbliższe wdrożonemu</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">
@@ -452,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><span class="who">Badacz</span>wywołuje ją ponownie ze źródłem</li>
     <li class="ok"><span class="who">Dziennik</span>dostaje wpis: agent, kiedy, który slot, jaka wartość, dlaczego</li>
   </ol>
-  <p>Claude Desktop podłączasz z profilu w pasku; to, gdzie działa aplikacja, decyduje, jak. Pokazuje: AC-ontology-actions-14, 15.</p>
+  <p>Claude Desktop podłączasz z profilu w pasku; to, gdzie działa aplikacja, decyduje, jak. Pokazuje: AC-thesis-with-claude-6, AC-thesis-with-claude-7.</p>
   <table>
     <tr><th>Gdzie działa aplikacja</th><th>Jak Claude Desktop się z nią łączy</th><th>Co pokazuje „Podłącz Claude Desktop”</th></tr>
     <tr><td>na Twoim komputerze</td><td>przez wpis w swoim pliku konfiguracji</td><td>kroki i wpis z adresem aplikacji</td></tr>
@@ -463,23 +494,19 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy coś się zmienia</h3>
+  <h3>Gdy Claude albo badacz zmienia ontologię</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-20</code> <b>Spółka ma zawsze oficjalną nazwę.</b> Spółkę dodajesz samym tickerem, na ekranie i przez Claude'a: nazwy nie da się wpisać ani zmienić. Spółka nosi oficjalną nazwę z listy spółek notowanych w USA, także konkurent dopisany przy fakcie, a spółka, której na tej liście nie ma, nosi swój ticker.</li>
-    <li><code>AC-ontology-actions-17</code> <b>Skutek Twojej decyzji aplikacja wykonuje sama.</b> Gdy dasz werdykt „łamie”, założenie staje się „złamane”, a historia założenia pokazuje zmianę stanu z wpisem „Automatycznie, po Twojej ocenie”, a dziennik spółki zapisuje werdykt jako Twój.</li>
+    <li><code>AC-thesis-with-claude-1</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki, wiedzę o spółce i listę do przeczytania Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
+    <li><code>AC-thesis-with-claude-2</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a dziennik spółki zapisuje, że wykonał ją Claude.</li>
+    <li><code>AC-thesis-with-claude-3</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a dziennik spółki zapisuje ją jako Twoją, przez Claude'a.</li>
+    <li><code>AC-thesis-with-claude-4</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, zapisane w dzienniku spółki jako wykonane automatycznie po Twojej decyzji, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami, a dziennik zapisuje jego wpisy jako badacza, a poprawkę zrobioną w rozmowie jako Claude'a.</li>
+    <li><code>AC-thesis-with-claude-5</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
   </ul>
-  <h3>Gdy działa badacz</h3>
+  <h3>Gdy podłączasz Claude Desktop</h3>
   <ul class="checks">
-    <li><code>AC-ontology-actions-12</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, zapisane w dzienniku spółki jako wykonane automatycznie po Twojej decyzji, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami, a dziennik zapisuje jego wpisy jako badacza, a poprawkę zrobioną w rozmowie jako Claude'a.</li>
-  </ul>
-  <h3>Gdy działa Claude</h3>
-  <ul class="checks">
-    <li><code>AC-ontology-actions-13</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki, wiedzę o spółce i listę do przeczytania Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
-    <li><code>AC-ontology-actions-11</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a dziennik spółki zapisuje, że wykonał ją Claude.</li>
-    <li><code>AC-ontology-actions-8</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a dziennik spółki zapisuje ją jako Twoją, przez Claude'a.</li>
-    <li><code>AC-ontology-actions-14</code> <b>Aplikacja na Twoim komputerze sama mówi, jak podłączyć do niej Claude Desktop.</b> „Podłącz Claude Desktop” w profilu pokazuje kroki i wpis do pliku konfiguracji Claude Desktop z działającym adresem tej aplikacji dla Claude'a.</li>
-    <li><code>AC-ontology-actions-15</code> <b>Aplikacja na serwerze mówi, jak dodać ją w Claude jako łącznik.</b> Gdy otwierasz aplikację pod adresem innym niż ten komputer, „Podłącz Claude Desktop” pokazuje kroki dodania własnego łącznika w Claude i adres tej aplikacji dla Claude'a.</li>
-    <li><code>AC-ontology-actions-16</code> <b>Claude naprawdę łączy się pod pokazany adres.</b> Pod adres z „Podłącz Claude Desktop” Claude łączy się tak, jak robi to Claude Desktop, widzi akcje i odczyty tej aplikacji i może z nich korzystać.</li>
+    <li><code>AC-thesis-with-claude-6</code> <b>Aplikacja na Twoim komputerze sama mówi, jak podłączyć do niej Claude Desktop.</b> „Podłącz Claude Desktop” w profilu pokazuje kroki i wpis do pliku konfiguracji Claude Desktop z działającym adresem tej aplikacji dla Claude'a.</li>
+    <li><code>AC-thesis-with-claude-7</code> <b>Aplikacja na serwerze mówi, jak dodać ją w Claude jako łącznik.</b> Gdy otwierasz aplikację pod adresem innym niż ten komputer, „Podłącz Claude Desktop” pokazuje kroki dodania własnego łącznika w Claude i adres tej aplikacji dla Claude'a.</li>
+    <li><code>AC-thesis-with-claude-8</code> <b>Claude naprawdę łączy się pod pokazany adres.</b> Pod adres z „Podłącz Claude Desktop” Claude łączy się tak, jak robi to Claude Desktop, widzi akcje i odczyty tej aplikacji i może z nich korzystać.</li>
   </ul>
 </section>
 
@@ -487,7 +514,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czeka na zbudowanie</h2>
   <p>Te obietnice obowiązują, ale jeszcze nic ich nie pilnuje: ich części aplikacji nie ma albo strażnik nie powstał. Przy każdej stoi, na co czeka.</p>
   <ul class="leads">
-    <li><b>Decyzja o propozycji rozstrzyga też jej wątek.</b> „Przyjmij propozycję” przenosi wątek przypięty do propozycji na założenie, które ona dodała, a „Odrzuć propozycję” zamyka go jako szum dla tezy; oba skutki mają wpis „Automatycznie, po Twojej decyzji”. <i>Czeka na: wpisy skutków w historii wątku; same skutki pilnuje już specyfikacja wątków tezy.</i></li>
     <li><b>Każda zmiana to akcja z zamkniętej listy.</b> Wiedzę, tezę i wątki zmienia wyłącznie akcja z listy, tak samo z ekranu, przez agenta i przez Claude'a. <i>Czeka na: strażnika bramki „tylko akcje zapisują”.</i></li>
     <li><b>Każda akcja zostawia wpis.</b> Wpis mówi, kto ją wykonał, kiedy, co zmieniła i dlaczego. <i>Czeka na: test, który przejdzie każdą akcję listy i sprawdzi jej wpis w historii.</i></li>
     <li><b>Agent ma tylko część akcji.</b> Przyjęcia propozycji, zmiany tezy oraz rozpoczęcia i zakończenia śledzenia spółki agent nie wykona. <i>Czeka na: test w przeglądarce, który naśle agenta na te akcje (teza i badacz już są).</i></li>
@@ -501,23 +527,20 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
+    <li><b>Na ekranie są tylko akcje, które robisz codziennie w sekundy.</b> Przyjmujesz albo odrzucasz propozycję, zamykasz wątek jako szum i zaczynasz albo przestajesz śledzić spółkę; resztę mówisz Claude'owi, który wykonuje te same akcje.</li>
+    <li><b>Nie ma edytora tezy ani wiedzy.</b> Tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
     <li><b>Lista jest zamknięta, ale nie ma limitu.</b> Akcji jest tyle, ile potrzeba, a nowa wchodzi przez zmianę tej specyfikacji.</li>
     <li><b>Dziennik akcji, nie event sourcing.</b> Stan nie jest odtwarzany z dziennika, bo jedna osoba i 20 spółek tego nie potrzebują.</li>
     <li><b>Ekrany nie są częścią ontologii.</b> Aplikacja czerpie wyłącznie z ontologii i zmienia ją tylko akcjami.</li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Akcja na każde pole</h4><p>„Ustaw próg”, „ustaw horyzont”, „ustaw stan” osobno: po raporcie kwartalnym dziennik ma 15 wpisów zamiast jednego „przejrzano raport”.</p></div>
-    <div class="rejected"><h4>Własna nazwa spółki</h4><p>Nazwa wpisana przy dodaniu bywała pomyłką („xd” zamiast NVIDIA) i nie dało się jej cofnąć. Nazwa jest faktem z listy spółek notowanych, więc zapisuje się ją raz, z tej listy.</p></div>
     <div class="rejected"><h4>Agent pisze wprost do danych</h4><p>Ten sam przychód trafia do wiedzy dwa razy i nie wiadomo, kto ani kiedy go zapisał.</p></div>
+    <div class="rejected"><h4>Formularz do każdego pola</h4><p>Poprawka przychodu z chmury to pięć pól i źródło do wklejenia, zamiast jednego zdania do Claude'a.</p></div>
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <p>Nic.</p>
-</section>
-
-<p class="muted">Szczegóły na pytanie: warunki każdej akcji, co dokładnie zawiera wpis dziennika, jak cofa się akcję, skąd wzięła się ta zasada.</p>
+<p class="muted">Szczegóły na pytanie: warunki każdej akcji, co dokładnie zawiera wpis dziennika, jak cofa się akcję, jak ekran dowiaduje się o zmianie.</p>
 <!-- CONTENT END -->
 </main>
 </div>
@@ -760,7 +783,7 @@ document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.paren
 
 const board = root.dataset.kind === "board";
 /* the owner comments section by section on what he approves: a spec and a plan */
-const commentable = ["spec", "plan"].includes(root.dataset.kind);
+const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];

@@ -110,7 +110,7 @@ function chartAddress(ticker: string): string {
     return `/spolki/${ticker}?zakladka=watki&widok=wykres`;
 }
 
-test("AC-thesis-threads-27 AC-thesis-threads-28 AC-interface-57 AC-interface-58 AC-interface-59: the threads tab shows the threads as a list or on the price chart over twelve months or two years, its tab and view stay in the address, a marker opens its thread, close markers merge, and what is irrelevant stays hidden until the switch is on", async ({
+test("AC-thesis-threads-27 AC-thesis-threads-28 AC-thesis-threads-51 AC-thesis-threads-50 AC-thesis-threads-52: the threads tab shows the threads as a list or on the price chart over twelve months or two years, its tab and view stay in the address, a marker opens its thread, close markers merge, and what is irrelevant stays hidden until the switch is on", async ({
     page,
 }) => {
     const ticker = await story(page);

@@ -1,7 +1,7 @@
 # suwstocks
 
 A system that keeps a living investment-thesis ontology per company: find the thesis, then monitor it as threads, signal
-over noise. The owner is the first user. The repository is set up from the solid .NET app template; the four specs are drafts until their features are built.
+over noise. The owner is the first user. The repository is set up from the solid .NET app template; each spec describes one goal of the owner.
 
 Rules for anyone — human or AI agent — changing this repository. `CLAUDE.md` only points here;
 this file is the one to edit. Commands, hooks and worktrees: [docs/development.md](docs/development.md). Not built yet: [TODO.md](TODO.md).
@@ -10,7 +10,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 ## Start here
 
-- `docs/notes/artifacts.md`: every published page (brief, ontology map, four specs) with its artifact link and local
+- `docs/notes/artifacts.md`: every published page (brief, ontology map, specs) with its artifact link and local
   source, in reading order.
 - `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid.
 - `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.

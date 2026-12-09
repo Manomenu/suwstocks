@@ -108,7 +108,7 @@ async function shownAsEnded(page: Page, ticker: string): Promise<void> {
     await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
 }
 
-test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-ontology-actions-12: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
+test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
     page,
 }) => {
     await page.goto("/spolki/HLVD");
@@ -194,7 +194,7 @@ test("AC-interface-54 AC-interface-31 AC-interface-41 AC-service-twin-11 AC-onto
     await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
 });
 
-test("AC-interface-54 AC-interface-32: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip, and a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({
+test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip, and a failed research says why in Polish and when the app tries again, and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "QRNT");
@@ -303,7 +303,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-interface-65: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
@@ -369,7 +369,9 @@ test("AC-interface-65: a research that reads until its last turn still ends fini
     await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-04-28");
 });
 
-test("AC-interface-66: a first research that ends without recording anything says so instead of passing for finished", async ({ page }) => {
+test("AC-company-knowledge-34: a first research that ends without recording anything says so instead of passing for finished", async ({
+    page,
+}) => {
     await known(page, "LRKM");
     await scriptResearch(page, "LRKM", [call("finish", { summary: "Gotowe.", notFound: REQUIRED_FACTS })]);
 
@@ -382,7 +384,7 @@ test("AC-interface-66: a first research that ends without recording anything say
     );
 });
 
-test("AC-interface-66: a quiet research of a company that already has knowledge still ends finished", async ({ page }) => {
+test("AC-company-knowledge-34: a quiet research of a company that already has knowledge still ends finished", async ({ page }) => {
     await known(page, "BRKL");
     const marker = fresh(10);
     await scriptResearch(page, "BRKL", [
@@ -409,7 +411,7 @@ test("AC-interface-66: a quiet research of a company that already has knowledge 
     await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
 });
 
-test("AC-interface-67: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
+test("AC-company-knowledge-35: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
     page,
 }) => {
     await known(page, "CRVN");
@@ -443,7 +445,7 @@ test("AC-interface-67: a first research cannot finish until every required fact 
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 
-test("AC-interface-67: a first research whose budget runs out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "PBWH");

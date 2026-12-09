@@ -407,7 +407,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Teza to krótki tekst i założenia, które da się obalić</h1>
+  <h1>Masz tezę spółki: krótki tekst i założenia, które da się obalić</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zbudowana w części</span></span><span>2026-12-05</span></div>
   <ul class="marks">
     <li class="mark">9 kryteriów</li>
@@ -416,10 +416,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Po co</h2>
-  <p>Sygnałem jest tylko to, co zmienia wiarę w założenie tezy, więc teza musi mieć założenia, które mogą się nie sprawdzić. Bez nich do każdej tezy pasuje każdy news.</p>
-  <p>Przykład: „Axon to świetna firma” niczego nie odsiewa. „Chmura rośnie szybciej niż sprzęt” odsiewa prawie wszystko.</p>
+<section data-role="goal">
+  <h2>Cel i stałe</h2>
+  <p><b>Cel:</b> masz dla spółki tezę, którą da się obalić, bo tylko wtedy wiadomo, który news jest sygnałem: sygnałem jest to, co zmienia wiarę w założenie tezy. Przykład: „Axon to świetna firma” niczego nie odsiewa, a „Chmura rośnie szybciej niż sprzęt” odsiewa prawie wszystko.</p>
+  <ul class="leads">
+    <li><b>Treść tezy zmieniasz tylko Ty.</b> Produkt proponuje, Ty przyjmujesz albo odrzucasz.<span class="note">ADR 0001</span></li>
+    <li><b>Teza to krótki tekst i założenia.</b> Bez pól do wypełnienia na każdy typ tezy.<span class="note">ADR 0004</span></li>
+  </ul>
 </section>
 
 <section data-role="scenarios">
@@ -480,7 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Produkt nie zna portfela.</b> Śledzi tezę, nie pieniądze, więc można śledzić też spółkę, której się nie ma.</li>
     <li><b>Śledzenie nie czeka na tezę.</b> Spółka jest śledzona albo nie, od Twojego kliknięcia, a teza to osobny fakt: gdy śledzenie zaczynało się dopiero od pierwszej tezy, przycisk mówił jedno, a lista śledzonych drugie.</li>
     <li><b>Trafności tezy nie mierzymy kursem.</b> Kurs miesza tezę z nastrojem rynku, a historia tezy pozwala ocenić ją samemu.</li>
-    <li><b>Kto i jak zmienia tezę, mówi specyfikacja akcji.</b> Przyjęcie tezy, propozycja i zmiana stanu to akcje z jej listy.</li>
+    <li><b>Kto i jak zmienia tezę, mówi spec „Teza z Claude'em”.</b> Przyjęcie tezy, propozycja i zmiana stanu to akcje z jej listy.</li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Teza jako wolny tekst</h4><p>„Świetna firma z fosą” nie da się obalić, więc żaden news jej nie zmienia.</p></div>

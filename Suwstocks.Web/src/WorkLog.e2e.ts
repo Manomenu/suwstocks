@@ -21,7 +21,7 @@ interface WorkLine {
     failure: string | null;
 }
 
-const RESEARCHED = "TRCW";
+const RESEARCHED = "WKLG";
 
 function asked(sql: string) {
     return `/api/work-log?sql=${encodeURIComponent(sql)}`;

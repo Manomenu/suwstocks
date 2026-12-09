@@ -178,6 +178,11 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
         "select cost_usd from work_log where company = 'QWLL' and step = 'model-call' and searches = 1",
     );
     expect(paid.map((line) => line.cost_usd > 0)).toEqual([true, true]);
+    const [end] = await workLog<{ over_budget_usd: number; over_budget_percent: number }>(
+        page,
+        "select over_budget_usd, over_budget_percent from work_log where company = 'QWLL' and step = 'run-end'",
+    );
+    expect(end).toEqual({ over_budget_usd: 0, over_budget_percent: 0 });
 });
 
 test("AC-research-budget-17 a search asked for after the budget is spent does not run, also in the step of earlier searches", async ({
@@ -205,8 +210,8 @@ test("AC-research-budget-19 a step dearer than the whole budget or five times th
     await scriptResearch(page, "SPNW", [
         shares(7_300_000, 0.001),
         list(0.001),
-        list(0.001),
         list(Number((budget / 10).toFixed(6))),
+        list(Number((budget / 5).toFixed(6))),
         list(Number((budget * 1.5).toFixed(6))),
     ]);
 

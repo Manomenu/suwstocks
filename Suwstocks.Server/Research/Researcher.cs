@@ -41,6 +41,9 @@ internal sealed partial class Researcher(
         ResearchTools.RecordFact,
         ResearchTools.RecordHappening,
         ResearchTools.NoteNotFound,
+        ResearchTools.Judge,
+        ResearchTools.Open,
+        ResearchTools.Extend,
         ResearchTools.Finish,
     ];
     private const int ResultsPerSearch = 5;
@@ -308,7 +311,7 @@ internal sealed partial class Researcher(
         tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var over = tally.Spent >= budget;
+            var over = tally.Exhausted;
             if (over)
             {
                 if (turnsOver == FinishingTurns)
@@ -372,8 +375,8 @@ internal sealed partial class Researcher(
             {
                 var called = workLog.Now;
                 var outcome =
-                    tools.OnlyFinishing && !ClosingTools.Contains(call.Function.Name) ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
-                    : call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, budget, tally, trail, cancellationToken)
+                    call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, tally, trail, cancellationToken)
+                    : tally.Exhausted && !ClosingTools.Contains(call.Function.Name) ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
                     : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
@@ -398,7 +401,6 @@ internal sealed partial class Researcher(
 
     private async Task<ToolOutcome> SearchedAsync(
         ToolCall call,
-        decimal budget,
         ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
@@ -408,7 +410,7 @@ internal sealed partial class Researcher(
         {
             return ToolOutcome.Answer(ResearchPrompt.NoQuery);
         }
-        if (tally.Spent >= budget)
+        if (tally.Exhausted)
         {
             return ToolOutcome.Answer(ResearchPrompt.SearchOverBudget);
         }

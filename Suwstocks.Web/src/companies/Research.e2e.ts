@@ -459,7 +459,7 @@ test("AC-company-knowledge-35: a first research whose budget runs out before eve
             value: { number: 8_000_000 },
             source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
         }),
-        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, budget / 20)),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, budget / 16)),
     ]);
 
     await claudeResearches("PBWH");

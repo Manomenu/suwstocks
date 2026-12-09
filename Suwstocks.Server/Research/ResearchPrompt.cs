@@ -218,7 +218,7 @@ internal static class ResearchPrompt
     public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number and the facts you did not find in notFound, within two replies; the second of them may only call finish."
+            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
         );
 
     public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";

@@ -30,10 +30,7 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
             cost_usd numeric,
             searches integer,
             failure text,
-            ms bigint,
-            over_budget_usd numeric,
-            over_budget_percent numeric,
-            warning text
+            ms bigint
         )
         """;
 

@@ -39,10 +39,12 @@ internal sealed class ResearchTally
             : null;
     }
 
-    public BudgetOver? Over() =>
+    public bool Exhausted => Spent >= Budget;
+
+    public BudgetOver Over() =>
         Budget is { } budget && budget > 0
             ? new BudgetOver(Math.Max(0, Spent - budget), Math.Round(Math.Max(0, Spent - budget) / budget * 100, 1))
-            : null;
+            : new BudgetOver(0, 0);
 
     public IReadOnlyList<ResearchAnswer> Answers { get; set; } = [];
 

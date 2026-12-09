@@ -39,7 +39,7 @@ internal sealed class ResearchTrail(string company, long run)
         );
     }
 
-    public WorkLine Ended(DateTimeOffset at, ResearchFailure? failure, BudgetOver? over) =>
+    public WorkLine Ended(DateTimeOffset at, ResearchFailure? failure, BudgetOver over) =>
         new(
             at,
             Actor.Agent,
@@ -47,8 +47,8 @@ internal sealed class ResearchTrail(string company, long run)
             Company: company,
             Run: run,
             Failure: failure,
-            OverBudgetUsd: over?.Usd,
-            OverBudgetPercent: over?.Percent
+            OverBudgetUsd: over.Usd,
+            OverBudgetPercent: over.Percent
         );
 
     private static long MillisecondsBetween(DateTimeOffset from, DateTimeOffset to) => (long)(to - from).TotalMilliseconds;

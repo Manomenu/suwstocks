@@ -439,93 +439,63 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-09</span></div>
   <ul class="marks">
     <li class="mark">2 kryteria</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark waits">czeka na Twoje „ok”</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> widzisz, ile system jest wart na docelowym, mocnym modelu, bo badanie spółki robi Opus 5.5. Przykład: przy starcie wybierasz „Opus przez Claude API”, dodajesz Samsarę (IOT), a badanie kończy się wiedzą w budżecie, który wybrałeś.</p>
+  <p><b>Cel:</b> widzisz, ile system jest wart na docelowym, mocnym modelu, bo badanie spółki robi Opus z pełnym warsztatem swojego dostawcy. Przykład: przy starcie wybierasz „Opus przez Claude API”, dodajesz Samsarę (IOT), a badanie kończy się wiedzą w budżecie, który wybrałeś.</p>
   <ul class="leads">
-    <li><b>Budżet to próg, nie sufit.</b> Do progu badacz pracuje swobodnie, po nim zostaje mu tylko zapis i zakończenie z brakami; ta sama zasada dla każdego modelu, więc koszt kroku Opusa musi być znany.<span class="note">Stała suwstocks; Twoja decyzja z 9 grudnia 2026 (wątek o budżecie)</span></li>
-    <li><b>Claude API nie podaje kwoty, tylko liczby tokenów.</b> Kwotę kroku da się więc policzyć tylko z cennika Anthropic: Opus 5.5 to $4 za milion tokenów wejścia, $20 wyjścia, $0,20 odczytu z pamięci podręcznej, $5 zapisu do niej.<span class="note">Dokumentacja Claude API i cennika Anthropic, 9 grudnia 2026</span></li>
-    <li><b>Testy i bramka nigdy nie wołają prawdziwego modelu.</b> Claude API dostaje swojego bliźniaka; prawdziwe badanie na Opusie płaci Twój budżet i rusza tylko po Twojej zgodzie.<span class="note">AGENTS.md; Twoja decyzja</span></li>
+    <li><b>Budżet to próg, więc koszt każdego kroku musi być znany.</b> Do progu badacz pracuje swobodnie, po nim zostaje mu tylko zapis i zakończenie z brakami.<span class="note">Stała suwstocks; Twoja decyzja z 9 grudnia 2026</span></li>
+    <li><b>Claude API podaje tokeny i wyszukania, nie dolary.</b> Anthropic nie wystawia cennika przez API; publiczne, darmowe API modeli OpenRoutera podaje ceny Opusa równe cennikowi Anthropic.<span class="note">Dokumentacja Claude API; porównanie obu cenników, 9 grudnia 2026</span></li>
+    <li><b>Testy i bramka nigdy nie wołają prawdziwego modelu.</b> Prawdziwe badanie na Opusie płacą Twoje kredyty z Claude Max i rusza tylko po Twojej zgodzie.<span class="note">AGENTS.md; Twoja decyzja</span></li>
   </ul>
-  <p class="muted">Usunięte: obietnice, które już trzymają inne specy (badanie kończy się zapisem, nazwane powody porażek dostawcy modelu w specu bliźniaków); zapasowy model przy odmowie Opusa, bo po cichu podmieniałby model, który właśnie oceniasz.</p>
+  <p class="muted">Usunięte: ceny wpisywane ręcznie, bo nie chcesz ich pilnować; wspólne narzędzie wyszukiwania dla wszystkich modeli, bo jakość wygrywa z jednolitością; zapasowy model przy odmowie, bo po cichu podmieniałby model, który oceniasz.</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Jeden wybór przy starcie decyduje, kto bada. Pokazuje: AC-claude-api-researcher-2.</p>
+  <p>Jeden wybór przy starcie decyduje, kto bada. Pokazuje: AC-claude-api-researcher-2, 4.</p>
   <div class="flow">
-    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>1) bliźniak, za darmo (domyślnie)</li><li>2) DeepSeek przez OpenRouter</li><li>3) Opus przez Claude API</li></ul></div>
-    <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">te same narzędzia i polecenie</p><ul><li>wyszukiwanie przez serwer, jak przy DeepSeeku</li><li>koszt kroku z tokenów</li></ul></div>
-    <div><span class="tag accent">budżet</span><h4>Koniec</h4><p class="when">po progu tylko zapis</p><ul><li>wiedza zapisana</li><li>braki nazwane</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Start</h4><p class="when">just tmux-dev start</p><ul><li>bliźniak (domyślnie)</li><li>DeepSeek przez OpenRouter</li><li>Opus przez Claude API</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Profil budżetu</h4><p class="when">pod każdym model i myślenie</p></div>
+    <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">wyszukiwarka i czytnik stron Anthropic</p></div>
+    <div><span class="tag accent">budżet</span><h4>Koszt kroku</h4><p class="when">tokeny i wyszukania razy cennik z API</p></div>
   </div>
-  <p>Kwota jednego kroku Opusa, z liczb, które podaje Claude API. Pokazuje: AC-claude-api-researcher-2.</p>
-  <table>
-    <tr><th>Pozycja kroku</th><th>Ile</th><th>Cena</th><th>Kwota</th></tr>
-    <tr><td>wejście</td><td>10 000 tokenów</td><td>$4 / mln</td><td>$0,040</td></tr>
-    <tr><td>zapis do pamięci podręcznej</td><td>2 000 tokenów</td><td>$5 / mln</td><td>$0,010</td></tr>
-    <tr><td>odczyt z pamięci podręcznej</td><td>30 000 tokenów</td><td>$0,20 / mln</td><td>$0,006</td></tr>
-    <tr><td>wyjście, z myśleniem</td><td>1 500 tokenów</td><td>$20 / mln</td><td>$0,030</td></tr>
-    <tr><td><b>krok</b></td><td></td><td></td><td><b>$0,086</b></td></tr>
-  </table>
-  <p class="muted">Liczby kroku są przykładem, ceny pochodzą z cennika. Wyszukania mają swój koszt z rachunku, jak przy DeepSeeku.</p>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <h3>Gdy bada Opus</h3>
   <ul class="checks">
-    <li><code>AC-claude-api-researcher-2</code> <b>Kwota kroku wynika z cennika i zużycia.</b> Krok z 10 000 tokenów wejścia, 2 000 zapisanych i 30 000 odczytanych z pamięci podręcznej oraz 1 500 wyjścia ma w śladzie pracy kwotę $0,086 i tyle dolicza się do wydanych w badaniu.</li>
+    <li><code>AC-claude-api-researcher-2</code> <b>Kwota kroku wynika z cennika i zużycia.</b> Krok z 10 000 tokenów wejścia, 2 000 zapisanych i 30 000 odczytanych z pamięci podręcznej, 1 500 wyjścia i jednym wyszukaniem ma w śladzie pracy kwotę policzoną z cen odczytanych z cennika ($0,096 przy dzisiejszych) i tyle dolicza się do wydanych w badaniu.</li>
   </ul>
   <h3>Gdy wybierasz budżet</h3>
   <ul class="checks">
-    <li><code>AC-claude-api-researcher-4</code> <b>Pod każdym profilem widać model i głębokość myślenia.</b> W oknie „Budżet rozpoznania” i w „Budżecie dziennym” każdy profil pokazuje model, który zrobi tę pracę: przy Opusie Light i Zalecany „Opus 5.5 · medium”, Extended „Opus 5.5 · high”, a przy DeepSeeku jego nazwę z domyślnym myśleniem.</li>
+    <li><code>AC-claude-api-researcher-4</code> <b>Pod każdym profilem widać model i głębokość myślenia.</b> W oknie „Budżet rozpoznania” i w „Budżecie dziennym” każdy profil pokazuje model, który zrobi tę pracę, i jego głębokość myślenia, tak jak są ustawione dla tego profilu.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Po progu Opus dostaje tylko zapis i zakończenie, bez wymuszenia.</b> Opus 5.5 odrzuca wymuszone narzędzie, więc te dwa są jedynymi podanymi narzędziami, z poleceniem, żeby skończyć.<span class="note">Dokumentacja Claude API</span></li>
-    <li><b>Opus wyszukuje przez serwer, nie wyszukiwarką Anthropic.</b> Jedna droga dla obu modeli: serwer wykonuje wyszukania po kolei i bierze koszt z rachunku, bez limitu na krok.<span class="note">Swoboda w granicach celu</span></li>
-    <li><b>Pamięć podręczna rozmowy jest zawsze włączona.</b> Każdy krok czyta poprzednie po $0,20 zamiast $4 za milion tokenów, a odpowiedzi są te same.<span class="note">Cennik Anthropic</span></li>
-    <li><b>Klucz leży w pliku .env, jak klucze OpenRoutera, Tiingo i Finnhub.</b> Plik jest poza repozytorium, a start czyta go razem z resztą; jedna linia, <code>Anthropic__ApiKey</code>.<span class="note">docs/development.md</span></li>
+    <li><b>Opus wyszukuje i czyta strony narzędziami Anthropic.</b> Wyszukanie kosztuje jak w cenniku, czytanie strony tylko tokeny; wyszukania w jednym kroku liczą się po kroku, a ewentualne przekroczenie progu zapisuje ślad.<span class="note">Swoboda w granicach celu</span></li>
+    <li><b>Cennik odczytany raz zostaje do następnego odczytu.</b> Gdy cennik chwilowo nie odpowiada, liczymy z ostatnich cen; bez żadnych cen badanie na Opusie nie rusza i mówi dlaczego.<span class="note">Bez ceny nie ma progu</span></li>
+    <li><b>Kwoty profili i głębokość myślenia siedzą w konfiguracji.</b> Na start dla Opusa: Light i Zalecany myślą medium, Extended high; kwoty poprawi prawdziwe użycie, więc żaden test ich nie trzyma.<span class="note">Twoja decyzja z 9 grudnia 2026</span></li>
   </ul>
-  <h3>Kwoty i myślenie Opusa</h3>
-  <table>
-    <tr><th>Profil</th><th>Rozpoznanie</th><th>Dziennie</th><th>Myślenie</th></tr>
-    <tr><td>Light</td><td>$0,50</td><td>$0,10</td><td>medium</td></tr>
-    <tr><td>Zalecany</td><td>$1,50</td><td>$0,30</td><td>medium</td></tr>
-    <tr><td>Extended</td><td>$4</td><td>$1</td><td>high</td></tr>
-  </table>
-  <p class="muted">Kwoty są wstępne: poprawi je prawdziwe użycie, więc żaden test nie trzyma ich wartości. DeepSeek ma swoje ($0,10 / $0,50 / $2 i $0,01 / $0,05 / $0,20) i domyślne myślenie. Twoja decyzja z 9 grudnia 2026.</p>
   <h3>Czeka na strażnika</h3>
   <ul class="leads">
-    <li><b>Start pyta o badacza i bez klucza mówi, której linii brakuje.</b> Bliźniak zostaje domyślny i darmowy; gdy aplikację uruchamia Ci Claude do testów, wybiera Opusa.<span class="note">Twoja decyzja z 9 grudnia 2026. Czeka na: test skryptu startu; dziś żaden test go nie uruchamia</span></li>
+    <li><b>Start pyta o badacza i bez klucza mówi, której linii brakuje.</b> Bliźniak zostaje domyślny; gdy aplikację uruchamia Ci Claude do testów, wybiera Opusa.<span class="note">Czeka na: test skryptu startu; dziś żaden test go nie uruchamia</span></li>
   </ul>
   <h3>Odrzucone podejścia</h3>
   <div class="cols">
-    <div class="chosen"><h4>A. Claude API wprost</h4><p>Płacą Twoje kredyty API z subskrypcji Claude ($100), których OpenRouter nie przyjmie; wymaga klienta, bliźniaka i cennika w aplikacji.</p></div>
-    <div class="rejected"><h4>B. Opus przez OpenRouter</h4><p>Zero kodu i kwota od dostawcy, ale płaci konto OpenRouter z prowizją; kredytów Anthropic tam nie użyjesz.</p></div>
+    <div class="chosen"><h4>A. Cennik z publicznego API</h4><p>Ceny Opusa z darmowego API modeli OpenRoutera, bez klucza; zmiana cennika dochodzi sama.</p></div>
+    <div class="rejected"><h4>B. Raz w miesiącu agent czyta stronę cennika</h4><p>Działa, ale to zgadywanie ze strony dla ludzi; zostaje na wypadek, gdyby API zniknęło.</p></div>
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q4">
-      <legend>Skąd brać cenę tokena Opusa, skoro nie chcesz utrzymywać cen?</legend>
-      <p class="why">Claude API przy kroku podaje tylko tokeny, bez kwoty, a bez kwoty nie ma progu. Cenę Anthropic ustala jedną dla danego modelu, nie rynek dostawców, więc zmienia się razem ze zmianą modelu, nie co tydzień.</p>
-      <label data-recommended><input type="radio" value="with-model"><span><b>Cztery ceny zapisane przy nazwie modelu</b><small>zmieniasz model, zmieniasz je w tym samym miejscu; nic do śledzenia na co dzień</small></span></label>
-      <label><input type="radio" value="openrouter-list"><span><b>Cennik Opusa pobierany z OpenRoutera przy starcie</b><small>zero liczb u nas, ale zależność od cudzej listy cen</small></span></label>
-    </fieldset>
-  </form>
-</section>
-
-<p class="muted">Szczegóły na pytanie: skąd szacunek kosztu badania na Opusie, co bliźniak Claude API umie.</p>
+<p class="muted">Szczegóły na pytanie: skąd szacunek kosztu badania na Opusie, co bliźniak Claude API umie, jak nazwa modelu w Claude API łączy się z cennikiem.</p>
 <!-- CONTENT END -->
 </main>
 </div>

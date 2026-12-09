@@ -15,7 +15,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
 });
 
 test(
-    "AC-interface-3 AC-ontology-actions-20 a ticker nobody follows opens its page from the bar, and following it there gives it its official name and records who added it",
+    "AC-followed-companies-1 AC-followed-companies-6 a ticker nobody follows opens its page from the bar, and following it there gives it its official name and records who added it",
     RESEARCH,
     async ({ page }) => {
         await page.goto("/");
@@ -35,7 +35,7 @@ test(
     },
 );
 
-test("AC-ontology-actions-20 a name sent by Claude or with a competitor's fact never becomes a company's name", async ({ page }) => {
+test("AC-followed-companies-6 a name sent by Claude or with a competitor's fact never becomes a company's name", async ({ page }) => {
     const ticker = fresh();
     const rival = fresh();
 
@@ -59,7 +59,7 @@ test("AC-ontology-actions-20 a name sent by Claude or with a competitor's fact n
     await expect(page.getByText("xd", { exact: true })).toHaveCount(0);
 });
 
-test("AC-interface-53 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({
+test("AC-followed-companies-2 a US company that is not here yet is found by a part of its name and its page opens from the bar", async ({
     page,
 }) => {
     await page.goto("/");
@@ -74,7 +74,7 @@ test("AC-interface-53 a US company that is not here yet is found by a part of it
 });
 
 test(
-    "AC-interface-53 a fragment from the middle of a name offers the followed companies first, then the listed ones",
+    "AC-followed-companies-2 a fragment from the middle of a name offers the followed companies first, then the listed ones",
     RESEARCH,
     async ({ page }) => {
         await follow(page, "ELMR");

@@ -126,7 +126,7 @@ async function callTool<T>(name: string, args: Record<string, unknown>): Promise
 }
 
 test(
-    "AC-interface-33 AC-interface-36 AC-interface-38 AC-interface-43 AC-interface-44 AC-interface-45 AC-thesis-threads-10: entries an agent adds show without a reload, j, k, Cofnij, Enter and Esc walk them, an opened entry is read and comes back when its thread grows, and a refused close brings it back",
+    "AC-thesis-threads-42 AC-thesis-threads-44 AC-thesis-threads-46 AC-thesis-with-claude-5 AC-thesis-threads-48 AC-thesis-threads-49 AC-thesis-threads-10: entries an agent adds show without a reload, j, k, Cofnij, Enter and Esc walk them, an opened entry is read and comes back when its thread grows, and a refused close brings it back",
     SOLO,
     async ({ page }) => {
         await page.clock.install();
@@ -208,7 +208,7 @@ test(
     },
 );
 
-test("AC-interface-35 AC-interface-37 AC-interface-39 AC-thesis-threads-12 AC-thesis-threads-19: closing as noise takes an entry off, Cofnij reopens it and later news does not, and an event important outside the thesis becomes a proposal you accept on the list", async ({
+test("AC-thesis-threads-43 AC-thesis-threads-45 AC-thesis-threads-47 AC-thesis-threads-12 AC-thesis-threads-19: closing as noise takes an entry off, Cofnij reopens it and later news does not, and an event important outside the thesis becomes a proposal you accept on the list", async ({
     page,
 }) => {
     const told = await story(page, "Plotka o przejęciu");
@@ -508,7 +508,9 @@ test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumpt
     await expect(thread).toContainText(text.threads.proposal);
 });
 
-test("AC-interface-46: the last shown list stays on screen when the server stops answering, with the time it is from", async ({ page }) => {
+test("AC-thesis-threads-57: the last shown list stays on screen when the server stops answering, with the time it is from", async ({
+    page,
+}) => {
     const told = await story(page, "Nowa fabryka");
     const other = await covered(page);
     await page.goto("/");
@@ -529,7 +531,7 @@ test("AC-interface-46: the last shown list stays on screen when the server stops
     await expect(shown).toBeVisible();
 });
 
-test("AC-ontology-actions-13: Claude reads the same threads and reading list the screens show", async ({ page }) => {
+test("AC-thesis-with-claude-1: Claude reads the same threads and reading list the screens show", async ({ page }) => {
     const told = await story(page, "Kontrakt z armią");
 
     const threads = await callTool<Schemas["CompanyThreads"]>("company-threads", { ticker: told.ticker });
@@ -609,7 +611,7 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     expect(judgements.map((entry) => entry.actor)).toEqual(["owner", "agent", "agent"]);
 });
 
-test("AC-ontology-actions-17: the state change your breaking verdict causes is carried out on your behalf, in the assumption's history, and the journal keeps your verdict", async ({
+test("AC-thesis-threads-41: the state change your breaking verdict causes is carried out on your behalf, in the assumption's history, and the journal keeps your verdict", async ({
     page,
 }) => {
     const company = await covered(page);

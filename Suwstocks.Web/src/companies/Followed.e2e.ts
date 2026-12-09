@@ -5,7 +5,7 @@ import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
 import { researchRead } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
-test("AC-interface-62 AC-interface-63 AC-interface-64 the followed companies show each followed company once by name with its logo and ticker, one followed from the click on start following before it has a thesis, and none stopped by mistake with one click", async ({
+test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 the followed companies show each followed company once by name with its logo and ticker, one followed from the click on start following before it has a thesis, and none stopped by mistake with one click", async ({
     page,
 }) => {
     const run = fresh(4);
@@ -59,7 +59,7 @@ test("AC-interface-62 AC-interface-63 AC-interface-64 the followed companies sho
     await expect(page.getByRole("heading", { level: 1, name: second.name, exact: true })).toBeVisible();
 });
 
-test("AC-interface-62 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {
+test("AC-followed-companies-3 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {
     await followNothing(page);
 
     await page.goto("/spolki");

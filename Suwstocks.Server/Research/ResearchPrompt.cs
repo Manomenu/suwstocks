@@ -19,7 +19,8 @@ internal static class ResearchPrompt
            long document is far longer than your replies: never read it part after part from the start. Find the parts
            that matter with read_filing's find (the business, the revenue by segment or product, the customers, the
            competition, the management) and read each at the offset found.
-        2. Call read_company_facts for reported figures (shares outstanding, cash, debt); each figure names the accession
+        2. Call read_company_facts for reported figures (shares outstanding, cash, debt, research and development expense,
+           capital expenditures, each quarter where reported); each figure names the accession
            number of the filing it comes from: record them right away.
         3. Record what the documents say as soon as you read it, not at the end: record_observation for a value of one fact (an indicator, with the revenue
            engine's, cost line's or initiative's name as subject, or a competitor's ticker and name; the result, capital

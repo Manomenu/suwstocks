@@ -114,7 +114,6 @@ test.describe(() => {
             {
                 kind: "CallsTools",
                 cost,
-                searches: 2,
                 calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
             },
             { kind: "Fails", status: 402, text: "Insufficient credits" },
@@ -130,7 +129,6 @@ test.describe(() => {
         expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "run-end"]);
         const modelCalls = lines.filter((line) => line.step === "model-call");
         expect(modelCalls.map((line) => line.cost_usd)).toEqual([cost, null]);
-        expect(modelCalls[0]?.searches).toBe(2);
         const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: null });
         expect(tool?.journal).toBeGreaterThan(0);

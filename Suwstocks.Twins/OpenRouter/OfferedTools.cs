@@ -11,15 +11,15 @@ internal static class OfferedTools
                 .Select(tool => tool.GetProperty("function").GetProperty("name").GetString() ?? ""),
         ];
 
-    public static int Searches(JsonElement body) =>
-        Tools(body)
-            .Where(tool => tool.TryGetProperty("type", out var type) && type.GetString() == "openrouter:web_search")
-            .Select(tool =>
-                tool.TryGetProperty("parameters", out var parameters) && parameters.TryGetProperty("max_uses", out var uses)
-                    ? uses.GetInt32()
-                    : 0
-            )
-            .FirstOrDefault();
+    public static int? WebResults(JsonElement body) =>
+        body.TryGetProperty("plugins", out var plugins) && plugins.ValueKind == JsonValueKind.Array
+            ? plugins
+                .EnumerateArray()
+                .Where(plugin => plugin.TryGetProperty("id", out var id) && id.GetString() == "web")
+                .Select(plugin => plugin.TryGetProperty("max_results", out var most) ? most.GetInt32() : 5)
+                .Cast<int?>()
+                .FirstOrDefault()
+            : null;
 
     private static IReadOnlyList<JsonElement> Tools(JsonElement body) =>
         body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array ? [.. tools.EnumerateArray()] : [];

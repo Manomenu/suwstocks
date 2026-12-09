@@ -206,10 +206,10 @@ internal static class ResearchPrompt
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
         );
 
-    public static string Budget(decimal budget) =>
+    public static string Budget(decimal budget, decimal searchPrice) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search costs about ${ChatTool.SearchPrice:0.000}, as much as several replies: one reply may search at most {ChatTool.MostSearchesPerReply} times and only as often as what is left pays for, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
+            $"\nThis research may spend ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and each web search costs ${searchPrice:0.000} and more for reading what it found, as much as several replies, and runs only when what is left pays for it, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. When what is left pays for two more replies, they offer finish alone; when it pays for none, the research ends."
         );
 
     public const string CallsAsText =
@@ -239,5 +239,10 @@ internal static class ResearchPrompt
         );
 
     public const string Searches =
-        "\nYou may search the web: use it for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title.";
+        "\nYou may search the web with web_search, one query a call: use it for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title.";
+
+    public const string NoQuery = "Refused, nothing searched: give web_search a query.";
+
+    public const string SearchUnpaid =
+        "Refused, nothing searched: what is left of the budget does not pay for a search, reading what it finds and the two finishing replies. Work on with the filings and the news.";
 }

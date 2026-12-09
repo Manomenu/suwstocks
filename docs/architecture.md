@@ -158,13 +158,16 @@ In every run the model also has the three knowledge reads Claude has over MCP, a
 company by its ticker), `read_relations` (the facts other companies recorded about one as their competitor) and
 `search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
 
-The model may also search the web through OpenRouter's server tool `openrouter:web_search` (OpenRouter runs the search
-and puts the pages into the model's context, cited as `url_citation` annotations; checked on Chat Completions on
-2026-12-06, about $0.007 a search). A research gets `Research:SearchesPerQuestion` (1) a question and
-`Research:ScoutingSearches` (3) more, and all researches of a UTC day together at most `Research:SearchesPerDay` (200);
-`WebSearchBudget` hands them out, each request offers what is left as `max_uses`, and the searches spent
-(`usage.server_tool_use_details.web_search_requests`) are stored with the run. The OpenRouter twin searches as many times
-as a scripted turn says, never more than offered, and cites made-up pages.
+The model may also search the web with its own tool `web_search`, one query a call, which the server runs itself, not the
+provider: OpenRouter's server tool `openrouter:web_search` does not hold `max_uses` on Chat Completions (a real research
+searched 5 times where 3 were offered), so a budget would have to reserve 30 searches a step. The server sends the query
+as its own request with OpenRouter's `web` plugin (one search a request, `Research:SearchPrice`, $0.007 at Exa, and
+`Research:ResultsPerSearch` pages, cited as `url_citation` annotations) and gives the pages back as the tool's result.
+Before a search the server checks that what is left pays for it, for reading its pages and for the two finishing steps,
+and refuses it otherwise; its cost counts into what the research spent, and the work log gets its own model-call line.
+OpenRouter marks the `web` plugin deprecated (checked 2026-12-09), so the search lives in one method of the OpenRouter
+client, the one place to change when the search provider changes. The OpenRouter twin answers a request with the `web`
+plugin as one search of made-up pages and keeps the queries it got.
 
 ### Logos: what the company looks like
 

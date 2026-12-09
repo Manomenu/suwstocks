@@ -10,6 +10,8 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
 {
     private const int MaxLoggedBody = 500;
 
+    private const string WebPlugin = "web";
+
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -25,6 +27,21 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         CancellationToken cancellationToken
     )
     {
+        return await SendAsync(
+            new ChatRequest(
+                options.Value.Model,
+                messages,
+                tools.Count == 0 ? null : tools,
+                forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
+                maxReplyTokens,
+                options.Value.MaxPrice?.Preferences
+            ),
+            cancellationToken
+        );
+    }
+
+    private async Task<ServiceReply<ModelReply, ModelFailure>> SendAsync(ChatRequest chat, CancellationToken cancellationToken)
+    {
         if (options.Value.ApiKey.Length == 0)
         {
             LogNoKey();
@@ -32,17 +49,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         }
         using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
         {
-            Content = JsonContent.Create(
-                new ChatRequest(
-                    options.Value.Model,
-                    messages,
-                    tools.Count == 0 ? null : tools,
-                    forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
-                    maxReplyTokens,
-                    options.Value.MaxPrice?.Preferences
-                ),
-                options: Wire
-            ),
+            Content = JsonContent.Create(chat, options: Wire),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.ApiKey);
         try
@@ -63,6 +70,43 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             LogNoAnswer(error.GetType().Name);
             return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
         }
+    }
+
+    public async Task<ServiceReply<WebSearchFound, ModelFailure>> SearchAsync(
+        string query,
+        int results,
+        int replyTokens,
+        CancellationToken cancellationToken
+    )
+    {
+        var reply = await SendAsync(
+            new ChatRequest(
+                options.Value.Model,
+                [ChatMessage.User(query)],
+                null,
+                null,
+                replyTokens,
+                options.Value.MaxPrice?.Preferences,
+                [new ChatPlugin(WebPlugin, results)]
+            ),
+            cancellationToken
+        );
+        return reply.Match(
+            found =>
+                ServiceReply<WebSearchFound, ModelFailure>.Of(
+                    new WebSearchFound(
+                        found.Message.Content ?? "",
+                        [
+                            .. (found.Message.Annotations ?? [])
+                                .Select(annotation => annotation.UrlCitation)
+                                .OfType<FoundPage>()
+                                .Where(page => page.Url is { Length: > 0 }),
+                        ],
+                        found.Usage
+                    )
+                ),
+            ServiceReply<WebSearchFound, ModelFailure>.Of
+        );
     }
 
     public async Task<ServiceReply<ModelPrice, ModelFailure>> PriceAsync(CancellationToken cancellationToken)

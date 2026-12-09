@@ -189,6 +189,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "read_company_facts",
                 "read_knowledge",
                 "read_relations",
+                "web_search",
                 "search_knowledge",
                 "record_observation",
                 "record_event",
@@ -542,29 +543,33 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_model_may_search_the_web_three_times_a_reply_while_the_budget_pays_for_the_most_searches_the_provider_allows_and_two_steps_after_them_and_not_in_the_replies_that_offer_finish_alone()
+    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_one_the_budget_cannot_pay_for_is_refused()
     {
-        await using var roomy = With(App, new() { ["Research:Budgets:Recommended:First"] = "1.00" });
+        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.02" });
         var before = App.Twin.OpenRouter.Received.Count;
+        var searched = App.Twin.OpenRouter.Searches.Count;
 
         var run = await ResearchedAsync(
-            roomy,
+            tight,
             Halvard,
+            ModelTurn.CallsTools(WebSearch("halvard calibration market"), WebSearch("halvard customers")) with
+            {
+                Cost = 0.001m,
+            },
             ModelTurn.CallsTools(Shares(Filing())) with
             {
-                Searches = 3,
-                Cost = 0.35m,
-            },
-            ModelTurn.CallsTools(Finish()) with
-            {
-                Cost = 0.01m,
+                Cost = 0.001m,
             }
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal((true, 3), (run.Finished(), run.Searches));
-        Assert.Equal((3, 0), (requests[0].SearchesOffered, requests[1].SearchesOffered));
+        Assert.Equal(["halvard calibration market"], App.Twin.OpenRouter.Searches.Skip(searched));
+        Assert.Equal((true, 1), (run.Finished(), run.Searches));
+        Assert.StartsWith("[{\"url\":\"https://search.example/", ToolMessage(requests[1], 0), StringComparison.Ordinal);
+        Assert.StartsWith("Refused, nothing searched: what is left of the budget", ToolMessage(requests[1], 1), StringComparison.Ordinal);
     }
+
+    private static ScriptedCall WebSearch(string query) => new("web_search", Arguments(new { query }));
 
     private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 

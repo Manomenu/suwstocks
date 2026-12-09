@@ -36,6 +36,8 @@ internal sealed partial class Researcher(
     private const int MaxLogged = 300;
     private const int FinishingTurns = 2;
     private const int CharactersPerTokenAtLeast = 2;
+    private const int TokensPerFoundPage = 2000;
+    private const int TokensPerQuery = 200;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -147,7 +149,7 @@ internal sealed partial class Researcher(
             return ResearchEnd.Failed(ResearchFailure.Unexpected);
         }
         var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget, options.Value.SearchPrice) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?
             [
@@ -327,13 +329,10 @@ internal sealed partial class Researcher(
                 told = true;
                 conversation.Add(ChatMessage.User(ResearchPrompt.Spent(spent, budget, (int)(left / step))));
             }
-            var searches = !last && ChatTool.SearchesFit(left, step, FinishingTurns, price) ? ChatTool.MostSearchesPerReply : 0;
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                last ? finishing
-                    : searches > 0 ? [.. definitions, ChatTool.WebSearch(searches)]
-                    : definitions,
+                last ? finishing : definitions,
                 last ? ResearchTools.Finish : null,
                 options.Value.MaxReplyTokens,
                 cancellationToken
@@ -352,17 +351,7 @@ internal sealed partial class Researcher(
             spent += cost;
             lastCost = cost;
             knownTokens = answer.Usage.PromptTokens + answer.Usage.CompletionTokens;
-            tally.Searches += answer.Usage.Searches;
-            LogTurn(
-                turn,
-                answer.FinishReason,
-                answer.Usage.PromptTokens,
-                answer.Usage.CompletionTokens,
-                answer.Usage.Searches,
-                cost,
-                spent,
-                budget
-            );
+            LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, spent, budget);
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
@@ -387,10 +376,21 @@ internal sealed partial class Researcher(
             foreach (var call in calls)
             {
                 var called = workLog.Now;
-                var outcome =
-                    last && call.Function.Name != ResearchTools.Finish
-                        ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
-                        : await tools.CallAsync(call, cancellationToken);
+                ToolOutcome outcome;
+                if (last && call.Function.Name != ResearchTools.Finish)
+                {
+                    outcome = ToolOutcome.Answer(ResearchPrompt.FinishOnly);
+                }
+                else if (call.Function.Name == ResearchTools.WebSearch)
+                {
+                    (outcome, var searchCost) = await SearchedAsync(call, budget - spent, step, price, trail, cancellationToken);
+                    spent += searchCost;
+                    tally.Searches += searchCost > 0 ? 1 : 0;
+                }
+                else
+                {
+                    outcome = await tools.CallAsync(call, cancellationToken);
+                }
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
@@ -412,6 +412,49 @@ internal sealed partial class Researcher(
         return tools.Closed();
     }
 
+    private async Task<(ToolOutcome Outcome, decimal Cost)> SearchedAsync(
+        ToolCall call,
+        decimal left,
+        decimal step,
+        ModelPrice price,
+        ResearchTrail trail,
+        CancellationToken cancellationToken
+    )
+    {
+        var research = options.Value;
+        var query = JsonSerializer.Deserialize<WebSearchArguments>(call.Function.Arguments, json.Value.SerializerOptions)?.Query?.Trim();
+        if (query is not { Length: > 0 })
+        {
+            return (ToolOutcome.Answer(ResearchPrompt.NoQuery), 0);
+        }
+        var results = price.Of(research.ResultsPerSearch * TokensPerFoundPage, 0);
+        var search =
+            research.SearchPrice + price.Of(TokensPerQuery + (research.ResultsPerSearch * TokensPerFoundPage), research.SearchReplyTokens);
+        if (left < search + (FinishingTurns * (step + results)))
+        {
+            return (ToolOutcome.Answer(ResearchPrompt.SearchUnpaid), 0);
+        }
+        var asked = workLog.Now;
+        var reply = await model.SearchAsync(query, research.ResultsPerSearch, research.SearchReplyTokens, cancellationToken);
+        var found = reply.Match(answer => (WebSearchFound?)answer, _ => null);
+        await workLog.WriteAsync(
+            trail.Model(asked, workLog.Now, found is null ? null : found.Usage with { ServerToolUseDetails = new ServerToolUse(1) })
+        );
+        if (found is null)
+        {
+            return (
+                ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)))),
+                0
+            );
+        }
+        if (found.Usage.Cost is not { } cost || cost <= 0)
+        {
+            return (ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailure.ModelUnavailable)), 0);
+        }
+        LogSearch(query, found.Pages.Count, cost);
+        return (ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions)), cost);
+    }
+
     private int Characters<T>(IReadOnlyList<T> items) => JsonSerializer.Serialize(items, json.Value.SerializerOptions).Length;
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
@@ -431,24 +474,18 @@ internal sealed partial class Researcher(
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Research turn {Turn}: {Finish}, {Prompt} prompt tokens, {Completion} completion tokens, {Searches} searches, {Cost} dollars, {Spent} of {Budget} dollars spent"
+        Message = "Research turn {Turn}: {Finish}, {Prompt} prompt tokens, {Completion} completion tokens, {Cost} dollars, {Spent} of {Budget} dollars spent"
     )]
-    private partial void LogTurn(
-        int turn,
-        FinishReason finish,
-        int prompt,
-        int completion,
-        int searches,
-        decimal cost,
-        decimal spent,
-        decimal budget
-    );
+    private partial void LogTurn(int turn, FinishReason finish, int prompt, int completion, decimal cost, decimal spent, decimal budget);
 
     [LoggerMessage(
         Level = LogLevel.Error,
         Message = "Research turn {Turn}: the model sent no cost or a cost of zero, so the budget cannot be kept"
     )]
     private partial void LogNoCost(int turn);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Searched the web for {Query}: {Pages} pages, {Cost} dollars")]
+    private partial void LogSearch(string query, int pages, decimal cost);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Research turn {Turn} called {Tool} with {Arguments}: {Result}")]
     private partial void LogCall(int turn, string tool, string arguments, string result);

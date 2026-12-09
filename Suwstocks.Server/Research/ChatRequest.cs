@@ -6,5 +6,6 @@ internal sealed record ChatRequest(
     IReadOnlyList<ChatTool>? Tools,
     ToolChoice? ToolChoice,
     int MaxCompletionTokens,
-    ProviderPreferences? Provider
+    ProviderPreferences? Provider,
+    IReadOnlyList<ChatPlugin>? Plugins = null
 );

@@ -139,12 +139,11 @@ test("AC-research-budget-10 a researcher dearer than the set price starts no res
     expect(await requestsOf(page, "Pricey Corp.")).toHaveLength(0);
 });
 
-test("AC-research-budget-9 a research whose budget a step with too many searches spends ends finished, with what it recorded and the rest without data", async ({
+test("AC-research-budget-9 a research whose budget a costly step spends ends finished, with what it recorded and the rest without data", async ({
     page,
 }) => {
     const budget = await amountOf(page, "extended", "first");
-    const searchedTooMuch = { ...list(Number((budget * 0.9).toFixed(6))), searches: 9 };
-    await scriptResearch(page, "OVRS", [shares(4_400_000, Number((budget / 100).toFixed(6))), searchedTooMuch]);
+    await scriptResearch(page, "OVRS", [shares(4_400_000, Number((budget / 100).toFixed(6))), list(Number((budget * 0.9).toFixed(6)))]);
 
     await addedOnLight(page, "OVRS", "extended");
     await researchEnded(page, "OVRS");
@@ -153,9 +152,43 @@ test("AC-research-budget-9 a research whose budget a step with too many searches
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
-    const requests = await requestsOf(page, "Overson Corp.");
-    expect(requests).toHaveLength(2);
-    expect(requests[1]?.tools?.some((tool) => tool.type === "openrouter:web_search")).toBe(true);
+    expect(await requestsOf(page, "Overson Corp.")).toHaveLength(2);
+});
+
+function searching(...queries: string[]) {
+    return { kind: "CallsTools", cost: 0.001, calls: queries.map((query) => ({ name: "web_search", arguments: JSON.stringify({ query }) })) };
+}
+
+async function searchesOf(page: Page, ticker: string): Promise<string[]> {
+    const all = (await (await page.request.get(`${TWIN}/openrouter/twin/searches`)).json()) as string[];
+    return all.filter((query) => query.startsWith(ticker));
+}
+
+test("AC-research-budget-11 each search the researcher asks for is one search", async ({ page }) => {
+    await scriptResearch(page, "QWLL", [searching("QWLL customers", "QWLL suppliers"), shares(2_600_000, 0.001)]);
+
+    await addedOnLight(page, "QWLL");
+    await researchEnded(page, "QWLL");
+    await page.goto("/spolki/QWLL?zakladka=wiedza");
+
+    await expect(page.getByText(text.research.searches(2), { exact: true })).toBeVisible();
+    expect(await searchesOf(page, "QWLL")).toEqual(["QWLL customers", "QWLL suppliers"]);
+});
+
+test("AC-research-budget-12 a search the budget cannot pay for does not run, and the researcher works on", async ({ page }) => {
+    const asked = Math.ceil((await amountOf(page, "light", "first")) / 0.007) + 2;
+    const queries = Array.from({ length: asked }, (_, index) => `SPFD market ${String(index)}`);
+    await scriptResearch(page, "SPFD", [searching(...queries), shares(3_100_000, 0.001)]);
+
+    await addedOnLight(page, "SPFD");
+    await researchEnded(page, "SPFD");
+    await page.goto("/spolki/SPFD?zakladka=wiedza");
+
+    const searched = await searchesOf(page, "SPFD");
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched.length).toBeLessThan(asked);
+    await expect(page.getByText(text.research.searches(searched.length), { exact: true })).toBeVisible();
+    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
 
 test("AC-research-budget-8 when what is left pays for two steps, the researcher may only finish, and finishing without a list of gaps is a finished research", async ({

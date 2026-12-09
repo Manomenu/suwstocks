@@ -36,6 +36,7 @@ internal sealed class ResearchTools(
     public const string ReadKnowledge = "read_knowledge";
     public const string ReadRelations = "read_relations";
     public const string SearchKnowledge = "search_knowledge";
+    public const string WebSearch = "web_search";
     public const string Finish = "finish";
     public const string NoteNotFound = "note_not_found";
     private const string Proxy = "DEF 14A";
@@ -145,6 +146,11 @@ internal sealed class ResearchTools(
                 ReadRelations,
                 "Reads the facts other companies recorded about a company as their competitor (by its ticker): what it wins and loses with, what they compete in and the findings, each with the company that recorded it and its sources.",
                 Schema<TickerArguments>(json)
+            ),
+            ChatTool.Of(
+                WebSearch,
+                "Searches the web once for what the filings and the news miss and gives back the pages found, each with its url, title and text; it costs a fixed price and is refused when what is left of the budget does not pay for it.",
+                Schema<WebSearchArguments>(json)
             ),
             ChatTool.Of(
                 SearchKnowledge,
@@ -489,7 +495,7 @@ internal sealed class ResearchTools(
             return ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(known);
         }
         var listed = await sec.ListFilingsAsync(company.Cik, cancellationToken);
-        filings = listed.Match<IReadOnlyList<SecFiling>?>(found => found, _ => null);
+        filings = listed.Match<IReadOnlyList<SecFiling>?>(found => found, failure => failure == SecFailure.NotFound ? [] : null);
         return listed;
     }
 

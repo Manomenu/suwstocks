@@ -7,6 +7,8 @@ namespace Suwstocks.Twins.OpenRouter;
 
 internal static partial class DefaultResearch
 {
+    private const string ListedFilings = "[{\"accessionNumber\"";
+
     public const int TurnDelayMs = 1000;
 
     private const string Researched = "HLVD";
@@ -97,7 +99,9 @@ internal static partial class DefaultResearch
 
     private static List<JsonObject> Sources(List<JsonElement> messages)
     {
-        var listed = messages.FirstOrDefault(message => Role(message) == "tool" && Text(message).TrimStart().StartsWith('['));
+        var listed = messages.FirstOrDefault(message =>
+            Role(message) == "tool" && Text(message).TrimStart().StartsWith(ListedFilings, StringComparison.Ordinal)
+        );
         if (listed.ValueKind != JsonValueKind.Object)
         {
             return [];
@@ -120,7 +124,9 @@ internal static partial class DefaultResearch
 
     private static (JsonObject? Annual, JsonObject? Current) Filings(List<JsonElement> messages)
     {
-        var listed = messages.FirstOrDefault(message => Role(message) == "tool" && Text(message).TrimStart().StartsWith('['));
+        var listed = messages.FirstOrDefault(message =>
+            Role(message) == "tool" && Text(message).TrimStart().StartsWith(ListedFilings, StringComparison.Ordinal)
+        );
         if (listed.ValueKind != JsonValueKind.Object)
         {
             return (null, null);

@@ -10,9 +10,12 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     private readonly Lock gate = new();
     private readonly List<ModelTurn> script = [];
     private readonly List<ReceivedCompletion> received = [];
+    private readonly List<string> searches = [];
     private int generation;
 
     public const decimal UsualPricePerToken = 0.0000001m;
+
+    public const decimal SearchPrice = 0.007m;
 
     public const decimal PremiumPromptPerToken = 0.00000021m;
 
@@ -25,6 +28,26 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     public void Price(decimal? perToken) => PricePerToken = perToken ?? UsualPricePerToken;
 
     public IReadOnlySet<string> Models { get; } = models.ToHashSet(StringComparer.Ordinal);
+
+    public IReadOnlyList<string> Searches
+    {
+        get
+        {
+            lock (gate)
+            {
+                return [.. searches];
+            }
+        }
+    }
+
+    public int Search(JsonElement body)
+    {
+        lock (gate)
+        {
+            searches.Add(body.GetProperty("messages")[0].GetProperty("content").GetString() ?? "");
+            return ++generation;
+        }
+    }
 
     public IReadOnlyList<ReceivedCompletion> Received
     {

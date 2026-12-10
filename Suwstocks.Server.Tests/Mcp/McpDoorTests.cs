@@ -22,6 +22,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
 
     private const string Text = "text";
     private const string Sql = "sql";
+    private const string Quarter = "2026Q3";
 
     private TestApp App => server.App;
 
@@ -172,6 +173,11 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         {
             var path = read.Route.Replace("{ticker}", ticker, StringComparison.Ordinal);
             var arguments = read.Route.Contains("{ticker}", StringComparison.Ordinal) ? Ticker(ticker) : [];
+            if (read.Route.Contains("{quarter}", StringComparison.Ordinal))
+            {
+                path = path.Replace("{quarter}", Quarter, StringComparison.Ordinal);
+                arguments["quarter"] = Quarter;
+            }
             if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Text))
             {
                 arguments[Text] = ticker;
@@ -231,11 +237,16 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     {
         var result = await claude.CallToolAsync(tool, arguments, cancellationToken: Cancellation);
         Assert.NotEqual(true, result.IsError);
-        return JsonNode.Parse(TextOf(result));
+        return TextOf(result) is { Length: > 0 } text ? JsonNode.Parse(text) : null;
     }
 
-    private static async Task<JsonNode?> GetAsync(HttpClient client, string path) =>
-        await client.GetFromJsonAsync<JsonNode>(path, Cancellation);
+    private static async Task<JsonNode?> GetAsync(HttpClient client, string path)
+    {
+        using var response = await client.GetAsync(path, Cancellation);
+        return response.StatusCode == HttpStatusCode.NotFound
+            ? null
+            : await response.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonNode>(Cancellation);
+    }
 
     private static readonly string[] CompanyKeys = ["ticker", "company"];
 

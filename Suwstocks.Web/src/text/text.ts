@@ -204,6 +204,10 @@ const pl = {
             unknown: "styl: brak danych",
         } satisfies Record<Schemas["StyleFit"], string>,
         flags: (count: number) => `czerwone flagi: ${String(count)}`,
+        reportForms: {
+            "annual-report": "10-K",
+            "quarterly-report": "10-Q",
+        } satisfies Record<Schemas["ReportForm"], string>,
         afterReport: (form: string, day: string) => `po raporcie ${form} z ${day}`,
         noReport: "bez raportu kwartalnego ani rocznego",
         previous: (verdict: string) => `było: ${verdict}`,

@@ -2507,7 +2507,7 @@
             "type": "string"
           },
           "form": {
-            "type": "string"
+            "$ref": "#/components/schemas/ReportForm"
           },
           "filedOn": {
             "type": "string",
@@ -4373,6 +4373,12 @@
             }
           }
         }
+      },
+      "ReportForm": {
+        "enum": [
+          "annual-report",
+          "quarterly-report"
+        ]
       },
       "ReportNoThesisInput": {
         "required": [

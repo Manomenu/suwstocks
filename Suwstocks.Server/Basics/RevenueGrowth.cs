@@ -4,8 +4,6 @@ internal sealed record RevenueGrowth(DateOnly From, DateOnly To, decimal Percent
 {
     public const int Years = 3;
 
-    private const int ToleranceDays = 40;
-
     public static RevenueGrowth? Of(IReadOnlyList<AnnualFact> revenue)
     {
         if (revenue.Count == 0)
@@ -14,7 +12,7 @@ internal sealed record RevenueGrowth(DateOnly From, DateOnly To, decimal Percent
         }
         var last = revenue[^1];
         var target = last.End.AddYears(-Years);
-        var first = revenue.FirstOrDefault(fact => Math.Abs(fact.End.DayNumber - target.DayNumber) <= ToleranceDays);
+        var first = revenue.FirstOrDefault(fact => Math.Abs(fact.End.DayNumber - target.DayNumber) <= AnnualFact.YearEndToleranceDays);
         if (first is not { Value: > 0 } || last.Value <= 0)
         {
             return null;

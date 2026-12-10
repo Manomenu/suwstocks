@@ -41,7 +41,7 @@ function Checked({ ticker, shown }: { ticker: string; shown: CompanyBasics }) {
         <>
             <p className="text-muted-foreground">
                 {summary !== undefined && `${basicsSummary(summary)} · `}
-                {shown.filing === null ? basics.noReport : basics.afterReport(shown.filing.form, formatDate(shown.filing.filedOn))}
+                {shown.filing === null ? basics.noReport : basics.afterReport(basics.reportForms[shown.filing.form], formatDate(shown.filing.filedOn))}
             </p>
             <ul aria-label={basics.title} className="flex flex-col">
                 {shown.answers.map((answer) => (

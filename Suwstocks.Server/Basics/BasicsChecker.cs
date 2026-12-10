@@ -22,14 +22,13 @@ internal sealed partial class BasicsChecker(
 
     private const int PriceDays = 10;
 
-    private static readonly string[] Reports = ["10-K", "10-Q"];
-
     public static BasicsFiling? LatestReport(IEnumerable<SecFiling> filings) =>
         filings
-            .Where(filing => Reports.Contains(filing.Form))
             .OrderByDescending(filing => filing.FilingDate)
-            .Select(filing => new BasicsFiling(filing.AccessionNumber, filing.Form, filing.FilingDate))
-            .FirstOrDefault();
+            .Select(filing =>
+                ReportForms.Of(filing.Form) is { } form ? new BasicsFiling(filing.AccessionNumber, form, filing.FilingDate) : null
+            )
+            .FirstOrDefault(filing => filing is not null);
 
     public async Task<BasicsFiling?> LatestReportAsync(Ticker ticker, CancellationToken cancellationToken) =>
         await (await sec.FindCompanyAsync(ticker, cancellationToken)).Match(

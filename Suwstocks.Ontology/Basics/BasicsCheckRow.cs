@@ -11,5 +11,5 @@ public sealed record BasicsCheckRow(
 )
 {
     internal BasicsFiling? ToFiling() =>
-        Filing is { } accession && Form is { } form && FiledOn is { } filed ? new(accession, form, filed) : null;
+        Filing is { } accession && ReportForms.Of(Form) is { } form && FiledOn is { } filed ? new(accession, form, filed) : null;
 }

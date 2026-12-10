@@ -11,12 +11,12 @@ public static class BasicsGaps
             or BasicsGap.PriceUnavailable
             or BasicsGap.LineUnavailable
             or BasicsGap.ForecastsUnavailable
-            or BasicsGap.BreakpointsPending => true,
+            or BasicsGap.BreakpointsPending
+            or BasicsGap.NoEarlierForecast => true,
             BasicsGap.NoFigures
             or BasicsGap.ShortRevenueHistory
             or BasicsGap.NoShares
             or BasicsGap.NoForecasts
-            or BasicsGap.NoEarlierForecast
             or BasicsGap.ShortShareHistory => false,
             _ => throw new UnreachableException($"The gap {gap} is neither an interruption nor missing data: say which."),
         };

@@ -19,7 +19,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
         SELECT c.company, a.rule, a.verdict, a.gap, a.measured, a.compared, a.earlier, a.earlier_on AS EarlierOn, a.position,
             a.period_from AS PeriodFrom, a.period_to AS PeriodTo,
             (SELECT p.verdict FROM basics_checks pc JOIN basics_answers p ON p.basics_check = pc.id AND p.rule = a.rule
-                WHERE pc.company = c.company AND pc.id < c.id AND pc.filing IS DISTINCT FROM c.filing
+                WHERE pc.company = c.company AND pc.id < c.id AND pc.filing IS NOT NULL AND pc.filing <> c.filing
                 ORDER BY pc.id DESC LIMIT 1) AS Previous
         FROM basics_answers a JOIN basics_checks c ON c.id = a.basics_check
         WHERE a.basics_check = ANY(@checks)
@@ -87,7 +87,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
                 scope.Command(
                     """
                     INSERT INTO share_issuance_breakpoints (computed_on, companies, quantiles) VALUES (@computedOn, @companies, @quantiles)
-                    ON CONFLICT (computed_on) DO UPDATE SET computed_on = EXCLUDED.computed_on
+                    ON CONFLICT (computed_on) DO UPDATE SET companies = EXCLUDED.companies, quantiles = EXCLUDED.quantiles
                     RETURNING id
                     """,
                     new
@@ -110,7 +110,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
                 {
                     company = input.Company,
                     filing = input.Filing?.Accession,
-                    form = input.Filing?.Form,
+                    form = input.Filing is { } filing ? ReportForms.SecForm(filing.Form) : null,
                     filedOn = input.Filing?.FiledOn,
                     breakpoints,
                 },

@@ -86,6 +86,13 @@ public sealed class BasicsFiguresTests
     }
 
     [Fact]
+    public void A_missing_earlier_forecast_is_checked_again_after_a_day_because_the_reading_stored_today_answers_it()
+    {
+        Assert.True(BasicsGaps.IsInterruption(BasicsGap.NoEarlierForecast));
+        Assert.False(BasicsGaps.IsInterruption(BasicsGap.NoForecasts));
+    }
+
+    [Fact]
     public void Breakpoints_give_each_growth_its_position_from_0_to_100_and_the_flag_starts_above_the_top_decile()
     {
         var breakpoints = IssuanceBreakpointsSource.Of([.. Enumerable.Range(0, 101).Select(value => (decimal)value)], Today);

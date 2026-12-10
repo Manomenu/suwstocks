@@ -4,8 +4,6 @@ internal sealed record ShareGrowth(DateOnly From, DateOnly To, decimal Percent)
 {
     public const int Years = 5;
 
-    private const int ToleranceDays = 40;
-
     public static ShareGrowth? Of(IEnumerable<AnnualFact> diluted)
     {
         var filings = diluted
@@ -27,7 +25,7 @@ internal sealed record ShareGrowth(DateOnly From, DateOnly To, decimal Percent)
         var target = last.AddYears(-Years);
         var growth = 1m;
         var reached = last;
-        while (reached.DayNumber > target.DayNumber + ToleranceDays)
+        while (reached.DayNumber > target.DayNumber + AnnualFact.YearEndToleranceDays)
         {
             if (Link(filings.Select(filing => filing.Values), reached, target) is not var (values, back))
             {
@@ -50,7 +48,7 @@ internal sealed record ShareGrowth(DateOnly From, DateOnly To, decimal Percent)
                 (
                     Values: values,
                     Back: values
-                        .Keys.Where(end => end < reached && end.DayNumber >= target.DayNumber - ToleranceDays)
+                        .Keys.Where(end => end < reached && end.DayNumber >= target.DayNumber - AnnualFact.YearEndToleranceDays)
                         .DefaultIfEmpty(reached)
                         .Min()
                 )

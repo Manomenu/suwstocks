@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { researchEnded, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { ownerResearches, researchEnded, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -36,6 +36,7 @@ test("AC-claude-api-researcher-4 under each budget profile you see the model and
     await page.getByRole("dialog").getByRole("button", { name: text.buttons.cancel, exact: true }).click();
     const added = await page.request.post("/api/actions/add-company", { data: { ticker: "OPSM" } });
     expect(added.ok(), await added.text()).toBe(true);
+    await ownerResearches(page, "OPSM");
     await researchEnded(page, "OPSM");
     await page.reload();
     await expect(workers(page, text.budget.daily)).toHaveText(SET_FOR_EACH_PROFILE);
@@ -78,6 +79,8 @@ test("AC-claude-api-researcher-2 the amount of an Opus step follows from the pri
 
     const added = await page.request.post(`${CLAUDE_SERVER}/api/actions/add-company`, { data: { ticker: OPUSCOST } });
     expect(added.ok(), await added.text()).toBe(true);
+    const started = await page.request.post(`${CLAUDE_SERVER}/api/actions/research-company`, { data: { ticker: OPUSCOST } });
+    expect(started.ok(), await started.text()).toBe(true);
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get(`${CLAUDE_SERVER}/api/research`)).json()) as Run[];

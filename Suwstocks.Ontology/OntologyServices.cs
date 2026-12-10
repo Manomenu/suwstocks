@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Basics;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
@@ -47,6 +48,8 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, ReopenThread>();
         services.AddSingleton<RegisteredAction, MarkAsRead>();
         services.AddSingleton<RegisteredAction, MarkAsUnread>();
+        services.AddSingleton<BasicsStore>();
+        services.AddSingleton<RegisteredAction, RecordBasics>();
         return services;
     }
 }

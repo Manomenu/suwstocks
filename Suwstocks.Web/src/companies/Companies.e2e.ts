@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { entriesOf, journalWithoutResearch } from "../../e2e/history";
 import { done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { researchRead, startFollowingHere } from "../../e2e/research";
+import { addHere, researchRead, startFollowingHere } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -43,7 +43,6 @@ test("AC-followed-companies-6 a name sent by Claude or with a competitor's fact 
         claude.callTool({ name: "add-company", arguments: { ownerAsked: true, input: { ticker, name: "xd" } } }),
     );
     expect(added.isError).not.toBe(true);
-    await researchRead(page, ticker);
     await done(page, "record-observation", {
         company: ticker,
         indicator: "competitor-strength",
@@ -90,7 +89,7 @@ test(
 test("a refused addition says why in Polish", async ({ page }) => {
     await page.goto("/spolki/TOOLONG");
 
-    await startFollowingHere(page);
+    await addHere(page);
 
     await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
 });

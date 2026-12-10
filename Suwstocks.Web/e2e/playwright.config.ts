@@ -13,6 +13,8 @@ const TWIN_KEY = "e2e-twin-key";
 const MODEL = "deepseek/deepseek-v4-flash";
 const CLAUDE_MODEL = "claude-opus-5-5";
 const CLAUDE_SERVER = `http://127.0.0.1:${CLAUDE_SERVER_PORT}`;
+const SEC_REQUESTS_PER_SECOND = 10;
+const SERVERS_SHARING_THE_TWIN = 2;
 
 process.env["E2E_TWIN_URL"] = TWIN;
 process.env["E2E_CLAUDE_SERVER_URL"] = CLAUDE_SERVER;
@@ -35,6 +37,10 @@ const services = {
     Finnhub__BaseUrl: `${TWIN}/finnhub/api/v1/`,
     Finnhub__ApiKey: TWIN_KEY,
     Logos__BaseUrl: `${TWIN}/logos/`,
+    French__BaseUrl: `${TWIN}/french/`,
+    AlphaVantage__BaseUrl: `${TWIN}/alphavantage/`,
+    AlphaVantage__ApiKey: TWIN_KEY,
+    Basics__Interval: "00:00:02",
     Debug__Enabled: "true",
 };
 
@@ -51,6 +57,7 @@ export default defineConfig(
                 url: `${TWIN}/openrouter/twin/requests`,
                 env: {
                     Twin__Url: TWIN,
+                    Sec__RequestsPerSecond: String(SEC_REQUESTS_PER_SECOND * SERVERS_SHARING_THE_TWIN),
                     OpenRouter__ApiKey: TWIN_KEY,
                     OpenRouter__Models__0: MODEL,
                     Anthropic__ApiKey: TWIN_KEY,
@@ -83,6 +90,7 @@ export default defineConfig(
                     Research__Model: "Claude",
                     Research__Budgets__Claude__Recommended__First: "0.05",
                     MorningRun__Enabled: "false",
+                    Basics__Enabled: "false",
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

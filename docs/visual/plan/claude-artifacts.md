@@ -7,7 +7,7 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | :- | :- | :- | :- |
 | Praca od first principles | [2026-12-05-first-principles-brief.html](2026-12-05-first-principles-brief.html) | <https://claude.ai/artifact/CAeKzkvP6hrqGJPPaqQUJM> | 2026-12-05 |
 | Na później | [2026-12-05-later-ideas.html](2026-12-05-later-ideas.html) | <https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX> | 2026-12-05 |
-| Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-06 |
+| Mapa ontologii | [2026-12-05-ontology-map.html](2026-12-05-ontology-map.html) | <https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e> | 2026-12-10 |
 | Relacje między spółkami | [2026-12-06-company-relations.html](2026-12-06-company-relations.html) | <https://claude.ai/artifact/XUjC7VFQFjYwn4st7cvHGf> | 2026-12-06 |
 | Newsy bez wydawania pieniędzy | [2026-12-06-news-sources.html](2026-12-06-news-sources.html) | <https://claude.ai/artifact/HHLcWtxY3QWLk2hm4eb1wq> | 2026-12-06 |
 | Mapa drogi suwstocks | [2026-12-06-roadmap.html](2026-12-06-roadmap.html) | <https://claude.ai/artifact/Cfv2f8sXa2LgN7hAcR2r9U> | 2026-12-06 |

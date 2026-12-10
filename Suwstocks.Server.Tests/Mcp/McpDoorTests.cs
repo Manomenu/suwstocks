@@ -148,6 +148,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         using var client = App.CreateClient();
         var ticker = Calls.FreshTicker();
         await Calls.AddAsync(client, ticker);
+        await Calls.CheckBasicsAsync(App.Services, ticker);
         var observed = await Facts.EntryOf(await Facts.ObserveAsync(client, Facts.Share(ticker, 34.5m, Facts.Filing())));
         var happened = await Calls.RunAsync(
             client,

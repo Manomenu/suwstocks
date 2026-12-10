@@ -27,9 +27,9 @@ export async function researchEnded(page: Page, ticker: string): Promise<void> {
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get("/api/research")).json()) as Run[];
-            return runs.find((run) => run.ticker === ticker)?.state.kind;
+            return runs.find((run) => run.ticker === ticker)?.state.kind ?? "not started";
         }, WHILE_RESEARCHING)
-        .not.toBe("running");
+        .toMatch(/^(finished|failed)$/);
 }
 
 export async function researchFinished(page: Page, ticker: string): Promise<void> {
@@ -63,15 +63,26 @@ export async function researchRead(page: Page, ticker: string): Promise<void> {
     expect(read.ok(), await read.text()).toBe(true);
 }
 
+export async function ownerResearches(page: Page, ticker: string): Promise<void> {
+    const started = await page.request.post("/api/actions/research-company", { data: { ticker } });
+    expect(started.ok(), await started.text()).toBe(true);
+}
+
 export async function addCompany(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
+    await ownerResearches(page, ticker);
     await researchRead(page, ticker);
 }
 
-export async function startFollowingHere(page: Page): Promise<void> {
+export async function addHere(page: Page): Promise<void> {
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: text.buttons.addCompany, exact: true }).click();
+}
+
+export async function startFollowingHere(page: Page): Promise<void> {
+    await addHere(page);
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
 }
 
 export async function scriptResearch(page: Page, ticker: string, turns: object[]): Promise<void> {

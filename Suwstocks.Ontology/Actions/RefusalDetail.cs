@@ -55,6 +55,8 @@ public static class RefusalDetail
             ActionRefusal.ReasonMissing => "Say why: this action needs a reason.",
             ActionRefusal.ResearchRunning =>
                 "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
+            ActionRefusal.BasicsIncomplete =>
+                "A basics check needs exactly one answer for every rule, each a verdict of its rule's kind, a gap only when there is no data, and a position from 0 to 100.",
             ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
             ActionRefusal.VerdictInvalid =>
                 "A verdict toward an assumption (supports, pressures, breaks) names the assumption; outside-thesis and noise name none, and outside-thesis also sends the proposed assumption (proposal) the event calls for.",

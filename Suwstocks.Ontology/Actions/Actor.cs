@@ -12,4 +12,5 @@ public enum Actor
     OwnerViaAgent,
     MorningRun,
     OwnerInDebug,
+    BasicsCheck,
 }

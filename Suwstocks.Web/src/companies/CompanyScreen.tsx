@@ -9,7 +9,8 @@ import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, tabOf, THREADS_VIEWS, v
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";
-import { DailyBudget, StartFollowing } from "./Budget";
+import { Basics } from "./Basics";
+import { DailyBudget, ResearchFirst, StartFollowing } from "./Budget";
 import { CompanyLogo } from "./CompanyLogo";
 import { refusalText } from "./follow";
 import { Knowledge } from "./Knowledge";
@@ -88,6 +89,7 @@ function CompanyView({
             actions={
                 <div className="flex items-center gap-2">
                     <ResearchRunning research={research} />
+                    {followed && research.run === undefined && <ResearchFirst ticker={company.ticker} />}
                     <Button
                         type="button"
                         variant={followed ? "outline" : "default"}
@@ -105,6 +107,7 @@ function CompanyView({
             <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             {followed && <DailyBudget ticker={company.ticker} />}
+            <Basics ticker={company.ticker} />
             <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
                 <ResearchStatus research={research} known={known} events={events} />
             </div>

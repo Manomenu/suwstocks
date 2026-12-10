@@ -2,9 +2,11 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
+using Suwstocks.Ontology.Basics;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Api;
 using Suwstocks.Server.Mcp;
@@ -30,9 +32,20 @@ internal static class Calls
         var added = await RunAsync(client, "add-company", new { ticker }, actor);
         if (added.IsSuccessStatusCode)
         {
+            (await RunAsync(client, "research-company", new { ticker })).EnsureSuccessStatusCode();
             await ResearchEndedAsync(client, ticker);
         }
         return added;
+    }
+
+    public static async Task CheckBasicsAsync(IServiceProvider services, string ticker)
+    {
+        var action = services.GetRequiredService<ActionRegistry>().Actions.OfType<RecordBasics>().Single();
+        var answers = Enum.GetValues<BasicsRule>().Select(rule => BasicsAnswerInput.Missing(rule, BasicsGap.FilingsUnavailable)).ToList();
+        var outcome = await services
+            .GetRequiredService<ActionPipeline>()
+            .RunAsync(action, Actor.BasicsCheck, new RecordBasicsInput(ticker, null, answers, []), TestContext.Current.CancellationToken);
+        Assert.Null(outcome.Match<ActionRefusal?>(_ => null, reason => reason));
     }
 
     public static async Task<ResearchRun> ResearchEndedAsync(HttpClient client, string ticker)

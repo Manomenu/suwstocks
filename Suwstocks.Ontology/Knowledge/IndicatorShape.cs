@@ -25,6 +25,7 @@ public static class IndicatorShape
             ValueKind.Year => "a year such as 2015 (value.number)",
             ValueKind.Flag => "true or false (value.flag)",
             ValueKind.Stage => "a stage (value.stage)",
+            ValueKind.Number => "a number in the unit the factor's name gives, such as 4.5 for copper in US dollars a pound (value.number)",
             _ => throw new UnreachableException($"The value kind {rule.Kind} has no description."),
         };
 

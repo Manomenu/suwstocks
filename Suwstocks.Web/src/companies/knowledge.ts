@@ -11,13 +11,20 @@ export type Fundamental = Schemas["Fundamental"];
 export type Slot = Schemas["Slot"];
 export type Observation = Schemas["Observation"];
 export type Source = Schemas["Source"];
+export type Promise = Schemas["Promise"];
 type ObservationValue = Schemas["ObservationValue"];
 
 const { knowledge } = text;
 
-export type NamedPart = "engine" | "cost" | "initiative" | "competitor";
+export type NamedPart = "engine" | "cost" | "initiative" | "competitor" | "factor";
 
-export const ANCHORS = { result: "fact-result", capital: "fact-capital", management: "fact-management", events: "fact-events" };
+export const ANCHORS = {
+    result: "fact-result",
+    capital: "fact-capital",
+    management: "fact-management",
+    events: "fact-events",
+    promises: "fact-promises",
+};
 
 export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): string {
     const competitor = fundamental.competitor;
@@ -41,6 +48,7 @@ const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
     year: String,
     flag: String,
     stage: String,
+    number: (value) => formatted({}, value),
 };
 
 function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string {
@@ -66,10 +74,21 @@ export function periodText(period: string | null): string | null {
     return quarter === undefined ? year : knowledge.quarter(QUARTERS[Number(quarter) - 1] ?? quarter, year);
 }
 
-export function slotLabel(slot: Slot): string {
+export function slotLabel(slot: Pick<Slot, "indicator" | "period">): string {
     const period = periodText(slot.period);
     const indicator = knowledge.indicators[slot.indicator];
     return period === null ? indicator : `${indicator} · ${period}`;
+}
+
+export function promiseTarget(promise: Promise): string {
+    const { target } = promise;
+    const label = [target.subject, slotLabel({ indicator: target.indicator, period: target.period ?? null })]
+        .filter((part) => part !== null && part !== undefined)
+        .join(" · ");
+    if (target.stage != null) return `${label}: ${knowledge.stages[target.stage]}`;
+    const low = NUMBER_TEXT[target.kind](Number(target.low));
+    const high = NUMBER_TEXT[target.kind](Number(target.high));
+    return `${label}: ${low === high ? low : `${low}–${high}`}`;
 }
 
 export function sourceText(source: Source): string {
@@ -90,9 +109,16 @@ export function asOfDay(chosen: string | null): string {
 
 export function isEmpty(known: CompanyKnowledge, events: CompanyEvent[]): boolean {
     return (
-        [known.revenueEngines, known.costLines, known.competitors, known.initiatives, known.competitorOf, events].every(
-            (part) => part.length === 0,
-        ) && unnamed(known).every((slot) => slot.observations.length === 0)
+        [
+            known.revenueEngines,
+            known.costLines,
+            known.competitors,
+            known.initiatives,
+            known.competitorOf,
+            known.factors,
+            known.promises,
+            events,
+        ].every((part) => part.length === 0) && unnamed(known).every((slot) => slot.observations.length === 0)
     );
 }
 
@@ -101,8 +127,8 @@ function unnamed(known: CompanyKnowledge): Slot[] {
 }
 
 function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] {
-    const named = [...known.revenueEngines, ...known.costLines, ...known.competitors, ...known.initiatives].flatMap((fundamental) =>
-        fundamental.slots.map((slot) => ({ slot, of: fundamental.name ?? fundamental.competitor?.name ?? null })),
+    const named = [...known.revenueEngines, ...known.costLines, ...known.competitors, ...known.initiatives, ...known.factors].flatMap(
+        (fundamental) => fundamental.slots.map((slot) => ({ slot, of: fundamental.name ?? fundamental.competitor?.name ?? null })),
     );
     return [...named, ...unnamed(known).map((slot) => ({ slot, of: null }))];
 }
@@ -119,6 +145,9 @@ export function subjectWords(known: CompanyKnowledge, events: CompanyEvent[]): M
         for (const observation of slot.observations) {
             words.set(`observation:${String(observation.id)}`, `${label}: ${valueText(slot, observation)}`);
         }
+    }
+    for (const promise of known.promises) {
+        words.set(`promise:${String(promise.id)}`, `${promise.words} (${promiseTarget(promise)})`);
     }
     for (const event of events) {
         words.set(`event:${String(event.id)}`, `${knowledge.eventKinds[event.kind]}: ${event.title}`);

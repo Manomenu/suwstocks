@@ -123,12 +123,20 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         throw new TimeoutException($"The research of {ticker} did not end within 10 seconds.");
     }
 
-    private async Task<ResearchRun> ResearchedAsync(WebApplicationFactory<Program> app, string ticker, params ModelTurn[] script)
+    private Task<ResearchRun> ResearchedAsync(WebApplicationFactory<Program> app, string ticker, params ModelTurn[] script) =>
+        ResearchedAsync(App.Twin, app, ticker, script);
+
+    private async Task<ResearchRun> ResearchedAsync(
+        RunningTwin twin,
+        WebApplicationFactory<Program> app,
+        string ticker,
+        params ModelTurn[] script
+    )
     {
         database.SkipWhenUnavailable();
         using var client = app.CreateClient();
         await QuietAsync(client, ticker);
-        App.Twin.OpenRouter.Script(script);
+        twin.OpenRouter.Script(script);
         if ((await client.GetAsync($"/api/companies/{ticker}", Cancellation)).StatusCode == HttpStatusCode.NotFound)
         {
             Assert.True((await Calls.AddAsync(client, ticker)).IsSuccessStatusCode);
@@ -191,6 +199,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "read_relations",
                 "search_knowledge",
                 "record_observation",
+                "record_promise",
                 "record_event",
                 "note_not_found",
                 "finish",
@@ -368,11 +377,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_its_last_turns_run_only_finish()
     {
-        await using var limited = With(App, new() { ["Research:MaxTurns"] = "5" });
-        var before = App.Twin.OpenRouter.Received.Count;
+        await using var own = RunningTwin.Start(
+            TestApp.RatesUncountedWhileResearchTestsStopTheClock,
+            new OpenRouterState(TestApp.OpenRouterKey, [TestApp.Model])
+        );
+        await using var limited = With(App, new(TestApp.PointedAt(own)) { ["Research:MaxTurns"] = "5" });
         var noteAcquisitions = new ScriptedCall("note_not_found", Arguments(new { indicators = Acquisitions }));
 
         var run = await ResearchedAsync(
+            own,
             limited,
             Halvard,
             ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)),
@@ -381,7 +394,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             ModelTurn.CallsTools(ReadAt(0)),
             ModelTurn.CallsTools(Finish())
         );
-        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+        var requests = own.OpenRouter.Received.ToList();
 
         Assert.Equal((true, 1), (run.Finished(), run.Facts));
         Assert.StartsWith("Characters 20 to ", ToolMessage(requests[1], 2), StringComparison.Ordinal);

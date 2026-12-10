@@ -29,6 +29,7 @@ internal sealed class ResearchTools(
     public const string ReadCompanyFacts = "read_company_facts";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
+    public const string RecordSaid = "record_promise";
     public const string Judge = "assign_verdict";
     public const string Open = "open_thread";
     public const string Extend = "extend_thread";
@@ -153,6 +154,11 @@ internal sealed class ResearchTools(
                 Schema<RecordObservationInput>(json)
             ),
             ChatTool.Of(
+                RecordSaid,
+                "Records a promise or forecast with a deadline that someone made (the company in a report, an earnings call or a presentation; a regulator, a customer or a bank about the company or a factor it depends on), in their words, with its source; it points at the fact that will settle it, never records the promised value as a fact; a refusal says what to correct.",
+                Schema<RecordPromiseInput>(json)
+            ),
+            ChatTool.Of(
                 RecordHappening,
                 "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
                 Schema<RecordEventInput>(json)
@@ -259,6 +265,12 @@ internal sealed class ResearchTools(
                     reason is ActionRefusal.ValueInvalid or ActionRefusal.PeriodInvalid && input.Indicator is { } indicator
                         ? IndicatorShape.Of(indicator)
                         : null
+            ),
+            RecordSaid => await RecordAsync(
+                registry.Actions.OfType<RecordPromise>().Single(),
+                arguments,
+                input => tally.Fact(input.Source?.Url),
+                cancellationToken
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),

@@ -18,8 +18,14 @@ public static class RefusalDetail
             ActionRefusal.CompanyNotFollowed => "The company is not followed: there is nothing to change.",
             ActionRefusal.SourceMissing => "Every fact needs its source: send the document's url, kind, title and publication date.",
             ActionRefusal.SourceInvalid => "Send the source as an absolute http(s) url with the document's title and its publication date.",
+            ActionRefusal.FactorUnknown =>
+                "No company depends on a factor of this name: record what a revenue engine or a cost line depends on first, with this name, and read the company's knowledge for the factors' names.",
+            ActionRefusal.PromiseIncomplete =>
+                "A promise needs who said it (its kind and name) and their words; send its deadline, or none when it has no deadline.",
+            ActionRefusal.PromiseTargetInvalid =>
+                "A promise points at what will settle it: a fact of the company or of a factor it depends on that takes a number, with its subject and period and the promised value as low and high (equal for one number, low not above high); or an initiative's stage (any but abandoned), with the initiative's name and no period nor value.",
             ActionRefusal.SubjectInvalid =>
-                "Name the revenue engine or the initiative, give a competitor's ticker (another company's), and send no subject for capital and management.",
+                "Name the revenue engine, the initiative or the factor, give a competitor's ticker (another company's), and send no subject for capital and management.",
             ActionRefusal.IndicatorMissing => "Every fact names its indicator: send one of the indicators the contract lists.",
             ActionRefusal.PeriodInvalid =>
                 "Send the period the value is about as 2025 or 2025-Q3 (a year for an initiative's stage), and none for a fact without a period.",

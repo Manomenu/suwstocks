@@ -19,7 +19,9 @@ public sealed class ResearchQuestionsTests
             Initiatives: [],
             Capital: [],
             Management: [],
-            CompetitorOf: []
+            CompetitorOf: [],
+            Factors: [],
+            Promises: []
         );
 
         var asked = ResearchQuestions.Of(thesis, knowledge)[0];

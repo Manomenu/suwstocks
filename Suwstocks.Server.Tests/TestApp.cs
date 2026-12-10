@@ -12,7 +12,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     public const string OpenRouterKey = "test-openrouter-key";
     public const string Model = "test/model";
 
-    private static readonly string[] RatesUncountedWhileResearchTestsStopTheClock =
+    public static readonly IReadOnlyList<string> RatesUncountedWhileResearchTestsStopTheClock =
     [
         "--Sec:RequestsPerSecond=0",
         "--Finnhub:RequestsPerMinute=0",

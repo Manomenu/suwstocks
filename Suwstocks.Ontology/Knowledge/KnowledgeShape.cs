@@ -5,17 +5,12 @@ namespace Suwstocks.Ontology.Knowledge;
 
 internal static class KnowledgeShape
 {
-    public static CompanyKnowledge Of(
-        IReadOnlyList<SlotRow> slotRows,
-        IReadOnlyList<ObservationRow> observationRows,
-        IReadOnlyList<SourceRow> sourceRows,
-        IReadOnlyList<Company> competitorOf
-    )
+    public static CompanyKnowledge Of(KnowledgeRows rows, IReadOnlyList<Company> competitorOf, DateOnly today)
     {
-        var sources = sourceRows.ToLookup(row => row.Backs, row => row.ToSource());
-        var observations = observationRows.ToLookup(row => row.Slot);
-        var known = slotRows
-            .Select(row => (Row: row, Slot: SlotOf(row, observations[row.Id], sources)))
+        var sources = rows.Sources.ToLookup(row => row.Backs, row => row.ToSource());
+        var observations = rows.Observations.ToLookup(row => row.Slot);
+        var known = rows
+            .Slots.Select(row => (Row: row, Slot: SlotOf(row, observations[row.Id], sources)))
             .Where(known => known.Slot.Observations.Count > 0)
             .ToList();
         IEnumerable<(SlotRow Row, Slot Slot)> In(FundamentalPart part)
@@ -44,8 +39,35 @@ internal static class KnowledgeShape
             Initiatives: [.. Named(In(FundamentalPart.Initiative), FundamentalPart.Initiative)],
             Capital: PerPeriod([.. In(FundamentalPart.Capital).Select(one => one.Slot)], FundamentalPart.Capital),
             Management: Complete(In(FundamentalPart.Management).Select(one => one.Slot), FundamentalPart.Management, period: null),
-            CompetitorOf: competitorOf
+            CompetitorOf: competitorOf,
+            Factors: [.. Named(In(FundamentalPart.Factor), FundamentalPart.Factor)],
+            Promises: Promises(rows, [.. known.Select(one => (one.Row.Subject, one.Slot))], today)
         );
+    }
+
+    private static IReadOnlyList<Promise> Promises(KnowledgeRows rows, IReadOnlyList<(string? Subject, Slot Slot)> slots, DateOnly today)
+    {
+        var sources = rows.PromiseSources.ToLookup(row => row.Backs, row => row.ToSource());
+        return
+        [
+            .. rows
+                .Promises.Where(row => sources[row.Id].Any())
+                .Select(row =>
+                {
+                    var target = row.Target;
+                    var backing = sources[row.Id].ToList();
+                    return new Promise(
+                        row.Id,
+                        new PromiseAuthor(KebabCase.Parse<PromiseAuthorKind>(row.AuthorKind), row.Author),
+                        row.Words,
+                        backing.Min(source => source.PublishedOn),
+                        row.Deadline,
+                        target,
+                        PromiseSettlement.Of(target, row.Deadline, slots, today),
+                        backing
+                    );
+                }),
+        ];
     }
 
     private static Slot SlotOf(SlotRow row, IEnumerable<ObservationRow> rows, ILookup<long, Source> sources)

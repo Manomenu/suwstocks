@@ -9,7 +9,7 @@ type Schemas = components["schemas"];
 export const LAST_YEAR = new Date().getUTCFullYear() - 1;
 export const BASICS_CHECKED = { timeout: 20_000 };
 
-export interface Filing {
+interface Filing {
     form: "10-K" | "10-Q";
     filingDate: string;
 }

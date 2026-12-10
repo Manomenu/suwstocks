@@ -1,25 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 import { fresh } from "../../e2e/actions";
-import {
-    BASICS_CHECKED,
-    basicsOf,
-    daysAgo,
-    LAST_YEAR,
-    row,
-    RULES,
-    screen,
-    seedForecasts,
-    seedPrice,
-    seedReports,
-} from "../../e2e/basics";
+import { BASICS_CHECKED, basicsOf, daysAgo, LAST_YEAR, row, RULES, screen, seedForecasts, seedPrice, seedReports } from "../../e2e/basics";
 import { addHere, TWIN, type Run } from "../../e2e/research";
 import { text } from "../text/text";
 
 const { basics } = text;
 
 const GROWING = {
-    revenue: { [LAST_YEAR - 4]: 90_000_000, [LAST_YEAR - 3]: 100_000_000, [LAST_YEAR - 2]: 115_000_000, [LAST_YEAR - 1]: 128_000_000, [LAST_YEAR]: 140_000_000 },
+    revenue: {
+        [LAST_YEAR - 4]: 90_000_000,
+        [LAST_YEAR - 3]: 100_000_000,
+        [LAST_YEAR - 2]: 115_000_000,
+        [LAST_YEAR - 1]: 128_000_000,
+        [LAST_YEAR]: 140_000_000,
+    },
     shares: 50_000_000,
     diluted: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((back) => [LAST_YEAR - back, 50_000_000 - back * 2_000_000])),
 };
@@ -49,11 +44,20 @@ test("AC-investment-basics-2 AC-investment-basics-8 right after adding, before a
     await addHere(page);
 
     await expect(row(page, "not-microcap")).toContainText(basics.verdicts.fits, BASICS_CHECKED);
-    await expect(row(page, "not-microcap")).toContainText(/5,00 mld \$ \(kurs z .+\) · granica mikrospółek 1,01 mld \$, 20\. percentyl spółek z NYSE/u);
-    await expect(row(page, "revenue-growing")).toContainText(`${basics.verdicts.fits}+11,9% rocznie przez 3 lata, lata obrotowe ${LAST_YEAR - 3}–${LAST_YEAR}`);
-    await expect(row(page, "forecasts-raised")).toContainText(/^Prognozypasuje2,10 \$ → 2,55 \$ na akcję, rok obrotowy \d{4} → \d{4} · prognoza na \d{4} była 2,40 \$/u);
+    await expect(row(page, "not-microcap")).toContainText(
+        /5,00 mld \$ \(kurs z .+\) · granica mikrospółek 1,01 mld \$, 20\. percentyl spółek z NYSE/u,
+    );
+    await expect(row(page, "revenue-growing")).toContainText(
+        `${basics.verdicts.fits}+11,9% rocznie przez 3 lata, lata obrotowe ${LAST_YEAR - 3}–${LAST_YEAR}`,
+    );
+    await expect(row(page, "forecasts-raised")).toContainText(
+        /^Prognozypasuje2,10 \$ → 2,55 \$ na akcję, rok obrotowy \d{4} → \d{4} · prognoza na \d{4} była 2,40 \$/u,
+    );
     await expect(row(page, "share-issuance")).toContainText(
-        new RegExp(`bez flagi\\+\\d+,\\d% akcji w 5 lat, lata obrotowe ${LAST_YEAR - 5}–${LAST_YEAR} · najwyższa dziesiątka od \\+\\d+,\\d%`, "u"),
+        new RegExp(
+            `bez flagi\\+\\d+,\\d% akcji w 5 lat, lata obrotowe ${LAST_YEAR - 5}–${LAST_YEAR} · najwyższa dziesiątka od \\+\\d+,\\d%`,
+            "u",
+        ),
     );
     for (const rule of ["not-microcap", "revenue-growing", "forecasts-raised"] as const) {
         await expect(row(page, rule)).toContainText(basics.yourDecision);

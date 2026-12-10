@@ -58,5 +58,5 @@ internal static class OwnershipDocument
 
     private static string Flag(bool set) => set ? "true" : "false";
 
-    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    internal static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

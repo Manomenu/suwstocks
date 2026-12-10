@@ -87,8 +87,8 @@ internal static partial class SecEndpoints
             var fields = new Dictionary<string, JsonNode>(StringComparer.Ordinal)
             {
                 ["accessionNumber"] = filing.Accession,
-                ["filingDate"] = Day(filing.FiledOn),
-                ["reportDate"] = Day(filing.Transactions.Min(transaction => transaction.Date)),
+                ["filingDate"] = OwnershipDocument.Day(filing.FiledOn),
+                ["reportDate"] = OwnershipDocument.Day(filing.Transactions.Min(transaction => transaction.Date)),
                 ["form"] = "4",
                 ["core_type"] = "4",
                 ["size"] = 4096,
@@ -104,8 +104,6 @@ internal static partial class SecEndpoints
         }
         return submissions.ToJsonString();
     }
-
-    private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     [GeneratedRegex(@"^submissions/CIK(?<cik>\d{10})\.json$")]
     private static partial Regex SubmissionsPath();

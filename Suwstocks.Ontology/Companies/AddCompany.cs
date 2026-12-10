@@ -7,7 +7,7 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
     public override ActionName Name => ActionName.AddCompany;
 
     public override string Description =>
-        "Adds a US-listed company by its ticker and follows it from that moment: it is in the owner's followed companies, its knowledge is gathered and a thesis worked out, and the morning run researches it every day. Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts its research at once, within the budget of the profile the owner picked (recommended when he picks none, and always when Claude adds it): light $0.02, recommended $0.05, extended $0.15.";
+        "Adds a US-listed company by its ticker and follows it from that moment: it is in the owner's followed companies, Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts no research: the app checks its basics at once, for free, and the owner starts its first research when he wants it, within the budget of the profile he picked here (recommended when he picks none, and always when Claude adds it): light $0.02, recommended $0.05, extended $0.15. After the first research, the morning run researches it every day.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
@@ -31,7 +31,6 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
         }
         var budget = scope.Actor == Actor.Owner ? input.Budget ?? BudgetProfile.Recommended : BudgetProfile.Recommended;
         await CompanyStore.AddAsync(scope, new Company(ticker.Value, name, Followed: true), budget, cancellationToken);
-        var research = await scope.RunAlongAsync(new ResearchCompany(), new ResearchCompanyInput(ticker.Value), cancellationToken);
-        return research.IsRefused(out _, out var refused) ? Refuse(refused) : Done(ticker.Value);
+        return Done(ticker.Value);
     }
 }

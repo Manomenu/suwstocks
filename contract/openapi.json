@@ -120,6 +120,60 @@
         }
       }
     },
+    "/api/basics": {
+      "get": {
+        "tags": [
+          "BasicsEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BasicsSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/companies/{ticker}/basics": {
+      "get": {
+        "tags": [
+          "BasicsEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyBasics"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/companies": {
       "get": {
         "tags": [
@@ -1731,6 +1785,54 @@
           }
         }
       }
+    },
+    "/api/actions/record-basics": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordBasicsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1777,7 +1879,8 @@
           "reopen-thread",
           "mark-as-read",
           "mark-as-unread",
-          "set-daily-budget"
+          "set-daily-budget",
+          "record-basics"
         ]
       },
       "ActionRefusal": {
@@ -1824,7 +1927,8 @@
           "thread-closed",
           "thread-not-closed",
           "event-in-thread",
-          "entry-unknown"
+          "entry-unknown",
+          "basics-incomplete"
         ]
       },
       "Actor": {
@@ -1835,7 +1939,8 @@
           "owner-via-claude",
           "owner-via-agent",
           "morning-run",
-          "owner-in-debug"
+          "owner-in-debug",
+          "basics-check"
         ]
       },
       "AddCompanyInput": {
@@ -2207,6 +2312,271 @@
           }
         }
       },
+      "BasicsAnswer": {
+        "required": [
+          "rule",
+          "kind",
+          "verdict",
+          "gap",
+          "measured",
+          "compared",
+          "earlier",
+          "earlierOn",
+          "position",
+          "from",
+          "to",
+          "previous"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/BasicsRule"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BasicsKind"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/BasicsVerdict"
+          },
+          "gap": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BasicsGap"
+              }
+            ]
+          },
+          "measured": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "compared": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "earlier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "earlierOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "previous": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BasicsVerdict"
+              }
+            ]
+          }
+        }
+      },
+      "BasicsAnswerInput": {
+        "required": [
+          "rule",
+          "verdict"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/BasicsRule"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/BasicsVerdict"
+          },
+          "gap": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BasicsGap"
+              }
+            ]
+          },
+          "measured": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "compared": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "earlier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "earlierOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BasicsFiling": {
+        "required": [
+          "accession",
+          "form",
+          "filedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "accession": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "filedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "BasicsGap": {
+        "enum": [
+          "filings-unavailable",
+          "no-figures",
+          "short-revenue-history",
+          "no-shares",
+          "price-unavailable",
+          "line-unavailable",
+          "forecasts-unavailable",
+          "no-forecasts",
+          "no-earlier-forecast",
+          "short-share-history",
+          "breakpoints-pending"
+        ]
+      },
+      "BasicsKind": {
+        "enum": [
+          "style",
+          "flag"
+        ]
+      },
+      "BasicsRule": {
+        "enum": [
+          "not-microcap",
+          "revenue-growing",
+          "forecasts-raised",
+          "share-issuance"
+        ]
+      },
+      "BasicsSummary": {
+        "required": [
+          "ticker",
+          "style",
+          "flags"
+        ],
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "style": {
+            "$ref": "#/components/schemas/StyleFit"
+          },
+          "flags": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BasicsVerdict": {
+        "enum": [
+          "fits",
+          "does-not-fit",
+          "flag",
+          "no-flag",
+          "no-data"
+        ]
+      },
       "BudgetOption": {
         "required": [
           "profile",
@@ -2334,6 +2704,36 @@
           },
           "followed": {
             "type": "boolean"
+          }
+        }
+      },
+      "CompanyBasics": {
+        "required": [
+          "checkedAt",
+          "filing",
+          "answers"
+        ],
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "filing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BasicsFiling"
+              }
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasicsAnswer"
+            }
           }
         }
       },
@@ -2807,6 +3207,32 @@
           }
         }
       },
+      "ForecastInput": {
+        "required": [
+          "fiscalYearEnd",
+          "knownOn",
+          "eps"
+        ],
+        "type": "object",
+        "properties": {
+          "fiscalYearEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "knownOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "eps": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "FoundEvent": {
         "required": [
           "company",
@@ -2947,6 +3373,42 @@
           "deployed"
         ]
       },
+      "IssuanceBreakpoints": {
+        "required": [
+          "computedOn",
+          "companies",
+          "quantiles"
+        ],
+        "type": "object",
+        "properties": {
+          "computedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "companies": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "quantiles": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": [
+                "number",
+                "string"
+              ],
+              "format": "double"
+            }
+          },
+          "isComplete": {
+            "type": "boolean"
+          }
+        }
+      },
       "JournalEntry": {
         "required": [
           "id",
@@ -3027,7 +3489,8 @@
           "research-run",
           "verdict",
           "thread",
-          "thread-entry"
+          "thread-entry",
+          "basics-check"
         ]
       },
       "JsonElement": { },
@@ -3650,6 +4113,58 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "RecordBasicsInput": {
+        "required": [
+          "company",
+          "filing",
+          "answers",
+          "forecasts"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "filing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BasicsFiling"
+              }
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasicsAnswerInput"
+            }
+          },
+          "forecasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastInput"
+            }
+          },
+          "breakpoints": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IssuanceBreakpoints"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4391,6 +4906,13 @@
           }
         }
       },
+      "StyleFit": {
+        "enum": [
+          "fits",
+          "does-not-fit",
+          "unknown"
+        ]
+      },
       "ThesisChangeInput": {
         "required": [
           "company"
@@ -4876,6 +5398,9 @@
     },
     {
       "name": "WorkLogEndpoints"
+    },
+    {
+      "name": "BasicsEndpoints"
     },
     {
       "name": "CompanyEndpoints"

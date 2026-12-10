@@ -3,7 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { text } from "../text/text";
-import { addCompany, type BudgetOption, budgetOptionsQuery, type BudgetProfile, companyBudgetQuery, setDailyBudget } from "./api";
+import {
+    addCompany,
+    type BudgetOption,
+    budgetOptionsQuery,
+    type BudgetProfile,
+    companyBudgetQuery,
+    researchFirst,
+    setDailyBudget,
+} from "./api";
 import { refusalText } from "./follow";
 
 const RECOMMENDED: BudgetProfile = "recommended";
@@ -83,7 +91,7 @@ export function StartFollowing({ ticker }: { ticker: string }) {
                                 add.mutate();
                             }}
                         >
-                            {text.buttons.startResearch}
+                            {text.buttons.addCompany}
                         </Button>
                     </>
                 }
@@ -133,5 +141,33 @@ export function DailyBudget({ ticker }: { ticker: string }) {
             </div>
             {change.isError && <Alert variant="destructive">{refusalText(change.error)}</Alert>}
         </div>
+    );
+}
+
+export function ResearchFirst({ ticker }: { ticker: string }) {
+    const options = useQuery(budgetOptionsQuery);
+    const budget = useQuery(companyBudgetQuery(ticker));
+    const client = useQueryClient();
+    const start = useMutation({
+        mutationFn: () => researchFirst(ticker),
+        onSettled: () => client.invalidateQueries(),
+    });
+    const amount = options.data?.find((option) => option.profile === budget.data?.research)?.first;
+    if (amount === undefined) return null;
+
+    return (
+        <>
+            <span className="text-sm text-muted-foreground">{text.budget.firstAmount(amount)}</span>
+            <Button
+                type="button"
+                disabled={start.isPending}
+                onClick={() => {
+                    start.mutate();
+                }}
+            >
+                {text.buttons.researchFirst}
+            </Button>
+            {start.isError && <Alert variant="destructive">{refusalText(start.error)}</Alert>}
+        </>
     );
 }

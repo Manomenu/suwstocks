@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
-import { claudeResearches, researchEnded, researchFinished } from "../../e2e/research";
+import { claudeResearches, ownerResearches, researchEnded, researchFinished } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { RESEARCH } from "../../e2e/tags";
@@ -40,6 +40,7 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
 
 async function added(page: Page, ticker: string): Promise<void> {
     await done(page, "add-company", { ticker });
+    await ownerResearches(page, ticker);
     await researchEnded(page, ticker);
 }
 

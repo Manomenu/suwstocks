@@ -8,9 +8,9 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door at `/mcp`; `Research/`, the researcher and its clients; `WorkLog/`, the log of Claude's calls and the researcher's steps.
+- `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door; `Basics/`, the screen computed before research; `Research/`, the researcher and its clients; `WorkLog/`, the log of calls and steps.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
-- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo, Finnhub): one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
+- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo, Finnhub, French's library, Alpha Vantage): one ASP.NET process, never shipped, a folder per service, run by the tests, `just twin` and the compose profile `twins`; the SEC's samples embedded under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
@@ -87,6 +87,11 @@ developer resources); no key, but every request declares who sends it:
 
 - `{Sec:BaseUrl}files/company_tickers.json` (`https://www.sec.gov/`): `{"0": {cik_str, ticker, title}, ...}`, the ticker to
   the company's number (CIK).
+- `{Sec:BaseUrl}files/company_tickers_exchange.json`: `{"fields": ["cik", "name", "ticker", "exchange"], "data": [[...], ...]}`,
+  the same list with each company's exchange; the screen takes the NYSE companies from it.
+- `{Sec:BaseUrl}Archives/edgar/daily-index/xbrl/companyfacts.zip`: the company facts of every company in one archive (about
+  1.4 GB in December 2026), rebuilt nightly by the SEC; the screen downloads it once a year to a temporary file, streaming,
+  and reads only the NYSE companies' entries.
 - `{Sec:DataUrl}submissions/CIK##########.json` (`https://data.sec.gov/`, the CIK padded to ten digits): the company and
   `filings.recent`, parallel arrays (`accessionNumber`, `filingDate`, `reportDate`, `form`, `primaryDocument`, ...).
 - `{Sec:BaseUrl}Archives/edgar/data/{cik}/{accession without dashes}/{primaryDocument}`: the filing itself (10-K, 10-Q, 8-K, HTML).
@@ -104,7 +109,10 @@ developer resources); no key, but every request declares who sends it:
   8-K, no facts), and Merrow Tools (`MRRW`, 9000003) and Kestrel Labs (`KSTL`, 9000004), with no filings, whose price moves
   the browser tests check, and Brannock Optics (`BRNK`, 9000007), with no filings, whose news and questions they check. It refuses a request without a `User-Agent` as the SEC does, answers a caller over ten requests a second with the
   rate page and blocks it for ten minutes as the SEC does (`Sec:RequestsPerSecond=0` turns this off, for tests that stop
-  the clock), and refuses everything once a test calls `SecState.Throttle()`.
+  the clock), and refuses everything once a test calls `SecState.Throttle()`. A test seeds a company of its own with
+  `POST /sec/twin/companies` (`TwinCompany`: ticker, name, filings, annual figures), served at every path above; the exchange
+  list and the facts archive add 120 synthetic NYSE companies whose five-year share growth spreads evenly, so the breakpoints
+  are known.
 
 ### Tiingo: the daily prices
 
@@ -141,6 +149,33 @@ need JavaScript): free with an account, for personal use.
   401 without a key, and 429 to the 61st request within a minute (`Finnhub:RequestsPerMinute`, 0 turns it off for tests that
   stop the clock). The body of its 429 is reconstructed: the docs name only the status. `GET /finnhub/twin/requests` lists the
   tickers it was asked about.
+
+### Kenneth French: the microcap line
+
+The screen's line between microcaps and the rest is the 20th percentile of NYSE market caps that Kenneth French's data
+library publishes every month, free (mba.tuck.dartmouth.edu, "Detail for ME Breakpoints").
+
+- `GET {French:BaseUrl}ME_Breakpoints_CSV.zip` (`https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/`): one CSV,
+  a header line, then one row a month, `yyyymm, count, p5, p10, ..., p100`, in millions of dollars; the 20th percentile is
+  the fourth value. `FrenchClient` takes the latest month and keeps it for 12 hours.
+- The twin (`Suwstocks.Twins/French/`) builds the archive in memory, with a latest 20th percentile of 1011.61.
+
+### Alpha Vantage: the forecasts
+
+The screen reads the analysts' consensus of earnings per share for the fiscal years (alphavantage.co/documentation,
+`EARNINGS_ESTIMATES`), on the free plan: 25 requests a day and one a second (both measured on 2026-12-10: over them the
+answer is `{"Information": ...}`), the owner's key in `.env`, never in the repository.
+
+- `GET {AlphaVantage:BaseUrl}query?function=EARNINGS_ESTIMATES&symbol={TICKER}&apikey={key}` (`https://www.alphavantage.co/`):
+  `{"symbol", "estimates": [{date, horizon, eps_estimate_average, eps_estimate_average_90_days_ago, eps_estimate_analyst_count, ...}]}`;
+  the screen takes the `fiscal year` horizons. An unknown symbol answers `{}`, a missing or wrong key `{"Error Message": ...}`,
+  the daily limit `{"Information": ...}` or `{"Note": ...}`, all with status 200; `0.0000` for 90 days ago means no value.
+- `AlphaVantageClient` maps them to `ForecastFailure`; its HTTP client logs nothing, because the key travels in the address.
+  `ForecastPace` lets one request out every 1.2 seconds, for every check together. A check asks once per company, so the
+  daily limit holds about 25 checks: enough for the followed companies, but a burst of additions in one day ends in
+  „brak danych” for the forecasts until the retry a day later.
+- The twin (`Suwstocks.Twins/AlphaVantage/`) answers what a test seeded (`POST /alphavantage/twin/estimates`), `{}` for
+  another symbol and the error object without the key; `GET /alphavantage/twin/requests` lists the symbols asked.
 
 ### The researcher's questions and the news it reads
 
@@ -372,6 +407,26 @@ pressures or breaks an assumption or proposes a change, then the rest, newest fi
 The researcher judges only a company with an accepted thesis: then its prompt lists the assumptions with their states and the
 open threads, and it gets `assign_verdict`, `open_thread` and `extend_thread` besides its knowledge tools. Without a thesis it
 records knowledge only.
+
+## Basics
+
+The screen (`docs/visual/spec/2026-12-08-investment-basics.html`) is computed by code, before any research, for $0:
+`BasicsChecker` reads the company's figures from the SEC, its last close from Tiingo, the microcap line and the forecasts,
+and records the answers with the action `record-basics`, which only the actor `basics-check` may run. Each answer is one
+rule (`BasicsRule`: three style conditions and one flag), a verdict, the figures and period it came from, or no data with
+its reason (`BasicsGap`); the check also stores the report it was computed from and every forecast read, so the window of
+the forecasts trend grows. The previous verdict is derived: the latest earlier check computed from another report.
+
+- `BasicsWatcher`, a background service, checks a company right after `add-company` or `start-following-company`, and every
+  `Basics:Interval` (6 hours) every followed company whose check is missing a rule, used older breakpoints, or has a newer
+  10-K or 10-Q at the SEC, and a day after a check with an interrupted answer (a service that did not answer or refused for
+  its limit, `BasicsGaps.IsInterruption`). `Basics:Enabled=false` turns it off for the server tests.
+- The share issuance flag measures five-year growth of diluted weighted-average shares from the 10-Ks, chained through the
+  ratio of the two years inside each 10-K, so a split never looks like issuance (`ShareGrowth`). The NYSE breakpoints
+  (`IssuanceBreakpointsSource`) are the 0th to 100th percentiles of the same growth over every NYSE company, computed once a
+  year from the facts archive, kept in `share_issuance_breakpoints` and saved with the next check.
+- Reads: `GET /api/basics` (`list-basics`, fits the style and the number of flags per checked company) and
+  `GET /api/companies/{ticker}/basics` (`company-basics`).
 
 ## Research
 

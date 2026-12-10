@@ -35,13 +35,17 @@ const pl = {
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
         showDebug: "Pokaż tryb debug",
-        startResearch: "Zacznij badanie",
+        addCompany: "Dodaj spółkę",
+        researchFirst: "Zbadaj spółkę",
         cancel: "Anuluj",
     },
     budget: {
         research: "Budżet rozpoznania",
-        researchHint: (ticker: string) => `Do tej kwoty pierwsze badanie ${ticker} pracuje swobodnie, potem już tylko zapisuje i kończy.`,
+        researchHint: (ticker: string) =>
+            `Najpierw zobaczysz sito ${ticker}, za darmo. Pierwsze badanie zlecisz przyciskiem: do tej kwoty pracuje swobodnie, potem już tylko zapisuje i kończy.`,
         daily: "Budżet dzienny",
+        firstAmount: (amount: number | string) =>
+            `Budżet badania $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
         option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
             `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
@@ -171,6 +175,64 @@ const pl = {
         title: "Śledzone spółki",
         empty: "Nie śledzisz jeszcze żadnej spółki.",
     },
+    basics: {
+        title: "Sito",
+        pending: "Liczę sito: kapitalizację, przychody, prognozy i flagi. To chwila i nic nie kosztuje.",
+        rules: {
+            "not-microcap": "Kapitalizacja",
+            "revenue-growing": "Przychody",
+            "forecasts-raised": "Prognozy",
+            "share-issuance": "Rozwadnianie akcji",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        verdicts: {
+            fits: "pasuje",
+            "does-not-fit": "nie pasuje",
+            flag: "flaga",
+            "no-flag": "bez flagi",
+            "no-data": "brak danych",
+        } satisfies Record<Schemas["BasicsVerdict"], string>,
+        style: {
+            fits: "pasuje do stylu",
+            "does-not-fit": "nie pasuje do stylu",
+            unknown: "styl: brak danych",
+        } satisfies Record<Schemas["StyleFit"], string>,
+        flags: (count: number) => `czerwone flagi: ${String(count)}`,
+        afterReport: (form: string, day: string) => `po raporcie ${form} z ${day}`,
+        noReport: "bez raportu kwartalnego ani rocznego",
+        previous: (verdict: string) => `było: ${verdict}`,
+        yourDecision: "Twoja decyzja",
+        studies: {
+            "not-microcap": null,
+            "revenue-growing": null,
+            "forecasts-raised": null,
+            "share-issuance": "Daniel i Titman 2006",
+        } satisfies Record<Schemas["BasicsRule"], string | null>,
+        position: (position: number) => `${position} na 100`,
+        gaps: {
+            "filings-unavailable": "raporty spółki są teraz niedostępne; sprawdzę je ponownie",
+            "no-figures": "spółka nie podaje liczb w raportach dla giełdy w USA",
+            "short-revenue-history": "raporty roczne nie obejmują pełnych 3 lat przychodów",
+            "no-shares": "raporty nie podają liczby akcji",
+            "price-unavailable": "kurs spółki jest teraz niedostępny",
+            "line-unavailable": "granica mikrospółek jest teraz niedostępna",
+            "forecasts-unavailable": "prognozy analityków są teraz niedostępne",
+            "no-forecasts": "żaden analityk nie podaje prognozy zysku na ten i następny rok",
+            "no-earlier-forecast": "nie znam jeszcze wcześniejszej prognozy na następny rok",
+            "short-share-history": "raporty roczne nie obejmują pełnych 5 lat liczby akcji",
+            "breakpoints-pending": "granice spółek z NYSE jeszcze się liczą",
+        } satisfies Record<Schemas["BasicsGap"], string>,
+        noData: (reason: string) => `brak danych: ${reason}`,
+        billions: (amount: string) => `${amount} mld $`,
+        dollars: (amount: string) => `${amount} $`,
+        percent: (amount: string) => `${amount}%`,
+        marketCap: (value: string, day: string, line: string, month: string) =>
+            `${value} (kurs z ${day}) · granica mikrospółek ${line}, 20. percentyl spółek z NYSE, ${month}`,
+        revenue: (percent: string, from: string, to: string) => `${percent} rocznie przez 3 lata, lata obrotowe ${from}–${to}`,
+        forecasts: (current: string, next: string, from: string, to: string, earlier: string, earlierOn: string) =>
+            `${current} → ${next} na akcję, rok obrotowy ${from} → ${to} · prognoza na ${to} była ${earlier} (${earlierOn})`,
+        issuance: (percent: string, from: string, to: string, line: string) =>
+            `${percent} akcji w 5 lat, lata obrotowe ${from}–${to} · najwyższa dziesiątka od ${line}`,
+    },
     chart: {
         views: "Widok wątków",
         viewNames: { list: "Lista", chart: "Wykres" },
@@ -209,6 +271,7 @@ const pl = {
             "owner-via-agent": "Automatycznie, po Twojej decyzji",
             "morning-run": "Poranny przebieg",
             "owner-in-debug": "Ty, w trybie debug",
+            "basics-check": "Sito, liczone kodem",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",
@@ -234,6 +297,7 @@ const pl = {
             "mark-as-read": "Oznaczono jako przeczytane",
             "mark-as-unread": "Przywrócono do przeczytania",
             "set-daily-budget": "Zmieniono budżet dzienny",
+            "record-basics": "Policzono sito",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -280,6 +344,7 @@ const pl = {
         "thread-not-closed": "Ten wątek jest otwarty.",
         "event-in-thread": "To zdarzenie już jest w wątku tego założenia.",
         "entry-unknown": "Tego wpisu już nie ma.",
+        "basics-incomplete": "Sito musi mieć odpowiedź przy każdej regule.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Teza",

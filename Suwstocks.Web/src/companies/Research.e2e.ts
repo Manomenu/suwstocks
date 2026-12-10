@@ -9,7 +9,8 @@ import {
     REQUIRED_FACTS,
     researchEnded,
     scriptResearch,
-    startFollowingHere,
+    addHere,
+    ownerResearches,
     told,
     TWIN,
     WHILE_RESEARCHING,
@@ -25,6 +26,7 @@ test.describe.configure({ mode: "serial", ...RESEARCH });
 async function known(page: Page, ticker: string): Promise<void> {
     const response = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(response.ok() || response.status() === 422).toBe(true);
+    if (response.ok()) await ownerResearches(page, ticker);
     await researchEnded(page, ticker);
 }
 
@@ -108,12 +110,15 @@ async function shownAsEnded(page: Page, ticker: string): Promise<void> {
     await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
 }
 
-test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
+test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts no research, its button starts the first one, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
     page,
 }) => {
     await page.goto("/spolki/HLVD");
 
-    await startFollowingHere(page);
+    await addHere(page);
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+    expect(await entriesOf(page, "HLVD", "research-company")).toHaveLength(0);
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
@@ -125,7 +130,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await expect.poll(async () => (await summary.textContent())?.includes(`dokumentów, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
-    expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner-via-agent");
+    expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner");
 
     const correction = await asClaude(MCP_DOOR, (claude) =>
         claude.callTool({
@@ -154,7 +159,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     expect(await recordedBy("record-observation")).toContain("agent");
     const journal = await journalOf(page, "HLVD");
     expect(journal.find((entry) => entry.action === "record-observation")?.actor).toBe("claude");
-    expect(journal.filter((entry) => entry.action === "research-company").at(-1)?.actor).toBe("owner-via-agent");
+    expect(journal.filter((entry) => entry.action === "research-company").at(-1)?.actor).toBe("owner");
 
     const thesis = (await (await page.request.get("/api/companies/HLVD/thesis")).json()) as Schemas["CompanyThesis"];
     if (thesis.status.kind !== "accepted") {

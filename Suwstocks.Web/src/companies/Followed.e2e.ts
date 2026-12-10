@@ -46,7 +46,7 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     await page.goto("/spolki");
     const rows = page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run });
 
-    await expect(rows).toHaveText([first, second, clicked].map((company) => `${company.name}${company.ticker}`));
+    await expect(rows).toHaveText([first, second, clicked].map((company) => new RegExp(`^${company.name}${company.ticker}${text.basics.style.unknown}`)));
     for (const company of [first, second]) {
         const row = rows.filter({ hasText: company.ticker });
         await expect(

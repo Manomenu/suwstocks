@@ -29,7 +29,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
   `master` (oasdiff), a change needs a higher version, a breaking change a higher major.
 - `suwgate dev db up|down|reset|psql|status`: the local PostgreSQL of `compose.yaml` (port 5603). `suwgate dev server`: the server
   under `dotnet watch` on port 6370. The owner's `just tmux-dev start` runs both and the web app (port 3370) in tmux.
-- `just twin`: the twins of OpenRouter, the SEC, Tiingo and Finnhub on http://127.0.0.1:6770, which `appsettings.Development.json` points the
+- `just twin`: the twins of OpenRouter, the SEC, Tiingo, Finnhub, Kenneth French's library and Alpha Vantage on http://127.0.0.1:6770, which `appsettings.Development.json` points the
   server at; `just tmux-dev start` runs them in their own pane unless the owner chooses the real services. Script the model
   twin there with `POST /openrouter/twin/script` (a JSON array of turns: `{"kind": "Says", "text": "..."}`,
   `{"kind": "CallsTools", "calls": [{"name": "...", "arguments": "{...}"}]}`, `Refuses`, `Fails` with `status`,
@@ -61,9 +61,13 @@ twin and now and then, so a twin that drifts from its service shows as a red tes
 - Logos: `LOGOS_CONFORMANCE_URL=https://logoapi.sh/ dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's logo).
 - The SEC: `SEC_CONFORMANCE_USER_AGENT="<name> <contact e-mail>" dotnet test --project Suwstocks.Twins.Tests` (free; it
   reads Apple's filings, and one request goes without a `User-Agent` on purpose).
+- Kenneth French's library: `FRENCH_CONFORMANCE_URL=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/ dotnet test --project Suwstocks.Twins.Tests`
+  (free; it reads the NYSE market cap breakpoints).
+- Alpha Vantage: `ALPHAVANTAGE_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free, but it spends 2 of the
+  key's 25 requests a day; it reads Apple's earnings estimates).
 
 Without the variables those tests are skipped with the reason. The owner's own `.env` holds `OpenRouter__ApiKey`,
-`Sec__UserAgent`, `Tiingo__ApiKey` and `Finnhub__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.
+`Sec__UserAgent`, `Tiingo__ApiKey`, `Finnhub__ApiKey` and `AlphaVantage__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.
 
 ## Worktrees
 

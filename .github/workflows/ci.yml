@@ -30,4 +30,8 @@ jobs:
         Finnhub__BaseUrl=http://twins:6770/finnhub/api/v1/
         Finnhub__ApiKey=twin-key
         Logos__BaseUrl=http://twins:6770/logos/
+        French__BaseUrl=http://twins:6770/french/
+        AlphaVantage__BaseUrl=http://twins:6770/alphavantage/
+        AlphaVantage__ApiKey=twin-key
+        Basics__Interval=00:00:02
         Debug__Enabled=true

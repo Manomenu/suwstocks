@@ -8,7 +8,7 @@ public sealed class StartFollowingCompany : ActionDefinition<StartFollowingCompa
     public override ActionName Name => ActionName.StartFollowingCompany;
 
     public override string Description =>
-        "Follows, by its ticker, a company in the ontology the owner does not follow: one he stopped following or one known only as another company's competitor. From then on it is in his followed companies and the morning run researches it, with or without an accepted thesis.";
+        "Follows, by its ticker, a company in the ontology the owner does not follow: one he stopped following or one known only as another company's competitor. From then on it is in his followed companies and its basics are checked; the morning run researches it, with or without an accepted thesis, once it was researched before.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 

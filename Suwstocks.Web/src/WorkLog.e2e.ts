@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fresh } from "../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../e2e/claude-desktop";
-import { addCompany, amountOf, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
+import { addCompany, amountOf, claudeResearches, ownerResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
 import { RESEARCH } from "../e2e/tags";
 
 interface WorkLine {
@@ -108,6 +108,7 @@ test.describe(() => {
     }) => {
         const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED, budget: "extended" } });
         expect(added.ok(), await added.text()).toBe(true);
+        await ownerResearches(page, RESEARCHED);
         await researchEnded(page, RESEARCHED);
         const cost = Number(((await amountOf(page, "extended", "first")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [

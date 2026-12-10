@@ -48,4 +48,5 @@ public enum ActionRefusal
     ThreadNotClosed,
     EventInThread,
     EntryUnknown,
+    BasicsIncomplete,
 }

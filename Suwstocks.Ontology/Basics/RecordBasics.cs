@@ -38,8 +38,8 @@ public sealed class RecordBasics : ActionDefinition<RecordBasicsInput>
         input.Answers.Select(answer => answer.Rule).Order().SequenceEqual(Enum.GetValues<BasicsRule>())
         && input.Answers.All(answer =>
             BasicsKinds.Fits(answer.Rule, answer.Verdict)
-            && answer.Verdict == BasicsVerdict.NoData == answer.Gap is not null
-            && answer.Position is null or (>= 0 and <= IssuanceBreakpoints.Top)
+            && answer.Verdict == BasicsVerdict.NoData == (answer.Gap is not null)
+            && (answer.Position is null or (>= 0 and <= IssuanceBreakpoints.Top))
         )
         && (input.Breakpoints is null || input.Breakpoints.IsComplete);
 }

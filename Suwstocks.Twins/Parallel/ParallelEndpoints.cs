@@ -8,7 +8,7 @@ internal static class ParallelEndpoints
 
     private const string KeyHeader = "x-api-key";
     private const int DefaultResults = 10;
-    private const int MostResults = 5;
+    private const int MostResults = 10;
 
     public static void MapParallel(this IEndpointRouteBuilder routes)
     {

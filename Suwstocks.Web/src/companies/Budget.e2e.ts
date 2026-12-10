@@ -231,7 +231,7 @@ test("AC-research-budget-20 when the web search does not work the research goes 
     page,
 }) => {
     await scriptResearch(page, "PSDN", [
-        searching(0.001, "PSDN out-of-credits customers", "PSDN suppliers"),
+        searching(0.001, "PSDN customers", "PSDN out-of-credits suppliers", "PSDN debt"),
         searching(0.001, "PSDN competitors"),
         shares(5_200_000, 0.001),
     ]);
@@ -241,8 +241,8 @@ test("AC-research-budget-20 when the web search does not work the research goes 
     await page.goto("/spolki/PSDN?zakladka=wiedza");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(page.getByText(text.research.searchUnavailable, { exact: true })).toBeVisible();
-    await expect(page.getByText(/Szukał w sieci/u)).toHaveCount(0);
+    await expect(page.getByText(text.research.searchUnavailable(1), { exact: true })).toBeVisible();
+    await expect(page.getByText(text.research.searches(1), { exact: true })).toHaveCount(0);
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
-    expect(await searchesOf(page, "PSDN")).toEqual(["PSDN out-of-credits customers"]);
+    expect(await searchesOf(page, "PSDN")).toEqual(["PSDN customers", "PSDN out-of-credits suppliers"]);
 });

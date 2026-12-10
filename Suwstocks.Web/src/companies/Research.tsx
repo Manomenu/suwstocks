@@ -80,7 +80,7 @@ function asked(question: ResearchAnswer): string {
 }
 
 function searched(run: ResearchRun): string {
-    return run.searchUnavailable ? research.searchUnavailable : research.searches(Number(run.searches));
+    return run.searchUnavailable ? research.searchUnavailable(Number(run.searches)) : research.searches(Number(run.searches));
 }
 
 function Questions({ run }: { run: ResearchRun }) {

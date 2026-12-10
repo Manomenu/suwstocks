@@ -23,7 +23,7 @@ public sealed class ParallelTwinTests
             TestContext.Current.CancellationToken
         ) ?? [];
 
-        Assert.Equal(5, found.Json.GetProperty("results").GetArrayLength());
+        Assert.Equal(10, found.Json.GetProperty("results").GetArrayLength());
         Assert.Equal(HttpStatusCode.PaymentRequired, refused.Status);
         Assert.Equal(["halvard customers", $"halvard {ParallelEndpoints.OutOfCredits}"], listed);
     }

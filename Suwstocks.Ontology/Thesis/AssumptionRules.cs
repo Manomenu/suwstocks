@@ -48,13 +48,8 @@ internal static class AssumptionRules
         return rule.Part switch
         {
             FundamentalPart.Competitor => new CheckedWatch(indicator, null, Ticker.Parse(watch.Subject?.Ticker)?.Value, period, null),
-            FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative => new CheckedWatch(
-                indicator,
-                Trimmed(watch.Subject?.Name),
-                null,
-                period,
-                null
-            ),
+            FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative or FundamentalPart.Factor =>
+                new CheckedWatch(indicator, Trimmed(watch.Subject?.Name), null, period, null),
             FundamentalPart.Result or FundamentalPart.Capital or FundamentalPart.Management => new CheckedWatch(
                 indicator,
                 null,

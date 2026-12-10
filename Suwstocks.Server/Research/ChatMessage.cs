@@ -5,7 +5,8 @@ internal sealed record ChatMessage(
     string? Content,
     IReadOnlyList<ToolCall>? ToolCalls = null,
     string? ToolCallId = null,
-    string? Refusal = null
+    string? Refusal = null,
+    IReadOnlyList<ChatAnnotation>? Annotations = null
 )
 {
     public static ChatMessage System(string text) => new(ChatRole.System, text);

@@ -19,5 +19,8 @@ internal sealed record WorkLine(
     decimal? CostUsd = null,
     int? Searches = null,
     ResearchFailure? Failure = null,
-    long? Ms = null
+    long? Ms = null,
+    decimal? OverBudgetUsd = null,
+    decimal? OverBudgetPercent = null,
+    CostWarning? Warning = null
 );

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { text } from "../text/text";
 import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
-import { researchRead } from "../../e2e/research";
+import { researchRead, startFollowingHere } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
 test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 the followed companies show each followed company once by name with its logo and ticker, one followed from the click on start following before it has a thesis, and none stopped by mistake with one click", async ({
@@ -28,13 +28,13 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
 
     await page.goto(`/spolki/${clicked.ticker}`);
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: text.buttons.stopFollowing, exact: true })).toBeVisible();
     await researchRead(page, clicked.ticker);
 
     await page.goto(`/spolki/${mistaken}`);
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();

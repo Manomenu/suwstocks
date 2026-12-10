@@ -158,13 +158,24 @@ In every run the model also has the three knowledge reads Claude has over MCP, a
 company by its ticker), `read_relations` (the facts other companies recorded about one as their competitor) and
 `search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
 
-The model may also search the web through OpenRouter's server tool `openrouter:web_search` (OpenRouter runs the search
-and puts the pages into the model's context, cited as `url_citation` annotations; checked on Chat Completions on
-2026-12-06, about $0.007 a search). A research gets `Research:SearchesPerQuestion` (1) a question and
-`Research:ScoutingSearches` (3) more, and all researches of a UTC day together at most `Research:SearchesPerDay` (200);
-`WebSearchBudget` hands them out, each request offers what is left as `max_uses`, and the searches spent
-(`usage.server_tool_use_details.web_search_requests`) are stored with the run. The OpenRouter twin searches as many times
-as a scripted turn says, never more than offered, and cites made-up pages.
+The model may also search the web with its own tool `web_search`, one query a call, as often as it likes, which the
+server runs itself, not the provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
+Completions (a real research searched 5 times where 3 were offered), and its documented examples are for /responses. The
+server sends each query as its own request with OpenRouter's `web` plugin on the Exa engine (one search a request; without
+a named engine a model with a search of its own would search natively, as often as it likes), gives the pages back as the
+tool's result, adds the cost the response reports to what the research spent and writes the search's own model-call line.
+A search asked for once the budget is spent is refused, also within the reply of earlier searches. A search that fails is
+answered to the model as a refusal and the research goes on; only missing credits or key end it. OpenRouter recommends its
+server tool over the `web` plugin (checked 2026-12-09), so the search lives in one method of the OpenRouter client, the one
+place to change when the search provider changes. The OpenRouter twin answers a request with the `web` plugin on Exa as one
+search of made-up pages and keeps the queries it got.
+
+Every request asks OpenRouter for the cheapest provider first (`provider.sort: "price"`) among those that support every
+parameter sent, tools included (`require_parameters`), so no price is kept in configuration. A research's budget is a
+threshold: up to it the researcher works freely; once it is spent, at most two more replies offer only recording and
+finish, the second one forced. The run's end line in the work log records how much it spent over its budget and that as a
+percent of it, and a model call dearer than the whole budget or five times the median step of the run so far (from the
+fourth step) carries a warning.
 
 ### Logos: what the company looks like
 

@@ -8,7 +8,8 @@ import { Bone, ScreenState } from "../screen/ScreenState";
 import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, tabOf, THREADS_VIEWS, viewOf, withTab, withView } from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
-import { addCompany, type Company, companyQuery, startFollowing, stopFollowing } from "./api";
+import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";
+import { DailyBudget, StartFollowing } from "./Budget";
 import { CompanyLogo } from "./CompanyLogo";
 import { refusalText } from "./follow";
 import { Knowledge } from "./Knowledge";
@@ -103,6 +104,7 @@ function CompanyView({
             <BackToList />
             <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
+            {followed && <DailyBudget ticker={company.ticker} />}
             <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
                 <ResearchStatus research={research} known={known} events={events} />
             </div>
@@ -146,28 +148,11 @@ function CompanyView({
 }
 
 function UnknownCompany({ ticker }: { ticker: string }) {
-    const client = useQueryClient();
-    const add = useMutation({
-        mutationFn: () => addCompany(ticker),
-        onSuccess: () => client.invalidateQueries(),
-    });
-
     return (
         <Page title={ticker} titleLead={<CompanyLogo key={ticker} ticker={ticker} size="large" />}>
             <BackToList />
             <p className="text-muted-foreground">{text.companies.unknown}</p>
-            <div>
-                <Button
-                    type="button"
-                    disabled={add.isPending}
-                    onClick={() => {
-                        add.mutate();
-                    }}
-                >
-                    {text.buttons.follow}
-                </Button>
-            </div>
-            {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}
+            <StartFollowing ticker={ticker} />
         </Page>
     );
 }

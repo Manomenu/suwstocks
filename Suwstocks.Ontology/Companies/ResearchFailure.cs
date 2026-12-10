@@ -26,7 +26,7 @@ public enum ResearchFailure
     MoveNotJudged,
     QuestionSkipped,
     FactSkipped,
-    TurnLimit,
+    BudgetSpent,
     NothingRecorded,
     Interrupted,
     Unexpected,

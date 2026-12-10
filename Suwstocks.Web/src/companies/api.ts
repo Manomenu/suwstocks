@@ -17,6 +17,8 @@ export type ResearchAnswer = Schemas["ResearchAnswer"];
 export type ResearchFailure = Schemas["ResearchFailure"];
 export type CompanyCheck = Schemas["CompanyCheck"];
 export type ListedCompany = Schemas["ListedCompany"];
+export type BudgetProfile = Schemas["BudgetProfile"];
+export type BudgetOption = Schemas["BudgetOption"];
 
 export const { codeOf } = refusalReader<Schemas["ActionRefusal"]>();
 
@@ -106,8 +108,25 @@ export function pricesQuery(ticker: string) {
     });
 }
 
-export function addCompany(ticker: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/add-company", { body: { ticker } }));
+export function addCompany(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, budget } }));
+}
+
+export const budgetOptionsQuery = queryOptions({
+    queryKey: ["research", "budgets"],
+    queryFn: () => dataOf(api.GET("/api/research/budgets")),
+    staleTime: Number.POSITIVE_INFINITY,
+});
+
+export function companyBudgetQuery(ticker: string) {
+    return queryOptions({
+        queryKey: ["company-budget", ticker],
+        queryFn: () => dataOf(api.GET("/api/companies/{ticker}/budget", { params: { path: { ticker } } })),
+    });
+}
+
+export function setDailyBudget(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/set-daily-budget", { body: { ticker, budget } }));
 }
 
 export function startFollowing(ticker: string): Promise<JournalEntry> {

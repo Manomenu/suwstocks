@@ -23,6 +23,28 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     }
 
     [Fact]
+    public async Task The_owner_picks_the_budget_of_a_first_research_and_sets_the_daily_one_and_claude_sets_neither()
+    {
+        database.SkipWhenUnavailable();
+        using var client = App.CreateClient();
+        var picked = Calls.FreshTicker();
+        var byClaude = Calls.FreshTicker();
+
+        await Calls.RunAsync(client, "add-company", new { ticker = picked, budget = "light" });
+        await Calls.RunAsync(client, "set-daily-budget", new { ticker = picked, budget = "extended" });
+        var claudeAdds = await Calls.OwnerAsksClaudeAsync(App, ActionName.AddCompany, new { ticker = byClaude, budget = "extended" });
+        var claudeSets = await Calls.OwnerAsksClaudeAsync(App, ActionName.SetDailyBudget, new { ticker = byClaude, budget = "light" });
+
+        Assert.Equal(new CompanyBudget(BudgetProfile.Light, BudgetProfile.Extended), await BudgetAsync(client, picked));
+        Assert.NotEqual(true, claudeAdds.IsError);
+        Assert.True(claudeSets.IsError);
+        Assert.Equal(new CompanyBudget(BudgetProfile.Recommended, BudgetProfile.Recommended), await BudgetAsync(client, byClaude));
+    }
+
+    private static Task<CompanyBudget?> BudgetAsync(HttpClient client, string ticker) =>
+        client.GetFromJsonAsync<CompanyBudget>($"/api/companies/{ticker}/budget", TestContext.Current.CancellationToken);
+
+    [Fact]
     public async Task A_class_ticker_written_with_a_dot_has_the_official_name_the_list_writes_with_a_dash()
     {
         database.SkipWhenUnavailable();

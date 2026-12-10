@@ -6,8 +6,11 @@ belong here. A principle a guard or a test can hold moves there and leaves this 
 weekly gardening.
 
 - **The real limit is dollars.** Goal: the owner decides what knowing a company is worth. Every piece of work a model does (the first
-  research of a company, the daily monitoring) runs within a budget in dollars, counted from the cost the model's provider reports.
-  Refuses: a limit counted in turns, calls or tokens as a stand-in for cost, and model work with no budget at all.
+  research of a company, the daily monitoring) has a budget in dollars, counted from the cost the model's provider reports; the
+  budget is a threshold after which the model may only record and finish, and the trace records how far a run went over.
+  Refuses: a limit counted in turns, calls or tokens as a stand-in for cost, a worst-case reserve that keeps the model from working,
+  and model work with no budget at all.
+
 - **Enforce by structure, not by prose.** Goal: a rule holds with the weakest model too. What the researcher must do is held by the
   server: a refusal, a required field, a tool that is not offered. Refuses: a sentence added to a prompt that asks the model to behave,
   where the server could refuse or the tool could say what it takes before the mistake is made.

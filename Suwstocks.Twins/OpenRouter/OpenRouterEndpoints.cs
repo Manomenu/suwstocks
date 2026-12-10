@@ -22,6 +22,7 @@ internal static class OpenRouterEndpoints
             return Results.NoContent();
         });
         routes.MapGet("/twin/requests", (OpenRouterState state) => state.Received.Select(request => request.Body));
+        routes.MapGet("/twin/searches", (OpenRouterState state) => state.Searches);
     }
 
     private static async Task<IResult> CompleteAsync(HttpContext context, OpenRouterState state, TimeProvider clock)
@@ -48,6 +49,14 @@ internal static class OpenRouterEndpoints
         if (Problem(body, state) is { } problem)
         {
             return Error(StatusCodes.Status400BadRequest, problem);
+        }
+        if (OfferedTools.WebResults(body) is { } results)
+        {
+            if (!OfferedTools.SearchesWithExa(body))
+            {
+                return Error(StatusCodes.Status400BadRequest, "the twin searches only with engine exa, whose price is per request");
+            }
+            return Results.Json(Searched(body, results, state.Search(body), state, clock), Wire);
         }
         var (turn, generation) = state.Answer(body);
         if (turn.DelayMs > 0)
@@ -125,8 +134,7 @@ internal static class OpenRouterEndpoints
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "stop",
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
-        var searched = Math.Min(turn.Searches, OfferedTools.Searches(body));
-        var promptTokens = body.GetRawText().Length / CharactersPerToken;
+        var promptTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken);
         var completionTokens = Math.Max(1, (turn.Text.Length + (turn.Calls ?? []).Sum(call => call.Arguments.Length)) / CharactersPerToken);
         return new
         {
@@ -145,20 +153,6 @@ internal static class OpenRouterEndpoints
                         Content = turn.Kind == ModelTurnKind.Says ? turn.Text : null,
                         Refusal = turn.Kind == ModelTurnKind.Refuses ? turn.Text : null,
                         ToolCalls = calls,
-                        Annotations = searched > 0
-                            ? Enumerable
-                                .Range(1, searched)
-                                .Select(found => new
-                                {
-                                    Type = "url_citation",
-                                    UrlCitation = new
-                                    {
-                                        Url = $"https://search.example/{generation}/{found}",
-                                        Title = $"Search result {found}",
-                                    },
-                                })
-                                .ToList()
-                            : null,
                     },
                     FinishReason = finish,
                     NativeFinishReason = finish,
@@ -169,15 +163,57 @@ internal static class OpenRouterEndpoints
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = turn.CostUsd,
-                ServerToolUseDetails = searched > 0
-                    ? new
+                Cost = turn.Cost ?? ((promptTokens + completionTokens) * OpenRouterState.PricePerToken),
+            },
+        };
+    }
+
+    private static object Searched(JsonElement body, int results, int generation, OpenRouterState state, TimeProvider clock)
+    {
+        var query = body.GetProperty("messages")[0].GetProperty("content").GetString() ?? "";
+        var pages = Enumerable
+            .Range(1, results)
+            .Select(found => new
+            {
+                Type = "url_citation",
+                UrlCitation = new
+                {
+                    Url = $"https://search.example/{generation}/{found}",
+                    Title = $"Search result {found}",
+                    Content = $"What the web says about {query}, page {found}.",
+                },
+            })
+            .ToList();
+        var promptTokens = (body.GetRawText().Length + JsonSerializer.Serialize(pages, Wire).Length) / CharactersPerToken;
+        const int CompletionTokens = 20;
+        return new
+        {
+            Id = $"gen-twin-search-{generation}",
+            Object = "chat.completion",
+            Created = clock.GetUtcNow().ToUnixTimeSeconds(),
+            Model = body.TryGetProperty("model", out var model) ? model.GetString() : state.Models.First(),
+            Choices = new[]
+            {
+                new
+                {
+                    Index = 0,
+                    Message = new
                     {
-                        WebSearchRequests = searched,
-                        ToolCallsRequested = searched,
-                        ToolCallsExecuted = searched,
-                    }
-                    : null,
+                        Role = "assistant",
+                        Content = $"Found {results} pages.",
+                        Annotations = pages,
+                    },
+                    FinishReason = "stop",
+                    NativeFinishReason = "stop",
+                },
+            },
+            Usage = new
+            {
+                PromptTokens = promptTokens,
+                CompletionTokens,
+                TotalTokens = promptTokens + CompletionTokens,
+                Cost = OpenRouterState.ExaSearchCost + ((promptTokens + CompletionTokens) * OpenRouterState.PricePerToken),
+                ServerToolUseDetails = new { WebSearchRequests = 1 },
             },
         };
     }

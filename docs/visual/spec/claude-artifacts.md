@@ -14,3 +14,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Log pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |
 | Śledzone spółki | [2026-12-08-followed-companies.html](2026-12-08-followed-companies.html) | <https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX> | 2026-12-08 |
 | Teza z Claude'em | [2026-12-08-thesis-with-claude.html](2026-12-08-thesis-with-claude.html) | <https://claude.ai/artifact/9MEWUrHFUVoJnoNbb5bpda> | 2026-12-08 |
+| Badacz na Opusie | [2026-12-09-claude-api-researcher.html](2026-12-09-claude-api-researcher.html) | <https://claude.ai/artifact/Hj9mzyE4Wop7UTwzsyQimB> | 2026-12-10 |

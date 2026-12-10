@@ -17,7 +17,9 @@ export function SourceLink({ source, label }: { source: Source; label: string })
             <summary className="cursor-pointer">
                 {label} · {text.knowledge.statement(statement.quarter, statement.speaker, statement.role)}
             </summary>
-            <blockquote className="mt-1 border-l-2 border-border pl-3 text-sm whitespace-pre-line text-foreground">{statement.words}</blockquote>
+            <blockquote className="mt-1 border-l-2 border-border pl-3 text-sm whitespace-pre-line text-foreground">
+                {statement.words}
+            </blockquote>
         </details>
     );
 }

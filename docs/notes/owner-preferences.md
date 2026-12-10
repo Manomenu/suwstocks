@@ -1,0 +1,27 @@
+# The owner's preferences
+
+suwstocks is built for one investor, its owner, not for every way of investing. This file names the choices the
+product is tailored to: his style, his limits and his decisions about what to track. A rule of the product that exists
+only because of one of them says so where it appears (a spec, the interface: "Twoja decyzja") and points here.
+A new preference goes here the day the owner states it.
+
+## Style
+
+- Long-term investor: a position is held for 2, 5 or 10 years, never less than 2. Research and signals are judged on
+  that horizon; short-term effects (days, months) are left out, and the most recent decade of evidence counts most.
+- Growth companies only: revenue growing and analysts raising their earnings forecasts over time (after Tomasz Trela).
+  Contrarian bets on shrinking businesses are not his style.
+- No microcaps: a company below the 20th percentile of NYSE market caps is not tracked (data are poor, control is
+  weaker, analysts few). The line is computed, not a fixed amount, so it never needs updating.
+
+## Scope
+
+- About 20 companies at a time, US first; the Warsaw exchange later.
+- For his own use for now: integrations on personal licences (such as a free data key) are fine; commercial use later
+  swaps them for paid connectors.
+- Monitoring budget about 120 PLN (about 30 USD) a month for 20 companies; first research is a separate yearly pool.
+
+## Not tailored on purpose
+
+- The product never advises: no "buy", "avoid" or "attractive", whatever the style.
+- Relative valuation against a sector is left for later: it is sector-specific and a large topic.

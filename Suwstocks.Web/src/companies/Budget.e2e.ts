@@ -151,21 +151,23 @@ test("AC-research-budget-9 a research that spent its budget ends finished, with 
     expect(await requestsOf(page, "Overson Corp.")).toHaveLength(3);
 });
 
-function searching(...queries: string[]) {
+const SEARCH_PRICE = 0.001;
+
+function searching(cost: number, ...queries: string[]) {
     return {
         kind: "CallsTools",
-        cost: 0.001,
+        cost,
         calls: queries.map((query) => ({ name: "web_search", arguments: JSON.stringify({ query }) })),
     };
 }
 
 async function searchesOf(page: Page, ticker: string): Promise<string[]> {
-    const all = (await (await page.request.get(`${TWIN}/openrouter/twin/searches`)).json()) as string[];
+    const all = (await (await page.request.get(`${TWIN}/parallel/twin/searches`)).json()) as string[];
     return all.filter((query) => query.startsWith(ticker));
 }
 
 test("AC-research-budget-11 each search the researcher asks for is one search", async ({ page }) => {
-    await scriptResearch(page, "QWLL", [searching("QWLL customers", "QWLL suppliers"), shares(2_600_000, 0.001)]);
+    await scriptResearch(page, "QWLL", [searching(0.001, "QWLL customers", "QWLL suppliers"), shares(2_600_000, 0.001)]);
 
     await addedOnLight(page, "QWLL");
     await researchEnded(page, "QWLL");
@@ -177,7 +179,7 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
         page,
         "select cost_usd from work_log where company = 'QWLL' and step = 'model-call' and searches = 1",
     );
-    expect(paid.map((line) => line.cost_usd > 0)).toEqual([true, true]);
+    expect(paid.map((line) => line.cost_usd)).toEqual([SEARCH_PRICE, SEARCH_PRICE]);
     const [end] = await workLog<{ over_budget_usd: number; over_budget_percent: number }>(
         page,
         "select over_budget_usd, over_budget_percent from work_log where company = 'QWLL' and step = 'run-end'",
@@ -188,17 +190,17 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
 test("AC-research-budget-17 a search asked for after the budget is spent does not run, also in the step of earlier searches", async ({
     page,
 }) => {
-    const asked = Math.ceil((await amountOf(page, "light", "first")) / 0.007) + 3;
+    const budget = await amountOf(page, "light", "first");
+    const asked = 6;
     const queries = Array.from({ length: asked }, (_, index) => `SPFD market ${String(index)}`);
-    await scriptResearch(page, "SPFD", [searching(...queries), shares(3_100_000, 0.001)]);
+    await scriptResearch(page, "SPFD", [searching(Number((budget - 2.5 * SEARCH_PRICE).toFixed(6)), ...queries), shares(3_100_000, 0.001)]);
 
     await addedOnLight(page, "SPFD");
     await researchEnded(page, "SPFD");
     await page.goto("/spolki/SPFD?zakladka=wiedza");
 
     const searched = await searchesOf(page, "SPFD");
-    expect(searched.length).toBeGreaterThan(0);
-    expect(searched.length).toBeLessThan(asked);
+    expect(searched).toEqual(queries.slice(0, 3));
     await expect(page.getByText(text.research.searches(searched.length), { exact: true })).toBeVisible();
     await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
 });
@@ -223,4 +225,24 @@ test("AC-research-budget-19 a step dearer than the whole budget or five times th
         "select warning from work_log where company = 'SPNW' and step = 'model-call' order by at, id",
     );
     expect(warnings.map((line) => line.warning).slice(0, 5)).toEqual([null, null, null, "step-spike", "step-over-budget"]);
+});
+
+test("AC-research-budget-20 when the web search does not work the research goes on without it, ends finished and says so", async ({
+    page,
+}) => {
+    await scriptResearch(page, "PSDN", [
+        searching(0.001, "PSDN out-of-credits customers", "PSDN suppliers"),
+        searching(0.001, "PSDN competitors"),
+        shares(5_200_000, 0.001),
+    ]);
+
+    await addedOnLight(page, "PSDN");
+    await researchEnded(page, "PSDN");
+    await page.goto("/spolki/PSDN?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText(text.research.searchUnavailable, { exact: true })).toBeVisible();
+    await expect(page.getByText(/Szukał w sieci/u)).toHaveCount(0);
+    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    expect(await searchesOf(page, "PSDN")).toEqual(["PSDN out-of-credits customers"]);
 });

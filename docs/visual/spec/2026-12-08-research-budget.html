@@ -437,7 +437,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Sam ustalasz, ile ma kosztować badanie spółki; po tej kwocie badacz już tylko zapisuje i kończy</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowany</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">8 kryteriów</li>
+    <li class="mark">9 kryteriów</li>
     <li class="mark">zaakceptowany 2026-12-08, próg zamiast sufitu 2026-12-09</li>
   </ul>
 </header>
@@ -446,7 +446,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cel i stałe</h2>
   <p><b>Cel:</b> sam decydujesz, ile chcesz wydać na każdą spółkę, a badanie do tej kwoty pracuje swobodnie, a po niej już tylko zapisuje to, co znalazło, i kończy z wiedzą albo z nazwanymi brakami. Przykład: zaczynasz śledzić Samsarę (IOT) z budżetem Zalecany; badacz szuka i czyta, a gdy wyda kwotę tego profilu, ma jeszcze najwyżej dwa kroki na zapis i zakończenie.</p>
   <ul class="leads">
-    <li><b>Sterujesz tylko budżetem.</b> Nie ustawiasz cen dostawców ani wyszukań i nie śledzisz cennika; aplikacja bierze najtańszego dostawcę modelu, który obsługuje narzędzia, a koszt każdego kroku i każdego wyszukania bierze z odpowiedzi dostawcy.<span class="note">Twoja decyzja, 2026-12-09</span></li>
+    <li><b>Sterujesz tylko budżetem.</b> Nie ustawiasz cen dostawców ani wyszukań i nie śledzisz cennika; aplikacja bierze najtańszego dostawcę modelu, który obsługuje narzędzia, a koszt każdego kroku bierze z odpowiedzi dostawcy. Wyszukanie w sieci robi usługa wyszukiwania, którą wywołuje aplikacja; ta kosztu w odpowiedzi nie podaje, więc koszt wyszukania pochodzi z jej cennika.<span class="note">Twoje decyzje, 2026-12-09 i 2026-12-10</span></li>
     <li><b>Budżet to próg, nie sufit.</b> Koszt kroku jest znany dopiero po nim, więc badanie, które ma zawsze skończyć z zapisem, może przekroczyć kwotę o koszt kroków końcowych; przekroczenie jest zapisane, żeby było widać, czy wrócić do twardego sufitu.<span class="note">Twoja decyzja, 2026-12-09</span></li>
     <li><b>Krok drożeje razem z rozmową.</b> W badaniu IOT od $0,0003 na początku do $0,004 na końcu.<span class="note">Pomiar: 4 badania IOT, 2026-12-07</span></li>
   </ul>
@@ -472,7 +472,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
   <h3>Gdy badacz pracuje</h3>
   <ul class="checks">
-    <li><code>AC-research-budget-11</code> <b>Każda prośba o wyszukanie to jedno wyszukanie, a jego koszt liczy się do wydanych.</b> Badacz prosi o wyszukanie w sieci jednym zapytaniem, ile razy chce, także kilka w jednym kroku; aplikacja wykonuje je po kolei, każde dokładnie raz, i dolicza do wydanej kwoty koszt podany przez dostawcę.</li>
+    <li><code>AC-research-budget-11</code> <b>Każda prośba o wyszukanie to jedno wyszukanie, a jego koszt liczy się do wydanych.</b> Badacz prosi o wyszukanie w sieci jednym zapytaniem, ile razy chce, także kilka w jednym kroku; aplikacja wykonuje je po kolei w usłudze wyszukiwania, każde dokładnie raz, i dolicza do wydanej kwoty cenę jednego wyszukania z cennika tej usługi.</li>
+    <li><code>AC-research-budget-20</code> <b>Bez wyszukiwania badanie idzie dalej.</b> Gdy usługa wyszukiwania nie działa albo nie jest ustawiona, badacz dostaje odpowiedź, że wyszukiwanie teraz nie działa, kolejne prośby o wyszukanie w tym badaniu nie trafiają już do usługi, badanie pracuje dalej na dokumentach i newsach i kończy się jako skończone, a na stronie spółki zamiast liczby wyszukań stoi zwykłymi słowami, że wyszukiwanie w sieci nie działało i badanie poszło bez niego.</li>
   </ul>
   <h3>Gdy budżet się skończy</h3>
   <ul class="checks">
@@ -494,6 +495,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Limit kroków zastępuje budżet.</b> W AC-company-knowledge-33 i 35 „limit kroków” i „ostatnie kroki” znaczą to, co mówią kryteria tego speca; reguła trzech odczytów bez zapisu i wymagane fakty zostają bez zmian.</li>
     <li><b>Wgląd w sesję badacza daje ślad pracy, nie ekran.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, który Claude czyta na pytanie; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja</span></li>
     <li><b>Wyszukanie robi aplikacja, nie dostawca modelu.</b> Wbudowane wyszukiwanie dostawcy samo decyduje, ile razy szuka (w prawdziwym badaniu IOT 5 razy zamiast 3), więc aplikacja nie mogłaby przestać szukać po progu. Wyszukanie wywołane przez aplikację to jedno wyszukanie, które aplikacja może odmówić.<span class="note">Pomiar: badanie IOT, 2026-12-09</span></li>
+    <li><b>Wyszukuje Parallel, a cena wyszukania jest stałą w kodzie.</b> Aplikacja woła Search API Parallel w trybie fast, do 5 wyników z wycinkami stron, w miejsce wtyczki web OpenRoutera (Exa). Parallel nie podaje kosztu w odpowiedzi, tylko liczbę wyszukań, więc cena jednego wyszukania ($0,001 w trybie fast) jest jedynym wyjątkiem od zasady „żadnych cen u nas”: stałą w kodzie klienta, nie ustawieniem, bo ustawienie trzeba by śledzić ręcznie tak samo, a zmienia się razem z trybem, który wybiera kod.<span class="note">Twoja decyzja, 2026-12-10</span></li>
+    <li><b>Brak wyszukiwania nie przerywa badania.</b> Wyszukiwanie dodaje źródła, ale bez niego badanie i tak ma dokumenty spółki i newsy, więc skończone kredyty, brak klucza czy awaria usługi nie kończą badania jako nieudanego; przyczyna trafia do logu serwera, a Ty widzisz tylko, że badanie poszło bez wyszukiwania.<span class="note">Twoja decyzja, 2026-12-10</span></li>
     <li><b>Kwot profili spec nie obiecuje.</b> Są ustawieniem aplikacji, jedynym miejscem, gdzie się je zmienia; ekran pokazuje to, co ustawione. Punkt wyjścia: na 20 spółek ok. 120 zł miesięcznie, poprawiany po pomiarach prawdziwych badań.<span class="note">Twoja decyzja, 2026-12-08</span></li>
     <li><b>Badanie zlecone przez Claude bierze budżet spółki.</b> Pierwsze badanie Zalecany, kolejne dzienny budżet spółki; Claude kwoty nie ustawia.</li>
   </ul>

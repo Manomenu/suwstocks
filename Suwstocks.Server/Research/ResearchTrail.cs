@@ -17,11 +17,22 @@ internal sealed class ResearchTrail(string company, long run)
             Company: company,
             Run: run,
             CostUsd: usage?.Cost,
-            Searches: usage?.Searches,
             Ms: MillisecondsBetween(asked, answered),
             Warning: warning
         );
     }
+
+    public WorkLine Search(DateTimeOffset asked, DateTimeOffset answered, decimal cost) =>
+        new(
+            asked,
+            Actor.Agent,
+            WorkStep.ModelCall,
+            Company: company,
+            Run: run,
+            CostUsd: cost,
+            Searches: 1,
+            Ms: MillisecondsBetween(asked, answered)
+        );
 
     public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, ToolOutcome outcome)
     {

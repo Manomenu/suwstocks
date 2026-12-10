@@ -333,6 +333,7 @@ const pl = {
             ].join(""),
         news: (count: number) => `Przeczytano ${counted(count, "news", "newsy", "newsów")} o spółce i jej konkurentach.`,
         searches: (count: number) => (count === 0 ? "Nie szukał w sieci." : `Szukał w sieci ${counted(count, "raz", "razy", "razy")}.`),
+        searchUnavailable: "Wyszukiwanie w sieci nie działało, więc badanie poszło bez niego.",
         questions: (total: number, found: number) =>
             `Badacz przeszedł ${counted(total, "pytanie", "pytania", "pytań")} i coś znalazł przy ${found}.`,
         allQuestions: "Wszystkie pytania badacza",

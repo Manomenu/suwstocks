@@ -240,7 +240,8 @@ internal static class ResearchPrompt
 
     public const string NoQuery = "Refused, nothing searched: give web_search a query.";
 
-    public const string SearchFailed = "The search did not answer, nothing was spent on it: work on with the filings and the news.";
+    public const string SearchUnavailable =
+        "Web search does not work now, nothing was spent on it: go on without it, with the filings and the news.";
 
     public const string SearchOverBudget = "Refused, nothing searched: the budget is spent, so only record what you have read and finish.";
 }

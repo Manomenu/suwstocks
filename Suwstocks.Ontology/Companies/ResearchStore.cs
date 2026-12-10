@@ -9,6 +9,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
     private static readonly string SelectLatest = $"""
         SELECT DISTINCT ON (r.company)
             r.id, r.company, j.at AS StartedAt, j.actor AS StartedBy, r.ended_at AS EndedAt, r.failure, r.facts, r.events, r.documents, r.news, r.searches,
+            r.search_unavailable AS SearchUnavailable,
             EXISTS (SELECT 1 FROM research_runs e WHERE e.company = r.company AND e.ended_at IS NOT NULL) AS EverEnded,
             r.back_days AS BackDays,
             (SELECT count(*) FILTER (WHERE t.closed_at IS NULL) FROM threads t
@@ -76,7 +77,8 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 UPDATE research_runs
-                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news, searches = @searches
+                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news, searches = @searches,
+                    search_unavailable = @searchUnavailable
                 WHERE id = @run AND ended_at IS NULL
                 RETURNING company
                 """,
@@ -89,6 +91,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
                     documents = input.Documents,
                     news = input.News,
                     searches = input.Searches,
+                    searchUnavailable = input.SearchUnavailable,
                     backDays = input.BackDays,
                 },
                 cancellationToken

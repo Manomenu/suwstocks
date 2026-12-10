@@ -79,14 +79,17 @@ function asked(question: ResearchAnswer): string {
     return research.questionKinds[question.kind](question.subject ?? "");
 }
 
+function searched(run: ResearchRun): string {
+    return run.searchUnavailable ? research.searchUnavailable : research.searches(Number(run.searches));
+}
+
 function Questions({ run }: { run: ResearchRun }) {
-    if (run.questions.length === 0) return <p>{research.searches(Number(run.searches))}</p>;
+    if (run.questions.length === 0) return <p>{searched(run)}</p>;
     const found = run.questions.filter((question) => question.found);
     return (
         <>
             <p>
-                {research.news(Number(run.news))} {research.searches(Number(run.searches))}{" "}
-                {research.questions(run.questions.length, found.length)}
+                {research.news(Number(run.news))} {searched(run)} {research.questions(run.questions.length, found.length)}
             </p>
             {found.length > 0 && (
                 <ul aria-label={research.questions(run.questions.length, found.length)} className="flex flex-col gap-1">

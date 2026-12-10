@@ -2804,6 +2804,10 @@
             ],
             "format": "int32",
             "default": 0
+          },
+          "searchUnavailable": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -3948,6 +3952,7 @@
           "documents",
           "news",
           "searches",
+          "searchUnavailable",
           "questions",
           "everEnded"
         ],
@@ -4013,6 +4018,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "searchUnavailable": {
+            "type": "boolean"
           },
           "questions": {
             "type": "array",

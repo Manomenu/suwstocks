@@ -21,8 +21,8 @@ internal static class WorkLogEndpoints
                 + "work_log: id bigint, at timestamptz (UTC), actor text (claude, agent, owner), step text (tool-call, model-call, "
                 + "run-end), tool text, company text (ticker), run bigint (research run), input jsonb (the request; empty when a change names its journal entry), items integer "
                 + "(rows a read returned), bytes integer (size of the result), refusal text, journal bigint (journal entry of a "
-                + "change), cost_usd numeric (dollars from the model provider, null when it gave none), searches integer (web "
-                + "searches of a model call), failure text (why a run ended early), ms bigint (duration). A line comes from "
+                + "change), cost_usd numeric (dollars from the model provider, or the price of a web search; null when the provider gave none), searches integer "
+                + "(1 on the line of a web search), failure text (why a run ended early), ms bigint (duration). A line comes from "
                 + "every tool Claude called at this door and every step of the product's researcher, and a run-end line closes each research run. Use it to find clumsy or "
                 + "costly work.",
             QueryAsync

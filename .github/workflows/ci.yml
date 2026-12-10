@@ -29,5 +29,7 @@ jobs:
         Tiingo__ApiKey=twin-key
         Finnhub__BaseUrl=http://twins:6770/finnhub/api/v1/
         Finnhub__ApiKey=twin-key
+        Parallel__BaseUrl=http://twins:6770/parallel/
+        Parallel__ApiKey=twin-key
         Logos__BaseUrl=http://twins:6770/logos/
         Debug__Enabled=true

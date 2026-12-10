@@ -1,3 +1,3 @@
 namespace Suwstocks.Server.Research;
 
-internal sealed record WebSearchFound(IReadOnlyList<FoundPage> Pages, TokenUsage Usage);
+internal sealed record WebSearchFound(IReadOnlyList<FoundPage> Pages, decimal Cost);

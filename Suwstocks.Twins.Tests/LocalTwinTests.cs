@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.Tests.OpenRouter;
+using Suwstocks.Twins.Tests.Parallel;
 using Suwstocks.Twins.Tests.Sec;
 
 namespace Suwstocks.Twins.Tests;
@@ -21,6 +22,7 @@ public sealed class LocalTwinTests
     [InlineData("OpenRouter", "BaseUrl", "/openrouter/api/v1/")]
     [InlineData("Sec", "BaseUrl", "/sec/www/")]
     [InlineData("Sec", "DataUrl", "/sec/data/")]
+    [InlineData("Parallel", "BaseUrl", "/parallel/")]
     [Trait("criterion", "AC-service-twin-8")]
     public void The_development_configuration_points_every_service_at_the_address_the_twin_listens_on(
         string section,
@@ -36,7 +38,7 @@ public sealed class LocalTwinTests
 
     [Fact]
     [Trait("criterion", "AC-service-twin-8")]
-    public async Task The_twin_started_on_its_own_with_its_own_settings_answers_the_development_key_model_and_user_agent()
+    public async Task The_twin_started_on_its_own_with_its_own_settings_answers_the_development_keys_model_and_user_agent()
     {
         var key = Development("OpenRouter").GetProperty("ApiKey").GetString();
         var model = Settings("Suwstocks.Server", "appsettings.json").GetProperty("OpenRouter").GetProperty("Model").GetString() ?? "";
@@ -51,9 +53,16 @@ public sealed class LocalTwinTests
             new { model, messages = new[] { new { role = "user", content = "from local development" } } }
         );
         var tickers = await SecWire.TickersAsync(sec, userAgent);
+        var parallelKey = Development("Parallel").GetProperty("ApiKey").GetString() ?? "";
+        var searched = await ParallelWire.SearchAsync(
+            new ParallelTarget(twin.ParallelBaseAddress, parallelKey),
+            parallelKey,
+            ParallelWire.Search("from local development", 5)
+        );
 
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         Assert.Equal(HttpStatusCode.OK, tickers.Status);
+        Assert.Equal(HttpStatusCode.OK, searched.Status);
     }
 
     [Fact]

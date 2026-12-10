@@ -12,5 +12,6 @@ public sealed record FinishResearchInput(
     int News = 0,
     IReadOnlyList<ResearchAnswer>? Answers = null,
     int? BackDays = null,
-    int Searches = 0
+    int Searches = 0,
+    bool SearchUnavailable = false
 ) : IActionInput;

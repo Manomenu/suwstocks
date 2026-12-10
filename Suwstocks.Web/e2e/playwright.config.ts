@@ -73,7 +73,8 @@ export default defineConfig(
                 timeout: 60_000,
             },
             {
-                command: "dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-claude-server.jsonl 2>&1",
+                command:
+                    "dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-claude-server.jsonl 2>&1",
                 cwd: "../..",
                 url: `${CLAUDE_SERVER}/api/health`,
                 env: {

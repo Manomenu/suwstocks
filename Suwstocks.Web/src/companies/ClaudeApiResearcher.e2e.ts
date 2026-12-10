@@ -41,13 +41,13 @@ test("AC-claude-api-researcher-4 under each budget profile you see the model and
     await expect(workers(page, text.budget.daily)).toHaveText(SET_FOR_EACH_PROFILE);
 });
 
-const VELMORA = "VLMR";
+const OPUSCOST = "OPCS";
 
 const observation = {
     indicator: "shares-outstanding",
     period: "2025",
     value: { number: 12_500_000 },
-    source: { url: "https://example.com/velmora-shares", kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+    source: { url: "https://example.com/opuscost-shares", kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
 };
 
 test("AC-claude-api-researcher-2 the amount of an Opus step follows from the price list and the usage, and adds up to what the research spent", async ({
@@ -58,7 +58,7 @@ test("AC-claude-api-researcher-2 the amount of an Opus step follows from the pri
         data: [
             {
                 kind: "CallsTools",
-                company: VELMORA,
+                company: OPUSCOST,
                 promptTokens: 10_000,
                 cacheWriteTokens: 2_000,
                 cacheReadTokens: 30_000,
@@ -66,7 +66,7 @@ test("AC-claude-api-researcher-2 the amount of an Opus step follows from the pri
                 searches: 1,
                 calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
             },
-            { kind: "Fails", company: VELMORA, status: 402, text: "Your organization is out of credits" },
+            { kind: "Fails", company: OPUSCOST, status: 402, text: "Your organization is out of credits" },
         ],
     });
     expect(scripted.ok(), await scripted.text()).toBe(true);
@@ -76,16 +76,16 @@ test("AC-claude-api-researcher-2 the amount of an Opus step follows from the pri
         )?.first,
     );
 
-    const added = await page.request.post(`${CLAUDE_SERVER}/api/actions/add-company`, { data: { ticker: VELMORA } });
+    const added = await page.request.post(`${CLAUDE_SERVER}/api/actions/add-company`, { data: { ticker: OPUSCOST } });
     expect(added.ok(), await added.text()).toBe(true);
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get(`${CLAUDE_SERVER}/api/research`)).json()) as Run[];
-            return runs.find((run) => run.ticker === VELMORA)?.state.kind;
+            return runs.find((run) => run.ticker === OPUSCOST)?.state.kind;
         }, WHILE_RESEARCHING)
         .toBe("failed");
 
-    const sql = `select step, cost_usd, searches, over_budget_usd from work_log where company = '${VELMORA}' and step in ('model-call', 'run-end') order by id`;
+    const sql = `select step, cost_usd, searches, over_budget_usd from work_log where company = '${OPUSCOST}' and step in ('model-call', 'run-end') order by id`;
     const lines = (await (await page.request.get(`${CLAUDE_SERVER}/api/work-log?sql=${encodeURIComponent(sql)}`)).json()) as {
         step: string;
         cost_usd: number | null;

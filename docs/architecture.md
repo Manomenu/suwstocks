@@ -142,6 +142,25 @@ need JavaScript): free with an account, for personal use.
   stop the clock). The body of its 429 is reconstructed: the docs name only the status. `GET /finnhub/twin/requests` lists the
   tickers it was asked about.
 
+### Parallel: the researcher's web search
+
+What the researcher uses of Parallel's Search API (docs.parallel.ai, read 2026-12-10):
+
+- `POST {Parallel:BaseUrl}v1/search` (`https://api.parallel.ai/`), the key in the header `x-api-key` (`Parallel:ApiKey`, no
+  Bearer). The body: `search_queries` (one query), `mode: "fast"`, `max_chars_total` (7500, the excerpts of all results
+  together, which the model then reads as tokens) and `advanced_settings.max_results` (5; beside the queries it is a 422).
+- The answer: `results` of `url`, `title`, `publish_date` and `excerpts` (markdown), and `usage` (`sku_search` with its count).
+  It carries no cost, so `ParallelClient.FastSearchPrice` ($0.001 a fast search, up to 10 results) times the `sku_search` count
+  is the cost: the one price kept in the code. It is a constant, not configuration, because it belongs to the mode the code
+  sends; a change of the price list or of the mode changes it in the same place.
+- Failures: 401 `{"code":16,"message":"Invalid API key (C.1)"}`, 422 `{"type":"error","error":{"ref_id","message":"Request
+  validation error"}}`; 402 and 429 are not documented. `ParallelClient` maps them to `SearchFailure`: `NotConfigured` (no
+  key, 401, 403), `OutOfCredits` (402), `Unavailable` (the rest, no answer). Without a key it sends nothing. The cause goes
+  to the server log; the owner sees only that the research went without web search.
+- The twin (`Suwstocks.Twins/Parallel/`) checks the key (`Parallel:ApiKey`), answers 422 without queries or with
+  `max_results` beside them, otherwise up to five made-up pages that quote the query and one `sku_search`; a query with
+  `out-of-credits` in it gets 402 (its body is reconstructed). It keeps every query it got: `GET /parallel/twin/searches`.
+
 ### The researcher's questions and the news it reads
 
 With an accepted thesis, a research run asks a minimum list of questions built from the company's ontology as it is that
@@ -159,16 +178,13 @@ company by its ticker), `read_relations` (the facts other companies recorded abo
 `search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
 
 The model may also search the web with its own tool `web_search`, one query a call, as often as it likes, which the
-server runs itself, not the provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
-Completions (a real research searched 5 times where 3 were offered), and its documented examples are for /responses. The
-server sends each query as its own request with OpenRouter's `web` plugin on the Exa engine (one search a request; without
-a named engine a model with a search of its own would search natively, as often as it likes), gives the pages back as the
-tool's result, adds the cost the response reports to what the research spent and writes the search's own model-call line.
-A search asked for once the budget is spent is refused, also within the reply of earlier searches. A search that fails is
-answered to the model as a refusal and the research goes on; only missing credits or key end it. OpenRouter recommends its
-server tool over the `web` plugin (checked 2026-12-09), so the search lives in one method of the OpenRouter client, the one
-place to change when the search provider changes. The OpenRouter twin answers a request with the `web` plugin on Exa as one
-search of made-up pages and keeps the queries it got.
+server runs itself, not the model's provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
+Completions (a real research searched 5 times where 3 were offered). The server sends each query as one search to Parallel
+(below), gives the pages back as the tool's result, adds the search's price to what the research spent and writes the
+search's own model-call line (its cost and `searches` 1). A search asked for once the budget is spent is refused, also within
+the reply of earlier searches. A search that fails, for any reason, is answered to the model as "web search does not work
+now", every later `web_search` of the run gets the same answer without a request, the research goes on and ends as it would
+have, and the run keeps `search_unavailable`, which the company page words instead of the number of searches.
 
 Every request asks OpenRouter for the cheapest provider first (`provider.sort: "price"`) among those that support every
 parameter sent, tools included (`require_parameters`), so no price is kept in configuration. A research's budget is a
@@ -401,8 +417,8 @@ and starts the run in the background; it ends with `finish-research`, which name
   model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
   answer to the model instead); each `PriceFailure`; an unusual price move left unjudged; the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
   run the last process left going.
-- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need three
-  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"` and `Tiingo__ApiKey=<key>`, and the start writes the real
+- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need five
+  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"`, `Tiingo__ApiKey=<key>`, `Finnhub__ApiKey=<key>` and `Parallel__ApiKey=<key>`, and the start writes the real
   addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
   own and point their server at it.
 

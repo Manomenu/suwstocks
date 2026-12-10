@@ -550,7 +550,18 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     {
         var client = await CompanyAsync(App, Quarant);
         await QuietAsync(client, Quarant);
-        App.Twin.OpenRouter.Script(ModelTurn.Says("Gotowe.") with { DelayMs = 1500 });
+        var before = App.Twin.OpenRouter.Received.Count;
+        App.Twin.OpenRouter.Script(
+            ModelTurn.Says("Gotowe.") with
+            {
+                DelayMs = 1500,
+                Company = Quarant,
+            },
+            ModelTurn.Fails((int)HttpStatusCode.ServiceUnavailable, "stopped") with
+            {
+                Company = Quarant,
+            }
+        );
         await ResearchAsync(App, Quarant);
 
         await using var restarted = With(App, []);
@@ -558,14 +569,28 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var run = await RunOfAsync(restartedClient, Quarant);
 
         Assert.Equal(ResearchFailure.Interrupted, run?.Failure());
+        await LeftRunStoppedAsync(before);
+    }
+
+    private async Task LeftRunStoppedAsync(int before)
+    {
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            if (App.Twin.OpenRouter.Received.Count >= before + 2)
+            {
+                return;
+            }
+            await Task.Delay(TimeSpan.FromMilliseconds(50), Cancellation);
+        }
+        throw new TimeoutException("The run the stopped server left going did not make its last request within 10 seconds.");
     }
 
     [Fact]
     public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_after_the_budget_is_spent()
     {
-        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.005" });
+        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.0015" });
         var before = App.Twin.OpenRouter.Received.Count;
-        var searched = App.Twin.OpenRouter.Searches.Count;
+        var searched = App.Twin.Parallel.Searches.Count;
 
         var run = await ResearchedAsync(
             tight,
@@ -585,7 +610,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
 
-        Assert.Equal(["halvard calibration market"], App.Twin.OpenRouter.Searches.Skip(searched));
+        Assert.Equal(["halvard calibration market"], App.Twin.Parallel.Searches.Skip(searched));
         Assert.Equal((true, 1, 1), (run.Finished(), run.Searches, run.Facts));
         Assert.StartsWith("[{\"url\":\"https://search.example/", ToolMessage(requests[1], 0), StringComparison.Ordinal);
         Assert.Equal(ResearchPrompt.SearchOverBudget, ToolMessage(requests[1], 1));

@@ -1,6 +1,7 @@
 using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.Logos;
 using Suwstocks.Twins.OpenRouter;
+using Suwstocks.Twins.Parallel;
 using Suwstocks.Twins.Sec;
 using Suwstocks.Twins.Tiingo;
 
@@ -20,6 +21,7 @@ internal static class TwinApp
         builder.Services.AddSingleton(new SecState(time, builder.Configuration.GetValue("Sec:RequestsPerSecond", 10)));
         builder.Services.AddSingleton<TiingoState>();
         builder.Services.AddSingleton(new FinnhubState(time, builder.Configuration.GetValue("Finnhub:RequestsPerMinute", 60)));
+        builder.Services.AddSingleton(new ParallelState(builder.Configuration.GetValue("Parallel:ApiKey", "")));
         builder.Services.AddSingleton(time);
 
         var app = builder.Build();
@@ -28,6 +30,7 @@ internal static class TwinApp
         app.MapGroup("/tiingo").MapTiingo();
         app.MapGroup("/logos").MapLogos();
         app.MapGroup("/finnhub").MapFinnhub();
+        app.MapGroup("/parallel").MapParallel();
         return app;
     }
 }

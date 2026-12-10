@@ -16,6 +16,7 @@ internal sealed partial class Researcher(
     SecClient sec,
     TiingoClient prices,
     FinnhubClient news,
+    ParallelClient web,
     ActionPipeline pipeline,
     ActionRegistry registry,
     ThesisStore theses,
@@ -46,8 +47,6 @@ internal sealed partial class Researcher(
         ResearchTools.Extend,
         ResearchTools.Finish,
     ];
-    private const int ResultsPerSearch = 5;
-    private const int SearchReplyTokens = 64;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -99,7 +98,8 @@ internal sealed partial class Researcher(
                 tally.News,
                 end.Failure is null ? tally.Answers : [],
                 tally.BackDays,
-                tally.Searches
+                tally.Searches,
+                tally.SearchUnavailable
             ),
             cancellationToken
         );
@@ -414,30 +414,22 @@ internal sealed partial class Researcher(
         {
             return ToolOutcome.Answer(ResearchPrompt.SearchOverBudget);
         }
+        if (tally.SearchUnavailable)
+        {
+            return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
+        }
         var asked = workLog.Now;
-        var reply = await model.SearchAsync(query, ResultsPerSearch, SearchReplyTokens, cancellationToken);
-        var found = reply.Match(answer => (WebSearchFound?)answer, _ => null);
-        await workLog.WriteAsync(
-            trail.Model(
-                asked,
-                workLog.Now,
-                found is null ? null : found.Usage with { ServerToolUseDetails = found.Usage.ServerToolUseDetails ?? new ServerToolUse(1) }
-            )
-        );
-        if (found is null)
+        var reply = await web.SearchAsync(query, cancellationToken);
+        if (reply.Match(answer => (WebSearchFound?)answer, _ => null) is not { } found)
         {
-            var failure = reply.Match(_ => ModelFailure.Unavailable, failed => failed);
-            return failure is ModelFailure.OutOfCredits or ModelFailure.NotConfigured
-                ? ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
-                : ToolOutcome.Answer(ResearchPrompt.SearchFailed);
+            tally.SearchUnavailable = true;
+            LogSearchUnavailable(query, reply.Match(_ => SearchFailure.Unavailable, failure => failure));
+            return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
         }
-        if (found.Usage.Cost is not { } cost || cost <= 0)
-        {
-            return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailure.ModelUnavailable));
-        }
-        tally.Spent += cost;
+        await workLog.WriteAsync(trail.Search(asked, workLog.Now, found.Cost));
+        tally.Spent += found.Cost;
         tally.Searches++;
-        LogSearch(query, found.Pages.Count, cost);
+        LogSearch(query, found.Pages.Count, found.Cost);
         return ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions));
     }
 
@@ -482,6 +474,12 @@ internal sealed partial class Researcher(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Searched the web for {Query}: {Pages} pages, {Cost} dollars")]
     private partial void LogSearch(string query, int pages, decimal cost);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "The web search for {Query} failed as {Failure}: the research goes on without web search"
+    )]
+    private partial void LogSearchUnavailable(string query, SearchFailure failure);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Research turn {Turn} called {Tool} with {Arguments}: {Result}")]
     private partial void LogCall(int turn, string tool, string arguments, string result);

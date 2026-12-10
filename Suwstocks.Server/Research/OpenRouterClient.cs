@@ -9,9 +9,6 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
 {
     private const int MaxLoggedBody = 500;
 
-    private const string WebPlugin = "web";
-    private const string SearchEngine = "exa";
-
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -70,42 +67,6 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             LogNoAnswer(error.GetType().Name);
             return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
         }
-    }
-
-    public async Task<ServiceReply<WebSearchFound, ModelFailure>> SearchAsync(
-        string query,
-        int results,
-        int replyTokens,
-        CancellationToken cancellationToken
-    )
-    {
-        var reply = await SendAsync(
-            new ChatRequest(
-                options.Value.Model,
-                [ChatMessage.User(query)],
-                null,
-                null,
-                replyTokens,
-                ProviderPreferences.CheapestFirst,
-                [new ChatPlugin(WebPlugin, SearchEngine, results)]
-            ),
-            cancellationToken
-        );
-        return reply.Match(
-            found =>
-                ServiceReply<WebSearchFound, ModelFailure>.Of(
-                    new WebSearchFound(
-                        [
-                            .. (found.Message.Annotations ?? [])
-                                .Select(annotation => annotation.UrlCitation)
-                                .OfType<FoundPage>()
-                                .Where(page => page.Url is { Length: > 0 }),
-                        ],
-                        found.Usage
-                    )
-                ),
-            ServiceReply<WebSearchFound, ModelFailure>.Of
-        );
     }
 
     private static ModelFailure FailureOf(int status) =>

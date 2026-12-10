@@ -11,6 +11,7 @@ real_services=(
     "Sec__DataUrl=https://data.sec.gov/"
     "Tiingo__BaseUrl=https://api.tiingo.com/"
     "Finnhub__BaseUrl=https://finnhub.io/api/v1/"
+    "Parallel__BaseUrl=https://api.parallel.ai/"
     "Logos__BaseUrl=https://logoapi.sh/"
 )
 
@@ -22,11 +23,11 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter, the SEC, Tiingo and Finnhub (bottom left), unless you choose the real services;
-         they read .env as the server does, so they accept the OpenRouter key the server sends.
+         the twins of OpenRouter, the SEC, Tiingo, Finnhub and Parallel (bottom left), unless you choose the real services;
+         they read .env as the server does, so they accept the OpenRouter and Parallel keys the server sends.
        First it asks whether the researcher uses the twins (free, the default) or the real
-       model through OpenRouter, the real SEC filings, Tiingo's prices and Finnhub's news, which needs
-       OpenRouter__ApiKey, Sec__UserAgent, Tiingo__ApiKey and Finnhub__ApiKey in .env; it writes the addresses of the real services into .env or
+       model through OpenRouter, the real SEC filings, Tiingo's prices, Finnhub's news and Parallel's web search, which needs
+       OpenRouter__ApiKey, Sec__UserAgent, Tiingo__ApiKey, Finnhub__ApiKey and Parallel__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
        or removes it) and whether to empty the database (no by default; yes drops and recreates only the app's
@@ -72,7 +73,7 @@ add_setting() {
 }
 
 forget_real_services() {
-    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|Logos__BaseUrl'
+    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|Parallel__BaseUrl|Logos__BaseUrl'
 }
 
 use_real_services() {
@@ -86,7 +87,7 @@ choose_researcher() {
         echo
         echo "Skąd badacz ma brać model i dokumenty spółek?"
         echo "  1) z bliźniaka: udawany model i przykładowe spółki, nic nie kosztuje (domyślnie)"
-        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo i newsów z Finnhub: każde badanie kosztuje tokeny"
+        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo, newsów z Finnhub i wyszukiwania w sieci z Parallel: każde badanie kosztuje tokeny"
         read -r -p "Wpisz 1 albo 2 i naciśnij Enter [1]: " answer || answer=1
     fi
     if [ "${answer:-1}" = 2 ]; then
@@ -94,9 +95,10 @@ choose_researcher() {
         has_value Sec__UserAgent || missing+=("Sec__UserAgent=\"<nazwa i e-mail kontaktowy, np. Jan Kowalski jan@example.com>\"")
         has_value Tiingo__ApiKey || missing+=("Tiingo__ApiKey=<twój klucz z https://www.tiingo.com/account/api/token, darmowe konto>")
         has_value Finnhub__ApiKey || missing+=("Finnhub__ApiKey=<twój klucz z https://finnhub.io/dashboard, darmowe konto>")
+        has_value Parallel__ApiKey || missing+=("Parallel__ApiKey=<twój klucz z https://platform.parallel.ai>")
         if [ ${#missing[@]} -eq 0 ]; then
             use_real_services
-            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo i newsów z Finnhub."
+            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub i wyszukiwania z Parallel."
             twins=0
             return
         fi

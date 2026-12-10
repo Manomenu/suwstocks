@@ -16,6 +16,7 @@ const VERBS = new Set([
     "Podłącz",
     "Skopiuj",
     "Wygeneruj",
+    "Anuluj",
 ]);
 
 describe("the labels of the buttons", () => {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Actions;
@@ -23,7 +24,7 @@ internal sealed partial class Researcher(
     KnowledgeStore knowledge,
     KnowledgeSearch search,
     ResearchStore runs,
-    WebSearchBudget searchBudget,
+    CompanyStore companies,
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
@@ -33,8 +34,20 @@ internal sealed partial class Researcher(
 {
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
-    private const int WarnedTurns = 4;
     private const int FinishingTurns = 2;
+
+    private static readonly HashSet<string> ClosingTools =
+    [
+        ResearchTools.RecordFact,
+        ResearchTools.RecordHappening,
+        ResearchTools.NoteNotFound,
+        ResearchTools.Judge,
+        ResearchTools.Open,
+        ResearchTools.Extend,
+        ResearchTools.Finish,
+    ];
+    private const int ResultsPerSearch = 5;
+    private const int SearchReplyTokens = 64;
     private const int LookBackDays = 100;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
@@ -60,7 +73,7 @@ internal sealed partial class Researcher(
             LogFailed(ticker.Value, failure);
         }
         await FinishAsync(pipeline, registry, run, end, tally, cancellationToken);
-        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure));
+        await workLog.WriteAsync(trail.Ended(workLog.Now, end.Failure, tally.Over()));
     }
 
     public static async Task FinishAsync(
@@ -141,12 +154,12 @@ internal sealed partial class Researcher(
                 + newsCheck.Prompt
                 + ResearchPrompt.Questions(questions)
             : "";
-        var grant = await searchBudget.TakeAsync(
-            (questions.Count * options.Value.SearchesPerQuestion) + options.Value.ScoutingSearches,
-            cancellationToken
-        );
-        var task =
-            ResearchPrompt.Task(company, today) + ResearchPrompt.Turns(options.Value.MaxTurns) + ResearchPrompt.Searches(grant.Searches);
+        if (await companies.BudgetAsync(ticker, cancellationToken) is not { } set)
+        {
+            return ResearchEnd.Failed(ResearchFailure.Unexpected);
+        }
+        var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
+        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?
             [
@@ -156,15 +169,7 @@ internal sealed partial class Researcher(
                 ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        ResearchEnd end;
-        try
-        {
-            end = await TalkAsync(conversation, definitions, tools, grant.Searches, tally, trail, cancellationToken);
-        }
-        finally
-        {
-            await searchBudget.SettleAsync(grant, tally.Searches);
-        }
+        var end = await TalkAsync(conversation, definitions, tools, budget, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -294,54 +299,58 @@ internal sealed partial class Researcher(
         List<ChatMessage> conversation,
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
-        int searches,
+        decimal budget,
         ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
     )
     {
-        var finishing = definitions.Where(tool => tool.Function?.Name == ResearchTools.Finish).ToList();
-        for (var turn = 0; turn < options.Value.MaxTurns; turn++)
+        var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
+        var told = false;
+        var turnsOver = 0;
+        tally.Budget = budget;
+        for (var turn = 1; ; turn++)
         {
-            var turnsLeft = options.Value.MaxTurns - turn;
-            var last = turnsLeft <= FinishingTurns;
-            if (turnsLeft == 1)
+            var over = tally.Exhausted;
+            if (over)
             {
-                conversation.Add(ChatMessage.User(ResearchPrompt.LastTurn));
+                if (turnsOver == FinishingTurns)
+                {
+                    break;
+                }
+                turnsOver++;
+                tools.OnlyFinishing = true;
+                if (turnsOver == 1)
+                {
+                    conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
+                }
             }
-            else if (last)
+            else if (!told && tally.Spent * 2 >= budget)
             {
-                conversation.Add(ChatMessage.User(ResearchPrompt.FinishingTurns(turnsLeft)));
+                told = true;
+                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(tally.Spent, budget)));
             }
-            else if (turnsLeft == WarnedTurns || turnsLeft == options.Value.MaxTurns / 2)
-            {
-                conversation.Add(ChatMessage.User(ResearchPrompt.TurnsLeft(turnsLeft)));
-            }
-            var left = searches - tally.Searches;
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                last ? finishing
-                    : left > 0 ? [.. definitions, ChatTool.WebSearch(left)]
-                    : definitions,
-                last ? ResearchTools.Finish : null,
+                over ? closing : definitions,
+                turnsOver == FinishingTurns ? ResearchTools.Finish : null,
+                options.Value.MaxReplyTokens,
                 cancellationToken
             );
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
-            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage));
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage, tally.Step(replied?.Usage.Cost)));
             if (replied is not { } answer)
             {
                 return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
             }
-            tally.Searches += answer.Usage.Searches;
-            LogTurn(
-                turn + 1,
-                answer.FinishReason,
-                answer.Usage.PromptTokens,
-                answer.Usage.CompletionTokens,
-                answer.Usage.Searches,
-                answer.Usage.Cost
-            );
+            if (answer.Usage.Cost is not { } cost || cost <= 0)
+            {
+                LogNoCost(turn);
+                return ResearchEnd.Failed(ResearchFailure.ModelUnavailable);
+            }
+            tally.Spent += cost;
+            LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, tally.Spent, budget);
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
@@ -366,15 +375,15 @@ internal sealed partial class Researcher(
             {
                 var called = workLog.Now;
                 var outcome =
-                    last && call.Function.Name != ResearchTools.Finish
-                        ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
-                        : await tools.CallAsync(call, cancellationToken);
+                    call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, tally, trail, cancellationToken)
+                    : tally.Exhausted && !ClosingTools.Contains(call.Function.Name) ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                    : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     var arguments = Clipped(call.Function.Arguments);
                     var got = Clipped(outcome.Result);
-                    LogCall(turn + 1, call.Function.Name, arguments, got);
+                    LogCall(turn, call.Function.Name, arguments, got);
                 }
                 if (outcome.End is { } end)
                 {
@@ -382,12 +391,66 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
-            if (await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            if (!over && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
             {
-                conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing, turnsLeft - 1)));
+                conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }
         }
-        return ResearchEnd.Failed(tools.FinishRefused ?? ResearchFailure.TurnLimit);
+        return tools.Closed();
+    }
+
+    private async Task<ToolOutcome> SearchedAsync(
+        ToolCall call,
+        ResearchTally tally,
+        ResearchTrail trail,
+        CancellationToken cancellationToken
+    )
+    {
+        if (QueryOf(call) is not { Length: > 0 } query)
+        {
+            return ToolOutcome.Answer(ResearchPrompt.NoQuery);
+        }
+        if (tally.Exhausted)
+        {
+            return ToolOutcome.Answer(ResearchPrompt.SearchOverBudget);
+        }
+        var asked = workLog.Now;
+        var reply = await model.SearchAsync(query, ResultsPerSearch, SearchReplyTokens, cancellationToken);
+        var found = reply.Match(answer => (WebSearchFound?)answer, _ => null);
+        await workLog.WriteAsync(
+            trail.Model(
+                asked,
+                workLog.Now,
+                found is null ? null : found.Usage with { ServerToolUseDetails = found.Usage.ServerToolUseDetails ?? new ServerToolUse(1) }
+            )
+        );
+        if (found is null)
+        {
+            var failure = reply.Match(_ => ModelFailure.Unavailable, failed => failed);
+            return failure is ModelFailure.OutOfCredits or ModelFailure.NotConfigured
+                ? ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+                : ToolOutcome.Answer(ResearchPrompt.SearchFailed);
+        }
+        if (found.Usage.Cost is not { } cost || cost <= 0)
+        {
+            return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailure.ModelUnavailable));
+        }
+        tally.Spent += cost;
+        tally.Searches++;
+        LogSearch(query, found.Pages.Count, cost);
+        return ToolOutcome.Answer(JsonSerializer.Serialize(found.Pages, json.Value.SerializerOptions));
+    }
+
+    private string? QueryOf(ToolCall call)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<WebSearchArguments>(call.Function.Arguments, json.Value.SerializerOptions)?.Query?.Trim();
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
@@ -407,9 +470,18 @@ internal sealed partial class Researcher(
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Research turn {Turn}: {Finish}, {Prompt} prompt tokens, {Completion} completion tokens, {Searches} searches, {Cost} dollars"
+        Message = "Research turn {Turn}: {Finish}, {Prompt} prompt tokens, {Completion} completion tokens, {Cost} dollars, {Spent} of {Budget} dollars spent"
     )]
-    private partial void LogTurn(int turn, FinishReason finish, int prompt, int completion, int searches, decimal? cost);
+    private partial void LogTurn(int turn, FinishReason finish, int prompt, int completion, decimal cost, decimal spent, decimal budget);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Research turn {Turn}: the model sent no cost or a cost of zero, so the budget cannot be kept"
+    )]
+    private partial void LogNoCost(int turn);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Searched the web for {Query}: {Pages} pages, {Cost} dollars")]
+    private partial void LogSearch(string query, int pages, decimal cost);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Research turn {Turn} called {Tool} with {Arguments}: {Result}")]
     private partial void LogCall(int turn, string tool, string arguments, string result);

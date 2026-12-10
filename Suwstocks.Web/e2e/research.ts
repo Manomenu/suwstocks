@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
+import { text } from "../src/text/text";
 import { asClaude, MCP_DOOR } from "./claude-desktop";
 
 export const TWIN = process.env["SUWGATE_STACK_TWINS_URL"] ?? process.env["E2E_TWIN_URL"] ?? "";
@@ -8,6 +9,19 @@ export const WHILE_RESEARCHING = { timeout: 20_000 };
 const LONG_RESEARCH = { timeout: 30_000 };
 
 export type Run = components["schemas"]["ResearchRun"];
+type BudgetOption = components["schemas"]["BudgetOption"];
+
+export async function budgets(page: Page): Promise<BudgetOption[]> {
+    return (await (await page.request.get("/api/research/budgets")).json()) as BudgetOption[];
+}
+
+export async function amountOf(page: Page, profile: BudgetOption["profile"], kind: "first" | "daily"): Promise<number> {
+    return Number((await budgets(page)).find((option) => option.profile === profile)?.[kind]);
+}
+
+export function told(amount: number | string): string {
+    return `This research has a budget of $${Number(amount).toFixed(3)}.`;
+}
 
 export async function researchEnded(page: Page, ticker: string): Promise<void> {
     await expect
@@ -53,6 +67,11 @@ export async function addCompany(page: Page, ticker: string): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
     await researchRead(page, ticker);
+}
+
+export async function startFollowingHere(page: Page): Promise<void> {
+    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
 }
 
 export async function scriptResearch(page: Page, ticker: string, turns: object[]): Promise<void> {

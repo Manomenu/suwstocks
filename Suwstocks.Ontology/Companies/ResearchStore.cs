@@ -43,24 +43,6 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
         return [.. rows.Select(row => row.ToFollowed())];
     }
 
-    public async Task<int> SearchesOnAsync(DateOnly day, CancellationToken cancellationToken)
-    {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        return await connection.ExecuteScalarAsync<int>(
-            new CommandDefinition(
-                $"""
-                SELECT coalesce(sum(r.searches), 0)::int
-                FROM research_runs r
-                JOIN journal j ON j.company = r.company AND j.action = '{KebabCase.Of(ActionName.ResearchCompany)}'
-                    AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
-                WHERE (j.at AT TIME ZONE 'UTC')::date = @day
-                """,
-                new { day },
-                cancellationToken: cancellationToken
-            )
-        );
-    }
-
     public async Task<IReadOnlyList<ResearchRun>> LatestAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

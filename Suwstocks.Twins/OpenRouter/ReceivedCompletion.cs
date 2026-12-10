@@ -15,6 +15,4 @@ internal sealed record ReceivedCompletion(JsonElement Body)
             : null;
 
     public IReadOnlyList<string> ToolNames => OfferedTools.Names(Body);
-
-    public int SearchesOffered => OfferedTools.Searches(Body);
 }

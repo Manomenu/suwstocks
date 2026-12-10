@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Research;
@@ -20,6 +21,12 @@ internal static class ResearchEndpoints
             "Lists every followed company with when it was last checked, that is when its latest research finished without failure, whether that is more than 24 hours ago or never (overdue), whether that was at or after this morning's run time (checked this morning), and when the app checks it next: the next morning run, in which it researches every followed company by itself.",
             Checks
         ),
+        new(
+            "research-budgets",
+            "/api/research/budgets",
+            "Lists the three budget profiles of a research (light, recommended, extended) with the most in dollars a first research and a daily research of a company with an accepted thesis spends in each. A research never starts a reply its budget cannot pay for.",
+            Budgets
+        ),
     ];
 
     public static void MapResearch(this IEndpointRouteBuilder routes)
@@ -27,10 +34,13 @@ internal static class ResearchEndpoints
         var research = routes.MapGroup("/research");
         research.MapGet("/", List);
         research.MapGet("/checks", Checks);
+        research.MapGet("/budgets", Budgets);
     }
 
     private static Task<IReadOnlyList<ResearchRun>> List(ResearchStore store, CancellationToken cancellationToken) =>
         store.LatestAsync(cancellationToken);
+
+    private static IReadOnlyList<BudgetOption> Budgets(IOptions<ResearchOptions> options) => options.Value.BudgetOptions;
 
     private static async Task<IReadOnlyList<CompanyCheck>> Checks(
         ResearchStore store,

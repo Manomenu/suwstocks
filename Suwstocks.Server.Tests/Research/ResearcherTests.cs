@@ -215,10 +215,10 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
     }
 
-    private Uri Statement(int number) =>
-        new(App.Twin.AlphaVantageBaseAddress, $"query?function=EARNINGS_CALL_TRANSCRIPT&symbol=HLVD&quarter=2026Q3#statement-{number}");
+    private Uri Statement(int number, string quarter = "2026Q3") =>
+        new(App.Twin.AlphaVantageBaseAddress, $"query?function=EARNINGS_CALL_TRANSCRIPT&symbol=HLVD&quarter={quarter}#statement-{number}");
 
-    private ScriptedCall Offering(int statement, string text, string kind = "transcript") =>
+    private ScriptedCall Offering(int statement, string text, string kind = "transcript", string quarter = "2026Q3") =>
         new(
             "record_observation",
             Arguments(
@@ -229,7 +229,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     value = new { text },
                     source = new
                     {
-                        url = Statement(statement),
+                        url = Statement(statement, quarter),
                         kind,
                         title = "Rozmowa wynikowa 2026Q3",
                         publishedOn = "2026-10-29",
@@ -286,9 +286,9 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var run = await ResearchedAsync(
             App,
             Halvard,
-            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q3" })),
-            ModelTurn.CallsTools(Offering(3, $"Najpierw jako inne źródło {marker}", "other")),
-            ModelTurn.CallsTools(Offering(3, $"Potem jako transkrypt {marker}")),
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q2" })),
+            ModelTurn.CallsTools(Offering(2, $"Najpierw jako inne źródło {marker}", "other", "2026Q2")),
+            ModelTurn.CallsTools(Offering(2, $"Potem jako transkrypt {marker}", quarter: "2026Q2")),
             ModelTurn.CallsTools(Finish())
         );
         using var client = App.CreateClient();
@@ -301,7 +301,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
         Assert.True(run.Finished());
         Assert.Equal(2, sources.Count);
-        Assert.All(sources, source => Assert.Equal((SourceKind.Transcript, 3), (source.Kind, source.Statement?.Number)));
+        Assert.All(sources, source => Assert.Equal((SourceKind.Transcript, 2), (source.Kind, source.Statement?.Number)));
     }
 
     [Fact]
@@ -315,7 +315,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         var run = await ResearchedAsync(
             noKey,
             Halvard,
-            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q2" })),
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2025Q4" })),
             ModelTurn.CallsTools(Finish())
         );
         var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();

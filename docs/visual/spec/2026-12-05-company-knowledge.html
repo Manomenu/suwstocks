@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Poznajesz spółkę z faktów, które zebrało badanie, a z każdej liczby dochodzisz do źródła</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; dwie obietnice czekają</span></span><span>2026-12-07</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowana; trzy obietnice czekają</span></span><span>2026-12-10</span></div>
   <ul class="marks">
-    <li class="mark">27 kryteriów, 3 obietnice czekają</li>
+    <li class="mark">28 kryteriów, 3 obietnice czekają</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -488,6 +488,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-company-knowledge-29</code> <b>Z wiedzy składasz tezę każdego z trzech typów.</b> Każde założenie tezy przychodowej (Axon: chmura rośnie szybciej niż sprzęt), kosztowej (Dino: po pilotażu kasy samoobsługowe wchodzą do całej sieci, a udział płac w przychodach spada) i z czynnikiem zewnętrznym (Freeport: przychód na funt miedzi rośnie, a koszt funta stoi) wskazuje fakt w wiedzy i prowadzi do niego, a silnik albo koszt może zależeć od kilku czynników zewnętrznych naraz, każdy słowami spółki.</li>
     <li><code>AC-company-knowledge-16</code> <b>Kapitał ma sześć slotów.</b> Liczba akcji, dług netto, gotówka oddana akcjonariuszom, wydatki na przejęcia, wydatki na badania i rozwój oraz nakłady inwestycyjne są zapisane za każdy okres, a pusty slot jest oznaczony „brak danych”.</li>
     <li><code>AC-company-knowledge-17</code> <b>Wiadomo, kto kieruje spółką.</b> Wiedza mówi, kto kieruje, czy to założyciel, od kiedy i jaki udział w akcjach ma zarząd, a każda zmiana w zarządzie jest zdarzeniem. Strona spółki pokazuje zarząd wyłącznie jako fakty ze źródłem, bez noty i bez opisu.</li>
+    <li><code>AC-company-knowledge-37</code> <b>Transakcje insiderów widać przy zarządzie, ale tylko te z własnej decyzji.</b> Każde badanie samo, bez modelu i za 0 $, czyta zgłoszenia Form 4 spółki z ostatniego miesiąca i zapisuje jako zdarzenie „Transakcja insidera” ze źródłem „urząd” każde kupno i każdą sprzedaż akcji na rynku: kto, w jakiej roli, kupno czy sprzedaż, ile akcji, po jakiej średniej cenie i kiedy. Strona spółki pokazuje je przy zarządzie i na liście zdarzeń. Transakcja zaplanowana z góry (zgłoszenie zaznacza plan 10b5-1), przyznanie akcji, wykonanie opcji, akcje oddane na podatek i darowizna nie są zapisywane. To samo zgłoszenie przeczytane drugi raz nie tworzy drugiego zdarzenia, a badacz nie zapisze sam zdarzenia tego rodzaju.</li>
   </ul>
   <h3>Gdy wiedza jest pokazywana</h3>
   <ul class="checks">
@@ -505,10 +506,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="waiting">
   <h2>Czeka na zbudowanie</h2>
-  <p>Te obietnice obowiązują, ale nie ma jeszcze ich części aplikacji albo strażnika; dostaną identyfikatory i testy, gdy powstaną. Cele: fakt o parze spółek widać także od strony konkurenta (Twoje decyzje z 7 grudnia), a transakcje zarządu akcjami spółki są w wiedzy (Twoja decyzja z 8 grudnia).</p>
+  <p>Te obietnice obowiązują, ale nie ma jeszcze ich części aplikacji albo strażnika; dostaną identyfikatory i testy, gdy powstaną. Cele: fakt o parze spółek widać także od strony konkurenta (Twoje decyzje z 7 grudnia).</p>
   <ul class="leads">
     <li><b>Fakt o parze spółek czyta się od obu stron.</b> Strona spółki, która jest czyimś konkurentem, pokazuje, które śledzone spółki ją tak zapisały i co o tej relacji wiadomo, także zanim sama zostanie zbadana. Fakt jest nadal jeden. <i>Czeka na: widok relacji na stronie spółki.</i></li>
-    <li><b>Transakcje insiderów są zdarzeniami przy zarządzie.</b> Każdy zakup i sprzedaż akcji przez członka zarządu albo dużego akcjonariusza ze zgłoszenia Form 4 jest zdarzeniem ze źródłem „urząd”: kto, kupił czy sprzedał, ile akcji, za ile i kiedy; zbiera je kod z danych SEC, bez modelu, za 0 $. <i>Czeka na: rodzaj zdarzenia i pobranie zgłoszeń z SEC.</i></li>
     <li><b>Badacz pyta o koszty i programy zarządu.</b> Pierwsze badanie szuka w dokumentach największych kosztów i ich udziału w przychodach, marży operacyjnej, jednostki każdego silnika, czynników, od których zależą silniki i koszty, oraz programów, które zarząd zapowiada, pilotuje albo wdraża; kolejne badania pytają o każdą zapisaną pozycję kosztów. <i>Czeka na: test jakości na prawdziwym modelu, bo to obietnica o tym, czego model szuka.</i></li>
     <li><b>Prawdziwy model kończy badanie w limicie kroków.</b> Badanie spółki z ogromnym raportem rocznym (ARM, 20-F na 800 tysięcy znaków) kończy się z zapisanymi faktami, a nie „Badanie przerwane”. <i>Czeka na: test jakości na prawdziwym modelu; dziś sprawdzone jednym przebiegiem ręcznie.</i></li>
   </ul>
@@ -528,6 +528,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Lista konkretnych serwisów nie jest obietnicą.</b> Obietnicą jest źródło i jego rodzaj przy każdym fakcie.</li>
     <li><b>Nie ma listy zakazanych adresów.</b> Zaufanie bierze się z widocznego źródła i z pierwszeństwa dokumentów pierwotnych, więc wpis na forum jest po prostu źródłem niepierwotnym.</li>
     <li><b>Odczyt wiedzy nie jest źródłem.</b> Badacz czyta wiedzę, żeby nie szukać drugi raz tego, co już wiadomo, ale fakt, który potem zapisze, nadal wskazuje dokument, z którego pochodzi, bo obserwacja bez źródła nie istnieje (AC-company-knowledge-2).</li>
+    <li><b>Rutynowe transakcje insiderów pomijamy, bo to szum.</b> Zakupy i sprzedaże z własnej decyzji insidera niosą informację o przyszłych wynikach, a rutynowe, powtarzane w tym samym miesiącu co rok, nie niosą (Cohen, Malloy, Pomorski, „Decoding Inside Information”, Journal of Finance 2012). Rutynę rozpoznajemy po tym, co insider sam deklaruje w zgłoszeniu: od 2023 roku Form 4 ma obowiązkowe pole, że transakcja wynika z planu 10b5-1, czyli była zaplanowana z góry. Kalendarza z pracy Cohena i innych (ten sam miesiąc w trzech poprzednich latach) nie liczymy: wymaga trzech lat zgłoszeń każdej osoby, a deklaracja planu mówi to wprost (Twoja decyzja z 10 grudnia: tylko transakcje oportunistyczne).</li>
+    <li><b>Zgłoszenia z ostatniego miesiąca, jak wiadomości i kursy.</b> Insider ma dwa dni robocze na złożenie Form 4, więc badanie raz dziennie nie zgubi żadnego, a pierwsze badanie pokazuje ostatni miesiąc, nie całą historię; korekty zgłoszeń (Form 4/A) pomijamy.</li>
     <li><b>Kto i jak zmienia wiedzę, mówi spec „Teza z Claude'em”.</b> Zapis obserwacji i scalanie zdarzeń to akcje z jej listy.</li>
   </ul>
   <div class="cols">

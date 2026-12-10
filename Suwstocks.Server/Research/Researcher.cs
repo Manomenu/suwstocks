@@ -14,6 +14,7 @@ namespace Suwstocks.Server.Research;
 internal sealed partial class Researcher(
     IResearchModel model,
     SecClient sec,
+    InsiderTrades insiders,
     TiingoClient prices,
     FinnhubClient news,
     ActionPipeline pipeline,
@@ -142,6 +143,10 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
+        foreach (var trade in await insiders.CollectAsync(company, since, cancellationToken))
+        {
+            tally.Event(trade);
+        }
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
         var newsCheck = known is not null
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)

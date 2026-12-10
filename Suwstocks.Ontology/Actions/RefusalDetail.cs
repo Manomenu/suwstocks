@@ -27,6 +27,10 @@ public static class RefusalDetail
                 "Send exactly the value the indicator takes: text, number (a whole one for counts and years), flag or stage.",
             ActionRefusal.CauseInvalid =>
                 "Only a new price move names its cause, and the cause is another event of the same company; leave the cause out when none was found.",
+            ActionRefusal.KindCollectedByCode =>
+                "Insider trades are collected from the insiders' own filings by code: record this event under another kind.",
+            ActionRefusal.TradeInvalid =>
+                "An insider trade names the filing, the insider and the role, buys or sells, a positive number of shares and, when known, a positive price.",
             ActionRefusal.EventIncomplete => "A new event needs its kind, a title and the day it happened.",
             ActionRefusal.EventUnknown => "No current event of this company has this id: read the company's events for the ids.",
             ActionRefusal.MergeInvalid => "Merge two different current events of the same company.",

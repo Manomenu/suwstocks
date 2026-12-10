@@ -56,6 +56,17 @@ function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string
     }
 }
 
+export function tradeText(trade: Schemas["InsiderTrade"]): string {
+    return knowledge.trade(
+        trade.officerTitle ?? knowledge.insiderRoles[trade.role],
+        knowledge.tradeDirections[trade.direction],
+        formatted({ maximumFractionDigits: 0 }, Number(trade.shares)),
+        trade.price == null
+            ? null
+            : formatted({ style: "currency", currency: knowledge.currency, maximumFractionDigits: 2 }, Number(trade.price)),
+    );
+}
+
 export function valueText(slot: Slot, observation: Observation): string {
     return shownValue(slot.kind, observation.value);
 }

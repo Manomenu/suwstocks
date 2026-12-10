@@ -20,6 +20,8 @@ public enum ActionRefusal
     EventIncomplete,
     EventUnknown,
     CauseInvalid,
+    KindCollectedByCode,
+    TradeInvalid,
     MergeInvalid,
     SplitInvalid,
     CompanyAlreadyKnown,

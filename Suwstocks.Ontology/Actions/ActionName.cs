@@ -9,6 +9,7 @@ public enum ActionName
     StopFollowingCompany,
     RecordObservation,
     RecordEvent,
+    RecordInsiderTrade,
     MergeEvents,
     SplitEvent,
     AddCompany,

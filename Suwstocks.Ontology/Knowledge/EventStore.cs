@@ -28,6 +28,12 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         ORDER BY src.published_on, src.id
         """;
 
+    private static readonly string SelectTrades = $"""
+        SELECT {InsiderTradeRow.Columns}
+        FROM insider_trades t JOIN events e ON e.id = t.event
+        WHERE e.company = @company AND {AsOf.Known("e.recorded_at")}
+        """;
+
     public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
@@ -38,6 +44,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         var sources = (
             await connection.QueryAsync<SourceRow>(new CommandDefinition(SelectSources, parameters, cancellationToken: cancellationToken))
         ).ToLookup(row => row.Backs, row => row.ToSource());
+        var trades = (
+            await connection.QueryAsync<InsiderTradeRow>(
+                new CommandDefinition(SelectTrades, parameters, cancellationToken: cancellationToken)
+            )
+        ).ToDictionary(row => row.Event, row => row.ToTrade());
         return
         [
             .. events.Select(row => new CompanyEvent(
@@ -48,7 +59,8 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 Confirmed: sources[row.Id].Any(source => source.Primary),
                 row.Cause,
                 [.. sources[row.Id]],
-                row.MergedAt is { } merged ? new DateTimeOffset(merged) : null
+                row.MergedAt is { } merged ? new DateTimeOffset(merged) : null,
+                trades.GetValueOrDefault(row.Id)
             )),
         ];
     }
@@ -72,6 +84,47 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                     title,
                     occurredOn,
                     cause,
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task<long?> TradeRecordedAsync(
+        ActionScope scope,
+        string accession,
+        TradeDirection direction,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.QueryFirstOrDefaultAsync<long?>(
+            scope.Command(
+                "SELECT event FROM insider_trades WHERE accession = @accession AND direction = @direction",
+                new { accession, direction = KebabCase.Of(direction) },
+                cancellationToken
+            )
+        );
+
+    internal static Task AddTradeAsync(
+        ActionScope scope,
+        long @event,
+        RecordInsiderTradeInput trade,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO insider_trades (event, accession, insider, role, officer_title, direction, shares, price)
+                VALUES (@event, @accession, @insider, @role, @officerTitle, @direction, @shares, @price)
+                """,
+                new
+                {
+                    @event,
+                    accession = trade.Accession.Trim(),
+                    insider = trade.Insider.Trim(),
+                    role = KebabCase.Of(trade.Role),
+                    officerTitle = trade.OfficerTitle?.Trim() is { Length: > 0 } title ? title : null,
+                    direction = KebabCase.Of(trade.Direction),
+                    shares = trade.Shares,
+                    price = trade.Price,
                 },
                 cancellationToken
             )

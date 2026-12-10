@@ -674,7 +674,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     [Fact]
     public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_after_the_budget_is_spent()
     {
-        await using var tight = With(App, new() { ["Research:Budgets:Recommended:First"] = "0.005" });
+        await using var tight = With(App, new() { ["Research:Budgets:OpenRouter:Recommended:First"] = "0.005" });
         var before = App.Twin.OpenRouter.Received.Count;
         var searched = App.Twin.OpenRouter.Searches.Count;
 

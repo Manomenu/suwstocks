@@ -45,6 +45,13 @@ const pl = {
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
         option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
             `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
+        thinking: { default: "myślenie domyślne", medium: "myślenie średnie", high: "myślenie głębokie" } satisfies Record<
+            Schemas["ModelThinking"],
+            string
+        >,
+        workers: "Kto bada przy każdym profilu",
+        worker: (profile: Schemas["BudgetProfile"], model: string, thinking: Schemas["ModelThinking"]) =>
+            `${pl.budget.profiles[profile]}: ${model}, ${pl.budget.thinking[thinking]}`,
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -362,6 +369,7 @@ const pl = {
             "model-rejected": "Badacz jest źle podłączony i nie przyjął zlecenia.",
             "model-unavailable": "Badacz chwilowo nie odpowiada.",
             "model-refused": "Badacz odmówił pracy nad tą spółką.",
+            "model-price-unknown": "Nie udało się sprawdzić cen badacza, więc badanie nie ruszyło. Spróbuj ponownie za kilka minut.",
             "sec-not-configured": "Badacz nie jest jeszcze podłączony do rejestru raportów spółek z USA, więc nie może zbadać spółki.",
             "sec-unknown-company": "W rejestrze raportów spółek z USA nie ma spółki o tym tickerze.",
             "sec-refused": "Rejestr raportów spółek chwilowo wstrzymał zapytania.",

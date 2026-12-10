@@ -55,7 +55,10 @@ The conformance suites of `Suwstocks.Twins.Tests` also run against the real serv
 twin and now and then, so a twin that drifts from its service shows as a red test; fix the twin, not the suite:
 
 - OpenRouter: `OPENROUTER_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (a few tokens;
-  `OPENROUTER_CONFORMANCE_MODEL` tests another model than the default).
+  `OPENROUTER_CONFORMANCE_MODEL` tests another model than the default). The same run checks OpenRouter's model list, where
+  the price of Opus comes from.
+- The Claude API: `ANTHROPIC_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (a few tokens of the owner's
+  credits, so only with his consent).
 - Tiingo: `TIINGO_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's October 2025 prices).
 - Finnhub: `FINNHUB_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's news of the last week).
 - Alpha Vantage: `ALPHAVANTAGE_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free, one of the 25 requests of the day; it reads IBM's call of 2024Q1).
@@ -64,7 +67,7 @@ twin and now and then, so a twin that drifts from its service shows as a red tes
   reads Apple's filings, and one request goes without a `User-Agent` on purpose).
 
 Without the variables those tests are skipped with the reason. The owner's own `.env` holds `OpenRouter__ApiKey`,
-`Sec__UserAgent`, `Tiingo__ApiKey`, `Finnhub__ApiKey` and `AlphaVantage__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.
+`Anthropic__ApiKey`, `Sec__UserAgent`, `Tiingo__ApiKey`, `Finnhub__ApiKey` and `AlphaVantage__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.
 
 ## Worktrees
 

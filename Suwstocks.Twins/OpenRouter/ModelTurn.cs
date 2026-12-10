@@ -8,7 +8,11 @@ internal sealed record ModelTurn(
     int DelayMs = 0,
     string? Company = null,
     decimal? Cost = null,
-    int? PromptTokens = null
+    int? PromptTokens = null,
+    int? CacheWriteTokens = null,
+    int? CacheReadTokens = null,
+    int? OutputTokens = null,
+    int Searches = 0
 )
 {
     public static ModelTurn Says(string text) => new(ModelTurnKind.Says, text);
@@ -22,4 +26,6 @@ internal sealed record ModelTurn(
     public static ModelTurn Fails(int status, string message) => new(ModelTurnKind.Fails, message, Status: status);
 
     public static ModelTurn FailsDuringGeneration(string message) => new(ModelTurnKind.FailsDuringGeneration, message);
+
+    public static ModelTurn Pauses() => new(ModelTurnKind.Pauses);
 }

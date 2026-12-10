@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
 
@@ -11,6 +12,8 @@ internal sealed class TestApp : WebApplicationFactory<Program>
 {
     public const string OpenRouterKey = "test-openrouter-key";
     public const string Model = "test/model";
+    public const string AnthropicKey = "test-anthropic-key";
+    public const string ClaudeModel = "claude-opus-5-5";
 
     private static readonly string[] RatesUncountedWhileResearchTestsStopTheClock =
     [
@@ -20,12 +23,18 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     ];
 
     public RunningTwin Twin { get; } =
-        RunningTwin.Start(RatesUncountedWhileResearchTestsStopTheClock, new OpenRouterState(OpenRouterKey, [Model]));
+        RunningTwin.Start(
+            RatesUncountedWhileResearchTestsStopTheClock,
+            new OpenRouterState(OpenRouterKey, [Model]),
+            anthropic: new AnthropicState(AnthropicKey, [ClaudeModel])
+        );
 
     public static Dictionary<string, string?> PointedAt(RunningTwin twin) =>
         new()
         {
             ["OpenRouter:BaseUrl"] = twin.OpenRouterBaseAddress.AbsoluteUri,
+            ["Anthropic:BaseUrl"] = twin.AnthropicBaseAddress.AbsoluteUri,
+            ["Anthropic:PricesUrl"] = new Uri(twin.OpenRouterBaseAddress, "models").AbsoluteUri,
             ["Sec:BaseUrl"] = twin.SecBaseAddress.AbsoluteUri,
             ["Sec:DataUrl"] = twin.SecDataAddress.AbsoluteUri,
             ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
@@ -47,17 +56,21 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["ConnectionStrings:WorkLog"] = TestDatabase.ConnectionString,
                             ["OpenRouter:ApiKey"] = OpenRouterKey,
                             ["OpenRouter:Model"] = Model,
+                            [$"OpenRouter:Names:{Model}"] = "Test Model",
+                            ["Anthropic:ApiKey"] = AnthropicKey,
+                            ["Anthropic:Model"] = ClaudeModel,
+                            ["Anthropic:MaxRetries"] = "0",
                             ["Sec:UserAgent"] = "Suwstocks tests",
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
                             ["Finnhub:ApiKey"] = "test-finnhub-key",
                             ["AlphaVantage:ApiKey"] = "test-alphavantage-key",
                             ["MorningRun:Enabled"] = "false",
-                            ["Research:Budgets:Light:First"] = "0.02",
-                            ["Research:Budgets:Light:Daily"] = "0.005",
-                            ["Research:Budgets:Recommended:First"] = "0.05",
-                            ["Research:Budgets:Recommended:Daily"] = "0.02",
-                            ["Research:Budgets:Extended:First"] = "0.15",
-                            ["Research:Budgets:Extended:Daily"] = "0.05",
+                            ["Research:Budgets:OpenRouter:Light:First"] = "0.02",
+                            ["Research:Budgets:OpenRouter:Light:Daily"] = "0.005",
+                            ["Research:Budgets:OpenRouter:Recommended:First"] = "0.05",
+                            ["Research:Budgets:OpenRouter:Recommended:Daily"] = "0.02",
+                            ["Research:Budgets:OpenRouter:Extended:First"] = "0.15",
+                            ["Research:Budgets:OpenRouter:Extended:Daily"] = "0.05",
                         }
                     )
                     .AddInMemoryCollection(PointedAt(Twin))

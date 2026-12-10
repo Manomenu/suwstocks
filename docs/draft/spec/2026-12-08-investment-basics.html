@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Podstawy inwestycji</title>
-<meta name="claude:search" content="Draft specification page for a screen on a company page, shown after the first research and before a thesis: three growth-style conditions chosen by the owner (not a microcap: market cap above the 20th percentile of NYSE companies, growing revenue, analysts expecting earnings growth) and one red flag confirmed on 2015 to 2025 data, five-year share issuance.">
+<meta name="claude:search" content="Draft specification page for a screen on a company page, shown right after a company is added, before any paid research and before a thesis: three growth-style conditions chosen by the owner (not a microcap: market cap above the 20th percentile of NYSE companies, growing revenue, analysts expecting earnings growth) and one red flag confirmed on 2015 to 2025 data, five-year share issuance.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -438,7 +438,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Zanim zbudujesz tezę, widzisz, czy spółka pasuje do stylu wzrostowego i czy ma czerwone flagi</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">7 kryteriów</li>
+    <li class="mark">6 kryteriów</li>
     <li class="mark">3 warunki stylu, 1 flaga z badań</li>
     <li class="mark waits">czeka na Twoją akceptację</li>
   </ul>
@@ -446,9 +446,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> po pierwszym badaniu w pół minuty widzisz dwie rzeczy: czy spółka pasuje do Twojego stylu (rośnie, analitycy spodziewają się wzrostu, nie jest mikrospółką) i czy ma czerwoną flagę, która na danych 2015–2025 łączy się z gorszymi zwrotami. Przykład (liczby ilustracyjne): spółka za 4 mld $, z przychodami rosnącymi o 18% rocznie i prognozą zysku wyższą na przyszły rok, pasuje do stylu, ale liczba akcji urosła w 5 lat o 60%, więc ma flagę.</p>
+  <p><b>Cel:</b> zaraz po dodaniu spółki, zanim wydasz pieniądze na jej badanie, w pół minuty widzisz dwie rzeczy: czy spółka pasuje do Twojego stylu (przychody rosną, analitycy podnoszą prognozy, nie jest mikrospółką) i czy ma czerwoną flagę, która na danych 2015–2025 łączy się z gorszymi zwrotami. Przykład (liczby ilustracyjne): spółka za 4 mld $, z przychodami rosnącymi o 18% rocznie i prognozą zysku wyższą na przyszły rok, pasuje do stylu, ale liczba akcji urosła w 5 lat o 60%, więc ma flagę.</p>
   <ul class="leads">
     <li><b>Inwestujesz we wzrost, na 2–10 lat.</b> Warunki stylu to Twoja decyzja, nie przewidywanie zwrotów; flagi muszą mieć za sobą dane.<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Sito jest przed badaniem i nic nie kosztuje.</b> Ma oszczędzić pieniądze na badanie spółki, której i tak nie będziesz śledzić; liczby daje SEC, kurs i dostawca prognoz, bez modelu.<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane, już po publikacji, pokazujące gorsze zwroty w horyzoncie lat; inaczej zostaje poza sitem.<span class="note">Twoja decyzja 2026-12-09</span></li>
     <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">Twoja decyzja, zasada produktu</span></li>
     <li><b>Każdy fakt zapisany raz.</b> Podstawy to widok na fakty wiedzy, nie ich kopia.<span class="note">Twoja decyzja, zasada produktu</span></li>
   </ul>
@@ -457,12 +459,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Sito ma dwie części. Warunki stylu mówią, czy spółka jest z Twojej półki; flaga mówi, czy w danych takie spółki wypadały gorzej. Pokazuje: AC-investment-basics-2, 3, 4.</p>
+  <p>Sito ma dwie części. Warunki stylu mówią, czy spółka jest z Twojej półki; flaga mówi, czy w danych takie spółki wypadały gorzej. Pokazuje: AC-investment-basics-2, 4.</p>
   <table>
     <tr><th>Pozycja</th><th>Co dokładnie liczymy</th><th>Nie pasuje albo flaga, gdy</th><th>Skąd</th><th>Źródło danych</th></tr>
     <tr><td>Styl: nie mikrospółka</td><td>Kapitalizacja rynkowa wobec spółek z NYSE</td><td>poniżej 20. percentyla kapitalizacji spółek z NYSE</td><td>granica mikrospółek w badaniach (Fama i French 2008; Hou, Xue i Zhang 2020); Twoja decyzja, że ich nie śledzisz</td><td>granice NYSE co miesiąc z biblioteki Kennetha Frencha, za darmo; kapitalizacja z SEC i kursu</td></tr>
     <tr><td>Styl: przychody rosną</td><td>Średni roczny wzrost przychodów z 3 lat (jak „wzrost sprzedaży 3 lata” w danych JKP)</td><td>wzrost poniżej zera</td><td>Twoja decyzja</td><td>SEC</td></tr>
-    <tr><td>Styl: analitycy spodziewają się wzrostu</td><td>Konsensus zysku na akcję na następny rok obrotowy wobec bieżącego</td><td>prognoza na następny rok nie wyższa; bez analityków „brak danych”</td><td>Twoja decyzja</td><td>Alpha Vantage, darmowy plan</td></tr>
+    <tr><td>Styl: prognozy są podnoszone</td><td>Konsensus zysku na akcję na następny rok obrotowy: wyższy niż na bieżący i podniesiony wobec najstarszej znanej wartości tej samej prognozy (na start 90 dni temu; aplikacja zapisuje konsensus przy każdym przeliczeniu, więc okno z czasem rośnie)</td><td>prognoza nie wyższa albo obniżana; bez analityków „brak danych”</td><td>Twoja decyzja (za Tomaszem Trelą: liczy się trend podnoszenia prognoz, nie jeden odczyt)</td><td>Alpha Vantage, darmowy plan</td></tr>
     <tr><td>Flaga: rozwadnianie akcji</td><td>Wzrost liczby akcji przez 5 lat (Daniel i Titman 2006)</td><td>najwyższa dziesiątka, granice wg spółek z NYSE</td><td>2015–2025: 1,12% mies. gorzej (t 2,8), także w dużych spółkach</td><td>SEC</td></tr>
   </table>
   <p>Szkic sekcji na stronie spółki (liczby przykładowe), nie wygląd. Pokazuje: AC-investment-basics-2, 6.</p>
@@ -479,14 +481,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy pierwsze badanie się kończy</h3>
+  <h3>Gdy dodajesz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-investment-basics-2</code> <b>Sito widać przed tezą.</b> Po pierwszym badaniu strona spółki pokazuje każdy warunek stylu i każdą flagę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a przy spółce na liście stoi, czy pasuje do stylu i ile ma flag.</li>
-    <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej śledzonej spółki po jej najbliższym badaniu.</li>
-    <li><code>AC-investment-basics-3</code> <b>Reguła jest jedna dla wszystkich spółek.</b> Okna i miary są stałe i podane przy odpowiedzi; przy spółce nie da się wybrać innego okresu ani miary.</li>
+    <li><code>AC-investment-basics-2</code> <b>Sito widać przed badaniem.</b> Zaraz po dodaniu spółki, zanim zlecisz jej badanie, strona spółki pokazuje każdy warunek stylu i każdą flagę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a przy spółce na liście stoi, czy pasuje do stylu i ile ma flag.</li>
+    <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej spółki przy najbliższym przeliczeniu sita.</li>
     <li><code>AC-investment-basics-8</code> <b>Przy każdej pozycji widać, skąd jest.</b> Warunek stylu mówi „Twoja decyzja”, a flaga pokazuje pozycję spółki na skali 0–100 i nazwę badania, z którego pochodzi jej reguła.</li>
     <li><code>AC-investment-basics-4</code> <b>Brak liczby to odpowiedź „brak danych” z powodem.</b> Odpowiedź nigdy nie powstaje z niepełnych okien ani z liczby zgadniętej przez model.</li>
-    <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania spółki.</li>
+    <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania ani monitoringu.</li>
   </ul>
   <h3>Gdy spółka publikuje raport kwartalny</h3>
   <ul class="checks">
@@ -498,13 +499,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
-    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna pozycja sita nie potrzebuje modelu; reguła, która kiedyś będzie go potrzebować, bierze z budżetu pierwszego badania, nie z osobnej puli.<span class="note">Twoja decyzja 2026-12-09, zasada „prawdziwy limit to dolary”</span></li>
+    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna pozycja sita go nie potrzebuje; gdyby kiedyś trzeba było, sito dostanie jeden stały, mały budżet, bez ustawień.<span class="note">Twoja decyzja 2026-12-10</span></li>
     <li><b>Wycena relatywna jest pracą przy tezie, nie flagą.</b> Każdy sektor i każda firma wycenia się inaczej, a „wartość” po 2005 roku nie daje przewagi, więc jedna reguła by tu kłamała.</li>
-    <li><b>Warunki stylu nie obiecują lepszych zwrotów.</b> Badania pokazują, że rynek średnio przepłaca za wysoki wzrost i wysokie prognozy; sito pokazuje tylko, czy spółka jest z Twojej półki.<span class="note">Robeco 2025 (dane JKP 1963–2023); Linnainmaa, Zhang i Zhou</span></li>
+    <li><b>Warunki stylu to warunek trzymania spółki latami, nie prognoza kursu.</b> Biznes, który się zwija, trudno trzymać 5 czy 10 lat; za to rynek często płaci za wzrost z góry, więc to, czy cena go nie przepłaca, oceniasz przy tezie.<span class="note">Robeco 2025 (dane JKP 1963–2023); Linnainmaa, Zhang i Zhou</span></li>
     <li><b>Próg mikrospółek liczy się sam.</b> To 20. percentyl kapitalizacji spółek z NYSE, publikowany co miesiąc w bibliotece danych Kennetha Frencha, więc rośnie z rynkiem i inflacją bez poprawiania; odcina około połowy spółek z USA, ale tylko 2–3% wartości rynku, bo na NASDAQ i OTC jest mnóstwo maleńkich firm.<span class="note">Hou, Xue i Zhang 2020: mikrospółki to średnio 61% spółek i 3% kapitalizacji</span></li>
     <li><b>Próg chroni przed innym zachowaniem, nie przed niższym zwrotem.</b> Na tej granicy w teście 2015–2025 pękają flagi działające tylko w mikrospółkach; małe spółki dobrej jakości dawały premię, więc odcięcie to Twój wybór półki, nie przewidywanie.<span class="note">Asness i in. 2018, „Size matters, if you control your junk”</span></li>
-    <li><b>Test na 10 latach ma małą moc.</b> To 132 miesiące, a portfele trzymano 12 miesięcy, nie lata; flaga może się zmienić, gdy dojdą dane.<span class="note">Serie Open Source Asset Pricing, wydanie 2026.10</span></li>
-    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane po publikacji pokazujące gorsze zwroty; inaczej zostaje poza sitem.</li>
+    <li><b>Na start wystarczy test z 10 lat.</b> Flaga jest istotna (t 2,8) i działa też w dużych spółkach; mocniejszy test (wszystkie lata od publikacji, 2006–2025, z trzymaniem przez lata) jest w „Na później”.<span class="note">Serie Open Source Asset Pricing, wydanie 2026.10</span></li>
+    <li><b>Na razie jedna reguła dla spółek w każdej fazie.</b> Osobne flagi dla spółek dojrzałych i rosnących bardzo szybko wejdą, gdy znajdzie się badanie, które pokaże, że działają inaczej; pomysł czeka w „Na później”.</li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Okna i progi z głowy, np. 3 lata albo 2% rocznie.</h4><p>„Czemu 3, a nie 5?” nie ma odpowiedzi; badania liczą z ostatniego roku i porównują skrajne dziesiątki.</p></div>

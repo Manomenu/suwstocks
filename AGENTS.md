@@ -17,7 +17,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 - `docs/adr/0003-first-version-shape.md`: what the first version builds, the layers, the action registry and its three doors.
 - `docs/adr/0004-owner-via-agent-and-thesis-text.md`: the actor `owner-via-agent` and the thesis as a short text; refines 0002 and 0003.
 - `docs/notes/product-principles.md`: what the product is built from; the review of the ship flow refuses a change that breaks one.
-- `docs/notes/product-brief.md`: the owner's description of the product; `docs/notes/ui-vocabulary.md`: the qualities the interface must have.
+- `docs/notes/product-brief.md`: the owner's description of the product; `docs/notes/ui-vocabulary.md`: the qualities the interface must have; `docs/notes/owner-preferences.md`: the owner's own style and limits the product is tailored to, where a new one is written down.
 - `docs/visual/plan/2026-12-05-later-ideas.html` ("Na później"): ideas kept for after the first version; add to that
   page and republish its artifact, do not spec them early.
 

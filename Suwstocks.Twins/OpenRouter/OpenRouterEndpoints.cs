@@ -16,6 +16,7 @@ internal static class OpenRouterEndpoints
     public static void MapOpenRouter(this IEndpointRouteBuilder routes)
     {
         routes.MapPost("/api/v1/chat/completions", CompleteAsync);
+        routes.MapGet("/api/v1/models", (OpenRouterState state) => Results.Json(ModelList.Listed(state), Wire));
         routes.MapPost("/twin/script", (ModelTurn[] turns, OpenRouterState state) =>
         {
             state.Script(turns);

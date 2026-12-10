@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Research;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
@@ -25,7 +26,7 @@ public sealed class OpenRouterClientTests(TestDatabase database, ClassServer ser
     ) =>
         app
             .Services.GetRequiredService<OpenRouterClient>()
-            .CompleteAsync(messages, tools, null, 4096, TestContext.Current.CancellationToken);
+            .CompleteAsync(messages, tools, null, ModelThinking.Default, 4096, TestContext.Current.CancellationToken);
 
     private static ModelReply Answered(ServiceReply<ModelReply, ModelFailure> reply) =>
         reply.Match(answer => answer, failure => throw new InvalidOperationException($"expected an answer, got {failure}"));

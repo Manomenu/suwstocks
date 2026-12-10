@@ -14,16 +14,24 @@ internal sealed class ResearchOptions
     [Range(1, 365)]
     public int BackDays { get; init; } = 90;
 
-    public Dictionary<BudgetProfile, BudgetAmounts> Budgets { get; init; } = [];
+    public ResearchModel Model { get; init; } = ResearchModel.OpenRouter;
 
-    public IReadOnlyList<BudgetOption> BudgetOptions =>
-        [.. Enum.GetValues<BudgetProfile>().Select(profile => new BudgetOption(profile, First(profile), Daily(profile)))];
+    public Dictionary<ResearchModel, Dictionary<BudgetProfile, BudgetAmounts>> Budgets { get; init; } = [];
+
+    public IReadOnlyList<BudgetOption> BudgetOptions(string model) =>
+        [
+            .. Enum.GetValues<BudgetProfile>()
+                .Select(profile => new BudgetOption(profile, First(profile), Daily(profile), model, Thinking(profile))),
+        ];
 
     public bool EveryBudgetSet =>
-        Enum.GetValues<BudgetProfile>()
-            .All(profile => Budgets.TryGetValue(profile, out var amounts) && amounts is { First: > 0, Daily: > 0 });
+        Budgets.TryGetValue(Model, out var set)
+        && Enum.GetValues<BudgetProfile>()
+            .All(profile => set.TryGetValue(profile, out var amounts) && amounts is { First: > 0, Daily: > 0 });
 
-    public decimal First(BudgetProfile profile) => Budgets[profile].First;
+    public decimal First(BudgetProfile profile) => Budgets[Model][profile].First;
 
-    public decimal Daily(BudgetProfile profile) => Budgets[profile].Daily;
+    public decimal Daily(BudgetProfile profile) => Budgets[Model][profile].Daily;
+
+    public ModelThinking Thinking(BudgetProfile profile) => Budgets[Model][profile].Thinking;
 }

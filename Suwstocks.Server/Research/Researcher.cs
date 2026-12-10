@@ -12,7 +12,7 @@ using Suwstocks.Server.WorkLog;
 namespace Suwstocks.Server.Research;
 
 internal sealed partial class Researcher(
-    OpenRouterClient model,
+    IResearchModel model,
     SecClient sec,
     TiingoClient prices,
     FinnhubClient news,
@@ -159,6 +159,7 @@ internal sealed partial class Researcher(
             return ResearchEnd.Failed(ResearchFailure.Unexpected);
         }
         var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
+        var thinking = options.Value.Thinking(judges ? set.Daily : set.Research);
         var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
         List<ChatMessage> conversation = judges
             ?
@@ -169,7 +170,7 @@ internal sealed partial class Researcher(
                 ChatMessage.User(task + ontology),
             ]
             : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
-        var end = await TalkAsync(conversation, definitions, tools, budget, tally, trail, cancellationToken);
+        var end = await TalkAsync(conversation, definitions, tools, budget, thinking, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {
             return end;
@@ -300,6 +301,7 @@ internal sealed partial class Researcher(
         IReadOnlyList<ChatTool> definitions,
         ResearchTools tools,
         decimal budget,
+        ModelThinking thinking,
         ResearchTally tally,
         ResearchTrail trail,
         CancellationToken cancellationToken
@@ -335,6 +337,7 @@ internal sealed partial class Researcher(
                 conversation,
                 over ? closing : definitions,
                 turnsOver == FinishingTurns ? ResearchTools.Finish : null,
+                thinking,
                 options.Value.MaxReplyTokens,
                 cancellationToken
             );
@@ -350,6 +353,7 @@ internal sealed partial class Researcher(
                 return ResearchEnd.Failed(ResearchFailure.ModelUnavailable);
             }
             tally.Spent += cost;
+            tally.Searches += answer.Usage.Searches;
             LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, tally.Spent, budget);
             if (answer.FinishReason == FinishReason.ContentFilter)
             {

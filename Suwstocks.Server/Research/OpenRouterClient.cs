@@ -2,10 +2,12 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
 internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRouterOptions> options, ILogger<OpenRouterClient> logger)
+    : IResearchModel
 {
     private const int MaxLoggedBody = 500;
 
@@ -19,10 +21,13 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
     };
 
+    public string Name => options.Value.Name;
+
     public async Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
+        ModelThinking thinking,
         int maxReplyTokens,
         CancellationToken cancellationToken
     )

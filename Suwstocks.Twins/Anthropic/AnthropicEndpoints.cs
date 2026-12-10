@@ -1,0 +1,230 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Suwstocks.Twins.OpenRouter;
+
+namespace Suwstocks.Twins.Anthropic;
+
+internal static class AnthropicEndpoints
+{
+    private const string BearerPrefix = "Bearer ";
+    private const int CharactersPerToken = 4;
+
+    private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+    };
+
+    public static void MapAnthropic(this IEndpointRouteBuilder routes)
+    {
+        routes.MapPost("/v1/messages", CreateAsync);
+        routes.MapPost("/twin/script", (ModelTurn[] turns, AnthropicState state) =>
+        {
+            state.Script(turns);
+            return Results.NoContent();
+        });
+        routes.MapGet("/twin/requests", (AnthropicState state) => state.Received);
+    }
+
+    private static async Task<IResult> CreateAsync(HttpContext context, AnthropicState state, TimeProvider clock)
+    {
+        var key = context.Request.Headers["x-api-key"].ToString();
+        var bearer = context.Request.Headers.Authorization.ToString();
+        if (key.Length == 0 && bearer.StartsWith(BearerPrefix, StringComparison.Ordinal))
+        {
+            key = bearer[BearerPrefix.Length..];
+        }
+        if (key != state.ApiKey || key.Length == 0)
+        {
+            return Error(StatusCodes.Status401Unauthorized, "invalid x-api-key");
+        }
+        JsonElement body;
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(context.Request.Body, cancellationToken: context.RequestAborted);
+            body = document.RootElement.Clone();
+        }
+        catch (JsonException)
+        {
+            return Error(StatusCodes.Status400BadRequest, "The request body is not valid JSON");
+        }
+        if (Problem(body, state) is { } problem)
+        {
+            return Error(StatusCodes.Status400BadRequest, problem);
+        }
+        var (turn, generation) = state.Answer(body);
+        if (turn.DelayMs > 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(turn.DelayMs), clock, context.RequestAborted);
+        }
+        return turn.Kind switch
+        {
+            ModelTurnKind.Fails => Error(turn.Status, turn.Text),
+            ModelTurnKind.FailsDuringGeneration => Error(StatusCodes.Status500InternalServerError, turn.Text),
+            ModelTurnKind.Says or ModelTurnKind.CallsTools or ModelTurnKind.Refuses => Results.Json(Message(body, turn, generation), Wire),
+            _ => throw new UnreachableException($"The turn {turn.Kind} has no answer: add it here."),
+        };
+    }
+
+    private static string? Problem(JsonElement body, AnthropicState state)
+    {
+        if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("max_tokens", out _))
+        {
+            return "max_tokens: Field required";
+        }
+        if (!body.TryGetProperty("model", out var model) || !state.Models.Contains(model.GetString() ?? ""))
+        {
+            return $"model: {(body.TryGetProperty("model", out var named) ? named.GetString() : "none")} is not a model";
+        }
+        if (
+            !body.TryGetProperty("messages", out var messages)
+            || messages.ValueKind != JsonValueKind.Array
+            || messages.GetArrayLength() == 0
+        )
+        {
+            return "messages: at least one message is required";
+        }
+        if (body.TryGetProperty("tool_choice", out var choice) && choice.GetProperty("type").GetString() is "any" or "tool")
+        {
+            return "Thinking may not be enabled when tool_choice forces tool use.";
+        }
+        if (
+            body.TryGetProperty("temperature", out _)
+            || (body.TryGetProperty("thinking", out var thinking) && thinking.GetProperty("type").GetString() == "disabled")
+        )
+        {
+            return "temperature and disabled thinking are not supported on this model";
+        }
+        var called = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var message in messages.EnumerateArray())
+        {
+            if (message.GetProperty("content") is not { ValueKind: JsonValueKind.Array } blocks)
+            {
+                continue;
+            }
+            foreach (var block in blocks.EnumerateArray())
+            {
+                var type = block.GetProperty("type").GetString();
+                if (type == "tool_use")
+                {
+                    called.Add(block.GetProperty("id").GetString() ?? "");
+                }
+                if (type == "tool_result" && !called.Contains(block.GetProperty("tool_use_id").GetString() ?? ""))
+                {
+                    return "tool_result block(s) provided when previous message does not have corresponding tool_use block(s)";
+                }
+                if (
+                    type == "thinking"
+                    && !(block.GetProperty("signature").GetString() ?? "").StartsWith("twin-signature-", StringComparison.Ordinal)
+                )
+                {
+                    return "Invalid `signature` in `thinking` block";
+                }
+            }
+        }
+        return null;
+    }
+
+    private static object Message(JsonElement body, ModelTurn turn, int generation)
+    {
+        List<object> content =
+        [
+            new
+            {
+                Type = "thinking",
+                Thinking = "",
+                Signature = $"twin-signature-{generation}",
+            },
+        ];
+        for (var search = 0; search < turn.Searches; search++)
+        {
+            var id = $"srvtoolu_twin_{generation}_{search}";
+            content.Add(
+                new
+                {
+                    Type = "server_tool_use",
+                    Id = id,
+                    Name = "web_search",
+                    Input = new { Query = $"search {search}" },
+                }
+            );
+            content.Add(
+                new
+                {
+                    Type = "web_search_tool_result",
+                    ToolUseId = id,
+                    Content = new[]
+                    {
+                        new
+                        {
+                            Type = "web_search_result",
+                            Url = $"https://search.example/{generation}/{search}",
+                            Title = $"Search result {search}",
+                            EncryptedContent = "twin-encrypted",
+                        },
+                    },
+                }
+            );
+        }
+        if (turn.Kind is ModelTurnKind.Says && turn.Text.Length > 0)
+        {
+            content.Add(new { Type = "text", turn.Text });
+        }
+        content.AddRange(
+            (turn.Kind == ModelTurnKind.CallsTools ? turn.Calls ?? [] : []).Select(
+                (call, index) =>
+                    (object)
+                        new
+                        {
+                            Type = "tool_use",
+                            Id = $"toolu_twin_{generation}_{index}",
+                            call.Name,
+                            Input = JsonDocument.Parse(call.Arguments).RootElement.Clone(),
+                        }
+            )
+        );
+        var stop = turn.Kind switch
+        {
+            ModelTurnKind.CallsTools => "tool_use",
+            ModelTurnKind.Refuses => "refusal",
+            ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "end_turn",
+            _ => throw new UnreachableException($"The turn {turn.Kind} has no stop reason: add it here."),
+        };
+        var output = turn.OutputTokens
+            ?? Math.Max(1, (turn.Text.Length + (turn.Calls ?? []).Sum(call => call.Arguments.Length)) / CharactersPerToken);
+        return new
+        {
+            Id = $"msg_twin_{generation}",
+            Type = "message",
+            Role = "assistant",
+            Model = body.GetProperty("model").GetString(),
+            Content = content,
+            StopReason = stop,
+            StopSequence = (string?)null,
+            Usage = new
+            {
+                InputTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken),
+                OutputTokens = output,
+                CacheCreationInputTokens = turn.CacheWriteTokens ?? 0,
+                CacheReadInputTokens = turn.CacheReadTokens ?? 0,
+                ServerToolUse = new { WebSearchRequests = turn.Searches, WebFetchRequests = 0 },
+            },
+        };
+    }
+
+    private static IResult Error(int status, string message) =>
+        Results.Json(new { Type = "error", Error = new { Type = ErrorType(status), Message = message } }, Wire, statusCode: status);
+
+    private static string ErrorType(int status) =>
+        status switch
+        {
+            StatusCodes.Status400BadRequest => "invalid_request_error",
+            StatusCodes.Status401Unauthorized => "authentication_error",
+            StatusCodes.Status402PaymentRequired => "billing_error",
+            StatusCodes.Status403Forbidden => "permission_error",
+            StatusCodes.Status404NotFound => "not_found_error",
+            StatusCodes.Status413PayloadTooLarge => "request_too_large",
+            StatusCodes.Status429TooManyRequests => "rate_limit_error",
+            529 => "overloaded_error",
+            _ => "api_error",
+        };
+}

@@ -11,5 +11,8 @@ internal sealed class OpenRouterOptions
     [Required]
     public string Model { get; init; } = "";
 
+    [Required]
+    public string Name { get; init; } = "";
+
     public string ApiKey { get; init; } = "";
 }

@@ -148,4 +148,27 @@ public abstract class OpenRouterConformance
         Assert.Equal(HttpStatusCode.BadRequest, reply.Status);
         Assert.Equal(400, reply.ErrorCode);
     }
+
+    [Fact]
+    public async Task The_model_list_prices_Opus_per_token_per_cached_token_and_per_web_search()
+    {
+        using var http = new HttpClient();
+
+        using var listed = JsonDocument.Parse(
+            await http.GetStringAsync(new Uri(Target.BaseAddress, "models"), TestContext.Current.CancellationToken)
+        );
+
+        var opus = listed
+            .RootElement.GetProperty("data")
+            .EnumerateArray()
+            .Single(model => model.GetProperty("id").GetString() == "anthropic/claude-opus-5.5");
+        var pricing = opus.GetProperty("pricing");
+        foreach (var price in new[] { "prompt", "completion", "web_search", "input_cache_read", "input_cache_write" })
+        {
+            Assert.True(
+                decimal.Parse(pricing.GetProperty(price).GetString() ?? "", System.Globalization.CultureInfo.InvariantCulture) > 0,
+                price
+            );
+        }
+    }
 }

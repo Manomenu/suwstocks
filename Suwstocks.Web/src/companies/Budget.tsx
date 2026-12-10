@@ -32,16 +32,23 @@ function BudgetChoice({
     disabled?: boolean;
 }) {
     return (
-        <SegmentedControl
-            label={label}
-            options={options.map((option) => ({
-                value: option.profile,
-                label: text.budget.option(option.profile, amount(option)),
-            }))}
-            value={value}
-            onValueChange={onValueChange}
-            disabled={disabled}
-        />
+        <div className="flex flex-col gap-1">
+            <SegmentedControl
+                label={label}
+                options={options.map((option) => ({
+                    value: option.profile,
+                    label: text.budget.option(option.profile, amount(option)),
+                }))}
+                value={value}
+                onValueChange={onValueChange}
+                disabled={disabled}
+            />
+            <ul aria-label={text.budget.workers} className="flex flex-col text-xs text-muted-foreground">
+                {options.map((option) => (
+                    <li key={option.profile}>{text.budget.worker(option.profile, option.model, option.thinking)}</li>
+                ))}
+            </ul>
+        </div>
     );
 }
 
@@ -126,8 +133,8 @@ export function DailyBudget({ ticker }: { ticker: string }) {
 
     return (
         <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm text-muted-foreground">{text.budget.daily}</span>
+            <div className="flex flex-wrap items-start gap-3">
+                <span className="text-sm leading-9 text-muted-foreground">{text.budget.daily}</span>
                 <BudgetChoice
                     label={text.budget.daily}
                     options={options.data}

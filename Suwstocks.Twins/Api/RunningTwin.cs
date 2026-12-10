@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Suwstocks.Twins.AlphaVantage;
+using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
@@ -16,6 +17,7 @@ internal sealed class RunningTwin : IAsyncDisposable
     {
         this.app = app;
         OpenRouterBaseAddress = new Uri(address, "openrouter/api/v1/");
+        AnthropicBaseAddress = new Uri(address, "anthropic/");
         SecBaseAddress = new Uri(address, "sec/www/");
         SecDataAddress = new Uri(address, "sec/data/");
         TiingoBaseAddress = new Uri(address, "tiingo/");
@@ -24,6 +26,10 @@ internal sealed class RunningTwin : IAsyncDisposable
         FrenchBaseAddress = new Uri(address, "french/");
         AlphaVantageBaseAddress = new Uri(address, "alphavantage/");
     }
+
+    public Uri AnthropicBaseAddress { get; }
+
+    public AnthropicState Anthropic => app.Services.GetRequiredService<AnthropicState>();
 
     public Uri TiingoBaseAddress { get; }
 
@@ -57,10 +63,15 @@ internal sealed class RunningTwin : IAsyncDisposable
 
     public static RunningTwin Start(OpenRouterState openRouter) => Start([], openRouter);
 
-    public static RunningTwin Start(IEnumerable<string> arguments, OpenRouterState? openRouter = null, TimeProvider? clock = null)
+    public static RunningTwin Start(
+        IEnumerable<string> arguments,
+        OpenRouterState? openRouter = null,
+        TimeProvider? clock = null,
+        AnthropicState? anthropic = null
+    )
     {
         string[] fixedArguments = ["--Twin:Url=http://127.0.0.1:0", "--Logging:LogLevel:Default=Warning"];
-        var app = TwinApp.Build([.. fixedArguments, .. arguments], openRouter, clock);
+        var app = TwinApp.Build([.. fixedArguments, .. arguments], openRouter, clock, anthropic);
         app.Start();
         var address = (app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses ?? []).Single();
         return new RunningTwin(app, new Uri(address));

@@ -1,4 +1,5 @@
 using Suwstocks.Twins.AlphaVantage;
+using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.French;
 using Suwstocks.Twins.Logos;
@@ -10,13 +11,21 @@ namespace Suwstocks.Twins.Api;
 
 internal static class TwinApp
 {
-    public static WebApplication Build(string[] args, OpenRouterState? openRouter = null, TimeProvider? clock = null)
+    public static WebApplication Build(
+        string[] args,
+        OpenRouterState? openRouter = null,
+        TimeProvider? clock = null,
+        AnthropicState? anthropic = null
+    )
     {
         var builder = WebApplication.CreateBuilder(args);
         var twin = builder.Configuration.GetSection("Twin").Get<TwinOptions>() ?? new TwinOptions();
         builder.WebHost.UseUrls(twin.Url);
         builder.Services.AddSingleton(
             openRouter ?? OpenRouterState.From(builder.Configuration.GetSection("OpenRouter").Get<OpenRouterSeed>() ?? new OpenRouterSeed())
+        );
+        builder.Services.AddSingleton(
+            anthropic ?? AnthropicState.From(builder.Configuration.GetSection("Anthropic").Get<AnthropicSeed>() ?? new AnthropicSeed())
         );
         var time = clock ?? TimeProvider.System;
         builder.Services.AddSingleton(new SecState(time, builder.Configuration.GetValue("Sec:RequestsPerSecond", 10)));
@@ -28,6 +37,7 @@ internal static class TwinApp
 
         var app = builder.Build();
         app.MapGroup("/openrouter").MapOpenRouter();
+        app.MapGroup("/anthropic").MapAnthropic();
         app.MapGroup("/sec").MapSec();
         app.MapGroup("/tiingo").MapTiingo();
         app.MapGroup("/logos").MapLogos();

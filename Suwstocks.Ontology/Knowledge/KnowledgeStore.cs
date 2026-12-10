@@ -24,10 +24,9 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
     private static readonly string SelectSources = $"""
         SELECT os.observation AS Backs, {SourceRow.Columns}
         FROM observation_sources os
-        JOIN sources src ON src.id = os.source
+        JOIN {SourceRow.Sources} ON src.id = os.source
         JOIN observations o ON o.id = os.observation
         JOIN slots s ON s.id = o.slot
-        {SourceRow.Statements}
         WHERE s.company = @company AND {AsOf.Known("os.added_at")}
         ORDER BY src.published_on, src.id
         """;

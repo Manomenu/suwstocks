@@ -21,9 +21,10 @@ public sealed record SourceRow(
         tr.quarter, st.number, st.speaker, st.role, st.words
         """;
 
-    internal const string Statements = """
+    internal const string Sources = """
+        (sources src
         LEFT JOIN transcript_statements st ON st.id = src.statement
-        LEFT JOIN transcripts tr ON tr.id = st.transcript
+        LEFT JOIN transcripts tr ON tr.id = st.transcript)
         """;
 
     internal Source ToSource() =>

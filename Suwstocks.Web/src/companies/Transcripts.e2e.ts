@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { act, done, fresh } from "../../e2e/actions";
+import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
 import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
@@ -37,17 +37,62 @@ async function statementRead(page: Page): Promise<string> {
     return url ?? "";
 }
 
+const SOURCE = { kind: "transcript", title: "Rozmowa wynikowa 2026Q3", publishedOn: "2026-10-29" };
+
+async function threadCiting(page: Page, url: string): Promise<string> {
+    const ticker = fresh();
+    const title = `Podwyżka cen ${ticker}`;
+    await done(page, "add-company", { ticker }, OWNER);
+    await done(
+        page,
+        "change-thesis",
+        {
+            company: ticker,
+            sentence: "Ceny rosną bez utraty klientów.",
+            assumptions: [
+                {
+                    change: "add",
+                    draft: {
+                        kind: "must-happen",
+                        claim: "Klienci zostają mimo podwyżek",
+                        watch: { event: "results" },
+                        threshold: "odejście dużego klienta",
+                        horizon: "do końca 2027",
+                    },
+                },
+            ],
+        },
+        OWNER,
+    );
+    const thesis = (await (await page.request.get(`/api/companies/${ticker}/thesis`)).json()) as {
+        assumptions: { id: number }[];
+    };
+    const assumption = thesis.assumptions[0]?.id;
+    const event = await done(
+        page,
+        "record-event",
+        { company: ticker, kind: "announcement", title, occurredOn: "2026-10-29", source: { url, ...SOURCE } },
+        AGENT,
+    );
+    await done(page, "assign-verdict", { event: event.subject?.id, verdict: "supports", assumption, reason: "Prezes o cenach." }, AGENT);
+    await done(page, "open-thread", { event: event.subject?.id, title, summary: "Zarząd podniósł ceny.", assumption }, AGENT);
+    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    return title;
+}
+
 function offering(ticker: string, engine: string, url: string) {
     return {
         company: ticker,
         indicator: "revenue-engine-offering",
         subject: { name: engine },
         value: { text: "Oprogramowanie kalibracyjne dla zakładów energetycznych" },
-        source: { url, kind: "transcript", title: "Rozmowa wynikowa 2026Q3", publishedOn: "2026-10-29" },
+        source: { url, ...SOURCE },
     };
 }
 
-test("AC-call-transcripts-1: a fact recorded from a call shows the speaker, the role and, opened, the words", async ({ page }) => {
+test("AC-call-transcripts-1: a source from a call, at a fact and at an event of a thread, shows the speaker, the role and, opened, the words", async ({
+    page,
+}) => {
     const url = await statementRead(page);
     const engine = `Kalibracja ${fresh()}`;
     await done(page, "record-observation", offering("HLVD", engine, url));
@@ -60,6 +105,15 @@ test("AC-call-transcripts-1: a fact recorded from a call shows the speaker, the 
     await expect(page.getByText(WORDS, { exact: false })).toBeHidden();
     await said.click();
     await expect(page.getByRole("region", { name: engine, exact: true }).getByText(WORDS, { exact: false })).toBeVisible();
+
+    const thread = page
+        .getByRole("region", { name: text.threads.title, exact: true })
+        .getByRole("article", { name: await threadCiting(page, url), exact: true });
+    const cited = thread.getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
+    await expect(cited).toBeVisible();
+    await expect(thread.getByText(WORDS, { exact: false })).toBeHidden();
+    await cited.click();
+    await expect(thread.getByText(WORDS, { exact: false })).toBeVisible();
 });
 
 test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited and nothing changes", async ({ page }) => {

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fresh } from "../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../e2e/claude-desktop";
-import { addCompany, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
+import { addCompany, amountOf, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
 import { RESEARCH } from "../e2e/tags";
 
 interface WorkLine {
@@ -21,7 +21,7 @@ interface WorkLine {
     failure: string | null;
 }
 
-const RESEARCHED = "KSTL";
+const RESEARCHED = "WKLG";
 
 function asked(sql: string) {
     return `/api/work-log?sql=${encodeURIComponent(sql)}`;
@@ -106,17 +106,16 @@ test.describe(() => {
     test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
         page,
     }) => {
-        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
-        expect(added.ok() || added.status() === 422).toBe(true);
+        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED, budget: "extended" } });
+        expect(added.ok(), await added.text()).toBe(true);
         await researchEnded(page, RESEARCHED);
+        const cost = Number(((await amountOf(page, "extended", "first")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [
             {
                 kind: "CallsTools",
-                costUsd: 0.031,
-                searches: 2,
+                cost,
                 calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
             },
-            { kind: "CallsTools", costUsd: null, calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }] },
             { kind: "Fails", status: 402, text: "Insufficient credits" },
         ]);
 
@@ -127,10 +126,9 @@ test.describe(() => {
         const run = runs.find((one) => one.ticker === RESEARCHED)?.id;
         const lines = await workLog(page, `select * from work_log where run = ${String(run)} order by at, id`);
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
-        expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "tool-call", "model-call", "run-end"]);
+        expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "run-end"]);
         const modelCalls = lines.filter((line) => line.step === "model-call");
-        expect(modelCalls.map((line) => line.cost_usd)).toEqual([0.031, null, null]);
-        expect(modelCalls[0]?.searches).toBe(2);
+        expect(modelCalls.map((line) => line.cost_usd)).toEqual([cost, null]);
         const tool = lines.find((line) => line.step === "tool-call");
         expect(tool).toMatchObject({ tool: "record_observation", input: null });
         expect(tool?.journal).toBeGreaterThan(0);

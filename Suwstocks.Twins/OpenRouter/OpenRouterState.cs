@@ -10,11 +10,36 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
     private readonly Lock gate = new();
     private readonly List<ModelTurn> script = [];
     private readonly List<ReceivedCompletion> received = [];
+    private readonly List<string> searches = [];
     private int generation;
+
+    public const decimal PricePerToken = 0.0000001m;
+
+    public const decimal ExaSearchCost = 0.007m;
 
     public string ApiKey { get; } = apiKey;
 
     public IReadOnlySet<string> Models { get; } = models.ToHashSet(StringComparer.Ordinal);
+
+    public IReadOnlyList<string> Searches
+    {
+        get
+        {
+            lock (gate)
+            {
+                return [.. searches];
+            }
+        }
+    }
+
+    public int Search(JsonElement body)
+    {
+        lock (gate)
+        {
+            searches.Add(body.GetProperty("messages")[0].GetProperty("content").GetString() ?? "");
+            return ++generation;
+        }
+    }
 
     public IReadOnlyList<ReceivedCompletion> Received
     {
@@ -53,8 +78,8 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
 
     private ModelTurn? TakeScripted(JsonElement body)
     {
-        var text = body.GetRawText();
-        var index = script.FindIndex(turn => turn.Company is null || text.Contains(turn.Company, StringComparison.Ordinal));
+        var task = Task(body);
+        var index = script.FindIndex(turn => turn.Company is null || Researched(task) == turn.Company);
         if (index < 0)
         {
             return null;
@@ -62,5 +87,27 @@ internal sealed class OpenRouterState(string apiKey, IEnumerable<string> models)
         var turn = script[index];
         script.RemoveAt(index);
         return turn;
+    }
+
+    private static string Task(JsonElement body) =>
+        body.TryGetProperty("messages", out var messages) && messages.ValueKind == JsonValueKind.Array
+            ? messages
+                .EnumerateArray()
+                .Where(message => message.TryGetProperty("role", out var role) && role.GetString() == "user")
+                .Select(message =>
+                    message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String
+                        ? content.GetString()
+                        : null
+                )
+                .FirstOrDefault(content => content is not null)
+                ?? ""
+            : "";
+
+    private static string? Researched(string task)
+    {
+        var research = task.IndexOf("Research ", StringComparison.Ordinal);
+        var open = research < 0 ? -1 : task.IndexOf('(', research);
+        var close = open < 0 ? -1 : task.IndexOf(')', open);
+        return close < 0 ? null : task[(open + 1)..close];
     }
 }

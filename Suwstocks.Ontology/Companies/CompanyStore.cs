@@ -25,14 +25,49 @@ public sealed class CompanyStore(NpgsqlDataSource dataSource)
         );
     }
 
+    public async Task<CompanyBudget?> BudgetAsync(Ticker ticker, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var row = await connection.QuerySingleOrDefaultAsync<CompanyBudgetRow>(
+            new CommandDefinition(
+                "SELECT research_budget AS ResearchBudget, daily_budget AS DailyBudget FROM companies WHERE ticker = @ticker",
+                new { ticker = ticker.Value },
+                cancellationToken: cancellationToken
+            )
+        );
+        return row?.ToBudget();
+    }
+
     internal static Task<Company?> FindForChangeAsync(ActionScope scope, Ticker ticker, CancellationToken cancellationToken) =>
         scope.Connection.QuerySingleOrDefaultAsync<Company>(
             scope.Command($"{Select} WHERE ticker = @ticker FOR UPDATE", new { ticker = ticker.Value }, cancellationToken)
         );
 
     internal static Task AddAsync(ActionScope scope, Company company, CancellationToken cancellationToken) =>
+        AddAsync(scope, company, BudgetProfile.Recommended, cancellationToken);
+
+    internal static Task AddAsync(ActionScope scope, Company company, BudgetProfile research, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
-            scope.Command("INSERT INTO companies (ticker, name, followed) VALUES (@Ticker, @Name, @Followed)", company, cancellationToken)
+            scope.Command(
+                "INSERT INTO companies (ticker, name, followed, research_budget) VALUES (@ticker, @name, @followed, @research)",
+                new
+                {
+                    ticker = company.Ticker,
+                    name = company.Name,
+                    followed = company.Followed,
+                    research = KebabCase.Of(research),
+                },
+                cancellationToken
+            )
+        );
+
+    internal static Task SetDailyBudgetAsync(ActionScope scope, Ticker ticker, BudgetProfile daily, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                "UPDATE companies SET daily_budget = @daily WHERE ticker = @ticker",
+                new { ticker = ticker.Value, daily = KebabCase.Of(daily) },
+                cancellationToken
+            )
         );
 
     internal static Task SetFollowedAsync(ActionScope scope, Ticker ticker, bool followed, CancellationToken cancellationToken) =>

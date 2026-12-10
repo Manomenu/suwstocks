@@ -209,43 +209,41 @@ internal static class ResearchPrompt
             $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
         );
 
-    public static string Turns(int turns) =>
+    public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nYou have {turns} replies in this research, and one reply may call several tools at once: plan for them. Read only the parts of a document that matter, record as you go, and keep the last two replies for finish: they offer finish alone."
+            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search with reading what it found costs as much as several replies, so spend searches on what the documents miss. One reply may call several tools at once. Read only the parts of a document that matter and record as you go. Once the budget is spent, you may only record what you have read and finish, for at most two more replies."
         );
 
     public const string CallsAsText =
         "Your reply wrote tool calls as text, so nothing was run or recorded and it is not a summary: call the tools as tool calls.";
 
-    public const string LastTurn =
-        "This is your last reply: the research ends with it. Call finish now with a summary of what you recorded, naming nothing you read and did not record, and an answer to every question of the task by its number; what you did not get to is answered as not found.";
-
-    public static string FinishingTurns(int turns) =>
+    public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Your last {turns} replies offer finish alone: call finish now with a summary in Polish of what you recorded, and list in notFound every fact you did not record, and an answer to every question of the task by its number; if it is refused, the next reply corrects it."
+            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
         );
 
-    public const string FinishOnly = "Refused, nothing run: your last replies offer finish alone, so call finish with what you recorded.";
+    public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";
 
-    public static string TurnsLeft(int turns) =>
+    public static string Spent(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"{turns} replies are left, the last two of them only for finish: record now what you have read and not recorded yet."
+            $"Spent ${spent:0.0000} of ${budget:0.000}. Record now what you have read and not recorded yet."
         );
 
-    public static string Missing(IReadOnlyList<string> facts, int turns) =>
+    public static string Missing(IReadOnlyList<string> facts) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Not recorded yet: {string.Join(", ", facts)}. {turns} replies are left. Finish is refused until each is recorded from a document or listed in finish's notFound."
+            $"Not recorded yet: {string.Join(", ", facts)}. Finish is refused until each is recorded from a document or listed in finish's notFound."
         );
 
-    public static string Searches(int searches) =>
-        searches > 0
-            ? string.Create(
-                CultureInfo.InvariantCulture,
-                $"\nYou may search the web {searches} times in this research: use them for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title."
-            )
-            : "\nYou cannot search the web in this research.";
+    public const string Searches =
+        "\nYou may search the web with web_search, one query a call: use it for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title.";
+
+    public const string NoQuery = "Refused, nothing searched: give web_search a query.";
+
+    public const string SearchFailed = "The search did not answer, nothing was spent on it: work on with the filings and the news.";
+
+    public const string SearchOverBudget = "Refused, nothing searched: the budget is spent, so only record what you have read and finish.";
 }

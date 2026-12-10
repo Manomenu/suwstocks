@@ -28,4 +28,5 @@ public enum ActionName
     ReopenThread,
     MarkAsRead,
     MarkAsUnread,
+    SetDailyBudget,
 }

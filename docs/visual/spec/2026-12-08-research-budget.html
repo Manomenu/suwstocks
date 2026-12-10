@@ -434,77 +434,77 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Badanie spółki kosztuje najwyżej tyle, ile ustawisz</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
+  <h1>Sam ustalasz, ile ma kosztować badanie spółki; po tej kwocie badacz już tylko zapisuje i kończy</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">zbudowany</span></span><span>2026-12-08</span></div>
   <ul class="marks">
-    <li class="mark">4 kryteria</li>
-    <li class="mark">zaakceptowany 2026-12-08</li>
+    <li class="mark">8 kryteriów</li>
+    <li class="mark">zaakceptowany 2026-12-08, próg zamiast sufitu 2026-12-09</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> sam decydujesz, ile wydajesz na każdą spółkę, a badanie w tej kwocie kończy się z wiedzą albo z nazwanymi brakami. Przykład: dodajesz Samsarę (IOT) z budżetem $0,05, a badanie kończy się najpóźniej przy $0,05, z listą tego, czego nie znalazło.</p>
+  <p><b>Cel:</b> sam decydujesz, ile chcesz wydać na każdą spółkę, a badanie do tej kwoty pracuje swobodnie, a po niej już tylko zapisuje to, co znalazło, i kończy z wiedzą albo z nazwanymi brakami. Przykład: zaczynasz śledzić Samsarę (IOT) z budżetem Zalecany; badacz szuka i czyta, a gdy wyda kwotę tego profilu, ma jeszcze najwyżej dwa kroki na zapis i zakończenie.</p>
   <ul class="leads">
-    <li><b>Ograniczeniem są pieniądze, nie liczba kroków.</b> Zarówno pierwsze badanie, jak i codzienny monitoring.<span class="note">Twoja decyzja, 2026-12-08</span></li>
-    <li><b>Koszt każdego kroku jest znany co do centa.</b> Dostawca modelu podaje go przy każdej odpowiedzi.<span class="note">Pomiar: log badań IOT</span></li>
+    <li><b>Sterujesz tylko budżetem.</b> Nie ustawiasz cen dostawców ani wyszukań i nie śledzisz cennika; aplikacja bierze najtańszego dostawcę modelu, który obsługuje narzędzia, a koszt każdego kroku i każdego wyszukania bierze z odpowiedzi dostawcy.<span class="note">Twoja decyzja, 2026-12-09</span></li>
+    <li><b>Budżet to próg, nie sufit.</b> Koszt kroku jest znany dopiero po nim, więc badanie, które ma zawsze skończyć z zapisem, może przekroczyć kwotę o koszt kroków końcowych; przekroczenie jest zapisane, żeby było widać, czy wrócić do twardego sufitu.<span class="note">Twoja decyzja, 2026-12-09</span></li>
     <li><b>Krok drożeje razem z rozmową.</b> W badaniu IOT od $0,0003 na początku do $0,004 na końcu.<span class="note">Pomiar: 4 badania IOT, 2026-12-07</span></li>
   </ul>
-  <p class="muted">Usunięte: limit 20 kroków i podział budżetu na fazy z procentami, bo pieniądze same zatrzymują badanie, a plan pracy badacz dobiera do spółki; suwak z dowolną kwotą, bo trzy profile wystarczą; osobne limity wyszukiwań w sieci, w tym 200 dziennie, bo wyszukanie kosztuje i mieści się w budżecie (Twoje decyzje, 2026-12-08).</p>
+  <p class="muted">Usunięte: limit 20 kroków i podział budżetu na fazy z procentami, bo pieniądze same zatrzymują badanie; suwak z dowolną kwotą, bo trzy profile wystarczą; limity wyszukiwań (na krok, na pytanie, 200 dziennie), rezerwa liczona z najgorszego przypadku i górna cena dostawcy, bo po progu badacz i tak już nie szuka, a ceny w ustawieniach trzeba by śledzić ręcznie (Twoje decyzje, 2026-12-08 i 2026-12-09).</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div><h4>Zacznij śledzić</h4><p>Okno z trzema profilami rozpoznania, wybrany „Zalecany”.</p></div>
-    <div><h4>Badacz pracuje</h4><p>Żaden krok nie zaczyna się ponad budżet; plan pracy dobiera sam.</p></div>
-    <div><h4>Koniec w budżecie</h4><p>Gdy zostaje na dwa kroki, tylko „zakończ”, z listą braków.</p></div>
-    <div class="alt"><h4>Co rano</h4><p>Monitoring w dziennym budżecie, który wybrałeś na stronie spółki.</p></div>
+    <div><h4>Zacznij śledzić</h4><p>Wybierasz jeden z trzech budżetów pierwszego badania (AC-research-budget-1).</p></div>
+    <div><h4>Do progu swobodnie</h4><p>Badacz czyta, szuka w sieci ile chce, zapisuje (AC-research-budget-11).</p></div>
+    <div><h4>Po progu tylko zapis</h4><p>Najwyżej dwa kroki: zapis, braki, zakończenie; wyszukania odmówione.</p></div>
+    <div class="alt"><h4>Ślad</h4><p>Ile ponad próg i który krok był podejrzanie drogi.</p></div>
   </div>
-  <div class="wire after"><span class="wf-label">Szkic: okno po „Zacznij śledzić”</span>
-    <div class="wf-bar"><b>Budżet rozpoznania Samsara (IOT)</b></div>
-    <div class="wf-body">
-      <div class="wf-row"><span class="wf-btn">Light $0,02</span><span class="wf-btn primary">Zalecany $0,05</span><span class="wf-btn">Extended $0,15</span></div>
-      <div class="wf-row"><span class="wf-grow"></span><span class="wf-btn">Anuluj</span><span class="wf-btn primary">Zacznij badanie</span></div>
-    </div>
-  </div>
-  <p class="muted">Szkic, nie wygląd: trzy profile to przełącznik segmentowy z biblioteki komponentów. „Budżet dzienny” na stronie śledzonej spółki wygląda tak samo, z kwotami monitoringu.</p>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
-  <h3>Gdy zaczynasz śledzić spółkę</h3>
+  <h3>Gdy ustawiasz budżet</h3>
   <ul class="checks">
-    <li><code>AC-research-budget-1</code> <b>Przed pierwszym badaniem wybierasz jego budżet.</b> „Zacznij śledzić” na stronie spółki, której jeszcze nie ma, otwiera okno „Budżet rozpoznania” z trzema profilami do wyboru, Light $0,02, Zalecany $0,05 i Extended $0,15, z wybranym Zalecany; spółka jest dodana, a badanie rusza dopiero po „Zacznij badanie”, z kwotą wybranego profilu.</li>
-  </ul>
-  <h3>Gdy ustawiasz monitoring spółki</h3>
-  <ul class="checks">
-    <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Strona śledzonej spółki ma „Budżet dzienny” z trzema profilami do wyboru, Light $0,005, Zalecany $0,02 i Extended $0,05; nowa spółka ma wybrany Zalecany, a wybór zostaje po odświeżeniu strony i obowiązuje w najbliższym badaniu tej spółki z tezą, także porannym.</li>
+    <li><code>AC-research-budget-1</code> <b>Pierwsze badanie dostaje budżet, który wybrałeś przed jego startem.</b> Zaczynając śledzić nową spółkę, wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem, a badanie rusza dopiero z wybraną kwotą.</li>
+    <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Na stronie śledzonej spółki wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem; wybór zostaje i obowiązuje w każdym badaniu spółki z przyjętą tezą, także porannym.</li>
   </ul>
   <h3>Gdy badacz pracuje</h3>
   <ul class="checks">
-    <li><code>AC-research-budget-6</code> <b>Badanie nie zaczyna kroku ponad budżet.</b> Przed każdym krokiem wydana kwota plus koszt ostatniego kroku nie przekracza budżetu badania; gdy by przekroczyła, badanie kończy się tak, jakby skończyły się kroki, a wiedza zapisana do tej chwili zostaje.</li>
-    <li><code>AC-research-budget-8</code> <b>Na dwa ostatnie kroki tylko „zakończ”.</b> Gdy reszta budżetu starcza najwyżej na dwa kroki po koszcie ostatniego, badacz dostaje tylko „zakończ” i musi je wywołać; zakończenie z nazwanymi brakami daje skończone badanie, nie przerwane.</li>
+    <li><code>AC-research-budget-11</code> <b>Każda prośba o wyszukanie to jedno wyszukanie, a jego koszt liczy się do wydanych.</b> Badacz prosi o wyszukanie w sieci jednym zapytaniem, ile razy chce, także kilka w jednym kroku; aplikacja wykonuje je po kolei, każde dokładnie raz, i dolicza do wydanej kwoty koszt podany przez dostawcę.</li>
+  </ul>
+  <h3>Gdy budżet się skończy</h3>
+  <ul class="checks">
+    <li><code>AC-research-budget-16</code> <b>Po budżecie badacz już tylko zapisuje i kończy.</b> Gdy wydana kwota osiągnie budżet, badacz ma jeszcze najwyżej dwa kroki, w których może tylko zapisać fakty, zdarzenia i werdykty, nazwać braki i zakończyć, a drugi z nich wymusza zakończenie; każde inne narzędzie jest odmówione, a po tych krokach badanie kończy się jako skończone.</li>
+    <li><code>AC-research-budget-17</code> <b>Po budżecie żadne wyszukanie nie rusza.</b> Wyszukanie, o które badacz prosi, gdy wydana kwota osiągnęła budżet, także w tym samym kroku co wcześniejsze wyszukania, nie rusza i nic nie kosztuje, a badacz dostaje odpowiedź, że może już tylko zapisać i zakończyć.</li>
+    <li><code>AC-research-budget-9</code> <b>Skończony budżet nigdy nie przerywa badania.</b> Badanie, które wydało budżet, kończy się jako skończone: zapisane fakty zostają, wymagane, do których badacz nie doszedł, zostają „brak danych”, a pytania bez odpowiedzi jako nieznalezione; „przerwane” zostaje dla prawdziwych błędów.</li>
+  </ul>
+  <h3>Gdy sprawdzasz, ile to kosztowało</h3>
+  <ul class="checks">
+    <li><code>AC-research-budget-18</code> <b>Przekroczenie budżetu jest zapisane w śladzie badania.</b> Koniec każdego badania w śladzie pracy ma kwotę wydaną ponad budżet i jej procent budżetu, zero, gdy badanie się zmieściło.</li>
+    <li><code>AC-research-budget-19</code> <b>Podejrzanie drogi krok jest oznaczony w śladzie.</b> Krok modelu droższy niż cały budżet badania ma w śladzie ostrzeżenie „krok ponad budżet”, a krok ponad pięć razy droższy niż typowy (środkowy) krok tego badania, liczony od czwartego kroku, ostrzeżenie „skok kosztu”; żadne nie zatrzymuje badania.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
+    <li><b>Nie obiecujemy, że badanie nie wyda ani centa ponad budżet.</b> Przekroczenie to koszt najwyżej dwóch kroków zapisu i tego jednego kroku, w którym próg minął, bo wyszukania po progu nie ruszają; jak duże jest naprawdę, mówi ślad (AC-research-budget-18).</li>
     <li><b>Limit kroków zastępuje budżet.</b> W AC-company-knowledge-33 i 35 „limit kroków” i „ostatnie kroki” znaczą to, co mówią kryteria tego speca; reguła trzech odczytów bez zapisu i wymagane fakty zostają bez zmian.</li>
-    <li><b>Wgląd w sesję badacza daje ślad pracy, nie ten spec.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, żeby było z czego analizować, czemu poszło mu źle; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja; ślad buduje osobna praca „Sprawdzać, co zmienił Claude”</span></li>
-    <li><b>Wyszukiwania w sieci ogranicza tylko budżet.</b> Osobne limity (1 na pytanie, 3 na zwiad, 200 dziennie) znikają razem z AC-thesis-threads-39; badacz sam waży, czy wyszukanie się opłaca.<span class="note">Twoja decyzja, 2026-12-08</span></li>
-    <li><b>Mało kryteriów, tylko kluczowe.</b> „Anuluj” w oknie, suma „dziennie najwyżej” i komunikat dla badacza o reszcie budżetu nie są obietnicami: pierwsze jest oczywiste, drugie policzysz z trzech kwot, trzecie to sposób, nie wynik.<span class="note">Twoja decyzja: za każdym kryterium stoi test w przeglądarce, więc ma ich być mało</span></li>
+    <li><b>Wgląd w sesję badacza daje ślad pracy, nie ekran.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, który Claude czyta na pytanie; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja</span></li>
+    <li><b>Wyszukanie robi aplikacja, nie dostawca modelu.</b> Wbudowane wyszukiwanie dostawcy samo decyduje, ile razy szuka (w prawdziwym badaniu IOT 5 razy zamiast 3), więc aplikacja nie mogłaby przestać szukać po progu. Wyszukanie wywołane przez aplikację to jedno wyszukanie, które aplikacja może odmówić.<span class="note">Pomiar: badanie IOT, 2026-12-09</span></li>
+    <li><b>Kwot profili spec nie obiecuje.</b> Są ustawieniem aplikacji, jedynym miejscem, gdzie się je zmienia; ekran pokazuje to, co ustawione. Punkt wyjścia: na 20 spółek ok. 120 zł miesięcznie, poprawiany po pomiarach prawdziwych badań.<span class="note">Twoja decyzja, 2026-12-08</span></li>
     <li><b>Badanie zlecone przez Claude bierze budżet spółki.</b> Pierwsze badanie Zalecany, kolejne dzienny budżet spółki; Claude kwoty nie ustawia.</li>
   </ul>
   <div class="cols">
-    <div class="rejected"><h4>Limit 20 kroków</h4><p>Nie ogranicza pieniędzy: te same 20 kroków IOT kosztowało od $0,012 do $0,025, a więcej pytań i tak wymagałoby zgadywania nowej liczby.</p></div>
+    <div class="rejected"><h4>Twardy sufit z rezerwą</h4><p>Krok zaczynał się tylko, gdy najgorszy możliwy koszt mieścił się w budżecie; rezerwa na 30 wyszukań na krok sprawiała, że Light i Zalecany w ogóle nie szukały w sieci, a ceny dostawców trzeba było trzymać w ustawieniach.</p></div>
+    <div class="rejected"><h4>Limit 20 kroków</h4><p>Nie ogranicza pieniędzy: te same 20 kroków IOT kosztowało od $0,012 do $0,025.</p></div>
     <div class="rejected"><h4>Fazy z procentami</h4><p>40% na rozpoznanie, 20% na weryfikację to zgadywanie: IOT wystarczył jeden raport, spółka zagraniczna potrzebuje kilku.</p></div>
-    <div class="rejected"><h4>Progi 10% i 2%</h4><p>Ostatni krok IOT kosztował $0,004, czyli 8% z $0,05: przy 10% zostaje miejsce na jeden krok, bez poprawki odrzuconego „zakończ”.</p></div>
   </div>
 </section>
 
-<p class="muted">Szczegóły na pytanie: koszty kroków z badań IOT, skąd kwoty profili, jak badacz liczy „około N odpowiedzi”.</p>
+<p class="muted">Szczegóły na pytanie: koszty kroków z badań IOT, skąd kwoty profili, jak liczony jest typowy krok.</p>
 <!-- CONTENT END -->
 </main>
 </div>

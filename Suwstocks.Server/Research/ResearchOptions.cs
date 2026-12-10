@@ -1,24 +1,29 @@
 using System.ComponentModel.DataAnnotations;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
 internal sealed class ResearchOptions
 {
-    [Range(1, 200)]
-    public int MaxTurns { get; init; } = 20;
-
     [Range(1000, 200_000)]
     public int MaxCharactersPerRead { get; init; } = 12_000;
+
+    [Range(256, 32_768)]
+    public int MaxReplyTokens { get; init; } = 4096;
 
     [Range(1, 365)]
     public int BackDays { get; init; } = 90;
 
-    [Range(0, 20)]
-    public int SearchesPerQuestion { get; init; } = 1;
+    public Dictionary<BudgetProfile, BudgetAmounts> Budgets { get; init; } = [];
 
-    [Range(0, 50)]
-    public int ScoutingSearches { get; init; } = 3;
+    public IReadOnlyList<BudgetOption> BudgetOptions =>
+        [.. Enum.GetValues<BudgetProfile>().Select(profile => new BudgetOption(profile, First(profile), Daily(profile)))];
 
-    [Range(0, 10_000)]
-    public int SearchesPerDay { get; init; } = 200;
+    public bool EveryBudgetSet =>
+        Enum.GetValues<BudgetProfile>()
+            .All(profile => Budgets.TryGetValue(profile, out var amounts) && amounts is { First: > 0, Daily: > 0 });
+
+    public decimal First(BudgetProfile profile) => Budgets[profile].First;
+
+    public decimal Daily(BudgetProfile profile) => Budgets[profile].Daily;
 }

@@ -3,7 +3,17 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { entriesOf, journalOf } from "../../e2e/history";
-import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import {
+    amountOf,
+    claudeResearches,
+    REQUIRED_FACTS,
+    researchEnded,
+    scriptResearch,
+    startFollowingHere,
+    told,
+    TWIN,
+    WHILE_RESEARCHING,
+} from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -44,8 +54,12 @@ async function researchSeen(page: Page, marker: string): Promise<{ offered: stri
     };
 }
 
-function call(name: string, args: object): { kind: string; calls: { name: string; arguments: string }[] } {
-    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] };
+function call(name: string, args: object, cost?: number): { kind: string; calls: { name: string; arguments: string }[]; cost?: number } {
+    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }], ...(cost === undefined ? {} : { cost }) };
+}
+
+function costing<T extends object>(turns: T[], cost: number): (T & { cost: number })[] {
+    return turns.map((turn) => ({ ...turn, cost }));
 }
 
 function knowledgeOf(page: Page): Locator {
@@ -99,7 +113,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
 }) => {
     await page.goto("/spolki/HLVD");
 
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await startFollowingHere(page);
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
@@ -289,31 +303,39 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its turns from the start, refused a fourth read without a record, and made to end in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
+    const budget = await amountOf(page, "recommended", "first");
     const marker = fresh(10);
     const annual = "0009000013-26-000003";
-    await scriptResearch(page, "WRNF", [
-        call("list_filings", {}),
-        call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
-        call("record_observation", {
-            indicator: "shares-outstanding",
-            period: "2025",
-            value: { number: 30_500_000 },
-            source: {
-                url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
-                kind: "filing",
-                title: "20-F za 2025",
-                publishedOn: "2026-04-28",
-            },
-        }),
-        ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
-        call("note_not_found", { indicators: ["net-debt"] }),
-        ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
-        call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
-    ]);
+    await scriptResearch(
+        page,
+        "WRNF",
+        costing(
+            [
+                call("list_filings", {}),
+                call("read_filing", { accessionNumber: annual, find: "operating and financial review" }),
+                call("record_observation", {
+                    indicator: "shares-outstanding",
+                    period: "2025",
+                    value: { number: 30_500_000 },
+                    source: {
+                        url: "https://www.sec.gov/Archives/edgar/data/9000013/000900001326000003/wrnf-20251231.htm",
+                        kind: "filing",
+                        title: "20-F za 2025",
+                        publishedOn: "2026-04-28",
+                    },
+                }),
+                ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
+                call("note_not_found", { indicators: ["net-debt"] }),
+                ...Array.from({ length: 11 }, () => call("read_filing", { accessionNumber: annual })),
+                call("finish", { summary: `Przeczytano raport roczny ${marker}.`, notFound: REQUIRED_FACTS }),
+            ],
+            budget / 16,
+        ),
+    );
 
     await claudeResearches("WRNF");
     await researchEnded(page, "WRNF");
@@ -326,17 +348,18 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
     const last = ofCompany.at(-1);
     const finishing = ofCompany.slice(-2);
-    expect(task?.messages.find((message) => message.role === "user")?.content).toContain("You have 20 replies in this research");
-    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([["finish"], ["finish"]]);
-    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual(["finish", "finish"]);
+    expect(task?.messages.find((message) => message.role === "user")?.content).toContain(told(budget));
+    const closing = ["record_observation", "record_event", "note_not_found", "finish"];
+    expect(finishing.map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([closing, closing]);
+    expect(finishing.map((body) => body.tool_choice?.function.name)).toEqual([undefined, "finish"]);
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
     const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
     expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
     expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
     expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
     expect(reads[5]?.content).toMatch(/^Characters /u);
-    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: your last replies offer finish alone/u);
-    expect(last?.messages.at(-1)?.content).toContain("This is your last reply");
+    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: the budget is spent/u);
+    expect(last?.messages.some((message) => message.role === "user" && message.content?.startsWith("The budget is spent"))).toBe(true);
     const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
     expect(listed).toContain('"form":"20-F"');
     expect(listed).not.toContain('"form":"4"');
@@ -423,10 +446,11 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 
-test("AC-company-knowledge-35: a first research whose turns run out before every required fact is recorded or named as not found says so and keeps what it recorded", async ({
+test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found ends finished and keeps what it recorded", async ({
     page,
 }) => {
     await known(page, "PBWH");
+    const budget = await amountOf(page, "recommended", "first");
     const marker = fresh(10);
     await scriptResearch(page, "PBWH", [
         call("record_observation", {
@@ -435,13 +459,14 @@ test("AC-company-knowledge-35: a first research whose turns run out before every
             value: { number: 8_000_000 },
             source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
         }),
-        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` })),
+        ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, budget / 16)),
     ]);
 
     await claudeResearches("PBWH");
     await researchEnded(page, "PBWH");
     await page.goto("/spolki/PBWH?zakladka=wiedza");
 
-    await expect(page.getByRole("alert")).toContainText(text.research.failed(text.research.failures["fact-skipped"]), WHILE_RESEARCHING);
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");
 });

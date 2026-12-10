@@ -27,6 +27,12 @@ internal static class CompanyEndpoints
             "Reads a company's history from the journal, newest first: who ran which action, when, what it changed and why.",
             History
         ),
+        new(
+            "company-budget",
+            "/api/companies/{ticker}/budget",
+            "Reads the budget profiles of a company's research: the one of its first research and the daily one of each research once its thesis is accepted; the owner sets them, Claude does not. research-budgets gives their amounts. null when no company has the ticker.",
+            BudgetAsync
+        ),
     ];
 
     public static void MapCompanies(this IEndpointRouteBuilder routes)
@@ -35,6 +41,7 @@ internal static class CompanyEndpoints
         companies.MapGet("/", List);
         companies.MapGet("/{ticker}", Find);
         companies.MapGet("/{ticker}/history", History);
+        companies.MapGet("/{ticker}/budget", Budget);
     }
 
     private static Task<IReadOnlyList<Company>> List(CompanyStore store, CancellationToken cancellationToken) =>
@@ -48,6 +55,15 @@ internal static class CompanyEndpoints
 
     private static async Task<Company?> FindAsync(string ticker, CompanyStore store, CancellationToken cancellationToken) =>
         Ticker.Parse(ticker) is { } known ? await store.FindAsync(known, cancellationToken) : null;
+
+    private static async Task<Results<Ok<CompanyBudget>, NotFound>> Budget(
+        string ticker,
+        CompanyStore store,
+        CancellationToken cancellationToken
+    ) => await BudgetAsync(ticker, store, cancellationToken) is { } budget ? TypedResults.Ok(budget) : TypedResults.NotFound();
+
+    private static async Task<CompanyBudget?> BudgetAsync(string ticker, CompanyStore store, CancellationToken cancellationToken) =>
+        Ticker.Parse(ticker) is { } known ? await store.BudgetAsync(known, cancellationToken) : null;
 
     private static async Task<IReadOnlyList<JournalEntry>> History(string ticker, Journal journal, CancellationToken cancellationToken) =>
         Ticker.Parse(ticker) is { } known ? await journal.HistoryAsync(known.Value, cancellationToken) : [];

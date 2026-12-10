@@ -6,9 +6,9 @@ internal sealed record ModelTurn(
     IReadOnlyList<ScriptedCall>? Calls = null,
     int Status = 200,
     int DelayMs = 0,
-    int Searches = 0,
     string? Company = null,
-    decimal? CostUsd = 0
+    decimal? Cost = null,
+    int? PromptTokens = null
 )
 {
     public static ModelTurn Says(string text) => new(ModelTurnKind.Says, text);

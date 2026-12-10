@@ -35,6 +35,16 @@ const pl = {
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
         showDebug: "Pokaż tryb debug",
+        startResearch: "Zacznij badanie",
+        cancel: "Anuluj",
+    },
+    budget: {
+        research: "Budżet rozpoznania",
+        researchHint: (ticker: string) => `Do tej kwoty pierwsze badanie ${ticker} pracuje swobodnie, potem już tylko zapisuje i kończy.`,
+        daily: "Budżet dzienny",
+        profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
+        option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
+            `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -224,6 +234,7 @@ const pl = {
             "mark-as-read": "Oznaczono jako przeczytane",
             "mark-as-unread": "Przywrócono do przeczytania",
             "record-promise": "Zapisano zapowiedź",
+            "set-daily-budget": "Zmieniono budżet dzienny",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -366,10 +377,10 @@ const pl = {
             "news-unavailable": "Źródło newsów chwilowo nie odpowiada.",
             "move-not-judged": "Badacz nie ocenił każdego nietypowego ruchu kursu.",
             "question-skipped":
-                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się limit kroków.",
+                "Badacz nie odpowiedział na wszystkie pytania, na które musi odpowiedzieć przy każdym badaniu, zanim skończył mu się budżet badania.",
             "fact-skipped":
-                "Badacz nie zapisał wszystkich wymaganych faktów ani nie oznaczył, których nie znalazł, zanim skończył mu się limit kroków.",
-            "turn-limit": "Badacz wykorzystał dozwoloną liczbę kroków, zanim skończył.",
+                "Badacz nie zapisał wszystkich wymaganych faktów ani nie oznaczył, których nie znalazł, zanim skończył mu się budżet badania.",
+            "budget-spent": "Badacz wykorzystał budżet badania, zanim skończył.",
             "nothing-recorded": "Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia.",
             interrupted: "Badanie przerwało się, bo aplikacja się zatrzymała.",
             unexpected: "W aplikacji wystąpił nieoczekiwany błąd.",

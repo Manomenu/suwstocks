@@ -63,6 +63,7 @@ function clickable(page: Page, name: string): Locator {
         .getByRole("button", { name, exact: true })
         .or(page.getByRole("link", { name, exact: true }))
         .or(page.getByRole("menuitem", { name, exact: true }))
+        .or(page.getByRole("radio", { name, exact: true }))
         .or(page.locator("summary").filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}$`, "u") }));
 }
 
@@ -94,7 +95,7 @@ export const page = {
     },
     click: {
         args: ["name"],
-        does: "click the button, the link, the menu item or the folded part with this name",
+        does: "click the button, the link, the menu item, the option of a choice or the folded part with this name",
         run: async (stage, args) => {
             const name = arg(args, 0);
             const target = clickable(stage.page, name);
@@ -105,7 +106,7 @@ export const page = {
     },
     hover: {
         args: ["name"],
-        does: "rest the pointer on the button, the link, the menu item or the folded part with this name, to show what appears on hover",
+        does: "rest the pointer on the button, the link, the menu item, the option of a choice or the folded part with this name, to show what appears on hover",
         run: async (stage, args) => {
             const name = arg(args, 0);
             const target = clickable(stage.page, name);

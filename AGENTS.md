@@ -46,7 +46,7 @@ same change, or it is not finished. A later idea that adds to the ontology is dr
 
 ## Rules
 
-- A number or a rule in the code that shapes what the product shows or what the researcher does (a window, a threshold, a limit, a rule in a prompt) is named in a spec, an ADR or `docs/notes/owner-preferences.md`, with its reason written there, never as a link to a research page, which is ephemeral; a purely technical value (a timeout, a retry) is not in scope. Each `/suwgate:garden` run lists the ones it finds unbacked, at most ten, each with a proposal: write down the backing, ask the owner, or remove it; it changes none of them itself.
+- A number or a rule in the code that shapes what the product shows or what the researcher does (a window, a threshold, a limit, a rule in a prompt) is named in a spec, an ADR or `docs/notes/owner-preferences.md`, with its reason written there, citing an external source (a paper, a dataset) where it helps but never one of our own research pages, which are ephemeral; a purely technical value (a timeout, a retry) is not in scope. Each `/suwgate:garden` run lists the ones it finds unbacked, at most ten, each with a proposal: write down the backing, ask the owner, or remove it; it changes none of them itself.
 - This app holds only its wiring, its own config and its feature code. What every app needs (the gate and the .NET guards, the server
   defaults and the database, the look and the components) comes from the shared packages: npm `@maniumek/suwgate` and `@maniumek/suwfrontkit`,
   NuGet `Suwgate.*` and `Suwbackkit.*`. A fix or a missing piece goes to that package, never as a copy here.

@@ -437,7 +437,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Badacz zna słowa zarządu z rozmów wynikowych, a fakt pokazuje, kto co powiedział</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-10</span></div>
   <ul class="marks">
-    <li class="mark">2 kryteria</li>
+    <li class="mark">3 kryteria</li>
     <li class="mark">decyzje podjęte 10 grudnia</li>
   </ul>
 </header>
@@ -471,6 +471,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy agent zapisuje fakt</h3>
   <ul class="checks">
     <li><code>AC-call-transcripts-2</code> <b>Wypowiedzi spoza kopii transkryptu nie da się zacytować.</b> Zapis faktu ze źródłem „transkrypt”, którego wypowiedzi aplikacja nie ma, jest odmówiony i nic się nie zmienia.</li>
+  </ul>
+  <h3>Gdy Claude sprawdza źródło</h3>
+  <ul class="checks">
+    <li><code>AC-call-transcripts-3</code> <b>Całą rozmowę kwartału da się przeczytać.</b> Claude podłączony przez MCP czyta kopię rozmowy w aplikacji, wypowiedź po wypowiedzi z mówcą i rolą, więc sprawdzi, co powiedziano wokół wskazanej wypowiedzi; rozmowy, której aplikacja nie ma, nie ma też do przeczytania.</li>
   </ul>
 </section>
 

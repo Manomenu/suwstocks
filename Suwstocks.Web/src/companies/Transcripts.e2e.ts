@@ -74,3 +74,17 @@ test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited 
     await expect(page.getByRole("region", { name: "Wiedza", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: engine, exact: true })).toHaveCount(0);
 });
+
+test("AC-call-transcripts-3: the whole kept call of a quarter can be read, every statement with its speaker", async ({ page }) => {
+    await statementRead(page);
+
+    const read = await page.request.get("/api/companies/HLVD/transcripts/2026Q3");
+    const missing = await page.request.get("/api/companies/HLVD/transcripts/2019Q1");
+
+    expect(read.ok()).toBe(true);
+    const transcript = (await read.json()) as { statements: { number: number; speaker: string; words: string }[] };
+    expect(transcript.statements.length).toBeGreaterThan(2);
+    expect(transcript.statements.find((statement) => statement.number === 2)).toMatchObject({ speaker: "Ingrid Halvard" });
+    expect(transcript.statements.some((statement) => statement.words.includes(WORDS))).toBe(true);
+    expect(missing.status()).toBe(404);
+});

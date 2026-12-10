@@ -338,14 +338,16 @@ internal sealed partial class Researcher(
                 over ? closing : definitions,
                 turnsOver == FinishingTurns ? ResearchTools.Finish : null,
                 thinking,
-                options.Value.MaxReplyTokens,
                 cancellationToken
             );
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
-            await workLog.WriteAsync(trail.Model(asked, workLog.Now, replied?.Usage, tally.Step(replied?.Usage.Cost)));
+            var paid = reply.Match(answer => answer.Usage, refusal => refusal.Paid);
+            await workLog.WriteAsync(trail.Model(asked, workLog.Now, paid, tally.Step(paid?.Cost)));
             if (replied is not { } answer)
             {
-                return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, failure => failure)));
+                tally.Spent += paid?.Cost ?? 0;
+                tally.Searches += paid?.Searches ?? 0;
+                return ResearchEnd.Failed(ResearchFailures.Of(reply.Match(_ => ModelFailure.Unavailable, refusal => refusal.Failure)));
             }
             if (answer.Usage.Cost is not { } cost || cost <= 0)
             {

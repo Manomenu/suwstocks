@@ -7,6 +7,7 @@ internal static class OpenRouterEndpoints
 {
     private const string BearerPrefix = "Bearer ";
     private const int CharactersPerToken = 4;
+    private const string PausesOnlyOnClaude = "A paused turn belongs to the Claude API: script the OpenRouter twin with another turn.";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -75,6 +76,7 @@ internal static class OpenRouterEndpoints
                 Completion(body, turn, generation, state, clock),
                 Wire
             ),
+            ModelTurnKind.Pauses => throw new UnreachableException(PausesOnlyOnClaude),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no answer: add it here."),
         };
     }
@@ -133,6 +135,7 @@ internal static class OpenRouterEndpoints
             ModelTurnKind.CallsTools => "tool_calls",
             ModelTurnKind.Refuses => "content_filter",
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "stop",
+            ModelTurnKind.Pauses => throw new UnreachableException(PausesOnlyOnClaude),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
         var promptTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken);

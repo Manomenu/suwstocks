@@ -23,25 +23,27 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
 
     public string Name => options.Value.Name;
 
-    public async Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
+    public async Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
         ModelThinking thinking,
-        int maxReplyTokens,
         CancellationToken cancellationToken
     )
     {
-        return await SendAsync(
+        var reply = await SendAsync(
             new ChatRequest(
                 options.Value.Model,
                 messages,
                 tools.Count == 0 ? null : tools,
                 forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
-                maxReplyTokens,
+                options.Value.MaxReplyTokens,
                 ProviderPreferences.CheapestFirst
             ),
             cancellationToken
+        );
+        return reply.Match(ServiceReply<ModelReply, ModelRefusal>.Of, failure =>
+            ServiceReply<ModelReply, ModelRefusal>.Of(new ModelRefusal(failure))
         );
     }
 

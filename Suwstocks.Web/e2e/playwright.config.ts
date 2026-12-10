@@ -63,7 +63,12 @@ export default defineConfig(
                 command: "dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-server.jsonl 2>&1",
                 cwd: "../..",
                 url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
-                env: { ASPNETCORE_URLS: `http://127.0.0.1:${SERVER_PORT}`, ...services },
+                env: {
+                    ASPNETCORE_URLS: `http://127.0.0.1:${SERVER_PORT}`,
+                    ...services,
+                    Research__Budgets__OpenRouter__Recommended__Thinking: "Medium",
+                    Research__Budgets__OpenRouter__Extended__Thinking: "High",
+                },
                 reuseExistingServer: false,
                 timeout: 60_000,
             },

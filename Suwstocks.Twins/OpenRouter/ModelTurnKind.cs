@@ -10,4 +10,5 @@ internal enum ModelTurnKind
     Refuses,
     Fails,
     FailsDuringGeneration,
+    Pauses,
 }

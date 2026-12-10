@@ -60,7 +60,10 @@ internal static class AnthropicEndpoints
         {
             ModelTurnKind.Fails => Error(turn.Status, turn.Text),
             ModelTurnKind.FailsDuringGeneration => Error(StatusCodes.Status500InternalServerError, turn.Text),
-            ModelTurnKind.Says or ModelTurnKind.CallsTools or ModelTurnKind.Refuses => Results.Json(Message(body, turn, generation), Wire),
+            ModelTurnKind.Says or ModelTurnKind.CallsTools or ModelTurnKind.Refuses or ModelTurnKind.Pauses => Results.Json(
+                Message(body, turn, generation),
+                Wire
+            ),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no answer: add it here."),
         };
     }
@@ -186,6 +189,7 @@ internal static class AnthropicEndpoints
         {
             ModelTurnKind.CallsTools => "tool_use",
             ModelTurnKind.Refuses => "refusal",
+            ModelTurnKind.Pauses => "pause_turn",
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "end_turn",
             _ => throw new UnreachableException($"The turn {turn.Kind} has no stop reason: add it here."),
         };

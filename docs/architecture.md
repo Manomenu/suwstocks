@@ -186,7 +186,10 @@ results of its server tools), because the API refuses a thinking block that was 
 `web_search`, Opus gets Anthropic's server tools `web_search` and `web_fetch`, which the API runs within the reply; once
 the budget is spent they are no longer offered. Opus thinks always; the depth (`output_config.effort`) comes with the
 budget profile from `Research:Budgets:Claude`. A forced tool is refused while the model thinks, so the forced `finish` is
-sent as the only tool offered. A long server-tool reply that pauses (`pause_turn`) is continued within the same step.
+sent as the only tool offered. A long server-tool reply that pauses (`pause_turn`) is continued within the same step;
+when a continuation fails, the step still carries the price of the parts already answered, so the research counts it.
+The model the budget dialog names and the entry it is priced as live in one place per model (`Anthropic:Models`,
+`OpenRouter:Names`), and the server does not start when the chosen model has none.
 
 The Claude API reports tokens and searches, not dollars, and has no price list of its own: the price of a step is the
 usage times the prices of Opus in OpenRouter's public, keyless model list (`GET /api/v1/models`,

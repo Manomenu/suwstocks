@@ -26,25 +26,24 @@ internal sealed partial class ClaudeClient(
     private const int MostPauses = 5;
     private const string CreditBalance = "credit balance";
 
-    public string Name => options.Value.Name;
+    public string Name => options.Value.Chosen.Name;
 
-    public async Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
+    public async Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
         ModelThinking thinking,
-        int maxReplyTokens,
         CancellationToken cancellationToken
     )
     {
         if (options.Value.ApiKey.Length == 0)
         {
             LogNoKey();
-            return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.NotConfigured);
+            return Refused(ModelFailure.NotConfigured, null);
         }
         if (await prices.PriceAsync(cancellationToken) is not { } price)
         {
-            return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.PriceUnknown);
+            return Refused(ModelFailure.PriceUnknown, null);
         }
         List<MessageParam> conversation = [.. Conversation(messages)];
         List<ContentBlock> content = [];
@@ -53,6 +52,16 @@ internal sealed partial class ClaudeClient(
             cacheRead = 0,
             output = 0,
             searches = 0;
+        TokenUsage Paid()
+        {
+            return new(
+                (int)(input + cacheWrite + cacheRead),
+                (int)output,
+                (int)(input + cacheWrite + cacheRead + output),
+                price.Of(input, cacheWrite, cacheRead, output, searches),
+                searches > 0 ? new ServerToolUse((int)searches) : null
+            );
+        }
         try
         {
             for (var pause = 0; ; pause++)
@@ -69,20 +78,13 @@ internal sealed partial class ClaudeClient(
                     conversation.Add(new AssistantMessageParam { Content = Params(reply.Content) });
                     continue;
                 }
-                var usage = new TokenUsage(
-                    (int)(input + cacheWrite + cacheRead),
-                    (int)output,
-                    (int)(input + cacheWrite + cacheRead + output),
-                    price.Of(input, cacheWrite, cacheRead, output, searches),
-                    searches > 0 ? new ServerToolUse((int)searches) : null
-                );
-                return ServiceReply<ModelReply, ModelFailure>.Of(new ModelReply(Message(content), FinishOf(reply.StopReason), usage));
+                return ServiceReply<ModelReply, ModelRefusal>.Of(new ModelReply(Message(content), FinishOf(reply.StopReason), Paid()));
             }
         }
         catch (AnthropicApiException error)
         {
             LogRefused(error.GetType().Name, error.Message);
-            return ServiceReply<ModelReply, ModelFailure>.Of(FailureOf(error));
+            return Refused(FailureOf(error), content.Count > 0 ? Paid() : null);
         }
         catch (Exception error)
             when (error is AnthropicException or HttpRequestException or OperationCanceledException
@@ -90,9 +92,12 @@ internal sealed partial class ClaudeClient(
             )
         {
             LogNoAnswer(error.GetType().Name);
-            return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
+            return Refused(ModelFailure.Unavailable, content.Count > 0 ? Paid() : null);
         }
     }
+
+    private static ServiceReply<ModelReply, ModelRefusal> Refused(ModelFailure failure, TokenUsage? paid) =>
+        ServiceReply<ModelReply, ModelRefusal>.Of(new ModelRefusal(failure, paid));
 
     public void Dispose() => client.Dispose();
 

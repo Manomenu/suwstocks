@@ -122,6 +122,31 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
         Assert.All(requests, request => Assert.False(request.TryGetProperty("tool_choice", out _)));
     }
 
+    [Fact]
+    public async Task When_a_paused_reply_fails_to_continue_the_parts_already_answered_are_priced_and_counted()
+    {
+        await using var claude = Claude();
+        using var client = claude.CreateClient();
+
+        var run = await ResearchedAsync(
+            claude,
+            ModelTurn.Pauses() with
+            {
+                PromptTokens = 10_000,
+                OutputTokens = 1_000,
+                Searches = 1,
+            },
+            ModelTurn.Fails(529, "Overloaded")
+        );
+
+        var sql = $"select cost_usd, searches from work_log where company = '{Ashford}' and step = 'model-call' order by id desc limit 1";
+        var lines = await client.GetFromJsonAsync<JsonElement[]>($"/api/work-log?sql={Uri.EscapeDataString(sql)}", Cancellation) ?? [];
+        Assert.Equal(ResearchFailure.ModelUnavailable, run.Failure());
+        Assert.Equal(1, run.Searches);
+        Assert.Equal(0.07m, lines.Single().GetProperty("cost_usd").GetDecimal());
+        Assert.Equal(1, lines.Single().GetProperty("searches").GetInt32());
+    }
+
     private static string?[] Offered(JsonElement request) =>
         [.. request.GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString())];
 
@@ -161,7 +186,7 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
     [Fact]
     public async Task Without_any_price_the_research_does_not_start_and_says_why()
     {
-        await using var claude = Claude(new() { ["Anthropic:PricedAs"] = "anthropic/not-listed" });
+        await using var claude = Claude(new() { [$"Anthropic:Models:{TestApp.ClaudeModel}:PricedAs"] = "anthropic/not-listed" });
         var before = App.Twin.Anthropic.Received.Count;
 
         var run = await ResearchedAsync(claude);

@@ -54,6 +54,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["ConnectionStrings:WorkLog"] = TestDatabase.ConnectionString,
                             ["OpenRouter:ApiKey"] = OpenRouterKey,
                             ["OpenRouter:Model"] = Model,
+                            [$"OpenRouter:Names:{Model}"] = "Test Model",
                             ["Anthropic:ApiKey"] = AnthropicKey,
                             ["Anthropic:Model"] = ClaudeModel,
                             ["Anthropic:MaxRetries"] = "0",

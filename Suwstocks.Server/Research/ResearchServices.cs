@@ -11,7 +11,12 @@ internal static class ResearchServices
 {
     public static IServiceCollection AddResearch(this IServiceCollection services)
     {
-        services.AddOptions<OpenRouterOptions>().BindConfiguration("OpenRouter").ValidateDataAnnotations().ValidateOnStart();
+        services
+            .AddOptions<OpenRouterOptions>()
+            .BindConfiguration("OpenRouter")
+            .ValidateDataAnnotations()
+            .Validate(openRouter => openRouter.ModelKnown, "OpenRouter:Model has no name: add it under OpenRouter:Names")
+            .ValidateOnStart();
         services.AddOptions<SecOptions>().BindConfiguration("Sec").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<OpenRouterClient>(
             (provider, client) =>
@@ -20,7 +25,15 @@ internal static class ResearchServices
                 client.Timeout = TimeSpan.FromMinutes(2);
             }
         );
-        services.AddOptions<AnthropicOptions>().BindConfiguration("Anthropic").ValidateDataAnnotations().ValidateOnStart();
+        services
+            .AddOptions<AnthropicOptions>()
+            .BindConfiguration("Anthropic")
+            .ValidateDataAnnotations()
+            .Validate(
+                anthropic => anthropic.ModelKnown,
+                "Anthropic:Model has no Name and PricedAs: add them under Anthropic:Models, named by the model"
+            )
+            .ValidateOnStart();
         services.AddHttpClient<ClaudeClient>(client => client.Timeout = TimeSpan.FromMinutes(10));
         services.AddHttpClient(ModelPrices.Client, client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<ModelPrices>();

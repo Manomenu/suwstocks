@@ -26,4 +26,6 @@ internal sealed record ModelTurn(
     public static ModelTurn Fails(int status, string message) => new(ModelTurnKind.Fails, message, Status: status);
 
     public static ModelTurn FailsDuringGeneration(string message) => new(ModelTurnKind.FailsDuringGeneration, message);
+
+    public static ModelTurn Pauses() => new(ModelTurnKind.Pauses);
 }

@@ -11,17 +11,17 @@ internal sealed class AnthropicOptions
     [Required]
     public string Model { get; init; } = "";
 
-    [Required]
-    public string Name { get; init; } = "";
-
     public string ApiKey { get; init; } = "";
 
     [Required]
     [Url]
     public string PricesUrl { get; init; } = "";
 
-    [Required]
-    public string PricedAs { get; init; } = "";
+    public Dictionary<string, ClaudeModel> Models { get; init; } = [];
+
+    public bool ModelKnown => Models.TryGetValue(Model, out var known) && known is { Name.Length: > 0, PricedAs.Length: > 0 };
+
+    public ClaudeModel Chosen => Models[Model];
 
     [Range(1024, 64_000)]
     public int MaxReplyTokens { get; init; } = 16_000;

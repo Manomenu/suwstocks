@@ -1,7 +1,7 @@
 namespace Suwstocks.Server.Research;
 
 internal abstract class ServiceReply<T, TFailure>
-    where TFailure : struct, Enum
+    where TFailure : notnull
 {
     private ServiceReply() { }
 

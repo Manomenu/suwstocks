@@ -17,7 +17,7 @@ internal sealed partial class ModelPrices(
     private static readonly TimeSpan Kept = TimeSpan.FromHours(1);
 
     private readonly SemaphoreSlim reading = new(1, 1);
-    private (ModelPrice Price, DateTimeOffset ReadAt)? last;
+    private ReadPrice? last;
 
     public async Task<ModelPrice?> PriceAsync(CancellationToken cancellationToken)
     {
@@ -34,7 +34,7 @@ internal sealed partial class ModelPrices(
             }
             if (await ReadAsync(cancellationToken) is { } read)
             {
-                last = (read, clock.GetUtcNow());
+                last = new ReadPrice(read, clock.GetUtcNow());
                 return read;
             }
             return last?.Price;
@@ -50,10 +50,10 @@ internal sealed partial class ModelPrices(
         try
         {
             var listed = await clients.CreateClient(Client).GetFromJsonAsync<ListedModels>(options.Value.PricesUrl, cancellationToken);
-            var pricing = listed?.Data.FirstOrDefault(model => model.Id == options.Value.PricedAs)?.Pricing;
+            var pricing = listed?.Data.FirstOrDefault(model => model.Id == options.Value.Chosen.PricedAs)?.Pricing;
             if (pricing is null)
             {
-                LogNotListed(options.Value.PricedAs);
+                LogNotListed(options.Value.Chosen.PricedAs);
                 return null;
             }
             return new ModelPrice(
@@ -79,6 +79,8 @@ internal sealed partial class ModelPrices(
     private static decimal Number(string? price) =>
         decimal.Parse(price ?? throw new FormatException("a price is missing"), NumberStyles.Float, CultureInfo.InvariantCulture);
 
+    private sealed record ReadPrice(ModelPrice Price, DateTimeOffset ReadAt);
+
     private sealed record ListedModels(IReadOnlyList<ListedModel> Data);
 
     private sealed record ListedModel(string Id, ListedPricing? Pricing);
@@ -91,7 +93,10 @@ internal sealed partial class ModelPrices(
         [property: JsonPropertyName("input_cache_write")] string? InputCacheWrite
     );
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The price list does not list {Model}: fix Anthropic__PricedAs")]
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "The price list does not list {Model}: fix PricedAs of the model under Anthropic:Models"
+    )]
     private partial void LogNotListed(string model);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The price list did not answer: {Kind}; the last prices read stay")]

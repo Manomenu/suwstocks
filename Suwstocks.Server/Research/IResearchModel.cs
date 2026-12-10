@@ -6,12 +6,11 @@ internal interface IResearchModel
 {
     string Name { get; }
 
-    Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
+    Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
         ModelThinking thinking,
-        int maxReplyTokens,
         CancellationToken cancellationToken
     );
 

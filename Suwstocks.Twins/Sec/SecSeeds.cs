@@ -65,7 +65,7 @@ internal sealed class SecSeeds(TimeProvider clock)
     private byte[] Tickers(Stream? embedded)
     {
         var rows = (embedded is null ? null : JsonNode.Parse(embedded)?.AsObject()) ?? [];
-        var next = rows.Count;
+        var next = rows.Select(row => int.Parse(row.Key, CultureInfo.InvariantCulture)).DefaultIfEmpty(-1).Max() + 1;
         foreach (var (cik, company) in seeded.Values)
         {
             rows[next++.ToString(CultureInfo.InvariantCulture)] = new JsonObject

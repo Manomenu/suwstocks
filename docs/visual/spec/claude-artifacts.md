@@ -5,14 +5,14 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 
 | Document | File | Artifact | Updated |
 | :- | :- | :- | :- |
-| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-08 |
+| Wiedza o spółce | [2026-12-05-company-knowledge.html](2026-12-05-company-knowledge.html) | <https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN> | 2026-12-10 |
 | Żywa teza spółki | [2026-12-05-living-thesis.html](2026-12-05-living-thesis.html) | <https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17> | 2026-12-08 |
 | Bliźniaki usług zewnętrznych | [2026-12-05-service-twin.html](2026-12-05-service-twin.html) | <https://claude.ai/artifact/DA6uNepzdgGRbyzowzYKDS> | 2026-12-08 |
-| Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-08 |
+| Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-10 |
 | Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |
-| Budżet badania | [2026-12-08-research-budget.html](2026-12-08-research-budget.html) | <https://claude.ai/artifact/7AJnQ8mdesW6cWWFsLSkLK> | 2026-12-08 |
 | Log pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |
-| Śledzone spółki | [2026-12-08-followed-companies.html](2026-12-08-followed-companies.html) | <https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX> | 2026-12-08 |
+| Śledzone spółki | [2026-12-08-followed-companies.html](2026-12-08-followed-companies.html) | <https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX> | 2026-12-10 |
+| Podstawy inwestycji | [2026-12-08-investment-basics.html](2026-12-08-investment-basics.html) | <https://claude.ai/artifact/TbDMy6iULUxtu7sw49GnMs> | 2026-12-10 |
+| Budżet badania | [2026-12-08-research-budget.html](2026-12-08-research-budget.html) | <https://claude.ai/artifact/7AJnQ8mdesW6cWWFsLSkLK> | 2026-12-10 |
 | Teza z Claude'em | [2026-12-08-thesis-with-claude.html](2026-12-08-thesis-with-claude.html) | <https://claude.ai/artifact/9MEWUrHFUVoJnoNbb5bpda> | 2026-12-08 |
 | Badacz na Opusie | [2026-12-09-claude-api-researcher.html](2026-12-09-claude-api-researcher.html) | <https://claude.ai/artifact/Hj9mzyE4Wop7UTwzsyQimB> | 2026-12-10 |
-| Podstawy inwestycji | [2026-12-08-investment-basics.html](2026-12-08-investment-basics.html) | <https://claude.ai/artifact/TbDMy6iULUxtu7sw49GnMs> | 2026-12-10 |

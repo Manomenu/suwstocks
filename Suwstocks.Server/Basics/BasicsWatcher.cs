@@ -80,10 +80,6 @@ internal sealed partial class BasicsWatcher : BackgroundService
         {
             await foreach (var ticker in due.Reader.ReadAllAsync(stoppingToken))
             {
-                lock (gate)
-                {
-                    waiting.Remove(ticker.Value);
-                }
                 await GuardedAsync(
                     async () =>
                     {
@@ -92,6 +88,10 @@ internal sealed partial class BasicsWatcher : BackgroundService
                     },
                     ticker.Value
                 );
+                lock (gate)
+                {
+                    waiting.Remove(ticker.Value);
+                }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

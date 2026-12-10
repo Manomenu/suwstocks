@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Suwstocks.Twins.Sec;
 
 internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
@@ -5,6 +7,7 @@ internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
     public static readonly TimeSpan Block = TimeSpan.FromMinutes(10);
 
     private readonly Lock gate = new();
+    private readonly ConcurrentDictionary<string, TwinInsiderFiling> insiderFilings = new(StringComparer.Ordinal);
     private readonly Queue<DateTimeOffset> lastSecond = new();
     private int requestCount;
     private DateTimeOffset blockedUntil = DateTimeOffset.MinValue;
@@ -30,6 +33,13 @@ internal sealed class SecState(TimeProvider clock, int requestsPerSecond)
         }
         return this;
     }
+
+    public void Seed(TwinInsiderFiling filing) => insiderFilings[filing.Accession] = filing;
+
+    public void ForgetInsiderFilings() => insiderFilings.Clear();
+
+    public IReadOnlyList<TwinInsiderFiling> InsiderFilingsOf(long cik) =>
+        [.. insiderFilings.Values.Where(filing => filing.Cik == cik).OrderByDescending(filing => filing.FiledOn)];
 
     internal void CountRequest()
     {

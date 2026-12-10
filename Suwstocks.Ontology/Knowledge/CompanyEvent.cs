@@ -8,5 +8,6 @@ public sealed record CompanyEvent(
     bool Confirmed,
     long? Cause,
     IReadOnlyList<Source> Sources,
-    DateTimeOffset? MergedAt
+    DateTimeOffset? MergedAt,
+    InsiderTrade? Trade = null
 );

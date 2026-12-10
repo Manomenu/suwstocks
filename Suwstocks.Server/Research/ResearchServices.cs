@@ -50,6 +50,7 @@ internal static class ResearchServices
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<MorningClock>();
         services.AddTransient<Researcher>();
+        services.AddTransient<InsiderTrades>();
         services.AddMemoryCache();
         services.AddTransient<ListedCompanies>();
         services.AddSingleton<NameOfListed>(provider =>

@@ -18,6 +18,7 @@ import {
     type Source,
     sourceText,
     valueText,
+    tradeText,
 } from "./knowledge";
 import { companyPath } from "../screen/screens";
 
@@ -172,6 +173,24 @@ function Cause({ move, events }: { move: CompanyEvent; events: CompanyEvent[] })
     return cause === undefined ? null : <span className="text-sm">{knowledge.cause(cause.title)}</span>;
 }
 
+function InsiderTrades({ events }: { events: CompanyEvent[] }) {
+    const trades = events.flatMap((event) => (event.trade != null && event.mergedAt == null ? [{ ...event, trade: event.trade }] : []));
+    if (trades.length === 0) return null;
+    return (
+        <section aria-label={knowledge.insiderTrades} className="flex flex-col gap-1">
+            <h5 className="text-sm text-muted-foreground">{knowledge.insiderTrades}</h5>
+            <ul className="flex flex-col gap-1">
+                {trades.map((event) => (
+                    <li key={event.id} aria-label={event.title} className="grid grid-cols-[6rem_1fr] gap-3 text-sm">
+                        <span className="text-muted-foreground">{event.occurredOn}</span>
+                        <span>{knowledge.tradeBy(event.title, tradeText(event.trade))}</span>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
 function Events({ events }: { events: CompanyEvent[] }) {
     if (events.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.events}</p>;
     return (
@@ -186,6 +205,7 @@ function Events({ events }: { events: CompanyEvent[] }) {
                             {!event.confirmed && <Badge variant="warning">{knowledge.unconfirmed}</Badge>}
                         </div>
                         {event.kind === "price-move" && <Cause move={event} events={events} />}
+                        {event.trade != null && <span className="text-sm">{tradeText(event.trade)}</span>}
                         <Sources sources={event.sources} />
                     </div>
                 </li>
@@ -275,6 +295,7 @@ export function Knowledge({
                         <section id={ANCHORS.management} aria-label={knowledge.management} className="flex flex-col gap-2">
                             <h4 className="font-medium">{knowledge.management}</h4>
                             <Facts slots={known.management} />
+                            <InsiderTrades events={events} />
                         </section>
                     </Part>
                     <Part title={knowledge.parts.events} id={ANCHORS.events}>

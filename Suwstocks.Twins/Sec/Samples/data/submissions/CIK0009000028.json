@@ -1,0 +1,36 @@
+{
+  "cik": "9000028",
+  "entityType": "operating",
+  "sic": "3826",
+  "sicDescription": "Laboratory Analytical Instruments",
+  "name": "Hatherby Corp.",
+  "tickers": [
+    "HTHB"
+  ],
+  "exchanges": [
+    "Nasdaq"
+  ],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": [],
+      "filingDate": [],
+      "reportDate": [],
+      "acceptanceDateTime": [],
+      "act": [],
+      "form": [],
+      "fileNumber": [],
+      "filmNumber": [],
+      "items": [],
+      "core_type": [],
+      "size": [],
+      "isXBRL": [],
+      "isInlineXBRL": [],
+      "primaryDocument": [],
+      "primaryDocDescription": []
+    },
+    "files": []
+  }
+}

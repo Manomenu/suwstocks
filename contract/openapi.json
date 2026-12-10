@@ -820,6 +820,54 @@
         }
       }
     },
+    "/api/actions/record-insider-trade": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInsiderTradeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions/merge-events": {
       "post": {
         "tags": [
@@ -1759,6 +1807,7 @@
           "stop-following-company",
           "record-observation",
           "record-event",
+          "record-insider-trade",
           "merge-events",
           "split-event",
           "add-company",
@@ -1797,6 +1846,8 @@
           "event-incomplete",
           "event-unknown",
           "cause-invalid",
+          "kind-collected-by-code",
+          "trade-invalid",
           "merge-invalid",
           "split-invalid",
           "company-already-known",
@@ -2443,6 +2494,16 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "trade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InsiderTrade"
+              }
+            ]
           }
         }
       },
@@ -2671,6 +2732,7 @@
           "competition",
           "capital",
           "price-move",
+          "insider-trade",
           "other"
         ]
       },
@@ -2940,6 +3002,59 @@
           "separate-revenue-line",
           "abandoned"
         ]
+      },
+      "InsiderRole": {
+        "enum": [
+          "director",
+          "officer",
+          "ten-percent-owner",
+          "other"
+        ]
+      },
+      "InsiderTrade": {
+        "required": [
+          "insider",
+          "role",
+          "officerTitle",
+          "direction",
+          "shares",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "insider": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InsiderRole"
+          },
+          "officerTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TradeDirection"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
       },
       "Installation": {
         "enum": [
@@ -3719,6 +3834,79 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "RecordInsiderTradeInput": {
+        "required": [
+          "company",
+          "source",
+          "accession",
+          "insider",
+          "role",
+          "direction",
+          "shares",
+          "tradedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "accession": {
+            "type": "string"
+          },
+          "insider": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InsiderRole"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TradeDirection"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tradedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "officerTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4771,6 +4959,12 @@
             "format": "int64"
           }
         }
+      },
+      "TradeDirection": {
+        "enum": [
+          "buy",
+          "sell"
+        ]
       },
       "ValueKind": {
         "enum": [

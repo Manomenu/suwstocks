@@ -13,6 +13,8 @@ const TWIN_KEY = "e2e-twin-key";
 const MODEL = "deepseek/deepseek-v4-flash";
 const CLAUDE_MODEL = "claude-opus-5-5";
 const CLAUDE_SERVER = `http://127.0.0.1:${CLAUDE_SERVER_PORT}`;
+const SEC_REQUESTS_PER_SECOND = 10;
+const SERVERS_SHARING_THE_TWIN = 2;
 
 process.env["E2E_TWIN_URL"] = TWIN;
 process.env["E2E_CLAUDE_SERVER_URL"] = CLAUDE_SERVER;
@@ -55,6 +57,7 @@ export default defineConfig(
                 url: `${TWIN}/openrouter/twin/requests`,
                 env: {
                     Twin__Url: TWIN,
+                    Sec__RequestsPerSecond: String(SEC_REQUESTS_PER_SECOND * SERVERS_SHARING_THE_TWIN),
                     OpenRouter__ApiKey: TWIN_KEY,
                     OpenRouter__Models__0: MODEL,
                     Anthropic__ApiKey: TWIN_KEY,

@@ -19,7 +19,7 @@ public static class RefusalDetail
             ActionRefusal.SourceMissing => "Every fact needs its source: send the document's url, kind, title and publication date.",
             ActionRefusal.SourceInvalid => "Send the source as an absolute http(s) url with the document's title and its publication date.",
             ActionRefusal.FactorUnknown =>
-                "No company depends on a factor of this name: record what a revenue engine or a cost line depends on first, with this name, and read the company's knowledge for the factors' names.",
+                "This company depends on no factor of this name: record what its revenue engine or cost line depends on first, with this name, and read the company's knowledge for the factors' names.",
             ActionRefusal.PromiseIncomplete =>
                 "A promise needs who said it (its kind and name) and their words; send its deadline, or none when it has no deadline.",
             ActionRefusal.PromiseTargetInvalid =>

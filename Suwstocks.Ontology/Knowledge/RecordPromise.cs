@@ -50,7 +50,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
         }
         if (IndicatorRule.Of(address.Indicator).Part == FundamentalPart.Factor)
         {
-            if (await KnowledgeStore.FactorAsync(scope, address.Subject ?? "", cancellationToken) is not { } factor)
+            if (await KnowledgeStore.FactorAsync(scope, company.Value, address.Subject ?? "", cancellationToken) is not { } factor)
             {
                 return Refuse(ActionRefusal.FactorUnknown);
             }

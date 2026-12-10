@@ -31,11 +31,11 @@ function promise(ticker: string, target: Target, rest: Partial<Schemas["RecordPr
     };
 }
 
-function revenue(page: Page, ticker: string, number: number, kind: Schemas["SourceKind"] = "filing") {
+function revenue(page: Page, ticker: string, number: number, kind: Schemas["SourceKind"] = "filing", period = "2026") {
     return done(page, "record-observation", {
         company: ticker,
         indicator: "revenue",
-        period: "2026",
+        period,
         value: { number },
         source: source(kind, "2027-02-20"),
     });
@@ -47,6 +47,10 @@ function promisesOf(page: Page): Locator {
 
 function shown(page: Page, words: string): Locator {
     return promisesOf(page).getByRole("listitem", { name: words, exact: true });
+}
+
+async function expectState(page: Page, words: string, state: string): Promise<void> {
+    await expect(shown(page, words).getByText(state, { exact: true })).toBeVisible();
 }
 
 async function knowledgeOf(page: Page, ticker: string): Promise<void> {
@@ -140,21 +144,48 @@ test("AC-company-promises-8: a factor is recorded once, and its facts and promis
             },
         ),
     );
-    await level(miner, 4.2);
+    const recorded = await level(miner, 4.2);
+    const bystander = await company(page);
+    const foreign = await act(page, "record-observation", {
+        company: bystander,
+        indicator: "factor-level",
+        subject: { name: copper },
+        period: "2027",
+        value: { number: 9 },
+        source: source(),
+    });
+    await done(page, "propose-thesis-change", {
+        company: smelter,
+        sentence: "Huta zarabia na taniej miedzi.",
+        assumptions: [
+            {
+                change: "add",
+                draft: {
+                    kind: "must-happen",
+                    claim: "Miedź tanieje",
+                    watch: { event: "results" },
+                    threshold: "cena powyżej 5 $",
+                    horizon: "do końca 2027",
+                },
+                facts: [recorded.subject?.id ?? 0],
+            },
+        ],
+    });
 
     await knowledgeOf(page, smelter);
 
     expect(((await unknown.json()) as { code: string }).code).toBe("factor-unknown");
+    expect(((await foreign.json()) as { code: string }).code).toBe("factor-unknown");
     const factor = page.getByRole("region", { name: "Czynniki zewnętrzne", exact: true }).getByRole("region", { name: copper });
     await expect(factor).toContainText("4,2");
-    await expect(shown(page, forecast)).toContainText("poniżej");
+    await expectState(page, forecast, "poniżej");
 
     await level(smelter, 4.6);
     await knowledgeOf(page, miner);
 
     await expect(page.getByRole("region", { name: "Czynniki zewnętrzne", exact: true }).getByRole("region")).toHaveCount(1);
     await expect(page.getByRole("region", { name: copper })).toContainText("4,6");
-    await expect(shown(page, forecast)).toContainText("powyżej");
+    await expectState(page, forecast, "powyżej");
 });
 
 test("AC-company-promises-4: a promise settles itself from the fact it points at", async ({ page }) => {
@@ -162,10 +193,12 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     const guidance = "Przychód 2,6–2,7 mld $ w 2026";
     const rollout = "Kasy samoobsługowe w całej sieci do końca 2027";
     const pilot = "Pilotaż dostaw dronami w 2027";
+    const robots = "Roboty w każdym magazynie";
     await done(page, "record-promise", promise(ticker, REVENUE_2026, { words: guidance }));
     for (const [words, name] of [
         [rollout, "Kasy samoobsługowe"],
         [pilot, "Dostawy dronami"],
+        [robots, "Roboty magazynowe"],
     ] as const) {
         await done(
             page,
@@ -184,8 +217,11 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
         });
 
     await revenue(page, ticker, 2_900_000_000, "press");
+    await revenue(page, ticker, 2_650_000_000, "filing", "2025");
+    await stage("Roboty magazynowe", "pilot", "2027");
     await knowledgeOf(page, ticker);
-    await expect(shown(page, guidance)).toContainText("oczekuje");
+    await expectState(page, guidance, "oczekuje");
+    await expectState(page, robots, "oczekuje");
 
     await revenue(page, ticker, 2_650_000_000);
     await stage("Kasy samoobsługowe", "pilot", "2026");
@@ -194,17 +230,17 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     await stage("Dostawy dronami", "abandoned", "2027");
     await page.reload();
 
-    await expect(shown(page, guidance)).toContainText("dowiezione");
-    await expect(shown(page, rollout)).toContainText("dowiezione");
-    await expect(shown(page, pilot)).toContainText("niedowiezione");
+    await expectState(page, guidance, "dowiezione");
+    await expectState(page, rollout, "dowiezione");
+    await expectState(page, pilot, "niedowiezione");
 
     await revenue(page, ticker, 2_750_000_000);
     await page.reload();
-    await expect(shown(page, guidance)).toContainText("powyżej");
+    await expectState(page, guidance, "powyżej");
 
     await revenue(page, ticker, 2_500_000_000);
     await page.reload();
-    await expect(shown(page, guidance)).toContainText("poniżej");
+    await expectState(page, guidance, "poniżej");
 });
 
 test("AC-company-promises-5: a promise past its deadline without the fact it points at says so", async ({ page }) => {
@@ -215,7 +251,7 @@ test("AC-company-promises-5: a promise past its deadline without the fact it poi
 
     await knowledgeOf(page, ticker);
 
-    await expect(shown(page, "Minęło")).toContainText("termin minął");
-    await expect(shown(page, "Przed nami")).toContainText("oczekuje");
-    await expect(shown(page, "Kiedyś")).toContainText("oczekuje");
+    await expectState(page, "Minęło", "termin minął");
+    await expectState(page, "Przed nami", "oczekuje");
+    await expectState(page, "Kiedyś", "oczekuje");
 });

@@ -63,7 +63,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
         long? factor = null;
         if (rule.Part == FundamentalPart.Factor)
         {
-            factor = await KnowledgeStore.FactorAsync(scope, input.Subject?.Name.Trim() ?? "", cancellationToken);
+            factor = await KnowledgeStore.FactorAsync(scope, company.Value, input.Subject?.Name.Trim() ?? "", cancellationToken);
             if (factor is null)
             {
                 return Refuse(ActionRefusal.FactorUnknown);
@@ -87,7 +87,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             .FirstOrDefault();
         var observation = same ?? await KnowledgeStore.AddObservationAsync(scope, slot, value, cancellationToken);
         await KnowledgeStore.BackObservationAsync(scope, observation, source, cancellationToken);
-        if (indicator is Indicator.RevenueEngineDependsOn or Indicator.CostLineDependsOn && value is TextValue { Text: var depended })
+        if (KnowledgeStore.DependsOn.Contains(KebabCase.Of(indicator)) && value is TextValue { Text: var depended })
         {
             await KnowledgeStore.FactorForChangeAsync(scope, depended, cancellationToken);
         }

@@ -114,9 +114,19 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
             )
         );
 
-    internal static Task<long?> FactorAsync(ActionScope scope, string name, CancellationToken cancellationToken) =>
+    internal static Task<long?> FactorAsync(ActionScope scope, string company, string name, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteScalarAsync<long?>(
-            scope.Command("SELECT id FROM factors WHERE lower(name) = lower(@name)", new { name }, cancellationToken)
+            scope.Command(
+                $"SELECT id FROM factors WHERE lower(name) = lower(@name) AND id IN ({DependedFactors})",
+                new
+                {
+                    company,
+                    name,
+                    asOf = (DateTimeOffset?)null,
+                    dependsOn = DependsOn,
+                },
+                cancellationToken
+            )
         );
 
     internal static Task<long> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken) =>
@@ -244,8 +254,14 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
         ids.Count == 0
         || await scope.Connection.ExecuteScalarAsync<int>(
             scope.Command(
-                "SELECT count(*) FROM observations o JOIN slots s ON s.id = o.slot WHERE s.company = @company AND o.id = ANY(@ids)",
-                new { company, ids = ids.Distinct().ToArray() },
+                $"SELECT count(*) FROM observations o JOIN slots s ON s.id = o.slot WHERE {Mine} AND o.id = ANY(@ids)",
+                new
+                {
+                    company,
+                    ids = ids.Distinct().ToArray(),
+                    asOf = (DateTimeOffset?)null,
+                    dependsOn = DependsOn,
+                },
                 cancellationToken
             )
         ) == ids.Distinct().Count();

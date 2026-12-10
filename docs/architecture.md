@@ -177,6 +177,27 @@ finish, the second one forced. The run's end line in the work log records how mu
 percent of it, and a model call dearer than the whole budget or five times the median step of the run so far (from the
 fourth step) carries a warning.
 
+### The Claude API: Opus as the researcher
+
+`Research:Model` picks who researches: OpenRouter (the default) or `Claude`, Opus on the Claude API through Anthropic's
+own SDK, the quality test of the system on the target model. The researcher's loop, tools and budget stay the same; the
+Claude client translates the conversation and keeps each reply of the model as it came (its thinking blocks and the
+results of its server tools), because the API refuses a thinking block that was changed. Instead of the server's own
+`web_search`, Opus gets Anthropic's server tools `web_search` and `web_fetch`, which the API runs within the reply; once
+the budget is spent they are no longer offered. Opus thinks always; the depth (`output_config.effort`) comes with the
+budget profile from `Research:Budgets:Claude`. A forced tool is refused while the model thinks, so the forced `finish` is
+sent as the only tool offered. A long server-tool reply that pauses (`pause_turn`) is continued within the same step;
+when a continuation fails, the step still carries the price of the parts already answered, so the research counts it.
+The model the budget dialog names and the entry it is priced as live in one place per model (`Anthropic:Models`,
+`OpenRouter:Names`), and the server does not start when the chosen model has none.
+
+The Claude API reports tokens and searches, not dollars, and has no price list of its own: the price of a step is the
+usage times the prices of Opus in OpenRouter's public, keyless model list (`GET /api/v1/models`,
+equal to Anthropic's list prices, checked 2026-12-09), read at most once an hour; the last prices read stay while the
+list does not answer, and without any price a research on Opus does not start (`model-price-unknown`). The twin answers
+`POST /anthropic/v1/messages` with scripted turns, a thinking block and made-up searches, and the OpenRouter twin serves
+the model list.
+
 ### Logos: what the company looks like
 
 What the interface uses of logoapi.sh (logoapi.sh/docs: "Company logo by stock ticker"): free, no key and no sign-up, for

@@ -8,7 +8,7 @@ import { text } from "../text/text";
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
 const TICKER = "HTHB";
-const CIK = 9000028;
+const CIK = 9000030;
 const { knowledge } = text;
 
 function daysAgo(days: number): string {
@@ -65,23 +65,23 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     page,
 }) => {
     const sold = daysAgo(4);
-    await filed(page, "0009000028-26-000001", daysAgo(3), "Moss Hana", OFFICER, false, [
+    await filed(page, "0009000030-26-000001", daysAgo(3), "Moss Hana", OFFICER, false, [
         { date: daysAgo(4), code: "S", shares: 1000, price: 10 },
         { date: sold, code: "S", shares: 3000, price: 20 },
         { date: sold, code: "F", shares: 500, price: 20 },
     ]);
-    await filed(page, "0009000028-26-000002", daysAgo(5), "Hale Ian", DIRECTOR, false, [
+    await filed(page, "0009000030-26-000002", daysAgo(5), "Hale Ian", DIRECTOR, false, [
         { date: daysAgo(6), code: "P", shares: 500, price: 8 },
     ]);
-    await filed(page, "0009000028-26-000003", daysAgo(2), "Reed Ola", DIRECTOR, true, [
+    await filed(page, "0009000030-26-000003", daysAgo(2), "Reed Ola", DIRECTOR, true, [
         { date: daysAgo(3), code: "S", shares: 9000, price: 21 },
     ]);
-    await filed(page, "0009000028-26-000004", daysAgo(2), "Vale Tom", OFFICER, false, [
+    await filed(page, "0009000030-26-000004", daysAgo(2), "Vale Tom", OFFICER, false, [
         { date: daysAgo(3), code: "A", shares: 2000, price: null },
         { date: daysAgo(3), code: "M", shares: 400, price: 5 },
         { date: daysAgo(3), code: "G", shares: 100, price: null },
     ]);
-    await filed(page, "0009000028-26-000005", daysAgo(45), "Moss Hana", OFFICER, false, [
+    await filed(page, "0009000030-26-000005", daysAgo(45), "Moss Hana", OFFICER, false, [
         { date: daysAgo(46), code: "S", shares: 700, price: 15 },
     ]);
 
@@ -96,7 +96,7 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     await expect(trades).toHaveCount(2);
     for (const trade of await trades.all()) {
         await expect(trade.getByRole("link")).toHaveText(new RegExp(`^${knowledge.sourceKinds.regulator}, `, "u"));
-        await expect(trade.getByRole("link")).toHaveAttribute("href", /\/Archives\/edgar\/data\/9000028\/\d+\/xslF345X06\/form4\.xml$/u);
+        await expect(trade.getByRole("link")).toHaveAttribute("href", /\/Archives\/edgar\/data\/9000030\/\d+\/xslF345X06\/form4\.xml$/u);
     }
 
     const byResearcher = await act(page, "record-event", {

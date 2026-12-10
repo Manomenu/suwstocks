@@ -2262,7 +2262,9 @@
         "required": [
           "profile",
           "first",
-          "daily"
+          "daily",
+          "model",
+          "thinking"
         ],
         "type": "object",
         "properties": {
@@ -2284,6 +2286,12 @@
               "string"
             ],
             "format": "double"
+          },
+          "model": {
+            "type": "string"
+          },
+          "thinking": {
+            "$ref": "#/components/schemas/ModelThinking"
           }
         }
       },
@@ -3272,6 +3280,13 @@
           }
         }
       },
+      "ModelThinking": {
+        "enum": [
+          "default",
+          "medium",
+          "high"
+        ]
+      },
       "Observation": {
         "required": [
           "id",
@@ -4104,6 +4119,7 @@
           "model-rejected",
           "model-unavailable",
           "model-refused",
+          "model-price-unknown",
           "sec-not-configured",
           "sec-unknown-company",
           "sec-refused",

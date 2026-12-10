@@ -40,7 +40,8 @@ internal static class ResearchEndpoints
     private static Task<IReadOnlyList<ResearchRun>> List(ResearchStore store, CancellationToken cancellationToken) =>
         store.LatestAsync(cancellationToken);
 
-    private static IReadOnlyList<BudgetOption> Budgets(IOptions<ResearchOptions> options) => options.Value.BudgetOptions;
+    private static IReadOnlyList<BudgetOption> Budgets(IOptions<ResearchOptions> options, IResearchModel model) =>
+        options.Value.BudgetOptions(model.Name);
 
     private static async Task<IReadOnlyList<CompanyCheck>> Checks(
         ResearchStore store,

@@ -12,8 +12,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 - `docs/notes/artifacts.md`: every published page (brief, ontology map, specs) with its artifact link and local
   source, in reading order.
-- `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid.
-- `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.
+- `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid; `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.
 - `docs/adr/0003-first-version-shape.md`: what the first version builds, the layers, the action registry and its three doors.
 - `docs/adr/0004-owner-via-agent-and-thesis-text.md`: the actor `owner-via-agent` and the thesis as a short text; refines 0002 and 0003.
 - `docs/notes/product-principles.md`: what the product is built from; the review of the ship flow refuses a change that breaks one.
@@ -47,6 +46,7 @@ same change, or it is not finished. A later idea that adds to the ontology is dr
 
 ## Rules
 
+- A number or a rule in the code that shapes what the product shows or what the researcher does (a window, a threshold, a limit, a rule in a prompt) is backed by a spec, an ADR, `docs/notes/owner-preferences.md` or a cited study. Each `/suwgate:garden` run lists the ones it finds unbacked, at most ten, each with a proposal: write down the backing, ask the owner, or remove it; it changes none of them itself.
 - This app holds only its wiring, its own config and its feature code. What every app needs (the gate and the .NET guards, the server
   defaults and the database, the look and the components) comes from the shared packages: npm `@maniumek/suwgate` and `@maniumek/suwfrontkit`,
   NuGet `Suwgate.*` and `Suwbackkit.*`. A fix or a missing piece goes to that package, never as a copy here.

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
@@ -11,6 +12,8 @@ namespace Suwstocks.Server.Research;
 internal sealed class ResearchTools(
     SecCompany company,
     SecClient sec,
+    AlphaVantageClient calls,
+    TranscriptStore transcripts,
     ActionPipeline pipeline,
     ActionRegistry registry,
     EventStore events,
@@ -27,6 +30,7 @@ internal sealed class ResearchTools(
     public const string ListFilings = "list_filings";
     public const string ReadFiling = "read_filing";
     public const string ReadCompanyFacts = "read_company_facts";
+    public const string ReadTranscript = "read_transcript";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
     public const string Judge = "assign_verdict";
@@ -138,6 +142,11 @@ internal sealed class ResearchTools(
                 Schema<ReadFactsArguments>(json)
             ),
             ChatTool.Of(
+                ReadTranscript,
+                "Reads the whole transcript of the company's earnings call of one fiscal quarter (such as 2026Q3): what management said in its remarks and in answers to analysts, statement by statement, each with its speaker, role and the url to cite as a source of kind transcript. A quarter with no call yet is told so.",
+                Schema<TranscriptArguments>(json)
+            ),
+            ChatTool.Of(
                 ReadKnowledge,
                 "Reads what is already known about the fundamentals of any company by its ticker (this one or a competitor): every expected fact with its observations, sources and which one holds.",
                 Schema<TickerArguments>(json)
@@ -219,6 +228,7 @@ internal sealed class ResearchTools(
                 || find.GetValueKind() != JsonValueKind.String
                 || string.IsNullOrWhiteSpace(find.GetValue<string>()),
             ReadCompanyFacts => arguments["concepts"] is JsonArray { Count: > 0 },
+            ReadTranscript => true,
             _ => false,
         };
 
@@ -252,6 +262,7 @@ internal sealed class ResearchTools(
             ListFilings => await ListAsync(cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
+            ReadTranscript => await TranscriptAsync(Parsed<TranscriptArguments>(arguments)?.Quarter, cancellationToken),
             ReadKnowledge => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
                 knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
             ),
@@ -579,6 +590,62 @@ internal sealed class ResearchTools(
                     : ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
         );
     }
+
+    private async Task<ToolOutcome> TranscriptAsync(string? asked, CancellationToken cancellationToken)
+    {
+        if (FiscalQuarter.Parse(asked) is not { } quarter)
+        {
+            return ToolOutcome.Answer("Send the fiscal quarter as YYYYQn, such as 2026Q3.");
+        }
+        if (await transcripts.TranscriptAsync(company.Ticker, quarter, cancellationToken) is not { } kept)
+        {
+            var fetched = await calls.TranscriptAsync(company.Ticker.Value, quarter, cancellationToken);
+            if (fetched.Match(_ => (TranscriptFailure?)null, failure => failure) is { } failure)
+            {
+                return ToolOutcome.Answer(Unread(failure, quarter));
+            }
+            await pipeline.RunAsync(
+                registry.Actions.OfType<KeepTranscript>().Single(),
+                Actor.Agent,
+                new KeepTranscriptInput(
+                    company.Ticker.Value,
+                    quarter,
+                    calls.TranscriptAddress(company.Ticker.Value, quarter),
+                    fetched.Match(statements => statements, _ => [])
+                ),
+                cancellationToken
+            );
+            kept = await transcripts.TranscriptAsync(company.Ticker, quarter, cancellationToken);
+            if (kept is null)
+            {
+                return ToolOutcome.Answer(Unread(TranscriptFailure.Unavailable, quarter));
+            }
+        }
+        return ToolOutcome.Answer(
+            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Rozmowa wynikowa {quarter}\" and the day of the call.\n\n"
+                + JsonSerializer.Serialize(
+                    kept.Statements.Select(statement => new ListedStatement(
+                        statement.Number,
+                        statement.Speaker,
+                        statement.Role,
+                        statement.UrlIn(kept.Url),
+                        statement.Words
+                    )),
+                    json
+                )
+        );
+    }
+
+    private string Unread(TranscriptFailure failure, string quarter) =>
+        failure switch
+        {
+            TranscriptFailure.NotFound =>
+                $"There is no transcript of {company.Ticker.Value} for {quarter}: the call may not have happened yet, or the company names its quarters otherwise; try the quarter before.",
+            TranscriptFailure.NotConfigured => "Call transcripts are not available in this app: work from the filings.",
+            TranscriptFailure.RateLimited => "The transcripts of today are used up: work from what you have read.",
+            TranscriptFailure.Unavailable => "The transcripts did not answer: work from the filings.",
+            _ => throw new UnreachableException($"The transcript failure {failure} has no answer: add it here."),
+        };
 
     private string Facts(SecCompanyFacts found, IReadOnlyList<string> concepts)
     {

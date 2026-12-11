@@ -65,7 +65,7 @@ test("AC-company-knowledge-1: the same indicator and period recorded from severa
     const ticker = await company(page);
     await share(page, ticker, 34.5, source("filing", "10-Q"));
     await share(page, ticker, 34.5, source("press", "Reuters"));
-    await share(page, ticker, 36, source("transcript", "Earnings call"));
+    await share(page, ticker, 36, source("announcement", "Earnings release"));
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 

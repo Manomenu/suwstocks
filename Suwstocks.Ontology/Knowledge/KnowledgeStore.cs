@@ -24,7 +24,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
     private static readonly string SelectSources = $"""
         SELECT os.observation AS Backs, {SourceRow.Columns}
         FROM observation_sources os
-        JOIN sources src ON src.id = os.source
+        JOIN {SourceRow.Sources} ON src.id = os.source
         JOIN observations o ON o.id = os.observation
         JOIN slots s ON s.id = o.slot
         WHERE s.company = @company AND {AsOf.Known("os.added_at")}
@@ -55,12 +55,24 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         return KnowledgeShape.Of([.. slots], [.. observations], [.. sources], [.. competitorOf]);
     }
 
-    internal static Task<long> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken) =>
-        scope.Connection.ExecuteScalarAsync<long>(
+    internal static async Task<long?> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken)
+    {
+        long? statement = null;
+        if (source.Kind == SourceKind.Transcript)
+        {
+            statement = await TranscriptStore.StatementOfAsync(scope, source.Url, cancellationToken);
+            if (statement is null)
+            {
+                return null;
+            }
+        }
+        return await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO sources (url, kind, title, published_on) VALUES (@url, @kind, @title, @publishedOn)
-                ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
+                INSERT INTO sources (url, kind, title, published_on, statement) VALUES (@url, @kind, @title, @publishedOn, @statement)
+                ON CONFLICT (url) DO UPDATE SET
+                    kind = CASE WHEN EXCLUDED.statement IS NULL THEN sources.kind ELSE EXCLUDED.kind END,
+                    statement = COALESCE(EXCLUDED.statement, sources.statement)
                 RETURNING id
                 """,
                 new
@@ -69,10 +81,12 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                     kind = KebabCase.Of(source.Kind),
                     title = source.Title.Trim(),
                     publishedOn = source.PublishedOn,
+                    statement,
                 },
                 cancellationToken
             )
         );
+    }
 
     internal static async Task<long> SlotForChangeAsync(ActionScope scope, SlotAddress address, CancellationToken cancellationToken)
     {

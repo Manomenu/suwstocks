@@ -19,6 +19,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     [
         "--Sec:RequestsPerSecond=0",
         "--Finnhub:RequestsPerMinute=0",
+        "--AlphaVantage:RequestsPerDay=0",
     ];
 
     public RunningTwin Twin { get; } =
@@ -39,6 +40,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
             ["Logos:BaseUrl"] = twin.LogoBaseAddress.AbsoluteUri,
             ["Finnhub:BaseUrl"] = twin.FinnhubBaseAddress.AbsoluteUri,
+            ["AlphaVantage:BaseUrl"] = twin.AlphaVantageBaseAddress.AbsoluteUri,
         };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -61,6 +63,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["Sec:UserAgent"] = "Suwstocks tests",
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
                             ["Finnhub:ApiKey"] = "test-finnhub-key",
+                            ["AlphaVantage:ApiKey"] = "test-alphavantage-key",
                             ["MorningRun:Enabled"] = "false",
                             ["Research:Budgets:OpenRouter:Light:First"] = "0.02",
                             ["Research:Budgets:OpenRouter:Light:Daily"] = "0.005",

@@ -16,6 +16,8 @@ internal sealed partial class Researcher(
     SecClient sec,
     TiingoClient prices,
     FinnhubClient news,
+    AlphaVantageClient calls,
+    TranscriptStore transcripts,
     ActionPipeline pipeline,
     ActionRegistry registry,
     ThesisStore theses,
@@ -127,6 +129,8 @@ internal sealed partial class Researcher(
         var tools = new ResearchTools(
             company,
             sec,
+            calls,
+            transcripts,
             pipeline,
             registry,
             events,
@@ -169,7 +173,7 @@ internal sealed partial class Researcher(
                 ),
                 ChatMessage.User(task + ontology),
             ]
-            : [ChatMessage.System(ResearchPrompt.System), ChatMessage.User(task)];
+            : [ChatMessage.System(ResearchPrompt.System + ResearchPrompt.FirstCalls), ChatMessage.User(task)];
         var end = await TalkAsync(conversation, definitions, tools, budget, thinking, tally, trail, cancellationToken);
         if (end.Failure is not null)
         {

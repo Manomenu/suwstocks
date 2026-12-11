@@ -387,6 +387,46 @@
         }
       }
     },
+    "/api/companies/{ticker}/transcripts/{quarter}": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quarter",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/companies/{ticker}/thesis": {
       "get": {
         "tags": [
@@ -1731,6 +1771,54 @@
           }
         }
       }
+    },
+    "/api/actions/keep-transcript": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepTranscriptInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1777,7 +1865,8 @@
           "reopen-thread",
           "mark-as-read",
           "mark-as-unread",
-          "set-daily-budget"
+          "set-daily-budget",
+          "keep-transcript"
         ]
       },
       "ActionRefusal": {
@@ -1790,6 +1879,8 @@
           "company-not-followed",
           "source-missing",
           "source-invalid",
+          "statement-unknown",
+          "transcript-invalid",
           "subject-invalid",
           "indicator-missing",
           "period-invalid",
@@ -3039,6 +3130,39 @@
         ]
       },
       "JsonElement": { },
+      "KeepTranscriptInput": {
+        "required": [
+          "company",
+          "quarter",
+          "url",
+          "statements"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "quarter": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementInput"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "KnowledgeFound": {
         "required": [
           "facts",
@@ -4238,6 +4362,16 @@
           "publishedOn": {
             "type": "string",
             "format": "date"
+          },
+          "statement": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Statement"
+              }
+            ]
           }
         }
       },
@@ -4387,6 +4521,57 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "Statement": {
+        "required": [
+          "quarter",
+          "number",
+          "speaker",
+          "role",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "quarter": {
+            "type": "string"
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      },
+      "StatementInput": {
+        "required": [
+          "speaker",
+          "role",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
           }
         }
       },
@@ -4785,6 +4970,33 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "Transcript": {
+        "required": [
+          "company",
+          "quarter",
+          "url",
+          "statements"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "quarter": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Statement"
+            }
           }
         }
       },

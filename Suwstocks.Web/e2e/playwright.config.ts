@@ -34,6 +34,8 @@ const services = {
     Tiingo__ApiKey: TWIN_KEY,
     Finnhub__BaseUrl: `${TWIN}/finnhub/api/v1/`,
     Finnhub__ApiKey: TWIN_KEY,
+    AlphaVantage__BaseUrl: `${TWIN}/alphavantage/`,
+    AlphaVantage__ApiKey: TWIN_KEY,
     Logos__BaseUrl: `${TWIN}/logos/`,
     Debug__Enabled: "true",
 };

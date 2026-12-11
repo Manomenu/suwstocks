@@ -31,9 +31,9 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         ORDER BY e.occurred_on DESC, te.id DESC
         """;
 
-    private const string SelectSources = """
-        SELECT es.event AS Backs, src.id, src.url AS Location, src.kind, src.title, src.published_on AS PublishedOn
-        FROM event_sources es JOIN sources src ON src.id = es.source JOIN events e ON e.id = es.event
+    private const string SelectSources = $"""
+        SELECT es.event AS Backs, {SourceRow.Columns}
+        FROM event_sources es JOIN {SourceRow.Sources} ON src.id = es.source JOIN events e ON e.id = es.event
         WHERE e.company = @company AND es.removed_at IS NULL
         ORDER BY src.published_on, src.id
         """;

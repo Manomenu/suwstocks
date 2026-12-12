@@ -38,6 +38,7 @@ public sealed partial class FixedRuleSourceTests
         var goal = GoalSection().Match(spec);
         if (!goal.Success)
         {
+            yield return "has no \"Cel i stałe\" section";
             yield break;
         }
 
@@ -128,6 +129,14 @@ public sealed partial class FixedRuleSourceTests
     [InlineData("", "has no source")]
     public void A_source_that_cannot_be_followed_is_found(string note, string problem) =>
         Assert.Contains(problem, Assert.Single(SourceProblems(Spec(note), path => path == "AGENTS.md")), StringComparison.Ordinal);
+
+    [Fact]
+    public void A_spec_without_a_goal_section_is_found() =>
+        Assert.Contains(
+            "Cel i stałe",
+            Assert.Single(SourceProblems("<section data-role=\"approach\"></section>", _ => true)),
+            StringComparison.Ordinal
+        );
 
     [Fact]
     public void A_principle_without_a_source_is_found() =>

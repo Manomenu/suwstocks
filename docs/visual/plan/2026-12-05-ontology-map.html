@@ -410,7 +410,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Ontologia suwstocks ma cztery części, a aplikacja tylko z niej czerpie</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-06</span></div>
   <ul class="marks">
-    <li class="mark">8 schematów; planowane są oznaczone</li>
+    <li class="mark">9 schematów; planowane są oznaczone</li>
     <li class="mark waits">stoi na 4 specyfikacjach, które czekają na Ciebie</li>
   </ul>
 </header>
@@ -691,6 +691,17 @@ flowchart TB
 </script>
 </figure>
 </figure>
+</section>
+
+<section data-role="planned-shared">
+  <h2>9. Planowane: wspólna wiedza wielu użytkowników</h2>
+  <p>Decyzja z 12.12 (ADR 0006), jeszcze niezbudowana, na kamień „pięciu znajomych”. Wiedza o spółce zostaje jedna dla wszystkich; dochodzi użytkownik, do którego należą teza, śledzenie i budżet. Liczbę potwierdzeń widzimy my, czytelnik widzi fakt z cytatem ze źródła.</p>
+  <div class="flow">
+    <div><h4>Planowane: użytkownik</h4><ul><li>ma swoją tezę [[Teza]]</li><li>śledzi spółki [[Wiedza: spółka]]</li><li>ma swój budżet</li></ul></div>
+    <div><h4>Planowane: badanie na ślepo</h4><ul><li>nie czyta wspólnej wiedzy</li><li>zapisuje przez akcję: nowy fakt albo potwierdzenie</li></ul></div>
+    <div><h4>[[Wiedza: obserwacja albo zdarzenie]]</h4><ul><li>jedna dla wszystkich, z cytatem ze źródła</li><li>planowane: potwierdzenia, widoczne tylko dla nas</li></ul></div>
+    <div class="alt"><h4>Planowane: miesięczny przegląd</h4><ul><li>fakty z jednego źródła</li><li>potwierdza, odrzuca albo zostawia</li></ul></div>
+  </div>
 </section>
 
 <section data-role="choices">

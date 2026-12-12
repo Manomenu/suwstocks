@@ -35,5 +35,8 @@ weekly gardening.
 - **The product does not show what others think or do.** Goal: the reasons behind a thesis stay the investor's own; imitating
   near models is how people buy because others buy (René Girard, mimetic desire). Refuses: "N investors follow this", a
   popularity ranking, another user's verdict or thesis.
+- **The reader sees evidence, not our doubt.** Goal: he trusts what he reads without checking it himself. Every fact
+  shows the quotes from its source that back it; how sure we are (how many independent researches confirm it) stays ours
+  (ADR 0006). Refuses: a fact shown with only a link, and a mark of our own confidence on what he reads.
 - **Every fact is recorded once.** Goal: one answer to "what do we know and from where". Views only show it. Refuses: a second place
   that keeps its own copy or its own version of a fact.

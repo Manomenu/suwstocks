@@ -20,7 +20,10 @@ search off was refused for that reason.
    source returns today's version of an old item. Per source: an SEC filing exists from its acceptance date, an XBRL value
    from the date of the filing that reported it (later restatements stay hidden), news and prices up to the day, a call
    transcript from the day of the call, web search and page reads from copies of the pages as they were that day.
-3. **A new process is built to this rule from its first version** (the quarterly research first), so it joins the replay
+3. **The model's own memory is accepted.** The model knows the world up to its training date, and no source filter hides
+   that; a replay may still start before that date. The owner chose this on 2026-12-12 knowing that such a replay can
+   look better than the product would have been.
+4. **A new process is built to this rule from its first version** (the quarterly research first), so it joins the replay
    the day it is built and no process needs rewriting later.
 
 ## Why not otherwise
@@ -35,8 +38,6 @@ search off was refused for that reason.
 
 ## Open
 
-- The model knows the world up to its training date, and no source filter hides that; whether a replay must start after
-  the researcher model's training date is the owner's call.
 - Analyst estimates (Alpha Vantage) have no history beyond 90 days back; what the replay does without them.
 - Which point-in-time search the product uses: Perplexity Time Machine (365 days back, self-serve), Parallel Lookback
   (about 3 years, through sales) or Exa Snapshot.

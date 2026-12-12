@@ -439,7 +439,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">szkic</span></span><span>2026-12-12</span></div>
   <ul class="marks">
     <li class="mark waits">czeka na Twoją zgodę</li>
-    <li class="mark waits">2 pytania</li>
+    <li class="mark waits">3 pytania</li>
   </ul>
 </header>
 
@@ -456,7 +456,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="approach">
   <h2>Podejście</h2>
-  <p>Dziś te same stałe są przepisane w 11 z 15 speców, pod czterema różnymi etykietami źródła. Dwie twarde decyzje nie mają domu poza specami.</p>
+  <p>Dziś te same stałe są przepisane w 11 z 15 speców, pod czterema różnymi etykietami źródła. Dwie twarde decyzje nie mają domu poza specami, a jedna z nich właśnie się zmienia.</p>
   <table>
     <tr><th>Stała</th><th>Dom dziś</th><th>Powtórzona w specach</th></tr>
     <tr><td>Każdy fakt zapisany raz</td><td>zasady produktu</td><td>6</td></tr>
@@ -465,7 +465,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Treść tezy zmieniasz tylko Ty</td><td>ADR 0001, 0004</td><td>2</td></tr>
     <tr><td>Ontologię zmienia tylko akcja</td><td>ADR 0001, 0003</td><td>2</td></tr>
     <tr><td>Bramka i testy nie wołają modelu</td><td>AGENTS.md</td><td>2</td></tr>
-    <tr><td>Badanie rusza samo, bez przycisku</td><td><b>brak</b>; ADR 0003 mówi odwrotnie</td><td>2</td></tr>
+    <tr><td>Pierwsze badanie zlecasz Ty, kolejne ruszają same</td><td><b>brak</b>; specy na master mówią jeszcze „wszystko samo”, PR 101 już „przycisk po sicie”</td><td>3</td></tr>
     <tr><td>Jedno wydanie rano</td><td><b>brak</b></td><td>1</td></tr>
     <tr><td>Na start tylko spółki z USA</td><td>Twoje preferencje</td><td>1</td></tr>
   </table>
@@ -473,7 +473,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Jedno miejsce na rodzaj stałej.</b> Zasady produktu (dla każdego użytkownika), Twoje preferencje (tylko Ty), ADR (decyzja na kilka funkcji), AGENTS.md (jak budujemy); decyzja jednej funkcji zostaje w jej specu.</li>
     <li><b>Każdy wpis: cel i źródło.</b> Zasady produktu mają cel, ale nie mają źródła; dopisuję je, z datą Twojej decyzji albo zewnętrznym źródłem.</li>
     <li><b>Spec pokazuje stałą tylko przez skutek.</b> W „Cel i stałe” zostaje jedno zdanie, co stała znaczy dla tej funkcji, i link; samo powtórzenie znika.</li>
-    <li><b>Dwie stałe bez domu dostają dom.</b> „Badanie rusza samo” i „jedno wydanie rano” trafiają tam, gdzie wybierzesz niżej.</li>
+    <li><b>Dwie stałe bez domu dostają dom.</b> „Kto uruchamia badanie” i „jedno wydanie rano” trafiają tam, gdzie wybierzesz niżej, w wersji, którą potwierdzisz.</li>
   </ol>
   <div class="media-pair">
     <figure class="media before"><p><b>Każdy fakt jest zapisany raz, a ekrany tylko go pokazują.</b> Wiedza zebrana dwa razy rozjeżdża się i przestaje być wiarygodna.<br><span class="muted">stała produktu</span></p><figcaption>Przed: spec „Wiedza o spółce” przepisuje zasadę własnymi słowami</figcaption></figure>
@@ -493,9 +493,15 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="open">
   <h2>Do rozstrzygnięcia</h2>
   <form class="questions">
+    <fieldset data-id="q0">
+      <legend>Która wersja obowiązuje: „pierwsze badanie zlecasz Ty przyciskiem po sicie, kolejne ruszają same”?</legend>
+      <p class="why">Tak mówi PR 101 (Twoja decyzja z 10 grudnia); specy na master mówią jeszcze, że badanie rusza samo od dodania spółki.</p>
+      <label data-recommended><input type="radio" name="q0" value="pr101"><span><b>Tak, wersja z PR 101</b><small>zapiszę ją jako stałą, stara znika ze speców</small></span></label>
+      <label><input type="radio" name="q0" value="auto"><span><b>Nie, badanie rusza samo od dodania</b><small>PR 101 trzeba wtedy poprawić</small></span></label>
+    </fieldset>
     <fieldset data-id="q1">
-      <legend>Gdzie zapisać „badanie rusza samo” i „jedno wydanie rano”?</legend>
-      <p class="why">Obie dotyczą każdego użytkownika i kilku funkcji, a ADR 0003 wciąż mówi, że badanie rusza na prośbę.</p>
+      <legend>Gdzie zapisać „kto uruchamia badanie” i „jedno wydanie rano”?</legend>
+      <p class="why">Obie dotyczą każdego użytkownika i kilku funkcji, a nie mają domu poza specami.</p>
       <label data-recommended><input type="radio" name="q1" value="principles"><span><b>Zasady produktu, plus nowy ADR, który zastępuje to zdanie z 0003</b><small>zasada mówi cel i czego odmawia, ADR prostuje historię decyzji</small></span></label>
       <label><input type="radio" name="q1" value="adr"><span><b>Tylko nowy ADR</b><small>mniej w zasadach, ale recenzja PR nie sprawdza zmian względem ADR-ów</small></span></label>
     </fieldset>

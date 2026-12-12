@@ -13,4 +13,5 @@ public enum ValueKind
     Year,
     Flag,
     Stage,
+    Number,
 }

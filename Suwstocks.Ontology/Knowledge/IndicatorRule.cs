@@ -43,6 +43,7 @@ internal sealed partial record IndicatorRule(
             Indicator.CostLineShare => new(FundamentalPart.CostLine, ValueKind.Percent, PeriodShape.YearOrQuarter),
             Indicator.CostLineUnitCost => new(FundamentalPart.CostLine, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.CostLineDependsOn => new(FundamentalPart.CostLine, ValueKind.Text, PeriodShape.None, Accumulates: true),
+            Indicator.Revenue => new(FundamentalPart.Result, ValueKind.Money, PeriodShape.YearOrQuarter),
             Indicator.OperatingMargin => new(FundamentalPart.Result, ValueKind.Percent, PeriodShape.YearOrQuarter, PercentRange.Margin),
             Indicator.CompetitorStrength => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
             Indicator.CompetitorWeakness => new(FundamentalPart.Competitor, ValueKind.Text, PeriodShape.None),
@@ -60,6 +61,7 @@ internal sealed partial record IndicatorRule(
             Indicator.LeaderFounder => new(FundamentalPart.Management, ValueKind.Flag, PeriodShape.None),
             Indicator.LeaderSince => new(FundamentalPart.Management, ValueKind.Year, PeriodShape.None),
             Indicator.ManagementShareholding => new(FundamentalPart.Management, ValueKind.Percent, PeriodShape.YearOrQuarter),
+            Indicator.FactorLevel => new(FundamentalPart.Factor, ValueKind.Number, PeriodShape.YearOrQuarter),
             _ => throw new UnreachableException($"The indicator {indicator} has no rule: add its part, kind and period here."),
         };
 
@@ -87,7 +89,8 @@ internal sealed partial record IndicatorRule(
     public bool SubjectFits(SlotSubject? subject, Ticker company) =>
         Part switch
         {
-            FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative => subject is { Ticker: null }
+            FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative or FundamentalPart.Factor => subject
+                is { Ticker: null }
                 && !string.IsNullOrWhiteSpace(subject.Name),
             FundamentalPart.Competitor => Ticker.Parse(subject?.Ticker) is { } rival && rival != company,
             FundamentalPart.Result or FundamentalPart.Capital or FundamentalPart.Management => subject is null,
@@ -118,6 +121,9 @@ internal sealed partial record IndicatorRule(
                 when value.Number is { } number and >= 1000 and <= 9999
                     && number % 1 == 0
                     && only == new ObservationValueInput(Number: number) => new NumberValue(number),
+            ValueKind.Number when value.Number is { } number && only == new ObservationValueInput(Number: number) => new NumberValue(
+                number
+            ),
             ValueKind.Flag when value.Flag is { } flag && only == new ObservationValueInput(Flag: flag) => new FlagValue(flag),
             ValueKind.Stage when value.Stage is { } stage && only == new ObservationValueInput(Stage: stage) => new StageValue(stage),
             ValueKind.Text
@@ -126,7 +132,8 @@ internal sealed partial record IndicatorRule(
             or ValueKind.Count
             or ValueKind.Year
             or ValueKind.Flag
-            or ValueKind.Stage => null,
+            or ValueKind.Stage
+            or ValueKind.Number => null,
             _ => throw new UnreachableException($"The value kind {Kind} has no check."),
         };
     }

@@ -436,11 +436,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <header class="doc-head">
   <span class="doc-kind">Mapa drogi</span>
-  <h1>Poranek czeka na Twój test, potem wyniki kwartalne i ludzie</h1>
+  <h1>Poranek zbudowany, sprawdzisz go w powtórce historii; potem wyniki kwartalne i ludzie</h1>
   <div class="doc-meta"><span><b>Stan na:</b> 2026-12-12</span><span><a href="https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e">Mapa ontologii</a></span><span><a href="https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX">Na później</a></span><span><a href="https://claude.ai/artifact/Es6BTdefiQ3WZzraNwtHkg">Wpływ i wypuszczenie</a></span></div>
   <ul class="marks">
     <li class="mark holds">1 cel osiągnięty</li>
-    <li class="mark waits">poranek czeka na Twój test</li>
+    <li class="mark">następny: powtórka historii</li>
   </ul>
 </header>
 
@@ -468,11 +468,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <span class="state">W toku</span>
       <h3>Każdego ranka w kilka minut wiem, które założenia się ruszyły i dlaczego, także w dniu dodania spółki.</h3>
       <p><span class="lbl">Po czym poznasz:</span> 5 minut dziennie na 20 spółek, plus 4 minuty na każdy wątek, który wpływa na tezę.</p>
-      <p><span class="lbl">Jak daleko:</span> zbudowany w całości; czeka na Twój test na prawdziwym poranku.</p>
+      <p><span class="lbl">Jak daleko:</span> zbudowany w całości. Nie testujesz go ręcznie: uznamy go za sprawdzony, gdy przejdzie powtórkę historii (następny cel).</p>
       <p class="refs"><a href="https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP">Wątki tezy</a><a href="https://claude.ai/artifact/HHLcWtxY3QWLk2hm4eb1wq">Newsy</a></p>
     </li>
     <li class="next"><span class="dot"></span>
-      <span class="state">Następny</span>
+      <span class="state">Następny · nim sprawdzisz poranek</span>
+      <h3>Sprawdzam cały system na minionym półroczu w kilka godzin, zamiast czekać tygodniami.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> wybierasz spółkę i dzień sprzed pół roku (potem roku), a system przeżywa każdy dzień od tamtej pory tak jak naprawdę: pierwsze badanie, poranki, a gdy powstaną, badania przed i po wynikach oraz miesięczny przegląd wspólnej wiedzy. Nic nie widzi spoza swojego dnia. Bez tego nie przetestujesz systemu wcale, więc idzie przed wynikami kwartalnymi, a one od początku działają „na dzień D”.</p>
+      <p class="refs"><span>ADR 0007: każdy proces działa na dany dzień</span></p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
       <h3>Przed wynikami kwartalnymi wiem, na co czekam, a po nich, czy to dostałem.</h3>
       <p><span class="lbl">Po czym poznasz:</span> tydzień przed wynikami lista tego, co ma paść; po wynikach odpowiedź punkt po punkcie, a temat pominięty wraca jako sygnał. Bez tego strona w ogóle nie działa, więc idzie przed używaniem na co dzień.</p>
       <p class="refs"><a href="https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX">Na później: monitoring kwartalny</a></p>
@@ -506,7 +512,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
         <li>Wiem, czy moi użytkownicy na lata wychodzą na swoje.<small>Zwroty tych, którzy się podzielą; obserwacja, nie cel.</small></li>
         <li>O zmianie tezy dowiaduję się bez otwierania aplikacji.<small>E-mail, gdy założenie zmienia stan albo jest propozycja zmiany tezy.</small></li>
         <li>Śledzę też spółki z GPW.<small>Dziś tylko spółki z USA.</small></li>
-        <li>Wiem, jak dobrze produkt ocenia, bo sprawdziłem go na minionym roku.<small>Historia wstecz, dzień po dniu, bez zaglądania w przyszłość.</small></li>
         <li>Wiem, co pisze prawdziwy model, i nie wydaję na to więcej, niż pozwolę.<small>Testy jakości z limitem wydatków.</small></li>
         <li>Widzę, gdzie rynek rozjeżdża się z moją tezą.<small>Fakty, bez zaleceń.</small></li>
         <li>Widzę swoje pozycje z XTB obok stanu tez.<small>Trzeba sprawdzić, czy XTB pozwala je odczytać.</small></li>

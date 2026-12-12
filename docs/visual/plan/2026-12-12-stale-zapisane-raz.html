@@ -470,7 +470,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <tr><td>Na start tylko spółki z USA</td><td>Twoje preferencje</td><td>1</td></tr>
   </table>
   <ol class="leads">
-    <li><b>Jedno miejsce na rodzaj stałej.</b> Zasady produktu (dla każdego użytkownika), Twoje preferencje (tylko Ty), ADR (decyzja na kilka funkcji), AGENTS.md (jak budujemy); decyzja jednej funkcji zostaje w jej specu.</li>
+    <li><b>Używana raz zostaje w specu, druga użyta idzie do wspólnego miejsca.</b> Wspólne miejsca to zasady produktu (każdy użytkownik), Twoje preferencje (tylko Ty), ADR (kilka funkcji) i AGENTS.md (jak budujemy); nic nie wydzielamy na zapas.</li>
     <li><b>Cele też są zapisane raz; stała tylko na nie wskazuje.</b> Cel produktu i kamienie są na mapie drogi, cel funkcji w jej specu; stała ma „Służy:” z linkiem do jednego lub kilku celów i źródło (Twoja decyzja z datą, pomiar, dokumentacja), bez przepisywania celu.</li>
     <li><b>Spec pokazuje stałą tylko przez skutek.</b> W „Cel i stałe” zostaje jedno zdanie, co stała znaczy dla tej funkcji, i link; samo powtórzenie znika.</li>
     <li><b>Dwie stałe bez domu dostają dom.</b> „Kto uruchamia badanie” i „jedno wydanie rano” trafiają tam, gdzie wybierzesz niżej, w wersji, którą potwierdzisz.</li>
@@ -485,7 +485,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Wybory</h2>
   <ul class="leads">
     <li><b>Stała wskazuje cel, zamiast go przepisywać.</b> Jedna stała może służyć kilku celom, a jeden cel ma wiele stałych; przepisany cel rozjechałby się tak samo jak przepisana stała.<span class="note">Nie: cel słowami przy każdej stałej, bo cele powielałyby się w kilkunastu miejscach.</span></li>
-    <li><b>Bez nowego strażnika w bramce.</b> Cotygodniowy garden już szuka jednej reguły zapisanej w kilku miejscach różnymi słowami.<span class="note">Nie: test, który szuka zasad w tekście speców, bo łapałby słowa, nie sens, i dawał fałszywe alarmy.</span></li>
+    <li><b>Pilnuje struktura, nie proza: sprawdzenie strony speca odrzuca stałą bez źródła.</b> Źródło każdej stałej w „Cel i stałe” musi być linkiem do wspólnego miejsca albo decyzją z datą; agent, który przepisze zasadę bez linku, dostaje czerwony krok i zdanie, jak to naprawić.<span class="note">Nie: test, który szuka zasad w tekście speców, bo łapałby słowa, nie sens.</span></li>
+    <li><b>Tę samą stałą w dwóch specach znajduje cotygodniowy garden i proponuje jej przeniesienie.</b> To ocena sensu, więc robi ją agent raz w tygodniu, a nie bramka przy każdej zmianie.<span class="note">Skill pisania speca dostaje jedno zdanie: najpierw przeczytaj wspólne miejsca i linkuj.</span></li>
     <li><b>Specy poprawiam w miejscu i republikuję ich artefakty.</b> Zmiana dotyczy tylko „Cel i stałe”, kryteria i ich id zostają.<span class="note">Nie: nowe wersje speców, bo kryteria i testy się nie zmieniają.</span></li>
     <li><b>Przy okazji: źródło „research Transkrypty” w specu transkryptów zamieniam na Twoją decyzję z 10 grudnia.</b> To jedyny spec, który cytuje naszą stronę researchu.</li>
   </ul>

@@ -66,7 +66,20 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
 
     private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") =>
-        new("finish", Arguments(new { summary, notFound = RequiredFacts.All.Select(KebabCase.Of) }));
+        new(
+            "finish",
+            Arguments(
+                new
+                {
+                    summary,
+                    notFound = RequiredFacts
+                        .All.Select(KebabCase.Of)
+                        .Concat([$"revenue-engine-payer of {DefaultEngine}", $"revenue-engine-offering of {DefaultEngine}"]),
+                }
+            )
+        );
+
+    private const string DefaultEngine = "Kalibracja i subskrypcje oprogramowania";
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(

@@ -20,14 +20,14 @@ CREATE INDEX basics_checks_company ON basics_checks (company, id DESC);
 
 CREATE TABLE basics_answers (
     basics_check bigint NOT NULL REFERENCES basics_checks (id),
-    rule text NOT NULL,
+    rule text NOT NULL CHECK (rule IN ('share-issuance')),
     verdict text NOT NULL CHECK (verdict IN ('flag', 'no-flag', 'no-data')),
-    gap text,
+    gap text CHECK (gap IN ('filings-unavailable', 'no-figures', 'short-share-history', 'breakpoints-pending')),
     measured numeric,
     compared numeric,
     position int CHECK (position BETWEEN 0 AND 100),
-    period_from text,
-    period_to text,
+    period_from date,
+    period_to date,
     PRIMARY KEY (basics_check, rule),
     CHECK ((verdict = 'no-data') = (gap IS NOT NULL))
 );

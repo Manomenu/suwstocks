@@ -17,7 +17,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
 
     private const string AnswersOf = """
         SELECT c.company, a.rule, a.verdict, a.gap, a.measured, a.compared, a.position,
-            a.period_from AS PeriodFrom, a.period_to AS PeriodTo,
+            a.period_from::text AS PeriodFrom, a.period_to::text AS PeriodTo,
             (SELECT p.verdict FROM basics_checks pc JOIN basics_answers p ON p.basics_check = pc.id AND p.rule = a.rule
                 WHERE pc.company = c.company AND pc.id < c.id AND pc.filing IS NOT NULL AND pc.filing <> c.filing
                     AND (p.gap IS NULL OR p.gap <> ALL(@interruptions))
@@ -111,7 +111,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
                 scope.Command(
                     """
                     INSERT INTO basics_answers (basics_check, rule, verdict, gap, measured, compared, position, period_from, period_to)
-                    VALUES (@check, @rule, @verdict, @gap, @measured, @compared, @position, @from, @to)
+                    VALUES (@check, @rule, @verdict, @gap, @measured, @compared, @position, @from::date, @to::date)
                     """,
                     new
                     {

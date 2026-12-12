@@ -448,7 +448,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p><b>Cel:</b> ufasz faktowi bez otwierania źródła, bo jednym kliknięciem widzisz, co źródło mówi. Przykład: przy zapowiedzi „Przychód 2,6–2,7 mld $ w 2026” zamiast samego „transkrypt, 2026-02-24” widzisz <i>„We expect full-year 2026 revenue of 2.6 to 2.7 billion dollars.”</i> i kto to powiedział.</p>
   <ul class="leads">
     <li><b>Dowód, nie nasza wątpliwość.</b> Każdy fakt pokazuje zdania ze źródła, nigdy sam link; ile badań go potwierdza, zostaje nasze.<span class="note">Zasada produktu, ADR 0006, Twoja decyzja z 2026-12-12</span></li>
-    <li><b>Najpierw cytat, inaczej krótkie wyjaśnienie.</b> Gdy da się zacytować, jest cytat; przy danych z tabeli (XBRL, tabela w raporcie) jedno zdanie, która pozycja, okres i wartość to potwierdzają.<span class="note">Twoja decyzja z 2026-12-12</span></li>
+    <li><b>Najpierw cytat, inaczej krótkie wyjaśnienie.</b> Gdy da się zacytować, jest cytat; przy danych bez zdania (XBRL, tabela, wykres, infografika) jedno zdanie, gdzie w źródle i która pozycja, okres i wartość to potwierdzają.<span class="note">Twoja decyzja z 2026-12-12</span></li>
     <li><b>Dowód jest po angielsku.</b> Cytat ze źródła po chińsku nic Ci nie da.<span class="note">Twoja decyzja z 2026-12-12</span></li>
   </ul>
   <p class="muted">Usunięte: osobna ocena wiarygodności źródła przy fakcie, bo rodzaj źródła („prasa”, „10-K”) już ją niesie (ADR 0006).</p>
@@ -471,7 +471,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </div>
   </div>
-  <p class="muted">Szkic, nie zrzut. Cytat i wyjaśnienie z tabeli, oba po rozwinięciu etykiety źródła.</p>
+  <p class="muted">Szkic, nie zrzut. Cytat i wyjaśnienie danych bez zdania, oba po rozwinięciu etykiety źródła.</p>
 </section>
 
 <section data-role="acceptance">
@@ -479,7 +479,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy czytasz fakt albo zdarzenie</h3>
   <ul class="checks">
     <li><code>AC-fact-evidence-1</code> <b>Każde źródło pokazuje kluczowe zdania ze źródła.</b> Przy fakcie w wiedzy i przy zdarzeniu na osi wątku etykieta źródła rozwija się w cytat po angielsku i link do źródła, dla każdego źródła osobno.</li>
-    <li><code>AC-fact-evidence-2</code> <b>Dane z tabeli mają wyjaśnienie, odróżnione od cytatu.</b> Gdy źródło potwierdza fakt liczbą z tabeli, zamiast cytatu stoi jedno zdanie po angielsku z pozycją, okresem i wartością, oznaczone jako „wyjaśnienie”.</li>
+    <li><code>AC-fact-evidence-2</code> <b>Dane bez zdania mają wyjaśnienie, odróżnione od cytatu.</b> Gdy źródło potwierdza fakt tabelą, wykresem albo obrazkiem, zamiast cytatu stoi jedno zdanie po angielsku: gdzie w źródle (strona, tabela, wykres), pozycja, okres i wartość, oznaczone jako „wyjaśnienie”.</li>
     <li><code>AC-fact-evidence-3</code> <b>Nietypowy ruch ceny pokazuje swoje liczby.</b> Jego dowodem jest zmiana spółki, zmiana S&amp;P 500 i typowa wielkość ruchu tego dnia, wyliczone przez aplikację, nie napisane przez model.</li>
   </ul>
   <h3>Gdy badacz zapisuje fakt</h3>

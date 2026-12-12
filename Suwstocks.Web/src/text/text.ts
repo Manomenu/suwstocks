@@ -429,7 +429,7 @@ const pl = {
         yes: "tak",
         no: "nie",
         currency: "USD",
-        unconfirmed: "niepotwierdzone",
+        sourcesDiffer: "Źródła się różnią",
         indicators: {
             "revenue-engine-payer": "Kto płaci",
             "revenue-engine-offering": "Za co",
@@ -469,11 +469,6 @@ const pl = {
             "separate-revenue-line": "osobna linia przychodów",
             abandoned: "porzucona",
         } satisfies Record<Schemas["InitiativeStage"], string>,
-        statuses: {
-            current: "obowiązuje",
-            superseded: "zastąpiona",
-            disputed: "sporna",
-        } satisfies Record<Schemas["ObservationStatus"], string>,
         sourceKinds: {
             filing: "raport spółki",
             announcement: "komunikat spółki",

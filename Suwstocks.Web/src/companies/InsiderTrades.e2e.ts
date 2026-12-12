@@ -61,7 +61,7 @@ test.afterAll(async ({ request }) => {
     await request.delete(`${TWIN}/sec/twin/insider-filings`);
 });
 
-test("AC-company-knowledge-37: a research records by itself only the insiders' own buys and sales from their filings of the last month, shows them at management and on the events, and records a filing once", async ({
+test("AC-company-knowledge-37: a research records by itself only the insiders' own buys and sales from their filings of the last month up to the research day, shows them at management and on the events, and records a filing once", async ({
     page,
 }) => {
     const sold = daysAgo(4);
@@ -83,6 +83,10 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     ]);
     await filed(page, "0009000030-26-000005", daysAgo(45), "Moss Hana", OFFICER, false, [
         { date: daysAgo(46), code: "S", shares: 700, price: 15 },
+    ]);
+
+    await filed(page, "0009000030-26-000006", daysAgo(-2), "Moss Hana", OFFICER, false, [
+        { date: daysAgo(-2), code: "P", shares: 300, price: 12 },
     ]);
 
     await addCompany(page, TICKER);

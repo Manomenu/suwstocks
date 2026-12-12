@@ -14,7 +14,12 @@ internal sealed partial class InsiderTrades(
     private const string Form = "4";
     private const string SourceTitle = "SEC Form 4";
 
-    public async Task<IReadOnlyList<Uri>> CollectAsync(SecCompany company, DateOnly since, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Uri>> CollectAsync(
+        SecCompany company,
+        DateOnly since,
+        DateOnly today,
+        CancellationToken cancellationToken
+    )
     {
         var listed = await sec.ListFilingsAsync(company.Cik, cancellationToken);
         var known = (await events.EventsAsync(company.Ticker, null, cancellationToken))
@@ -25,7 +30,12 @@ internal sealed partial class InsiderTrades(
         List<Uri> recorded = [];
         foreach (var filing in listed.Match(filings => filings, _ => []))
         {
-            if (filing.Form != Form || filing.FilingDate < since || known.Contains(sec.DocumentAddress(filing)))
+            if (
+                filing.Form != Form
+                || filing.FilingDate < since
+                || filing.FilingDate > today
+                || known.Contains(sec.DocumentAddress(filing))
+            )
             {
                 continue;
             }

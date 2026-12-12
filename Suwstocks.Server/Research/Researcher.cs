@@ -143,7 +143,7 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
-        foreach (var trade in await insiders.CollectAsync(company, since, cancellationToken))
+        foreach (var trade in await insiders.CollectAsync(company, since, today, cancellationToken))
         {
             tally.Event(trade);
         }

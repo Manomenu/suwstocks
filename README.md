@@ -34,8 +34,8 @@ just tmux-dev start
 ```
 
 First it asks where the researcher takes its model and the companies' filings from: the twin (press Enter; a pretend model
-and two sample companies, free) or the real model through OpenRouter, the real filings of the SEC, Tiingo's prices and Finnhub's news, which cost tokens.
-The real ones need four lines in the `.env` file at the root of the repository, and the question says which one is
+and two sample companies, free) or the real model through OpenRouter, the real filings of the SEC, Tiingo's prices, Finnhub's news and Parallel's web search, which cost tokens.
+The real ones need five lines in the `.env` file at the root of the repository, and the question says which one is
 missing:
 
 ```sh
@@ -43,6 +43,7 @@ OpenRouter__ApiKey=<your key from https://openrouter.ai/keys>
 Sec__UserAgent="<your name> <your contact e-mail>"
 Tiingo__ApiKey=<your key from https://www.tiingo.com/account/api/token, a free account>
 Finnhub__ApiKey=<your key from https://finnhub.io/dashboard, a free account>
+Parallel__ApiKey=<your key from https://platform.parallel.ai>
 ```
 
 Then it asks whether to turn on the debug mode (press Enter for yes): a round button in the bottom right corner whose

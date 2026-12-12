@@ -116,18 +116,19 @@ test("AC-company-knowledge-14: a value from a primary source holds even when the
     await expect(fact.filter({ hasText: "45%" })).toContainText("sporna");
 });
 
-test("AC-company-knowledge-15: an event known only from the press is unconfirmed until a primary source joins it", async ({ page }) => {
+test("AC-company-knowledge-15: an event from the press shows the source kind and no mark of certainty", async ({ page }) => {
     const ticker = await company(page);
     const recorded = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const lawsuit = row(part(page, "Zdarzenia"), "Pozew o rynek kamer");
-    await expect(lawsuit).toContainText("niepotwierdzone");
+    await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /]);
+    await expect(lawsuit).not.toContainText("potwierdz");
 
     await done(page, "record-event", { company: ticker, event: recorded.subject?.id, source: source("court", "Postanowienie sądu") });
     await page.reload();
 
-    await expect(lawsuit).not.toContainText("niepotwierdzone");
-    await expect(lawsuit.getByRole("link")).toHaveCount(2);
+    await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /, /^sąd, /]);
+    await expect(lawsuit).not.toContainText("potwierdz");
 });
 
 test("AC-company-knowledge-10: two sources that disagree are shown side by side with the one that holds", async ({ page }) => {
@@ -161,7 +162,6 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     const listed = part(page, "Zdarzenia").getByRole("listitem");
     await expect(listed).toHaveCount(1);
     await expect(listed.getByRole("link")).toHaveAttribute("href", lawsuit.url);
-    await expect(listed).toContainText("niepotwierdzone");
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(probe.at)}`);
     await expect(listed).toHaveCount(2);

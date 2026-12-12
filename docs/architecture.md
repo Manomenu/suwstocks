@@ -343,7 +343,7 @@ source to it instead of a second observation. A new leader recorded over a known
 
 Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
-(the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
+(the events, newest first, each with its sources, as known at `asOf` when given; no mark of certainty: the reader judges the source kind).
 
 What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, and a period or none for every period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event

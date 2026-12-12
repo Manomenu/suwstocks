@@ -2493,7 +2493,6 @@
           "kind",
           "title",
           "occurredOn",
-          "confirmed",
           "cause",
           "sources",
           "mergedAt"
@@ -2517,9 +2516,6 @@
           "occurredOn": {
             "type": "string",
             "format": "date"
-          },
-          "confirmed": {
-            "type": "boolean"
           },
           "cause": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",

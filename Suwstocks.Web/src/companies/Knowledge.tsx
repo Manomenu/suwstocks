@@ -182,7 +182,6 @@ function Events({ events }: { events: CompanyEvent[] }) {
                         <div className="flex flex-wrap items-baseline gap-x-2">
                             <span className="text-sm text-muted-foreground">{knowledge.eventKinds[event.kind]}</span>
                             <span>{event.title}</span>
-                            {!event.confirmed && <Badge variant="warning">{knowledge.unconfirmed}</Badge>}
                         </div>
                         {event.kind === "price-move" && <Cause move={event} events={events} />}
                         <Sources sources={event.sources} />

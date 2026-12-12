@@ -425,7 +425,6 @@ const pl = {
         yes: "tak",
         no: "nie",
         currency: "USD",
-        unconfirmed: "niepotwierdzone",
         indicators: {
             "revenue-engine-payer": "Kto płaci",
             "revenue-engine-offering": "Za co",

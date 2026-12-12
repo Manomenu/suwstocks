@@ -215,12 +215,12 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
 
         Assert.Empty(events);
         var change = Assert.Single(changed);
-        Assert.Equal((EventKind.ManagementChange, "Jane Doe", true), (change.Kind, change.Title, change.Confirmed));
+        Assert.Equal((EventKind.ManagementChange, "Jane Doe"), (change.Kind, change.Title));
         Assert.Equal("2025", Assert.Single(change.Sources).Title);
     }
 
     [Fact]
-    public async Task A_leader_change_first_reported_by_the_press_is_confirmed_by_a_later_filing()
+    public async Task A_leader_change_first_reported_by_the_press_gains_the_later_filing_as_a_source()
     {
         var (client, ticker) = await CompanyAsync();
         foreach (
@@ -246,7 +246,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
 
         var change = Assert.Single(await Facts.EventsAsync(client, ticker));
 
-        Assert.Equal(("Jane Doe", true, 2), (change.Title, change.Confirmed, change.Sources.Count));
+        Assert.Equal(("Jane Doe", 2), (change.Title, change.Sources.Count));
     }
 
     [Fact]

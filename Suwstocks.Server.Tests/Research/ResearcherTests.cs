@@ -536,7 +536,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task A_first_research_reads_no_further_until_it_records_or_names_what_it_did_not_find_and_after_its_budget_only_records_and_finishes()
+    public async Task A_first_research_reads_as_many_parts_as_it_chooses_before_recording_and_after_its_budget_only_records_and_finishes()
     {
         var before = App.Twin.OpenRouter.Received.Count;
         var noteAcquisitions = new ScriptedCall("note_not_found", Arguments(new { indicators = Acquisitions }));
@@ -573,11 +573,10 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
         Assert.Equal((true, 1), (run.Finished(), run.Facts));
         Assert.StartsWith("Characters 20 to ", ToolMessage(requests[1], 2), StringComparison.Ordinal);
-        Assert.StartsWith("Refused, nothing read", ToolMessage(requests[1], 3), StringComparison.Ordinal);
-        Assert.Contains("Not recorded yet: ", ToolMessage(requests[1], 3), StringComparison.Ordinal);
+        Assert.StartsWith("Characters 30 to ", ToolMessage(requests[1], 3), StringComparison.Ordinal);
         Assert.StartsWith("Noted as not found: acquisition-spending", ToolMessage(requests[2]), StringComparison.Ordinal);
         Assert.StartsWith("Characters 30 to ", ToolMessage(requests[3], -6), StringComparison.Ordinal);
-        Assert.StartsWith("Refused, nothing read", ToolMessage(requests[3], -2), StringComparison.Ordinal);
+        Assert.StartsWith("Characters 60 to ", ToolMessage(requests[3], -2), StringComparison.Ordinal);
         Assert.Equal(6, requests.Count);
         Assert.Equal(
             ["record_observation", "record_event", "note_not_found", "finish"],

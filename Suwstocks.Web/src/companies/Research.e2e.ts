@@ -303,7 +303,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, read a fourth part without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
@@ -355,7 +355,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
     const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
     expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
-    expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
+    expect(reads[3]?.content).toMatch(/^Characters /u);
     expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
     expect(reads[5]?.content).toMatch(/^Characters /u);
     expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: the budget is spent/u);

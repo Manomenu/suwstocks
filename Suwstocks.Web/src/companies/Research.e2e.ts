@@ -457,7 +457,12 @@ test("AC-company-knowledge-38: a first research cannot finish until every revenu
             subject: { name },
             ...(period === undefined ? {} : { period }),
             value,
-            source: { url: `https://example.com/${marker}-${indicator}-${name}`, kind: "press", title: "Corvane", publishedOn: "2026-11-20" },
+            source: {
+                url: `https://example.com/${marker}-${indicator}-${name}`,
+                kind: "press",
+                title: "Corvane",
+                publishedOn: "2026-11-20",
+            },
         });
     const others = REQUIRED_FACTS.filter((fact) => fact !== "revenue-engine-share");
     await scriptResearch(page, "CRVN", [

@@ -1,4 +1,4 @@
-import { Anchor, Badge, Button, formatDate, Input, Label, Paper } from "@maniumek/suwfrontkit";
+import { Anchor, Button, formatDate, Input, Label, Paper } from "@maniumek/suwfrontkit";
 import type { ReactNode } from "react";
 
 import { text } from "../text/text";
@@ -34,13 +34,10 @@ function Sources({ sources }: { sources: Source[] }) {
     );
 }
 
-function Claim({ slot, observation, mark }: { slot: Slot; observation: Observation; mark: boolean }) {
+function Claim({ slot, observation }: { slot: Slot; observation: Observation }) {
     return (
         <div data-fact className="flex flex-wrap items-baseline gap-x-2">
             <span>{valueText(slot, observation)}</span>
-            {mark && (
-                <Badge variant={observation.status === "disputed" ? "warning" : "neutral"}>{knowledge.statuses[observation.status]}</Badge>
-            )}
             <Sources sources={observation.sources} />
         </div>
     );
@@ -53,18 +50,16 @@ function Fact({ slot }: { slot: Slot }) {
     const current = slot.observations.filter((observation) => observation.status === "current");
     return (
         <div className="flex flex-col gap-1">
-            {current.map((observation) => (
-                <Claim key={observation.id} slot={slot} observation={observation} mark={disputed.length > 0} />
-            ))}
-            {disputed.map((observation) => (
-                <Claim key={observation.id} slot={slot} observation={observation} mark />
+            {disputed.length > 0 && <span className="text-sm text-muted-foreground">{knowledge.sourcesDiffer}</span>}
+            {[...current, ...disputed].map((observation) => (
+                <Claim key={observation.id} slot={slot} observation={observation} />
             ))}
             {superseded.length > 0 && (
                 <details className="text-sm text-muted-foreground">
                     <summary className="cursor-pointer">{knowledge.earlier(superseded.length)}</summary>
                     {superseded.map((observation) => (
                         <div key={observation.id} className="flex flex-wrap items-baseline gap-x-2">
-                            <Claim slot={slot} observation={observation} mark />
+                            <Claim slot={slot} observation={observation} />
                             <span className="text-xs">{knowledge.recorded(formatDate(observation.recordedAt))}</span>
                         </div>
                     ))}
@@ -182,7 +177,6 @@ function Events({ events }: { events: CompanyEvent[] }) {
                         <div className="flex flex-wrap items-baseline gap-x-2">
                             <span className="text-sm text-muted-foreground">{knowledge.eventKinds[event.kind]}</span>
                             <span>{event.title}</span>
-                            {!event.confirmed && <Badge variant="warning">{knowledge.unconfirmed}</Badge>}
                         </div>
                         {event.kind === "price-move" && <Cause move={event} events={events} />}
                         <Sources sources={event.sources} />

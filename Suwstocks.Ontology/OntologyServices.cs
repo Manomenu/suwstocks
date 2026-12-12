@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
@@ -14,6 +15,7 @@ public static class OntologyServices
     public static IServiceCollection AddOntology(this IServiceCollection services, IConfiguration configuration, bool migrateOnStart)
     {
         services.AddDatabase(configuration, migrateOnStart);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ActionPipeline>();
         services.AddSingleton<ActionRegistry>();
         services.AddSingleton<Journal>();

@@ -2,6 +2,7 @@ import { Alert, Anchor, Badge, Button, cn, formatTime, Tooltip } from "@maniumek
 import { useQuery } from "@tanstack/react-query";
 import { ScanSearch } from "lucide-react";
 
+import { useNow } from "../api/clock";
 import { when } from "../screen/when";
 import { text } from "../text/text";
 import { checksQuery, type CompanyCheck, type ResearchAnswer, type ResearchFailure, researchQuery, type ResearchRun } from "./api";
@@ -51,9 +52,12 @@ export function ResearchRunning({ research: { run } }: { research: Research }) {
 
 function Failed({ failure, check }: { failure: ResearchFailure; check: CompanyCheck | undefined }) {
     const reason = research.failures[failure];
+    const now = useNow();
     return (
         <Alert variant="destructive">
-            {check === undefined ? research.failed(reason) : research.failedRetry(reason, when(check.nextCheckAt))}
+            {check === undefined || now === undefined
+                ? research.failed(reason)
+                : research.failedRetry(reason, when(check.nextCheckAt, now))}
         </Alert>
     );
 }

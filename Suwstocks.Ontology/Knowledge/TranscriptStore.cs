@@ -39,7 +39,7 @@ public sealed class TranscriptStore(NpgsqlDataSource dataSource)
         var transcript = await scope.Connection.ExecuteScalarAsync<long?>(
             scope.Command(
                 """
-                INSERT INTO transcripts (company, quarter, url) VALUES (@company, @quarter, @url)
+                INSERT INTO transcripts (company, quarter, url, kept_at) VALUES (@company, @quarter, @url, @now)
                 ON CONFLICT DO NOTHING
                 RETURNING id
                 """,
@@ -48,6 +48,7 @@ public sealed class TranscriptStore(NpgsqlDataSource dataSource)
                     company,
                     quarter = input.Quarter,
                     url = input.Url.AbsoluteUri,
+                    now = scope.Now,
                 },
                 cancellationToken
             )

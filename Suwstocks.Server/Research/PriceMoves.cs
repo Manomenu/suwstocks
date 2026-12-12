@@ -3,6 +3,7 @@ namespace Suwstocks.Server.Research;
 internal static class PriceMoves
 {
     public const int Sessions = 250;
+    public const int FewestSessions = 60;
     public const double Times = 3;
     private const double MarketStood = 1;
 
@@ -26,9 +27,10 @@ internal static class PriceMoves
                 ),
         ];
         List<PriceMove> unusual = [];
-        for (var index = Sessions; index < days.Count; index++)
+        for (var index = FewestSessions; index < days.Count; index++)
         {
-            var window = days.GetRange(index - Sessions, Sessions);
+            var size = Math.Min(index, Sessions);
+            var window = days.GetRange(index - size, size);
             var beta = Beta(window);
             var typical = Deviation([.. window.Select(day => (day with { Beta = beta }).Excess)]);
             var day = days[index] with { Beta = beta, Typical = typical };

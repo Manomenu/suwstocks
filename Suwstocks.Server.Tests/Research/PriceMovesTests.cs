@@ -42,8 +42,9 @@ public sealed class PriceMovesTests
     {
         var company = Closes([.. Alternating(Before - 60, 0.3), .. Alternating(60, 3), -6]);
 
-        var move = Assert.Single(PriceMoves.Unusual(company, Flat(Before + 1), FirstDay));
-        Assert.Equal(FirstDay.AddDays(Before + 1), move.Day);
+        var moves = PriceMoves.Unusual(company, Flat(Before + 1), FirstDay.AddDays(Before + 1));
+
+        Assert.Equal(FirstDay.AddDays(Before + 1), Assert.Single(moves).Day);
     }
 
     [Fact]
@@ -70,12 +71,20 @@ public sealed class PriceMovesTests
     }
 
     [Fact]
-    public void A_day_without_a_full_window_before_it_or_before_the_first_day_looked_at_is_not_judged()
+    public void A_company_listed_shorter_than_the_window_is_judged_against_all_its_sessions_from_the_fewest_on()
     {
-        var few = Closes([.. Alternating(Window - 20, 0.3), -4]);
+        var young = Closes([.. Alternating(100, 0.3), -4]);
+        var tooYoung = Closes([.. Alternating(PriceMoves.FewestSessions - 10, 0.3), -4]);
+
+        Assert.Single(PriceMoves.Unusual(young, Flat(101), FirstDay));
+        Assert.Empty(PriceMoves.Unusual(tooYoung, Flat(PriceMoves.FewestSessions - 9), FirstDay));
+    }
+
+    [Fact]
+    public void A_day_before_the_first_day_looked_at_is_not_judged()
+    {
         var enough = Closes([.. Alternating(Before, 0.3), -4]);
 
-        Assert.Empty(PriceMoves.Unusual(few, Flat(Window - 19), FirstDay));
         Assert.Empty(PriceMoves.Unusual(enough, Flat(Before + 1), FirstDay.AddDays(Before + 2)));
     }
 

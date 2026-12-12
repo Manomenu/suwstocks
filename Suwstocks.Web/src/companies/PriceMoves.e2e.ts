@@ -21,6 +21,7 @@ const ABOVE_THE_LINE = -3.5;
 const BELOW_THE_LINE = -2.5;
 const MARKET_FALL = -5;
 const JUMPY_QUARTER = 60;
+const YOUNG_SESSIONS = 100;
 const AFTER_THE_QUARTER = -6;
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
@@ -83,11 +84,11 @@ test.afterAll(async ({ request }) => {
     await clearPrices(request);
 });
 
-test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research of a company with a thesis turns each unusual price move into a judged event with its cause or none, and does not judge it again", async ({
+test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research of a company with a thesis, here one listed for 100 sessions only, turns each unusual price move into a judged event with its cause or none, and does not judge it again", async ({
     page,
 }) => {
     await seed(page, "SPY", () => 0);
-    await seed(page, "MRRW", (day, index) => {
+    await seedPrices(page, "MRRW", DAYS.slice(-YOUNG_SESSIONS), (day, index) => {
         if (day === DROP_DAY) return CALM_DROP;
         if (day === RISE_DAY) return LATER_RISE;
         return index % 2 === 0 ? CALM : -CALM;

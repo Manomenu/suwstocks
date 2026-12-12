@@ -32,7 +32,8 @@ another look. His first idea was a personal ontology per user, merged into a sha
 - Research that starts from the shared knowledge would repeat it instead of confirming it.
 - A visible "unconfirmed" mark would teach the reader to distrust everything his own research just found.
 
-## Open
+## What it changes now
 
-The press-only "niepotwierdzone" mark of the company knowledge spec (AC-company-knowledge-15) is reconsidered when this is
-built. Built for: the milestone "five friends" of the roadmap.
+The press-only "niepotwierdzone" mark of the company knowledge spec (AC-company-knowledge-15) goes, decided by the owner
+on 2026-12-12: an event from the press shows its quote and its source with the kind of source ("prasa"), and a reader who
+does not trust the press judges that himself. Built for: the milestone "five friends" of the roadmap.

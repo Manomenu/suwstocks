@@ -438,7 +438,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
   <ul class="marks">
     <li class="mark">5 kryteriów</li>
-    <li class="mark waits">2 pytania czekają na Ciebie</li>
+    <li class="mark waits">czeka na Twoją zgodę</li>
   </ul>
 </header>
 
@@ -484,33 +484,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Że model zapomni, co wie.</b> Polecenie mówi mu, że dziś jest dzień D i ma korzystać tylko z tego, co było wtedy wiadomo; to samo zdanie stoi w zwykłym działaniu.</li>
     <li><b>Prawdziwego Claude'a w testach.</b> Test ustawia tezę tą samą akcją, którą Claude robi w Twoim imieniu; rozmowa z Claude'em zostaje Twoja.</li>
+    <li><b>Osobnego limitu kosztu powtórki.</b> Koszt wynika z budżetu dziennego spółki, który już ustawiasz; drugi suwak byłby tym samym w innym miejscu.</li>
     <li><b>Szybkości.</b> Pół roku ma przejść w godziny, ale testy nie obiecują czasu; to zależy od modelu i liczby wywołań.</li>
     <li><b>Ocenę „czy system miał rację”.</b> Najpierw przeglądasz poranki sam; porównanie z tym, co się potem stało, przyjdzie, gdy będzie wiadomo, czego w nim szukać.</li>
   </ul>
   <div class="cols">
-    <div class="chosen"><h4>Wyszukiwanie z kopii stron z danego dnia, w produkcie i w powtórce</h4><p>Badacz szuka w sieci jednym narzędziem, które zawsze dostaje dzień z zegara; w produkcie to dziś, więc działa jak zwykła wyszukiwarka.</p></div>
+    <div class="chosen"><h4>Parallel Lookback, w produkcie i w powtórce</h4><p>Badacz szuka w sieci jednym narzędziem, które zawsze dostaje dzień z zegara; w produkcie to dziś. Ta sama wyszukiwarka i cena co dziś ($1 za 1000), 3 lata wstecz; gdyby Parallel odmówił dostępu, oba tryby przechodzą na Perplexity Time Machine.</p></div>
     <div class="rejected"><h4>Filtr dat na zwykłej wyszukiwarce</h4><p>Strona o wynikach z maja, poprawiona w sierpniu, przechodzi przez filtr z treścią z sierpnia; w badaniu ACL 2026 tak wyciekała odpowiedź w 41–55% pytań.</p></div>
     <div class="rejected"><h4>Powtórka bez wyszukiwania</h4><p>Produkt szuka w sieci, więc powtórka oceniłaby słabszy produkt niż prawdziwy.</p></div>
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q2">
-      <legend>Którą wyszukiwarkę z kopiami stron?</legend>
-      <p class="why">Zmienia wyszukiwanie także w produkcie, bo powtórka ma działać tak samo.</p>
-      <label data-recommended><input type="radio" value="perplexity"><span><b>Perplexity Time Machine</b><small>rok wstecz, zwykły klucz, $5 za 1000 wyszukań, pełny tekst strony $1 za 1000</small></span></label>
-      <label><input type="radio" value="parallel"><span><b>Parallel Lookback</b><small>3 lata wstecz, $1 za 1000, tylko przez dział sprzedaży</small></span></label>
-    </fieldset>
-    <fieldset data-id="q3">
-      <legend>Ile najwyżej może kosztować jedna powtórka?</legend>
-      <p class="why">Pół roku to ok. 126 poranków; przy zalecanym $0,02 dziennie wychodzi ok. $2,5 plus wyszukiwania.</p>
-      <label data-recommended><input type="radio" value="budget"><span><b>Tyle, ile wynika z budżetu dziennego spółki</b><small>pokazane przed startem, bez osobnego limitu</small></span></label>
-      <label><input type="radio" value="cap"><span><b>Osobny limit na powtórkę</b><small>wpisujesz kwotę przy starcie</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
 <p class="muted">Szczegóły na pytanie: jak każde źródło odcina dzień, gdzie żyją dane powtórki, jak dołączą wyniki kwartalne.</p>
 <!-- CONTENT END -->

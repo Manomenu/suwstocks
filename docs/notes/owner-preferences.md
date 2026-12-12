@@ -13,6 +13,10 @@ A new preference goes here the day the owner states it.
   Contrarian bets on shrinking businesses are not his style.
 - No microcaps: a company below the 20th percentile of NYSE market caps is not tracked (data are poor, control is
   weaker, analysts few). The line is computed, not a fixed amount, so it never needs updating.
+- The product does not impose this style (owner's decision 2026-12-12: suwstocks serves many investors). The growth and
+  microcap conditions are his own filter, not a screen of the product; they come back only as a style each user sets for
+  himself, once there are many accounts ("Na później"). The red flags of the product are only those that hold for every
+  long-term investor.
 
 ## Scope
 

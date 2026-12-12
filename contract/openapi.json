@@ -2406,13 +2406,10 @@
       "BasicsAnswer": {
         "required": [
           "rule",
-          "kind",
           "verdict",
           "gap",
           "measured",
           "compared",
-          "earlier",
-          "earlierOn",
           "position",
           "from",
           "to",
@@ -2422,9 +2419,6 @@
         "properties": {
           "rule": {
             "$ref": "#/components/schemas/BasicsRule"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/BasicsKind"
           },
           "verdict": {
             "$ref": "#/components/schemas/BasicsVerdict"
@@ -2456,22 +2450,6 @@
               "string"
             ],
             "format": "double"
-          },
-          "earlier": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "earlierOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
           },
           "position": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -2547,22 +2525,6 @@
             ],
             "format": "double"
           },
-          "earlier": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "earlierOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
           "position": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -2610,44 +2572,24 @@
         "enum": [
           "filings-unavailable",
           "no-figures",
-          "short-revenue-history",
-          "no-shares",
-          "price-unavailable",
-          "line-unavailable",
-          "forecasts-unavailable",
-          "no-forecasts",
-          "no-earlier-forecast",
           "short-share-history",
           "breakpoints-pending"
         ]
       },
-      "BasicsKind": {
-        "enum": [
-          "style",
-          "flag"
-        ]
-      },
       "BasicsRule": {
         "enum": [
-          "not-microcap",
-          "revenue-growing",
-          "forecasts-raised",
           "share-issuance"
         ]
       },
       "BasicsSummary": {
         "required": [
           "ticker",
-          "style",
           "flags"
         ],
         "type": "object",
         "properties": {
           "ticker": {
             "type": "string"
-          },
-          "style": {
-            "$ref": "#/components/schemas/StyleFit"
           },
           "flags": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -2661,8 +2603,6 @@
       },
       "BasicsVerdict": {
         "enum": [
-          "fits",
-          "does-not-fit",
           "flag",
           "no-flag",
           "no-data"
@@ -3303,32 +3243,6 @@
             ],
             "format": "int32",
             "default": 0
-          }
-        }
-      },
-      "ForecastInput": {
-        "required": [
-          "fiscalYearEnd",
-          "knownOn",
-          "eps"
-        ],
-        "type": "object",
-        "properties": {
-          "fiscalYearEnd": {
-            "type": "string",
-            "format": "date"
-          },
-          "knownOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "eps": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
           }
         }
       },
@@ -4259,8 +4173,7 @@
         "required": [
           "company",
           "filing",
-          "answers",
-          "forecasts"
+          "answers"
         ],
         "type": "object",
         "properties": {
@@ -4281,12 +4194,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BasicsAnswerInput"
-            }
-          },
-          "forecasts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ForecastInput"
             }
           },
           "breakpoints": {
@@ -5112,13 +5019,6 @@
             ]
           }
         }
-      },
-      "StyleFit": {
-        "enum": [
-          "fits",
-          "does-not-fit",
-          "unknown"
-        ]
       },
       "ThesisChangeInput": {
         "required": [

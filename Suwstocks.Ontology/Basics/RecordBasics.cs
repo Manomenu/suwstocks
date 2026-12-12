@@ -8,7 +8,7 @@ public sealed class RecordBasics : ActionDefinition<RecordBasicsInput>
     public override ActionName Name => ActionName.RecordBasics;
 
     public override string Description =>
-        "Records the basics check of a company, computed by the app's code from the SEC filings, the price, the NYSE size breakpoints and the analysts' consensus, never by a model: an answer for every style condition and every red flag, and the consensus forecasts it read. Only the app runs it; Claude cannot.";
+        "Records the basics check of a company, computed by the app's code from the SEC filings and the NYSE breakpoints of share issuance, never by a model: an answer for every red flag. Only the app runs it; Claude cannot.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.BasicsCheck;
 
@@ -37,8 +37,7 @@ public sealed class RecordBasics : ActionDefinition<RecordBasicsInput>
     private static bool IsComplete(RecordBasicsInput input) =>
         input.Answers.Select(answer => answer.Rule).Order().SequenceEqual(Enum.GetValues<BasicsRule>())
         && input.Answers.All(answer =>
-            BasicsKinds.Fits(answer.Rule, answer.Verdict)
-            && answer.Verdict == BasicsVerdict.NoData == (answer.Gap is not null)
+            answer.Verdict == BasicsVerdict.NoData == (answer.Gap is not null)
             && (answer.Position is null or (>= 0 and <= IssuanceBreakpoints.Top))
         )
         && (input.Breakpoints is null || input.Breakpoints.IsComplete);

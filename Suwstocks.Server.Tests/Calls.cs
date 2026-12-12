@@ -44,7 +44,7 @@ internal static class Calls
         var answers = Enum.GetValues<BasicsRule>().Select(rule => BasicsAnswerInput.Missing(rule, BasicsGap.FilingsUnavailable)).ToList();
         var outcome = await services
             .GetRequiredService<ActionPipeline>()
-            .RunAsync(action, Actor.BasicsCheck, new RecordBasicsInput(ticker, null, answers, []), TestContext.Current.CancellationToken);
+            .RunAsync(action, Actor.BasicsCheck, new RecordBasicsInput(ticker, null, answers), TestContext.Current.CancellationToken);
         Assert.Null(outcome.Match<ActionRefusal?>(_ => null, reason => reason));
     }
 

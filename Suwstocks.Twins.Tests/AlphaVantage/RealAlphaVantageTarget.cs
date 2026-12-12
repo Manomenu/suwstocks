@@ -6,7 +6,7 @@ internal static class RealAlphaVantageTarget
 
     public static string? SkipReason(Func<string, string?> environment) =>
         string.IsNullOrWhiteSpace(environment(KeyVariable))
-            ? $"the real Alpha Vantage run needs {KeyVariable}: the key of a free Alpha Vantage account; it spends 4 of the 25 requests of the day (docs/development.md)"
+            ? $"the real Alpha Vantage run needs {KeyVariable}: a free Alpha Vantage key (docs/development.md)"
             : null;
 
     public static AlphaVantageTarget From(Func<string, string?> environment) =>

@@ -12,15 +12,10 @@ internal static class BasicsEndpoints
         new(
             "company-basics",
             "/api/companies/{ticker}/basics",
-            "Reads a company's latest basics check, computed by code before any research: for each style condition of the owner (not a microcap, revenue growing, analysts raising their earnings forecasts) and each red flag backed by research (share issuance over five years), the verdict, the figures and the period it was computed from, or no data with the reason, and the previous verdict when the latest report changed it. null when the company was not checked yet.",
+            "Reads a company's latest basics check, computed by code before any research: for each red flag backed by research (share issuance over five years), the verdict, the figures and the period it was computed from, or no data with the reason, and the previous verdict when the latest report changed it. null when the company was not checked yet.",
             CompanyAsync
         ),
-        new(
-            "list-basics",
-            "/api/basics",
-            "Lists, for every checked company, whether it fits the owner's growth style (fits, does not fit, or unknown when a condition has no data) and how many red flags it has.",
-            List
-        ),
+        new("list-basics", "/api/basics", "Lists, for every checked company, how many red flags it has.", List),
     ];
 
     public static void MapBasics(this IEndpointRouteBuilder routes)

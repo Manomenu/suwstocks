@@ -40,7 +40,6 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["Tiingo:BaseUrl"] = twin.TiingoBaseAddress.AbsoluteUri,
             ["Logos:BaseUrl"] = twin.LogoBaseAddress.AbsoluteUri,
             ["Finnhub:BaseUrl"] = twin.FinnhubBaseAddress.AbsoluteUri,
-            ["French:BaseUrl"] = twin.FrenchBaseAddress.AbsoluteUri,
             ["AlphaVantage:BaseUrl"] = twin.AlphaVantageBaseAddress.AbsoluteUri,
         };
 

@@ -4,12 +4,7 @@ using Suwstocks.Ontology.Knowledge;
 
 namespace Suwstocks.Server.Research;
 
-internal sealed partial class AlphaVantageClient(
-    HttpClient http,
-    AlphaVantagePace pace,
-    IOptions<AlphaVantageOptions> options,
-    ILogger<AlphaVantageClient> logger
-)
+internal sealed partial class AlphaVantageClient(HttpClient http, IOptions<AlphaVantageOptions> options, ILogger<AlphaVantageClient> logger)
 {
     private static readonly string[] LimitWords = ["rate limit", "requests per day", "per second", "sparingly"];
 
@@ -34,7 +29,6 @@ internal sealed partial class AlphaVantageClient(
         var address = TranscriptAddress(ticker, quarter);
         try
         {
-            await pace.WaitAsync(cancellationToken);
             using var response = await http.GetAsync(
                 new Uri($"{address.AbsoluteUri}&apikey={Uri.EscapeDataString(key)}"),
                 cancellationToken

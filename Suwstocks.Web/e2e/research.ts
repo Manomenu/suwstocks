@@ -32,6 +32,15 @@ export async function researchEnded(page: Page, ticker: string): Promise<void> {
         .toMatch(/^(finished|failed)$/);
 }
 
+export async function noResearchRunning(page: Page, ticker: string): Promise<void> {
+    await expect
+        .poll(async () => {
+            const runs = (await (await page.request.get("/api/research")).json()) as Run[];
+            return runs.find((run) => run.ticker === ticker)?.state.kind ?? "finished";
+        }, WHILE_RESEARCHING)
+        .toMatch(/^(finished|failed)$/);
+}
+
 export async function researchFinished(page: Page, ticker: string): Promise<void> {
     await expect
         .poll(async () => {

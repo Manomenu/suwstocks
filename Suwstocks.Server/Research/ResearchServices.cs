@@ -60,7 +60,6 @@ internal static class ResearchServices
         services.AddTransient<NewsPaceHandler>();
         services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
         services.AddOptions<AlphaVantageOptions>().BindConfiguration("AlphaVantage").ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton<AlphaVantagePace>();
         services.AddHttpClient<AlphaVantageClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services
             .AddOptions<ResearchOptions>()

@@ -16,7 +16,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
         """;
 
     private const string AnswersOf = """
-        SELECT c.company, a.rule, a.verdict, a.gap, a.measured, a.compared, a.earlier, a.earlier_on AS EarlierOn, a.position,
+        SELECT c.company, a.rule, a.verdict, a.gap, a.measured, a.compared, a.position,
             a.period_from AS PeriodFrom, a.period_to AS PeriodTo,
             (SELECT p.verdict FROM basics_checks pc JOIN basics_answers p ON p.basics_check = pc.id AND p.rule = a.rule
                 WHERE pc.company = c.company AND pc.id < c.id AND pc.filing IS NOT NULL AND pc.filing <> c.filing
@@ -53,19 +53,6 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
                 answers[check.Company].Any(answer => answer.Gap is { } gap && BasicsGaps.IsInterruption(gap))
             )),
         ];
-    }
-
-    public async Task<IReadOnlyList<ForecastInput>> ForecastsAsync(Ticker company, CancellationToken cancellationToken)
-    {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var rows = await connection.QueryAsync<ForecastInput>(
-            new CommandDefinition(
-                "SELECT fiscal_year_end AS FiscalYearEnd, known_on AS KnownOn, eps FROM earnings_forecasts WHERE company = @company",
-                new { company = company.Value },
-                cancellationToken: cancellationToken
-            )
-        );
-        return [.. rows];
     }
 
     public async Task<IssuanceBreakpoints?> BreakpointsAsync(CancellationToken cancellationToken)
@@ -122,8 +109,8 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
             await scope.Connection.ExecuteAsync(
                 scope.Command(
                     """
-                    INSERT INTO basics_answers (basics_check, rule, verdict, gap, measured, compared, earlier, earlier_on, position, period_from, period_to)
-                    VALUES (@check, @rule, @verdict, @gap, @measured, @compared, @earlier, @earlierOn, @position, @from, @to)
+                    INSERT INTO basics_answers (basics_check, rule, verdict, gap, measured, compared, position, period_from, period_to)
+                    VALUES (@check, @rule, @verdict, @gap, @measured, @compared, @position, @from, @to)
                     """,
                     new
                     {
@@ -133,30 +120,9 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
                         gap = answer.Gap is { } gap ? KebabCase.Of(gap) : null,
                         answer.Measured,
                         answer.Compared,
-                        answer.Earlier,
-                        answer.EarlierOn,
                         answer.Position,
                         answer.From,
                         answer.To,
-                    },
-                    cancellationToken
-                )
-            );
-        }
-        foreach (var forecast in input.Forecasts)
-        {
-            await scope.Connection.ExecuteAsync(
-                scope.Command(
-                    """
-                    INSERT INTO earnings_forecasts (company, fiscal_year_end, known_on, eps) VALUES (@company, @fiscalYearEnd, @knownOn, @eps)
-                    ON CONFLICT DO NOTHING
-                    """,
-                    new
-                    {
-                        company = input.Company,
-                        forecast.FiscalYearEnd,
-                        forecast.KnownOn,
-                        forecast.Eps,
                     },
                     cancellationToken
                 )

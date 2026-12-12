@@ -15,8 +15,6 @@ interface Filing {
 }
 
 export interface Figures {
-    revenue?: Record<number, number>;
-    shares?: number;
     diluted?: Record<number, number>;
     filings: Filing[];
 }
@@ -51,38 +49,14 @@ function annual(concept: Record<number, number>, unit: string, filings: Filing[]
 }
 
 function factsOf(figures: Figures) {
-    const latest = [...figures.filings].sort((left, right) => right.filingDate.localeCompare(left.filingDate))[0];
     return {
         cik: 0,
         entityName: "Twin company",
         facts: {
-            ...(figures.shares === undefined || latest === undefined
-                ? {}
-                : {
-                      dei: {
-                          EntityCommonStockSharesOutstanding: {
-                              units: {
-                                  shares: [
-                                      {
-                                          end: latest.filingDate,
-                                          val: figures.shares,
-                                          accn: "0009100000-00-000099",
-                                          fy: LAST_YEAR,
-                                          fp: "Q3",
-                                          form: latest.form,
-                                          filed: latest.filingDate,
-                                      },
-                                  ],
-                              },
-                          },
-                      },
-                  }),
-            "us-gaap": {
-                ...(figures.revenue === undefined ? {} : { Revenues: annual(figures.revenue, "USD", figures.filings) }),
-                ...(figures.diluted === undefined
+            "us-gaap":
+                figures.diluted === undefined
                     ? {}
-                    : { WeightedAverageNumberOfDilutedSharesOutstanding: annual(figures.diluted, "shares", figures.filings) }),
-            },
+                    : { WeightedAverageNumberOfDilutedSharesOutstanding: annual(figures.diluted, "shares", figures.filings) },
         },
     };
 }
@@ -100,27 +74,6 @@ export async function seedReports(page: Page, ticker: string, figures: Figures):
             })),
             facts: factsOf(figures),
         },
-    });
-    expect(response.ok(), await response.text()).toBe(true);
-}
-
-export async function seedPrice(page: Page, ticker: string, close: number): Promise<void> {
-    const closes = [1, 2, 3, 4, 5, 6, 7].map((back) => ({ date: daysAgo(back), adjClose: close }));
-    const response = await page.request.post(`${TWIN}/tiingo/twin/prices`, { data: { ticker, closes } });
-    expect(response.ok(), await response.text()).toBe(true);
-}
-
-export async function seedForecasts(page: Page, ticker: string, current: number, next: number, nextBefore: number): Promise<void> {
-    const year = new Date().getUTCFullYear();
-    const estimate = (date: string, average: number, before: number) => ({
-        date,
-        horizon: "fiscal year",
-        eps_estimate_average: average.toFixed(4),
-        eps_estimate_average_90_days_ago: before.toFixed(4),
-        eps_estimate_analyst_count: "12.0000",
-    });
-    const response = await page.request.post(`${TWIN}/alphavantage/twin/estimates`, {
-        data: { symbol: ticker, estimates: [estimate(`${year + 1}-12-31`, next, nextBefore), estimate(`${year}-12-31`, current, current)] },
     });
     expect(response.ok(), await response.text()).toBe(true);
 }

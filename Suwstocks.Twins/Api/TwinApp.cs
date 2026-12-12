@@ -1,7 +1,6 @@
 using Suwstocks.Twins.AlphaVantage;
 using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Finnhub;
-using Suwstocks.Twins.French;
 using Suwstocks.Twins.Logos;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Sec;
@@ -42,7 +41,6 @@ internal static class TwinApp
         app.MapGroup("/tiingo").MapTiingo();
         app.MapGroup("/logos").MapLogos();
         app.MapGroup("/finnhub").MapFinnhub();
-        app.MapGroup("/french").MapFrench();
         app.MapGroup("/alphavantage").MapAlphaVantage();
         return app;
     }

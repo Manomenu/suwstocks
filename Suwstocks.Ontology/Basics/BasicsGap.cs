@@ -8,13 +8,6 @@ public enum BasicsGap
 {
     FilingsUnavailable,
     NoFigures,
-    ShortRevenueHistory,
-    NoShares,
-    PriceUnavailable,
-    LineUnavailable,
-    ForecastsUnavailable,
-    NoForecasts,
-    NoEarlierForecast,
     ShortShareHistory,
     BreakpointsPending,
 }

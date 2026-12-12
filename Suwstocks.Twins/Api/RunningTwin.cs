@@ -23,7 +23,6 @@ internal sealed class RunningTwin : IAsyncDisposable
         TiingoBaseAddress = new Uri(address, "tiingo/");
         LogoBaseAddress = new Uri(address, "logos/");
         FinnhubBaseAddress = new Uri(address, "finnhub/api/v1/");
-        FrenchBaseAddress = new Uri(address, "french/");
         AlphaVantageBaseAddress = new Uri(address, "alphavantage/");
     }
 
@@ -36,8 +35,6 @@ internal sealed class RunningTwin : IAsyncDisposable
     public Uri LogoBaseAddress { get; }
 
     public Uri FinnhubBaseAddress { get; }
-
-    public Uri FrenchBaseAddress { get; }
 
     public Uri AlphaVantageBaseAddress { get; }
 

@@ -6,8 +6,6 @@ public sealed record BasicsAnswerInput(
     BasicsGap? Gap = null,
     decimal? Measured = null,
     decimal? Compared = null,
-    decimal? Earlier = null,
-    DateOnly? EarlierOn = null,
     int? Position = null,
     string? From = null,
     string? To = null

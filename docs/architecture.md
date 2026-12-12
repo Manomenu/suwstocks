@@ -8,7 +8,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.slnx` — the .NET solution: the ontology, the server, the twins, their tests and the gate's tests.
 - `Suwstocks.Ontology/` — the ontology (ADR 0003), a class library: a folder and namespace per part in the layers of `layers.json`, the stores (Dapper, hand-written SQL), the database on NuGet `Suwbackkit.Postgres`. Only its actions write ("Actions").
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
-- `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door; `Basics/`, the screen computed before research; `Research/`, the researcher and its clients; `WorkLog/`, the log of calls and steps.
+- `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door; `Basics/`, the red flags computed before research; `Research/`, the researcher and its clients; `WorkLog/`, the log of calls and steps.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
 - `Suwstocks.Twins/` — the twins of the outside services: one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
@@ -88,9 +88,9 @@ developer resources); no key, but every request declares who sends it:
 - `{Sec:BaseUrl}files/company_tickers.json` (`https://www.sec.gov/`): `{"0": {cik_str, ticker, title}, ...}`, the ticker to
   the company's number (CIK).
 - `{Sec:BaseUrl}files/company_tickers_exchange.json`: `{"fields": ["cik", "name", "ticker", "exchange"], "data": [[...], ...]}`,
-  the same list with each company's exchange; the screen takes the NYSE companies from it.
+  the same list with each company's exchange; the red flag check takes the NYSE companies from it.
 - `{Sec:BaseUrl}Archives/edgar/daily-index/xbrl/companyfacts.zip`: the company facts of every company in one archive (about
-  1.4 GB in December 2026), rebuilt nightly by the SEC; the screen downloads it once a year to a temporary file, streaming,
+  1.4 GB in December 2026), rebuilt nightly by the SEC; the red flag check downloads it once a year to a temporary file, streaming,
   and reads only the NYSE companies' entries.
 - `{Sec:DataUrl}submissions/CIK##########.json` (`https://data.sec.gov/`, the CIK padded to ten digits): the company and
   `filings.recent`, parallel arrays (`accessionNumber`, `filingDate`, `reportDate`, `form`, `primaryDocument`, ...).
@@ -149,34 +149,6 @@ need JavaScript): free with an account, for personal use.
   401 without a key, and 429 to the 61st request within a minute (`Finnhub:RequestsPerMinute`, 0 turns it off for tests that
   stop the clock). The body of its 429 is reconstructed: the docs name only the status. `GET /finnhub/twin/requests` lists the
   tickers it was asked about.
-
-### Kenneth French: the microcap line
-
-The screen's line between microcaps and the rest is the 20th percentile of NYSE market caps that Kenneth French's data
-library publishes every month, free (mba.tuck.dartmouth.edu, "Detail for ME Breakpoints").
-
-- `GET {French:BaseUrl}ME_Breakpoints_CSV.zip` (`https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/`): one CSV,
-  a header line, then one row a month, `yyyymm, count, p5, p10, ..., p100`, in millions of dollars; the 20th percentile is
-  the fourth value. `FrenchClient` takes the latest month and keeps it for 12 hours.
-- The twin (`Suwstocks.Twins/French/`) builds the archive in memory, with a latest 20th percentile of 1011.61.
-
-### Alpha Vantage: the forecasts of the screen
-
-The screen reads the analysts' consensus of earnings per share for the fiscal years (alphavantage.co/documentation,
-`EARNINGS_ESTIMATES`), on the free plan: 25 requests a day and one a second for every function of the key together, so the forecasts share them
-with the call transcripts below (both measured on 2026-12-10: over them the answer is `{"Information": ...}`), the owner's
-key in `.env`, never in the repository.
-
-- `GET {AlphaVantage:BaseUrl}query?function=EARNINGS_ESTIMATES&symbol={TICKER}&apikey={key}` (`https://www.alphavantage.co/`):
-  `{"symbol", "estimates": [{date, horizon, eps_estimate_average, eps_estimate_average_90_days_ago, eps_estimate_analyst_count, ...}]}`;
-  the screen takes the `fiscal year` horizons. An unknown symbol answers `{}`, a missing or wrong key `{"Error Message": ...}`,
-  the daily limit `{"Information": ...}` or `{"Note": ...}`, all with status 200; `0.0000` for 90 days ago means no value.
-- `ForecastClient` maps them to `ForecastFailure`; its HTTP client logs nothing, because the key travels in the address.
-  `AlphaVantagePace` lets one request of the key out every 1.2 seconds, forecasts and transcripts together. A check asks once per company, so the
-  daily limit holds about 25 checks: enough for the followed companies, but a burst of additions in one day ends in
-  „brak danych” for the forecasts until the retry a day later.
-- The twin (`Suwstocks.Twins/AlphaVantage/`) answers what a test seeded (`POST /alphavantage/twin/estimates`), `{}` for
-  another symbol; the key, the daily limit and `/twin/requests` are shared with the transcripts below.
 
 ### Alpha Vantage: what management said on the earnings calls
 
@@ -456,22 +428,21 @@ records knowledge only.
 
 ## Basics
 
-The screen (`docs/visual/spec/2026-12-08-investment-basics.html`) is computed by code, before any research, for $0:
-`BasicsChecker` reads the company's figures from the SEC, its last close from Tiingo, the microcap line and the forecasts,
-and records the answers with the action `record-basics`, which only the actor `basics-check` may run. Each answer is one
-rule (`BasicsRule`: three style conditions and one flag), a verdict, the figures and period it came from, or no data with
-its reason (`BasicsGap`); the check also stores the report it was computed from and every forecast read, so the window of
-the forecasts trend grows. The previous verdict is derived: the latest earlier check computed from another report.
+The red flags (`docs/visual/spec/2026-12-08-investment-basics.html`) are computed by code, before any research, for $0:
+`BasicsChecker` reads the company's figures from the SEC and records the answers with the action `record-basics`, which only
+the actor `basics-check` may run. Each answer is one rule (`BasicsRule`, one red flag each), a verdict, the figures and
+period it came from and the place on the NYSE scale, or no data with its reason (`BasicsGap`); the check also stores the
+report it was computed from. The previous verdict is derived: the latest earlier check computed from another report.
 
 - `BasicsWatcher`, a background service, checks a company right after `add-company` or `start-following-company`, and every
   `Basics:Interval` (6 hours) every followed company whose check is missing a rule, used older breakpoints, or has a newer
-  10-K or 10-Q at the SEC, and a day after a check with an interrupted answer (a service that did not answer or refused for
-  its limit, `BasicsGaps.IsInterruption`). `Basics:Enabled=false` turns it off for the server tests.
+  10-K or 10-Q at the SEC, and a day after a check with an interrupted answer (the SEC did not answer, or the breakpoints
+  were still computing, `BasicsGaps.IsInterruption`). `Basics:Enabled=false` turns it off for the server tests.
 - The share issuance flag measures five-year growth of diluted weighted-average shares from the 10-Ks, chained through the
   ratio of the two years inside each 10-K, so a split never looks like issuance (`ShareGrowth`). The NYSE breakpoints
   (`IssuanceBreakpointsSource`) are the 0th to 100th percentiles of the same growth over every NYSE company, computed once a
   year from the facts archive, kept in `share_issuance_breakpoints` and saved with the next check.
-- Reads: `GET /api/basics` (`list-basics`, fits the style and the number of flags per checked company) and
+- Reads: `GET /api/basics` (`list-basics`, the number of red flags per checked company) and
   `GET /api/companies/{ticker}/basics` (`company-basics`).
 
 ## Research

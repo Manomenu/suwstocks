@@ -3,21 +3,36 @@ import { useQuery } from "@tanstack/react-query";
 
 import { text } from "../text/text";
 import { type BasicsAnswer, basicsListQuery, basicsQuery, type BasicsSummary, type CompanyBasics } from "./api";
-import { basicsSummary, figuresOf, sourceOf } from "./basics";
+import { basicsSummary, figuresOf, scaleOf, sourceOf, TOP_DECILE } from "./basics";
 
 const { basics } = text;
 
 function verdictVariant(verdict: BasicsAnswer["verdict"]): "neutral" | "warning" | "danger" {
     switch (verdict) {
-        case "fits":
         case "no-flag":
             return "neutral";
         case "no-data":
             return "warning";
-        case "does-not-fit":
         case "flag":
             return "danger";
     }
+}
+
+function Scale({ answer }: { answer: BasicsAnswer }) {
+    if (answer.position === null) return null;
+    const position = Number(answer.position);
+    return (
+        <>
+            <span aria-hidden className="relative inline-block h-2 w-32 rounded-full bg-muted">
+                <span className="absolute inset-y-0 right-0 rounded-r-full bg-destructive/30" style={{ left: `${TOP_DECILE}%` }} />
+                <span
+                    className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+                    style={{ left: `${position}%` }}
+                />
+            </span>
+            <meter className="sr-only" min={0} max={100} value={position} aria-label={scaleOf(answer)} />
+        </>
+    );
 }
 
 function Answer({ answer }: { answer: BasicsAnswer }) {
@@ -27,6 +42,7 @@ function Answer({ answer }: { answer: BasicsAnswer }) {
             <span className="w-40 font-medium">{label}</span>
             <Badge variant={verdictVariant(answer.verdict)}>{basics.verdicts[answer.verdict]}</Badge>
             <span>{figuresOf(answer)}</span>
+            <Scale answer={answer} />
             <span className="text-sm text-muted-foreground">{sourceOf(answer)}</span>
             {answer.previous !== null && (
                 <span className="text-sm text-muted-foreground">{basics.previous(basics.verdicts[answer.previous])}</span>

@@ -2411,6 +2411,7 @@
           "measured",
           "compared",
           "position",
+          "flagFrom",
           "from",
           "to",
           "previous"
@@ -2455,6 +2456,14 @@
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "flagFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
               "integer",
               "string"
             ],

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { text } from "../text/text";
 import { type BasicsAnswer, basicsListQuery, basicsQuery, type BasicsSummary, type CompanyBasics } from "./api";
-import { basicsSummary, figuresOf, scaleOf, sourceOf, TOP_DECILE } from "./basics";
+import { basicsSummary, figuresOf, scaleOf, sourceOf } from "./basics";
 
 const { basics } = text;
 
@@ -24,7 +24,10 @@ function Scale({ answer }: { answer: BasicsAnswer }) {
     return (
         <>
             <span aria-hidden className="relative inline-block h-2 w-32 rounded-full bg-muted">
-                <span className="absolute inset-y-0 right-0 rounded-r-full bg-destructive/30" style={{ left: `${TOP_DECILE}%` }} />
+                <span
+                    className="absolute inset-y-0 right-0 rounded-r-full bg-destructive/30"
+                    style={{ left: `${Number(answer.flagFrom)}%` }}
+                />
                 <span
                     className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
                     style={{ left: `${position}%` }}

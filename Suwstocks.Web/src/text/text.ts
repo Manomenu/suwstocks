@@ -42,7 +42,7 @@ const pl = {
     budget: {
         research: "Budżet rozpoznania",
         researchHint: (ticker: string) =>
-            `Najpierw zobaczysz sito ${ticker}, za darmo. Pierwsze badanie zlecisz przyciskiem: do tej kwoty pracuje swobodnie, potem już tylko zapisuje i kończy.`,
+            `Najpierw zobaczysz czerwone flagi ${ticker}, za darmo. Pierwsze badanie zlecisz przyciskiem: do tej kwoty pracuje swobodnie, potem już tylko zapisuje i kończy.`,
         daily: "Budżet dzienny",
         firstAmount: (amount: number | string) =>
             `Budżet badania $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
@@ -205,7 +205,8 @@ const pl = {
             "share-issuance": "Daniel i Titman 2006",
         } satisfies Record<Schemas["BasicsRule"], string>,
         position: (position: number) => `${position} na 100`,
-        scale: (position: number, line: string) => `${position} na 100 spółek z NYSE; flaga od 90, czyli od ${line}`,
+        scale: (position: number, flagFrom: number, line: string) =>
+            `${position} na 100 spółek z NYSE; flaga od ${flagFrom}, czyli od ${line}`,
         gaps: {
             "filings-unavailable": "raporty spółki są teraz niedostępne; sprawdzę je ponownie",
             "no-figures": "spółka nie podaje liczb w raportach dla giełdy w USA",
@@ -254,7 +255,7 @@ const pl = {
             "owner-via-agent": "Automatycznie, po Twojej decyzji",
             "morning-run": "Poranny przebieg",
             "owner-in-debug": "Ty, w trybie debug",
-            "basics-check": "Sito, liczone kodem",
+            "basics-check": "Czerwone flagi, liczone kodem",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",
@@ -280,7 +281,7 @@ const pl = {
             "mark-as-read": "Oznaczono jako przeczytane",
             "mark-as-unread": "Przywrócono do przeczytania",
             "set-daily-budget": "Zmieniono budżet dzienny",
-            "record-basics": "Policzono sito",
+            "record-basics": "Policzono czerwone flagi",
             "keep-transcript": "Zachowano transkrypt rozmowy wynikowej",
         } satisfies Record<Schemas["ActionName"], string>,
     },
@@ -330,7 +331,7 @@ const pl = {
         "thread-not-closed": "Ten wątek jest otwarty.",
         "event-in-thread": "To zdarzenie już jest w wątku tego założenia.",
         "entry-unknown": "Tego wpisu już nie ma.",
-        "basics-incomplete": "Sito musi mieć odpowiedź przy każdej regule.",
+        "basics-incomplete": "Sprawdzenie czerwonych flag musi mieć odpowiedź przy każdej fladze.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Teza",

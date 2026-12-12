@@ -7,6 +7,7 @@ public sealed record BasicsAnswer(
     decimal? Measured,
     decimal? Compared,
     int? Position,
+    int FlagFrom,
     string? From,
     string? To,
     BasicsVerdict? Previous

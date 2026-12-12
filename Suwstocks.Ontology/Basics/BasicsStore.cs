@@ -20,6 +20,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
             a.period_from AS PeriodFrom, a.period_to AS PeriodTo,
             (SELECT p.verdict FROM basics_checks pc JOIN basics_answers p ON p.basics_check = pc.id AND p.rule = a.rule
                 WHERE pc.company = c.company AND pc.id < c.id AND pc.filing IS NOT NULL AND pc.filing <> c.filing
+                    AND (p.gap IS NULL OR p.gap <> ALL(@interruptions))
                 ORDER BY pc.id DESC LIMIT 1) AS Previous
         FROM basics_answers a JOIN basics_checks c ON c.id = a.basics_check
         WHERE a.basics_check = ANY(@checks)
@@ -131,6 +132,11 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
         return check;
     }
 
+    private static readonly string[] Interruptions =
+    [
+        .. Enum.GetValues<BasicsGap>().Where(BasicsGaps.IsInterruption).Select(gap => KebabCase.Of(gap)),
+    ];
+
     private static List<BasicsAnswer> Ordered(IEnumerable<BasicsAnswer> answers) => [.. answers.OrderBy(answer => answer.Rule)];
 
     private async Task<(IReadOnlyList<BasicsCheckRow> Checks, ILookup<string, BasicsAnswer> Answers)> LatestOfAsync(
@@ -147,7 +153,7 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
         var answers = await connection.QueryAsync<BasicsAnswerRow>(
             new CommandDefinition(
                 AnswersOf,
-                new { checks = checks.Select(check => check.Id).ToArray() },
+                new { checks = checks.Select(check => check.Id).ToArray(), interruptions = Interruptions },
                 cancellationToken: cancellationToken
             )
         );

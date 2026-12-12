@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Suwstocks.Ontology.Actions;
 
 namespace Suwstocks.Ontology.Basics;
@@ -27,9 +28,17 @@ public sealed record BasicsAnswerRow(
             Measured,
             Compared,
             Position,
+            FlagFromOf(rule),
             PeriodFrom,
             PeriodTo,
             previous == verdict ? null : previous
         );
     }
+
+    private static int FlagFromOf(BasicsRule rule) =>
+        rule switch
+        {
+            BasicsRule.ShareIssuance => IssuanceBreakpoints.TopDecile,
+            _ => throw new UnreachableException($"The rule {rule} has no position its flag starts from: say which."),
+        };
 }

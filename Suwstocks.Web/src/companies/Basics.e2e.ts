@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fresh } from "../../e2e/actions";
+import { done, fresh, OWNER } from "../../e2e/actions";
 import { BASICS_CHECKED, basicsOf, daysAgo, LAST_YEAR, row, RULES, screen, seedReports } from "../../e2e/basics";
 import { addHere, TWIN, type Run } from "../../e2e/research";
 import { text } from "../text/text";
@@ -32,11 +32,11 @@ test("AC-investment-basics-2 AC-investment-basics-8 right after adding, before a
     await addHere(page);
 
     await expect(row(page, "share-issuance")).toContainText(
-        new RegExp(`^${basics.rules["share-issuance"]}bez flagi\\+\\d+,\\d% akcji w 5 lat, ${LAST_YEAR - 5}–${LAST_YEAR}`, "u"),
+        `${basics.rules["share-issuance"]}${basics.verdicts["no-flag"]}${basics.issuance("+25,0%", String(LAST_YEAR - 5), String(LAST_YEAR))}`,
         BASICS_CHECKED,
     );
-    await expect(row(page, "share-issuance")).toContainText(/\d{1,3} na 100 · Daniel i Titman 2006/u);
-    await expect(row(page, "share-issuance").getByRole("meter", { name: /na 100 spółek z NYSE; flaga od 90/u })).toBeVisible();
+    await expect(row(page, "share-issuance")).toContainText(`${basics.position(38)} · ${basics.studies["share-issuance"]}`);
+    await expect(row(page, "share-issuance").getByRole("meter", { name: basics.scale(38, 90, "+87,0%"), exact: true })).toBeVisible();
     await expect(screen(page)).toContainText(`${basics.flags(0)} · ${basics.afterReport("10-Q", "")}`);
     expect(((await (await page.request.get("/api/research")).json()) as Run[]).filter((run) => run.ticker === ticker)).toHaveLength(0);
 
@@ -119,4 +119,17 @@ test("AC-investment-basics-6 after a new report the flags are computed again and
     await expect(row(page, "share-issuance")).toContainText(basics.verdicts.flag, BASICS_CHECKED);
     await expect(row(page, "share-issuance")).toContainText(basics.previous(basics.verdicts["no-flag"]));
     await expect(screen(page)).toContainText(`${basics.flags(1)} · ${basics.afterReport("10-K", "")}`);
+});
+
+test("a company you do not follow is not checked, so its page shows no red flags instead of a check that never ends", async ({ page }) => {
+    const ticker = fresh();
+    await steadyCompany(page, ticker);
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
+    expect(added.ok(), await added.text()).toBe(true);
+    await done(page, "stop-following-company", { ticker }, OWNER);
+
+    await page.goto(`/spolki/${ticker}`);
+
+    await expect(page.getByText(text.companies.notFollowed)).toBeVisible();
+    await expect(screen(page)).toHaveCount(0);
 });

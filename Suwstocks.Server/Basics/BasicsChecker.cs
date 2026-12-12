@@ -13,7 +13,7 @@ internal sealed partial class BasicsChecker(
     ILogger<BasicsChecker> logger
 )
 {
-    public static BasicsFiling? LatestReport(IEnumerable<SecFiling> filings) =>
+    private static BasicsFiling? LatestReport(IEnumerable<SecFiling> filings) =>
         filings
             .OrderByDescending(filing => filing.FilingDate)
             .Select(filing =>

@@ -107,7 +107,7 @@ function CompanyView({
             <p className="text-muted-foreground">{followed ? text.companies.followed : text.companies.notFollowed}</p>
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             {followed && <DailyBudget ticker={company.ticker} />}
-            <Basics ticker={company.ticker} />
+            {followed && <Basics ticker={company.ticker} />}
             <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
                 <ResearchStatus research={research} known={known} events={events} />
             </div>

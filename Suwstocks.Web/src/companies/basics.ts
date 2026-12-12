@@ -5,8 +5,6 @@ const { basics } = text;
 
 const PERCENT = new Intl.NumberFormat(text.locale, { maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: "always" });
 
-export const TOP_DECILE = 90;
-
 function percent(value: number): string {
     return basics.percent(PERCENT.format(value));
 }
@@ -26,7 +24,7 @@ export function sourceOf(answer: BasicsAnswer): string {
 }
 
 export function scaleOf(answer: BasicsAnswer): string {
-    return basics.scale(Number(answer.position), percent(Number(answer.compared)));
+    return basics.scale(Number(answer.position), Number(answer.flagFrom), percent(Number(answer.compared)));
 }
 
 export function basicsSummary(summary: BasicsSummary): string {

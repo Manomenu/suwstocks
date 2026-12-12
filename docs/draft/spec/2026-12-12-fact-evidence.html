@@ -436,10 +436,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Przy każdym fakcie widzisz zdania ze źródła, które go potwierdzają</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-12</span></div>
   <ul class="marks">
     <li class="mark">4 kryteria</li>
-    <li class="mark waits">2 pytania czekają na Ciebie</li>
   </ul>
 </header>
 
@@ -493,6 +492,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Cytat leży przy powiązaniu faktu ze źródłem, nie przy źródle.</b> Jeden artykuł potwierdza kilka faktów innymi zdaniami, a fakt dalej jest zapisany raz.</li>
     <li><b>Nietypowy ruch kursu nie ma dowodu.</b> To sygnał samej aplikacji, a nie fakt ze źródła; dowód ma zdarzenie, które go wyjaśnia.</li>
+    <li><b>Przy źródle w obcym języku jest tylko angielski.</b> Mniej tekstu; tłumaczenie robi badacz i trzyma je ten sam test jakości co dosłowność cytatu.</li>
+    <li><b>Fakty zapisane wcześniej z samym linkiem uzupełnia następne badanie spółki.</b> Jednorazowe uzupełnienie wszystkich kosztowałoby osobne badanie każdej spółki.</li>
     <li><b>Cytat jest zwinięty pod etykietą źródła.</b> Strona spółki ma mało tekstu; dowód jest jedno kliknięcie dalej, a nie w każdym wierszu.</li>
     <li><b>Że cytat z raportu czy artykułu jest dosłowny, trzyma test jakości na prawdziwym modelu.</b> Aplikacja ma u siebie tylko kopię rozmów, więc tylko tam sprawdza słowa sama; to samo dotyczy długości (1–3 zdania).</li>
   </ul>
@@ -502,23 +503,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Przy źródle w obcym języku pokazać też oryginał?</legend>
-      <p class="why">Tłumaczenie robi model, a dowodem jest oryginał; bez niego nie sprawdzisz tłumaczenia.</p>
-      <label data-recommended><input type="radio" value="both"><span><b>Angielski, pod nim oryginał</b><small>widzisz zrozumiałe zdanie, a oryginał jest do wglądu</small></span></label>
-      <label><input type="radio" value="english"><span><b>Tylko angielski</b><small>mniej tekstu, tłumaczenia nie sprawdzisz</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Co z faktami zapisanymi przed tą zmianą, które mają sam link?</legend>
-      <p class="why">Uzupełnienie cytatów to ponowne przeczytanie źródeł, czyli koszt badania dla każdej spółki.</p>
-      <label data-recommended><input type="radio" value="next-research"><span><b>Uzupełni je następne badanie spółki</b><small>do tego czasu stoi sam link; bez dodatkowego kosztu</small></span></label>
-      <label><input type="radio" value="backfill"><span><b>Jednorazowe uzupełnienie wszystkich</b><small>od razu kompletne, płatne z budżetu badań</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
 <p class="muted">Szczegóły na pytanie: jak to dotyka zapowiedzi i Form 4 z otwartych PR, gdzie badacz dostaje instrukcję o cytacie, jaki test pilnuje każdego kryterium.</p>
 <!-- CONTENT END -->

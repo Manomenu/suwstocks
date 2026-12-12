@@ -17,8 +17,8 @@ A new preference goes here the day the owner states it.
 ## Scope
 
 - About 20 companies at a time, US first; the Warsaw exchange later.
-- For his own use for now: integrations on personal licences (such as a free data key) are fine; commercial use later
-  swaps them for paid connectors.
+- For his own use and about five friends who invest, free of charge, for now: integrations on personal licences (such as a
+  free data key) are fine as far as their terms allow friends; commercial use later swaps them for paid connectors.
 - Monitoring budget about 120 PLN (about 30 USD) a month for 20 companies; first research is a separate yearly pool.
 
 ## Not tailored on purpose

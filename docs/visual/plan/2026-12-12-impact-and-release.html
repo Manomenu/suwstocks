@@ -436,10 +436,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
   <h1>Jedna droga: najpierw ja, potem pięciu znajomych, potem sieć</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">szkic</span></span><span>2026-12-12</span><span><a href="https://claude.ai/artifact/Cfv2f8sXa2LgN7hAcR2r9U">Mapa drogi</a></span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">zatwierdzony</span></span><span>2026-12-12</span><span><a href="https://claude.ai/artifact/Cfv2f8sXa2LgN7hAcR2r9U">Mapa drogi</a></span></div>
   <ul class="marks">
-    <li class="mark waits">sprawdź, czy dobrze Cię rozumiem</li>
-    <li class="mark waits">3 pytania</li>
+    <li class="mark holds">stałe wpisane, mapa drogi zaktualizowana</li>
+    <li class="mark waits">1 sprawa do rozstrzygnięcia</li>
   </ul>
 </header>
 
@@ -478,7 +478,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Z tego plan: kamienie dowiezienia są celami na tej samej drodze, a efekt sieciowy wynika z istniejącej stałej „każdy fakt zapisany raz”. Gdy przyjdzie drugi użytkownik, wiedza o spółce zostaje jedna dla wszystkich, a teza, śledzenie i budżet są jego; „większe potwierdzenie” to ten sam fakt znaleziony w kilku niezależnych źródłach, a spór rozstrzyga wiarygodność źródła, nie głosowanie.</p>
   <div class="media-pair">
     <figure class="media before"><p>1. Teza jednej spółki ✓<br>2. Poranek w kilka minut (teraz)<br>3. Wyniki kwartalne<br>Później: wdrożenie, e-mail, GPW, …</p><figcaption>Przed: same funkcje; ludzi nie ma na mapie.</figcaption></figure>
-    <figure class="media after"><p>1. Teza jednej spółki ✓<br>2. Poranek w kilka minut (teraz, czeka na Twój test)<br>3. Dwa tygodnie trzymam tezy tylko w suwstocks<br>4. Pięciu znajomych ma tezy i wie, kiedy wyjść<br>5. Obcy inwestor płaci i wraca po miesiącu<br>Później: wiedza ze sieci (gdy spółki się pokrywają), wyniki kwartalne, e-mail, GPW, …</p><figcaption>Po: ludzie są kamieniami; funkcja wchodzi między nie, gdy kamień jej potrzebuje.</figcaption></figure>
+    <figure class="media after"><p>1. Teza jednej spółki ✓<br>2. Poranek w kilka minut (teraz, czeka na Twój test)<br>3. Wyniki kwartalne<br>4. 14 poranków tylko w suwstocks (w tym czasie konta i wspólna wiedza)<br>5. Rzut oka mówi, co się ruszyło, zanim cokolwiek przeczytam<br>6. Pięciu znajomych ma tezy i wie, kiedy wyjść (3 z 5 po miesiącu)<br>7. Obcy inwestor płaci i wraca po miesiącu<br>Później: wiedza pewniejsza dzięki innym, zwroty na lata, e-mail, GPW, …</p><figcaption>Po: ludzie są kamieniami; funkcja wchodzi między nie, gdy kamień jej potrzebuje.</figcaption></figure>
   </div>
 </section>
 
@@ -494,28 +494,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="open">
   <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Które nowe stałe wpisać do produktu?</legend>
-      <p class="why">Stałe wiążą każdy przyszły wątek, więc wpisuję tylko te, które zatwierdzisz.</p>
-      <label data-recommended><input type="checkbox" value="impact"><span><b>Wpływ mierzymy zmianą u inwestora, nie ruchem</b><small>rozmowa przed i po, teza z sygnałem wyjścia, powrót bez przypominania; nigdy wejścia, kliknięcia ani czas w aplikacji</small></span></label>
-      <label data-recommended><input type="checkbox" value="shared"><span><b>Wiedza o spółce wspólna, teza prywatna</b><small>Twoje słowa z rozmowy; od pierwszego użytkownika poza Tobą liczymy, ile spółek śledzi więcej niż jedna osoba</small></span></label>
-      <label data-recommended><input type="checkbox" value="mimetic"><span><b>Produkt nie pokazuje, co myślą i robią inni</b><small>bez „ilu śledzi”, bez cudzych tez i werdyktów; to sygnał dla stada (Girard), nie dla tezy na lata</small></span></label>
-      <label><input type="checkbox" value="friends"><span><b>„Na razie dla siebie” → „dla siebie i pięciu znajomych za darmo”</b><small>najpierw sprawdzę, czy darmowe klucze danych na to pozwalają</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Co po porannym monitoringu?</legend>
-      <p class="why">Wyniki za IV kwartał spadają od połowy stycznia; dwa tygodnie używania w tym czasie same pokażą, czy brak kwartalnego boli.</p>
-      <label data-recommended><input type="radio" name="q2" value="dogfood"><span><b>Dwa tygodnie tylko w suwstocks</b><small>kwartalny wraca na drogę, jeśli dogfooding pokaże, że go brakuje</small></span></label>
-      <label><input type="radio" name="q2" value="quarterly"><span><b>Najpierw wyniki kwartalne</b><small>dogfooding po nich</small></span></label>
-    </fieldset>
-    <fieldset data-id="q3">
-      <legend>Kiedy kamień znajomych jest osiągnięty?</legend>
-      <p class="why">Liczba to Twoja decyzja; bez niej kamień nie ma końca.</p>
-      <label data-recommended><input type="radio" name="q3" value="3of5"><span><b>3 z 5 po miesiącu</b><small>ma tezę z sygnałem wyjścia, wraca bez przypominania, w rozmowie po umie powiedzieć, czemu trzyma spółkę</small></span></label>
-      <label><input type="radio" name="q3" value="other"><span><b>Inaczej</b><small>wpisz niżej</small></span></label>
-    </fieldset>
-  </form>
+  <ul class="leads">
+    <li><b>Twoje odpowiedzi weszły.</b> Cztery nowe stałe są w zasadach produktu i preferencjach, wyniki kwartalne idą przed używaniem na co dzień, kamień znajomych to 3 z 5 po miesiącu, a z review doszedł cel „rzut oka zanim przeczytam” (przez wizualizację).</li>
+    <li><b>Jak wspólna wiedza dostaje pewność?</b> Twój pomysł: osobista ontologia z własnego badania, wzmacniana ze wspólnej, a co miesiąc agent scala odkrycia wszystkich (fakt w wielu jest pewny, fakt raz wymaga weryfikacji). Mój: jedna wiedza bez kopii, fakt zbiera potwierdzenia od razu, a miesięczny agent przegląda fakty z jednego źródła. Cel i cykl miesięczny ten sam; różni się to, czy powstają kopie.</li>
+    <li><b>Klucze danych znajomych.</b> Darmowy Alpha Vantage jest tylko do użytku osobistego i nie wolno go dalej udostępniać, a Tiingo pozwala, gdy każdy ma własny klucz; najprościej każdy znajomy podaje własne darmowe klucze.</li>
+  </ul>
 </section>
 
 <p class="muted">Szczegóły na pytanie: pełne wyciągi czterech agentów z rozmowy; co zostawiłem jako Twoje osobiste, a nie produktowe; czego potrzeba, żeby znajomi mogli się zalogować.</p>

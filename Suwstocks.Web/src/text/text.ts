@@ -510,6 +510,7 @@ const pl = {
         said: (date: string) => `powiedziane ${date}`,
         due: (date: string) => `do ${date}`,
         noDeadline: "bez terminu",
+        settledPromises: (count: number) => `Rozliczone: ${String(count)}`,
         promiseStates: {
             pending: "oczekuje",
             delivered: "dowiezione",

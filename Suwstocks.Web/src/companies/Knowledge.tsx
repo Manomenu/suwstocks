@@ -176,8 +176,16 @@ const PROMISE_BADGE: Record<CompanyPromise["state"], "neutral" | "success" | "wa
     overdue: "warning",
 };
 
-function Promises({ promises }: { promises: CompanyPromise[] }) {
-    if (promises.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.promises}</p>;
+const SETTLED: Record<CompanyPromise["state"], boolean> = {
+    pending: false,
+    overdue: false,
+    delivered: true,
+    above: true,
+    below: true,
+    "not-delivered": true,
+};
+
+function PromiseList({ promises }: { promises: CompanyPromise[] }) {
     return (
         <ul className="flex flex-col gap-3">
             {promises.map((promise) => (
@@ -198,6 +206,25 @@ function Promises({ promises }: { promises: CompanyPromise[] }) {
                 </li>
             ))}
         </ul>
+    );
+}
+
+function Promises({ promises }: { promises: CompanyPromise[] }) {
+    if (promises.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.promises}</p>;
+    const open = promises.filter((promise) => !SETTLED[promise.state]);
+    const settled = promises.filter((promise) => SETTLED[promise.state]);
+    return (
+        <div className="flex flex-col gap-3">
+            {open.length > 0 && <PromiseList promises={open} />}
+            {settled.length > 0 && (
+                <details>
+                    <summary className="cursor-pointer text-sm text-muted-foreground">{knowledge.settledPromises(settled.length)}</summary>
+                    <div className="pt-3">
+                        <PromiseList promises={settled} />
+                    </div>
+                </details>
+            )}
+        </div>
     );
 }
 

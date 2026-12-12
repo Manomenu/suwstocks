@@ -50,7 +50,16 @@ function shown(page: Page, words: string): Locator {
     return promisesOf(page).getByRole("listitem", { name: words, exact: true });
 }
 
+const OPEN = ["oczekuje", "termin minął"];
+
 async function expectState(page: Page, words: string, state: string): Promise<void> {
+    const settled = promisesOf(page).locator("details");
+    if (OPEN.includes(state)) {
+        await expect(settled.getByRole("listitem", { name: words, exact: true })).toHaveCount(0);
+    } else if (!(await settled.evaluate((details: HTMLDetailsElement) => details.open))) {
+        await expect(shown(page, words)).toBeHidden();
+        await settled.getByText(/^Rozliczone: \d+$/u).click();
+    }
     await expect(shown(page, words).getByText(state, { exact: true })).toBeVisible();
 }
 
@@ -198,7 +207,7 @@ test("AC-company-promises-8: a factor is recorded once, and its facts and promis
     ).toEqual([miner, smelter].sort());
 });
 
-test("AC-company-promises-4: a promise settles itself from the fact it points at, and a stage reached stays delivered after the initiative is abandoned", async ({
+test("AC-company-promises-4: a promise settles itself from the fact it points at, and a stage reached stays delivered after the initiative is abandoned; open promises stay on top and settled ones fold under one line", async ({
     page,
 }) => {
     const ticker = await company(page);

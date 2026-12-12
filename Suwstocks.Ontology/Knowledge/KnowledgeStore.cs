@@ -22,7 +22,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         """;
 
     private static readonly string SelectSources = $"""
-        SELECT os.observation AS Backs, {SourceRow.Columns}
+        SELECT os.observation AS Backs, {SourceRow.Columns("os")}
         FROM observation_sources os
         JOIN {SourceRow.Sources} ON src.id = os.source
         JOIN observations o ON o.id = os.observation
@@ -55,18 +55,30 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         return KnowledgeShape.Of([.. slots], [.. observations], [.. sources], [.. competitorOf]);
     }
 
-    internal static async Task<long?> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken)
+    internal static async Task<ActionOutcome<long>> AddSourceAsync(
+        ActionScope scope,
+        SourceInput source,
+        CancellationToken cancellationToken
+    )
     {
+        if (source.Kind != SourceKind.Prices && string.IsNullOrWhiteSpace(source.Evidence?.Words))
+        {
+            return ActionOutcome<long>.Of(ActionRefusal.EvidenceMissing);
+        }
         long? statement = null;
         if (source.Kind == SourceKind.Transcript)
         {
-            statement = await TranscriptStore.StatementOfAsync(scope, source.Url, cancellationToken);
-            if (statement is null)
+            if (await TranscriptStore.StatementOfAsync(scope, source.Url, cancellationToken) is not { } cited)
             {
-                return null;
+                return ActionOutcome<long>.Of(ActionRefusal.StatementUnknown);
             }
+            if (source.Evidence is not { Kind: EvidenceKind.Quote, Words: var quote } || !cited.Says(quote))
+            {
+                return ActionOutcome<long>.Of(ActionRefusal.QuoteNotSaid);
+            }
+            statement = cited.Id;
         }
-        return await scope.Connection.ExecuteScalarAsync<long>(
+        var id = await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
                 INSERT INTO sources (url, kind, title, published_on, statement) VALUES (@url, @kind, @title, @publishedOn, @statement)
@@ -86,6 +98,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                 cancellationToken
             )
         );
+        return ActionOutcome<long>.Of(id);
     }
 
     internal static async Task<long> SlotForChangeAsync(ActionScope scope, SlotAddress address, CancellationToken cancellationToken)
@@ -175,11 +188,28 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
             )
         );
 
-    internal static Task BackObservationAsync(ActionScope scope, long observation, long source, CancellationToken cancellationToken) =>
+    internal static Task BackObservationAsync(
+        ActionScope scope,
+        long observation,
+        long source,
+        Evidence? evidence,
+        CancellationToken cancellationToken
+    ) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO observation_sources (observation, source) VALUES (@observation, @source) ON CONFLICT DO NOTHING",
-                new { observation, source },
+                """
+                INSERT INTO observation_sources (observation, source, evidence_kind, evidence) VALUES (@observation, @source, @kind, @words)
+                ON CONFLICT (observation, source) DO UPDATE SET
+                    evidence_kind = COALESCE(observation_sources.evidence_kind, EXCLUDED.evidence_kind),
+                    evidence = COALESCE(observation_sources.evidence, EXCLUDED.evidence)
+                """,
+                new
+                {
+                    observation,
+                    source,
+                    kind = evidence is null ? null : KebabCase.Of(evidence.Kind),
+                    words = evidence?.Words.Trim(),
+                },
                 cancellationToken
             )
         );

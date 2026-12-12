@@ -80,17 +80,17 @@ public sealed class TranscriptStore(NpgsqlDataSource dataSource)
         }
     }
 
-    internal static async Task<long?> StatementOfAsync(ActionScope scope, Uri url, CancellationToken cancellationToken)
+    internal static async Task<CitedStatement?> StatementOfAsync(ActionScope scope, Uri url, CancellationToken cancellationToken)
     {
         if (Statement.NumberIn(url) is not { } number)
         {
             return null;
         }
         var transcript = url.GetLeftPart(UriPartial.Query);
-        return await scope.Connection.ExecuteScalarAsync<long?>(
+        return await scope.Connection.QuerySingleOrDefaultAsync<CitedStatement>(
             scope.Command(
                 """
-                SELECT st.id FROM transcripts tr JOIN transcript_statements st ON st.transcript = tr.id
+                SELECT st.id, st.words FROM transcripts tr JOIN transcript_statements st ON st.transcript = tr.id
                 WHERE tr.url = @transcript AND st.number = @number
                 """,
                 new { transcript, number },

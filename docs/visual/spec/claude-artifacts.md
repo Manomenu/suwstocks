@@ -16,3 +16,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Teza z Claude'em | [2026-12-08-thesis-with-claude.html](2026-12-08-thesis-with-claude.html) | <https://claude.ai/artifact/9MEWUrHFUVoJnoNbb5bpda> | 2026-12-08 |
 | Badacz na Opusie | [2026-12-09-claude-api-researcher.html](2026-12-09-claude-api-researcher.html) | <https://claude.ai/artifact/Hj9mzyE4Wop7UTwzsyQimB> | 2026-12-10 |
 | Transkrypty rozmów wynikowych | [2026-12-10-call-transcripts.html](2026-12-10-call-transcripts.html) | <https://claude.ai/artifact/Cd3Ywcke5pneKsvrTq8cXZ> | 2026-12-10 |
+| Dowód przy fakcie | [2026-12-12-fact-evidence.html](2026-12-12-fact-evidence.html) | <https://claude.ai/artifact/NrdaoXXtb2EjkgmgfyVGHD> | 2026-12-13 |

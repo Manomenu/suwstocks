@@ -1880,6 +1880,8 @@
           "source-missing",
           "source-invalid",
           "statement-unknown",
+          "evidence-missing",
+          "quote-not-said",
           "transcript-invalid",
           "subject-invalid",
           "indicator-missing",
@@ -2771,6 +2773,27 @@
           "capital",
           "price-move",
           "other"
+        ]
+      },
+      "Evidence": {
+        "required": [
+          "kind",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EvidenceKind"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      },
+      "EvidenceKind": {
+        "enum": [
+          "quote",
+          "explanation"
         ]
       },
       "ExtendThreadInput": {
@@ -4380,6 +4403,16 @@
                 "$ref": "#/components/schemas/Statement"
               }
             ]
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            ]
           }
         }
       },
@@ -4405,6 +4438,16 @@
           "publishedOn": {
             "type": "string",
             "format": "date"
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            ]
           }
         }
       },

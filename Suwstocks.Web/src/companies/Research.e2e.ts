@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { done, fresh } from "../../e2e/actions";
+import { EVIDENCE, done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { entriesOf, journalOf } from "../../e2e/history";
 import {
@@ -141,6 +141,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
                         kind: "filing",
                         title: "10-Q z 2026-11-05",
                         publishedOn: "2026-11-05",
+                        evidence: EVIDENCE,
                     },
                 },
             },
@@ -231,6 +232,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on
                             kind: "filing",
                             title: "S-1",
                             publishedOn: "2026-03-02",
+                            evidence: EVIDENCE,
                         },
                     }),
                 },
@@ -280,7 +282,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
         indicator: "competitor-finding",
         subject: { name: "Merrow Tools", ticker: rival },
         value: { text: finding },
-        source: { url: `https://example.com/${marker}`, kind: "press", title: "Merrow", publishedOn: "2026-11-20" },
+        source: { url: `https://example.com/${marker}`, kind: "press", title: "Merrow", publishedOn: "2026-11-20", evidence: EVIDENCE },
     });
     await scriptResearch(page, "HLVD", [
         call("read_knowledge", { ticker: "HLVD" }),
@@ -326,6 +328,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
                         kind: "filing",
                         title: "20-F za 2025",
                         publishedOn: "2026-04-28",
+                        evidence: EVIDENCE,
                     },
                 }),
                 ...Array.from({ length: 4 }, () => call("read_filing", { accessionNumber: annual })),
@@ -393,7 +396,13 @@ test("AC-company-knowledge-34: a quiet research of a company that already has kn
             indicator: "shares-outstanding",
             period: "2025",
             value: { number: 9_000_000 },
-            source: { url: `https://example.com/${marker}`, kind: "press", title: "Brackley", publishedOn: "2026-11-22" },
+            source: {
+                url: `https://example.com/${marker}`,
+                kind: "press",
+                title: "Brackley",
+                publishedOn: "2026-11-22",
+                evidence: EVIDENCE,
+            },
         }),
         call("finish", {
             summary: `Zapisano liczbę akcji ${marker}.`,
@@ -422,7 +431,13 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
             indicator: "shares-outstanding",
             period: "2025",
             value: { number: 12_000_000 },
-            source: { url: `https://example.com/${marker}`, kind: "press", title: "Corvane", publishedOn: "2026-11-20" },
+            source: {
+                url: `https://example.com/${marker}`,
+                kind: "press",
+                title: "Corvane",
+                publishedOn: "2026-11-20",
+                evidence: EVIDENCE,
+            },
         }),
         call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }),
         call("finish", {
@@ -457,7 +472,13 @@ test("AC-company-knowledge-35: a first research whose budget runs out before eve
             indicator: "shares-outstanding",
             period: "2025",
             value: { number: 8_000_000 },
-            source: { url: `https://example.com/${marker}`, kind: "press", title: "Pebworth", publishedOn: "2026-11-21" },
+            source: {
+                url: `https://example.com/${marker}`,
+                kind: "press",
+                title: "Pebworth",
+                publishedOn: "2026-11-21",
+                evidence: EVIDENCE,
+            },
         }),
         ...Array.from({ length: 19 }, () => call("finish", { summary: `Zapisano liczbę akcji ${marker}.` }, budget / 16)),
     ]);

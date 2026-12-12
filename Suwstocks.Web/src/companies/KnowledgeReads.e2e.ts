@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
-import { done, fresh, OWNER } from "../../e2e/actions";
+import { EVIDENCE, OWNER, done, fresh } from "../../e2e/actions";
 
 type Schemas = components["schemas"];
 
@@ -11,7 +11,7 @@ function valueTextOf(observation: Schemas["Observation"]): string | null {
 }
 
 function source(): Schemas["SourceInput"] {
-    return { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" };
+    return { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28", evidence: EVIDENCE };
 }
 
 async function company(page: Page): Promise<string> {

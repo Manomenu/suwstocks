@@ -1,0 +1,5 @@
+ALTER TABLE observation_sources ADD COLUMN evidence_kind text, ADD COLUMN evidence text,
+    ADD CHECK ((evidence_kind IS NULL) = (evidence IS NULL));
+
+ALTER TABLE event_sources ADD COLUMN evidence_kind text, ADD COLUMN evidence text,
+    ADD CHECK ((evidence_kind IS NULL) = (evidence IS NULL));

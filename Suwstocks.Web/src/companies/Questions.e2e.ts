@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { EVIDENCE } from "../../e2e/actions";
 
 import { claudeResearches, researchEnded, type Run, scriptResearch, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
@@ -74,7 +75,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
         indicator: "competitor-arena",
         subject: { name: "Condor Glass", ticker: "CNDR" },
         value: { text: "soczewki do aparatów" },
-        source: { url: "https://example.com/condor-arena", kind: "press", title: "Condor", publishedOn: "2026-11-02" },
+        source: { url: "https://example.com/condor-arena", kind: "press", title: "Condor", publishedOn: "2026-11-02", evidence: EVIDENCE },
     });
     await researched(page, "finished");
 

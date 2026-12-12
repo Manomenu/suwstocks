@@ -34,9 +34,9 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.SourceInvalid);
         }
-        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        if ((await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken)).IsRefused(out var source, out var refusal))
         {
-            return Refuse(ActionRefusal.StatementUnknown);
+            return Refuse(refusal);
         }
         var known = await EventStore.BackedByAsync(scope, company.Value, source, input.Kind, input.OccurredOn, cancellationToken);
         if (input.Event is { } id)
@@ -53,7 +53,7 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
             {
                 return Refuse(ActionRefusal.CauseInvalid);
             }
-            await EventStore.BackAsync(scope, same, source, cancellationToken);
+            await EventStore.BackAsync(scope, same, source, sourceInput.Evidence, cancellationToken);
             return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, same));
         }
         if (input is not { Kind: { } kind, OccurredOn: { } occurredOn, Title: { } title } || string.IsNullOrWhiteSpace(title))
@@ -65,7 +65,7 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
             return Refuse(ActionRefusal.CauseInvalid);
         }
         var added = await EventStore.AddAsync(scope, company.Value, kind, title.Trim(), occurredOn, input.Cause, cancellationToken);
-        await EventStore.BackAsync(scope, added, source, cancellationToken);
+        await EventStore.BackAsync(scope, added, source, sourceInput.Evidence, cancellationToken);
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, added));
     }
 

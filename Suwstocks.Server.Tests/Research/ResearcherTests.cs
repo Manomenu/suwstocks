@@ -49,6 +49,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             kind = "filing",
             title = "10-K za 2025",
             publishedOn = "2026-02-24",
+            evidence = new { kind = "explanation", words = "Shares outstanding on the cover page of the annual report." },
         };
 
     private static ScriptedCall Shares(object? source) =>
@@ -233,6 +234,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                         kind,
                         title = "Rozmowa wynikowa 2026Q3",
                         publishedOn = "2026-10-29",
+                        evidence = new
+                        {
+                            kind = "quote",
+                            words = quarter == "2026Q2" ? "Demand from utilities stayed strong" : "we raised prices by six percent",
+                        },
                     },
                 }
             )

@@ -20,6 +20,10 @@ public static class RefusalDetail
             ActionRefusal.SourceInvalid => "Send the source as an absolute http(s) url with the document's title and its publication date.",
             ActionRefusal.StatementUnknown =>
                 "A transcript source must be the url of one statement of a transcript you read with read_transcript, as it gives it.",
+            ActionRefusal.EvidenceMissing =>
+                "Every source carries its evidence in English: kind quote with the key sentences that back the fact, word for word (translated when the source is in another language), or kind explanation with one sentence on where in the source and which item, period and value back it when the source has no sentence to quote (a table, a chart, a picture).",
+            ActionRefusal.QuoteNotSaid =>
+                "A transcript source's evidence is a quote of the key sentences of the statement it names, word for word as read_transcript gives them; join parts left out with ...",
             ActionRefusal.TranscriptInvalid =>
                 "Send the transcript's quarter (such as 2026Q3), its url and at least one statement, each with its speaker and words.",
             ActionRefusal.SubjectInvalid =>

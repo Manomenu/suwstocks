@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { EVIDENCE } from "../../e2e/actions";
 
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
 import { claudeResearches, researchEnded, researchFinished } from "../../e2e/research";
@@ -103,6 +104,7 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
                 kind: "announcement",
                 title: "Komunikat Hartwell",
                 publishedOn: DROP_DAY,
+                evidence: EVIDENCE,
             },
         },
         true,

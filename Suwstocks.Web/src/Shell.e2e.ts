@@ -7,7 +7,7 @@ import { SCREENS, type ScreenName } from "./screen/screens";
 import { technicalWordsIn } from "./text/technicalWords";
 import { text } from "./text/text";
 import { journalWithoutResearch } from "../e2e/history";
-import { follow, followNothing, readEverything } from "../e2e/actions";
+import { EVIDENCE, follow, followNothing, readEverything } from "../e2e/actions";
 import { nextRefresh } from "../e2e/live";
 import { RESEARCH, SOLO } from "../e2e/tags";
 
@@ -38,7 +38,13 @@ async function withEntry(page: Page): Promise<string> {
         kind: "contract",
         title: "Kontrakt na 12 mln USD",
         occurredOn: "2026-11-02",
-        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Komunikat", publishedOn: "2026-11-02" },
+        source: {
+            url: `https://example.com/${freshTicker()}`,
+            kind: "announcement",
+            title: "Komunikat",
+            publishedOn: "2026-11-02",
+            evidence: EVIDENCE,
+        },
     });
     await agent(page, "assign-verdict", { event, verdict: "supports", assumption, reason: "Kontrakt jest abonamentowy." });
     await agent(page, "open-thread", { event, assumption, title: "Kontrakt na 12 mln USD", summary: "Klient kupił abonament na 3 lata." });

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { AGENT, OWNER, done, fresh } from "../../e2e/actions";
+import { AGENT, EVIDENCE, OWNER, done, fresh } from "../../e2e/actions";
 import { RESEARCH } from "../../e2e/tags";
 
 type Schemas = components["schemas"];
@@ -41,7 +41,13 @@ async function happened(
         kind,
         title,
         occurredOn,
-        source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: `Komunikat: ${title}`, publishedOn: occurredOn },
+        source: {
+            url: `https://example.com/${fresh(12)}`,
+            kind: "announcement",
+            title: `Komunikat: ${title}`,
+            publishedOn: occurredOn,
+            evidence: EVIDENCE,
+        },
     });
     return entry.subject?.id ?? 0;
 }

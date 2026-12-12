@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { entriesOf, journalWithoutResearch } from "../../e2e/history";
-import { done, follow, fresh, readEverything } from "../../e2e/actions";
+import { EVIDENCE, done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { researchRead, startFollowingHere } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
@@ -49,7 +49,7 @@ test("AC-followed-companies-6 a name sent by Claude or with a competitor's fact 
         indicator: "competitor-strength",
         subject: { name: "xd", ticker: rival },
         value: { text: "szersza oferta" },
-        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02" },
+        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02", evidence: EVIDENCE },
     });
     await page.goto(`/spolki/${ticker}`);
 

@@ -53,7 +53,7 @@ internal static class KnowledgeShape
         var claims = rows.OrderBy(observation => observation.Id)
             .Select(observation => (Row: observation, Sources: sources[observation.Id].ToList()))
             .ToList();
-        var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Sources.Any(source => source.Primary))));
+        var backing = claims.Select(claim => (claim.Row.Id, Primary: claim.Sources.Any(source => source.Primary))).ToList();
         var indicator = KebabCase.Parse<Indicator>(row.Indicator);
         var rule = IndicatorRule.Of(indicator);
         return new Slot(
@@ -62,13 +62,16 @@ internal static class KnowledgeShape
             rule.Kind,
             row.Period,
             [
-                .. claims.Select(claim => new Observation(
-                    claim.Row.Id,
-                    claim.Row.Value,
-                    rule.Accumulates ? ObservationStatus.Current : CurrentObservation.StatusOf(claim.Row.Id, current ?? claim.Row.Id),
-                    new DateTimeOffset(claim.Row.RecordedAt),
-                    claim.Sources
-                )),
+                .. claims.Select(
+                    (claim, index) =>
+                        new Observation(
+                            claim.Row.Id,
+                            claim.Row.Value,
+                            rule.Accumulates ? ObservationStatus.Current : CurrentObservation.StatusOf(backing[index], backing),
+                            new DateTimeOffset(claim.Row.RecordedAt),
+                            claim.Sources
+                        )
+                ),
             ]
         );
     }

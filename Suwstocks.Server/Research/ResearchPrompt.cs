@@ -144,7 +144,7 @@ internal static class ResearchPrompt
             '\n',
             [
                 "",
-                $"Unusual price moves to judge: the company's change on the day minus its beta times the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical size, the standard deviation of that difference over the {PriceMoves.Sessions} sessions before, which also give the beta. Changes are in percent:",
+                $"Unusual price moves to judge: the company's change on the day minus its beta times the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical size, the standard deviation of that difference over the sessions before (the last {PriceMoves.Sessions}, or all of them from {PriceMoves.FewestSessions} on when the company has fewer), which also give the beta. Changes are in percent:",
                 .. moves.Select(one =>
                     "- "
                     + JsonSerializer.Serialize(

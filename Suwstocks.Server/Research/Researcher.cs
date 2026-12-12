@@ -49,7 +49,7 @@ internal sealed partial class Researcher(
         ResearchTools.Extend,
         ResearchTools.Finish,
     ];
-    private const int LookBackDays = 100;
+    private const int LookBackDays = (PriceMoves.Sessions * 7 / 5) + 30;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
     private const int MostNewsDays = 30;

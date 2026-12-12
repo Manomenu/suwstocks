@@ -10,8 +10,13 @@ internal static class CurrentObservation
             : null;
     }
 
-    public static ObservationStatus StatusOf(long observation, long current) =>
-        observation == current ? ObservationStatus.Current
-        : observation < current ? ObservationStatus.Superseded
-        : ObservationStatus.Disputed;
+    public static ObservationStatus StatusOf((long Id, bool Primary) claim, IReadOnlyCollection<(long Id, bool Primary)> claims)
+    {
+        if (Of(claims) is not { } current || claim.Id == current)
+        {
+            return ObservationStatus.Current;
+        }
+        var currentIsPrimary = claims.Any(one => one.Id == current && one.Primary);
+        return claim.Id < current && (claim.Primary || !currentIsPrimary) ? ObservationStatus.Superseded : ObservationStatus.Disputed;
+    }
 }

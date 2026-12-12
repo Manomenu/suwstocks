@@ -9,7 +9,7 @@ import { RESEARCH } from "../../e2e/tags";
 
 type Schemas = components["schemas"];
 
-const SESSIONS = 95;
+const SESSIONS = 320;
 const CALM = 0.3;
 const CALM_DROP = -4;
 const LATER_RISE = 5;
@@ -21,6 +21,9 @@ const BETA = 2;
 const ABOVE_THE_LINE = -3.5;
 const BELOW_THE_LINE = -2.5;
 const MARKET_FALL = -5;
+const JUMPY_QUARTER = 60;
+const YOUNG_SESSIONS = 100;
+const AFTER_THE_QUARTER = -6;
 
 test.describe.configure({ mode: "serial", ...RESEARCH });
 
@@ -32,6 +35,7 @@ const JUMPY_DAY = DAYS[SESSIONS - 8] ?? "";
 const ABOVE_DAY = DAYS[SESSIONS - 12] ?? "";
 const BELOW_DAY = DAYS[SESSIONS - 8] ?? "";
 const MARKET_DAY = DAYS[SESSIONS - 4] ?? "";
+const AFTER_THE_QUARTER_DAY = DAYS[SESSIONS - 60] ?? "";
 
 async function done(page: Page, action: Schemas["ActionName"], data: object, agent = false): Promise<Schemas["JournalEntry"]> {
     const response = await page.request.post(`/api/actions/${action}`, { data, headers: agent ? { Actor: "agent" } : {} });
@@ -81,11 +85,11 @@ test.afterAll(async ({ request }) => {
     await clearPrices(request);
 });
 
-test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research of a company with a thesis turns each unusual price move into a judged event with its cause or none, and does not judge it again", async ({
+test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research of a company with a thesis, here one listed for 100 sessions only, turns each unusual price move into a judged event with its cause or none, and does not judge it again", async ({
     page,
 }) => {
     await seed(page, "SPY", () => 0);
-    await seed(page, "MRRW", (day, index) => {
+    await seedPrices(page, "MRRW", DAYS.slice(-YOUNG_SESSIONS), (day, index) => {
         if (day === DROP_DAY) return CALM_DROP;
         if (day === RISE_DAY) return LATER_RISE;
         return index % 2 === 0 ? CALM : -CALM;
@@ -172,4 +176,21 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
     await expect(moveThreads(page)).toHaveCount(1);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(1);
+});
+
+test("AC-thesis-threads-24: a jumpy last quarter of a calm year does not make a larger drop after it look ordinary", async ({ page }) => {
+    await seed(page, "SPY", () => 0);
+    await seed(page, "YRLN", (day, index) => {
+        if (day === AFTER_THE_QUARTER_DAY) return AFTER_THE_QUARTER;
+        const swing = index >= SESSIONS - 60 - JUMPY_QUARTER && index < SESSIONS - 60 ? JUMPY : CALM;
+        return index % 2 === 0 ? swing : -swing;
+    });
+    await added(page, "YRLN");
+
+    await withThesis(page, "YRLN", "Yearling Labs");
+    await page.goto("/spolki/YRLN?zakladka=wiedza");
+
+    const moves = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] });
+    await expect(moves).toHaveCount(1);
+    await expect(moves).toContainText("Kurs -6,0%");
 });

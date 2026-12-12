@@ -471,7 +471,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </table>
   <ol class="leads">
     <li><b>Jedno miejsce na rodzaj stałej.</b> Zasady produktu (dla każdego użytkownika), Twoje preferencje (tylko Ty), ADR (decyzja na kilka funkcji), AGENTS.md (jak budujemy); decyzja jednej funkcji zostaje w jej specu.</li>
-    <li><b>Każdy wpis: cel i źródło.</b> Zasady produktu mają cel, ale nie mają źródła; dopisuję je, z datą Twojej decyzji albo zewnętrznym źródłem.</li>
+    <li><b>Cele też są zapisane raz; stała tylko na nie wskazuje.</b> Cel produktu i kamienie są na mapie drogi, cel funkcji w jej specu; stała ma „Służy:” z linkiem do jednego lub kilku celów i źródło (Twoja decyzja z datą, pomiar, dokumentacja), bez przepisywania celu.</li>
     <li><b>Spec pokazuje stałą tylko przez skutek.</b> W „Cel i stałe” zostaje jedno zdanie, co stała znaczy dla tej funkcji, i link; samo powtórzenie znika.</li>
     <li><b>Dwie stałe bez domu dostają dom.</b> „Kto uruchamia badanie” i „jedno wydanie rano” trafiają tam, gdzie wybierzesz niżej, w wersji, którą potwierdzisz.</li>
   </ol>
@@ -484,6 +484,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="choices">
   <h2>Wybory</h2>
   <ul class="leads">
+    <li><b>Stała wskazuje cel, zamiast go przepisywać.</b> Jedna stała może służyć kilku celom, a jeden cel ma wiele stałych; przepisany cel rozjechałby się tak samo jak przepisana stała.<span class="note">Nie: cel słowami przy każdej stałej, bo cele powielałyby się w kilkunastu miejscach.</span></li>
     <li><b>Bez nowego strażnika w bramce.</b> Cotygodniowy garden już szuka jednej reguły zapisanej w kilku miejscach różnymi słowami.<span class="note">Nie: test, który szuka zasad w tekście speców, bo łapałby słowa, nie sens, i dawał fałszywe alarmy.</span></li>
     <li><b>Specy poprawiam w miejscu i republikuję ich artefakty.</b> Zmiana dotyczy tylko „Cel i stałe”, kryteria i ich id zostają.<span class="note">Nie: nowe wersje speców, bo kryteria i testy się nie zmieniają.</span></li>
     <li><b>Przy okazji: źródło „research Transkrypty” w specu transkryptów zamieniam na Twoją decyzję z 10 grudnia.</b> To jedyny spec, który cytuje naszą stronę researchu.</li>

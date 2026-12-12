@@ -755,7 +755,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static DateOnly SeedDrop(TestApp app, string ticker, int sessionsAgo = 5)
     {
-        var days = Weekdays(160);
+        var days = Weekdays(PriceMoves.Sessions + 80);
         var close = 100m;
         List<TwinClose> closes = [];
         foreach (var (day, index) in days.Select((day, index) => (day, index)))

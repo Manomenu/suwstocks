@@ -45,7 +45,6 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 KebabCase.Parse<EventKind>(row.Kind),
                 row.Title,
                 row.OccurredOn,
-                Confirmed: sources[row.Id].Any(source => source.Primary),
                 row.Cause,
                 [.. sources[row.Id]],
                 row.MergedAt is { } merged ? new DateTimeOffset(merged) : null

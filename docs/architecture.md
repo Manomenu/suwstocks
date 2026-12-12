@@ -253,9 +253,9 @@ the logos of about 6,500 US tickers; a logo is a trademark of its company and is
 
 ### The unusual price move
 
-With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days
-ago (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
-times the standard deviation of that difference over the 60 sessions before, which also give the beta (1 when `SPY` stood
+With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes from a year of sessions before the
+first day it judges (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
+times the standard deviation of that difference over the 250 sessions (a year) before, or all of them from 60 on when the company has fewer,, which also give the beta (1 when `SPY` stood
 still in all of them, which only a twin's series does); only the last month is judged. The moves no
 `price-move` event with a verdict covers yet go into the model's task, each with the source to cite and the company's
 known events around them; the model records each as an event of kind `price-move` whose `cause` is the event that
@@ -352,13 +352,14 @@ The facts about a company, stored once (ADR 0001, decisions 4, 5 and 8), in six 
 `Indicator` is the closed list of what a slot can hold, and `IndicatorRule` gives each its part of the fundamentals (revenue engine,
 competitor, initiative, capital, management), the kind of its value and its period (none, a year or a quarter, a year): one table,
 so a new indicator is one line there, its words in the dictionary (a missing one fails `tsc`) and nothing else. Status is never
-stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; an older one is
-superseded, a newer one that lost to a primary source is disputed. A value equal to the one that holds (or a disputed one) adds its
+stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; one without a primary source
+that differs from a primary one that holds is disputed, whether it was recorded before or after it, because the order of recording
+is ours and not the world's; any other older one is superseded. A value equal to the one that holds (or a disputed one) adds its
 source to it instead of a second observation. A new leader recorded over a known one is also a `management-change` event.
 
 Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
-(the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
+(the events, newest first, each with its sources, as known at `asOf` when given; no mark of certainty: the reader judges the source kind).
 
 What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, and a period or none for every period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event

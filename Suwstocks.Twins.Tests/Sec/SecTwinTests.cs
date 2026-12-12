@@ -10,6 +10,25 @@ public sealed class SecTwinTests
     private const string UserAgent = "Suwstocks twin tests";
 
     [Fact]
+    public void Every_sample_submissions_file_has_its_company_in_the_ticker_list()
+    {
+        var samples = System.IO.Path.Combine(RepositoryRoot.Path, "Suwstocks.Twins", "Sec", "Samples");
+        using var tickers = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(System.IO.Path.Combine(samples, "www", "files", "company_tickers.json"))
+        );
+        var listed = tickers.RootElement.EnumerateObject().Select(entry => entry.Value.GetProperty("cik_str").GetInt32()).ToHashSet();
+        var unlisted = Directory
+            .GetFiles(System.IO.Path.Combine(samples, "data", "submissions"), "CIK*.json")
+            .Select(file =>
+                int.Parse(System.IO.Path.GetFileNameWithoutExtension(file)[3..], System.Globalization.CultureInfo.InvariantCulture)
+            )
+            .Where(cik => !listed.Contains(cik))
+            .ToList();
+
+        Assert.Empty(unlisted);
+    }
+
+    [Fact]
     [Trait("criterion", "AC-service-twin-4")]
     public async Task Every_sample_company_has_its_submissions_and_every_filing_listed_there_has_its_document()
     {

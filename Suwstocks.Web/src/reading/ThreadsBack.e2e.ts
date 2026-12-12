@@ -8,7 +8,7 @@ import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
 const TICKER = "ASHF";
-const SESSIONS = 150;
+const SESSIONS = 320;
 const CALM = 0.3;
 const DROP = -5;
 

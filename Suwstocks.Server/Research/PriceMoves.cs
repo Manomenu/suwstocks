@@ -2,7 +2,7 @@ namespace Suwstocks.Server.Research;
 
 internal static class PriceMoves
 {
-    public const int Sessions = 60;
+    public const int Sessions = 250;
     public const double Times = 3;
     private const double MarketStood = 1;
 

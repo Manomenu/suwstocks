@@ -59,7 +59,7 @@ internal sealed partial class ClaudeClient(
                 (int)output,
                 (int)(input + cacheWrite + cacheRead + output),
                 price.Of(input, cacheWrite, cacheRead, output, searches),
-                searches > 0 ? new ServerToolUse((int)searches) : null
+                (int)searches
             );
         }
         try
@@ -100,13 +100,6 @@ internal sealed partial class ClaudeClient(
         ServiceReply<ModelReply, ModelRefusal>.Of(new ModelRefusal(failure, paid));
 
     public void Dispose() => client.Dispose();
-
-    public Task<ServiceReply<WebSearchFound, ModelFailure>> SearchAsync(
-        string query,
-        int results,
-        int replyTokens,
-        CancellationToken cancellationToken
-    ) => throw new UnreachableException("Claude searches the web with its own server tool, so the researcher never asks it to search.");
 
     private MessageCreateParams Request(
         IReadOnlyList<ChatMessage> messages,

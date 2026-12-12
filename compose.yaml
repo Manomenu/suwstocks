@@ -36,6 +36,8 @@ services:
       Finnhub__BaseUrl:
       Parallel__ApiKey: ${Parallel__ApiKey:-}
       Parallel__BaseUrl:
+      AlphaVantage__ApiKey: ${AlphaVantage__ApiKey:-}
+      AlphaVantage__BaseUrl:
       Logos__BaseUrl:
       Debug__Enabled:
       Connection__PublicAddress: ${Connection__PublicAddress:-}

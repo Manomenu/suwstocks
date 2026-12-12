@@ -442,13 +442,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="row">
       <div class="node"><b>Testy zgodności</b><span>na żądanie, z Twoim kluczem</span></div>
       <span class="edge">porównują bliźniaka z</span>
-      <div class="node"><b>Prawdziwy OpenRouter i SEC</b><span>różnica to czerwony test</span></div>
+      <div class="node"><b>Prawdziwi dostawcy modelu i SEC</b><span>różnica to czerwony test</span></div>
     </div>
   </div>
   <p>Co usługa odpowiada, gdy coś pójdzie źle. Pokazuje: AC-service-twin-2, 5.</p>
   <table>
     <tr><th>Usługa</th><th>Możliwe powody porażki</th></tr>
-    <tr><td>Model (OpenRouter)</td><td>nie skonfigurowano, odrzucone, brak środków, limit, niedostępne</td></tr>
+    <tr><td>Model (OpenRouter, Claude API)</td><td>nie skonfigurowano, odrzucone, brak środków, limit, niedostępne</td></tr>
     <tr><td>Dokumenty (SEC)</td><td>nie skonfigurowano, nieznany ticker, nie ma, odmowa, niedostępne</td></tr>
     <tr><td>Newsy (Finnhub)</td><td>nie skonfigurowano, limit, niedostępne</td></tr>
   </table>
@@ -459,7 +459,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy badacz korzysta z usługi</h3>
   <ul class="checks">
     <li><code>AC-service-twin-1</code> <b>Badacz dostaje od usług to, czego potrzebuje.</b> Model zwraca tekst, wywołania narzędzi w kolejności, odmowę, powód zakończenia i zużycie, a dostaje skonfigurowany model, polecenie i narzędzia. SEC prowadzi od tickera do spółki, listy jej dokumentów, treści dokumentu i raportowanych liczb.</li>
-    <li><code>AC-service-twin-2</code> <b>Porażka usługi ma nazwany powód.</b> Każda porażka wraca jako jeden z powodów z zamkniętej listy tej usługi, a bez klucza OpenRoutera albo danych kontaktowych dla SEC do usługi nie idzie żadne zapytanie.</li>
+    <li><code>AC-service-twin-2</code> <b>Porażka usługi ma nazwany powód.</b> Każda porażka wraca jako jeden z powodów z zamkniętej listy tej usługi, a bez klucza dostawcy modelu albo danych kontaktowych dla SEC do usługi nie idzie żadne zapytanie.</li>
     <li><code>AC-service-twin-3</code> <b>O tym, z kim rozmawia aplikacja, decyduje tylko konfiguracja.</b> Ta sama aplikacja wskazana na inny adres rozmawia z tym innym adresem.</li>
     <li><code>AC-service-twin-11</code> <b>Badanie nie dostaje blokady od SEC.</b> Badanie spółki w aplikacji, która rozmawia z pilnującym zasad bliźniakiem SEC, kończy się bez odmowy.</li>
     <li><code>AC-service-twin-13</code> <b>Newsy przychodzą z adresu z konfiguracji i mają nazwane powody porażki.</b> Badacz dostaje newsy spółki po tickerze i dniach od i do: nagłówek, streszczenie, wydawcę, adres i chwilę publikacji. Porażka to nie skonfigurowano, limit albo niedostępne, a bez klucza Finnhub do dostawcy nie idzie żadne zapytanie.</li>

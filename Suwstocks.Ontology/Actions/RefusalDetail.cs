@@ -18,6 +18,10 @@ public static class RefusalDetail
             ActionRefusal.CompanyNotFollowed => "The company is not followed: there is nothing to change.",
             ActionRefusal.SourceMissing => "Every fact needs its source: send the document's url, kind, title and publication date.",
             ActionRefusal.SourceInvalid => "Send the source as an absolute http(s) url with the document's title and its publication date.",
+            ActionRefusal.StatementUnknown =>
+                "A transcript source must be the url of one statement of a transcript you read with read_transcript, as it gives it.",
+            ActionRefusal.TranscriptInvalid =>
+                "Send the transcript's quarter (such as 2026Q3), its url and at least one statement, each with its speaker and words.",
             ActionRefusal.SubjectInvalid =>
                 "Name the revenue engine or the initiative, give a competitor's ticker (another company's), and send no subject for capital and management.",
             ActionRefusal.IndicatorMissing => "Every fact names its indicator: send one of the indicators the contract lists.",

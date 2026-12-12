@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace Suwstocks.Server.Research;
 
 internal sealed record ChatMessage(
@@ -8,6 +11,9 @@ internal sealed record ChatMessage(
     string? Refusal = null
 )
 {
+    [JsonIgnore]
+    public JsonElement? Native { get; init; }
+
     public static ChatMessage System(string text) => new(ChatRole.System, text);
 
     public static ChatMessage User(string text) => new(ChatRole.User, text);

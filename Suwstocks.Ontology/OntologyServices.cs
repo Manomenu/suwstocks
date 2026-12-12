@@ -27,6 +27,8 @@ public static class OntologyServices
         services.AddSingleton<KnowledgeStore>();
         services.AddSingleton<EventStore>();
         services.AddSingleton<KnowledgeSearch>();
+        services.AddSingleton<TranscriptStore>();
+        services.AddSingleton<RegisteredAction, KeepTranscript>();
         services.AddSingleton<RegisteredAction, RecordObservation>();
         services.AddSingleton<RegisteredAction, RecordEvent>();
         services.AddSingleton<RegisteredAction, MergeEvents>();

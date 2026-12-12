@@ -17,6 +17,7 @@ internal sealed class ResearchTrail(string company, long run)
             Company: company,
             Run: run,
             CostUsd: usage?.Cost,
+            Searches: usage?.Searches,
             Ms: MillisecondsBetween(asked, answered),
             Warning: warning
         );

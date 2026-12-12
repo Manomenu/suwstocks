@@ -31,5 +31,7 @@ jobs:
         Finnhub__ApiKey=twin-key
         Parallel__BaseUrl=http://twins:6770/parallel/
         Parallel__ApiKey=twin-key
+        AlphaVantage__BaseUrl=http://twins:6770/alphavantage/
+        AlphaVantage__ApiKey=twin-key
         Logos__BaseUrl=http://twins:6770/logos/
         Debug__Enabled=true

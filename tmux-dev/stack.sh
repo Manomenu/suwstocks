@@ -11,8 +11,14 @@ real_services=(
     "Sec__DataUrl=https://data.sec.gov/"
     "Tiingo__BaseUrl=https://api.tiingo.com/"
     "Finnhub__BaseUrl=https://finnhub.io/api/v1/"
+    "AlphaVantage__BaseUrl=https://www.alphavantage.co/"
     "Parallel__BaseUrl=https://api.parallel.ai/"
     "Logos__BaseUrl=https://logoapi.sh/"
+)
+claude_api=(
+    "Anthropic__BaseUrl=https://api.anthropic.com/"
+    "Anthropic__PricesUrl=https://openrouter.ai/api/v1/models"
+    "Research__Model=Claude"
 )
 
 usage() {
@@ -23,11 +29,13 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter, the SEC, Tiingo, Finnhub and Parallel (bottom left), unless you choose the real services;
+         the twins of OpenRouter, the SEC, Tiingo, Finnhub, Alpha Vantage and Parallel (bottom left), unless you choose the real services;
          they read .env as the server does, so they accept the OpenRouter and Parallel keys the server sends.
-       First it asks whether the researcher uses the twins (free, the default) or the real
-       model through OpenRouter, the real SEC filings, Tiingo's prices, Finnhub's news and Parallel's web search, which needs
-       OpenRouter__ApiKey, Sec__UserAgent, Tiingo__ApiKey, Finnhub__ApiKey and Parallel__ApiKey in .env; it writes the addresses of the real services into .env or
+       First it asks whether the researcher uses the twins (free, the default), the real
+       model through OpenRouter, or Opus through the Claude API, both with the real SEC filings, Tiingo's prices,
+       Finnhub's news and Alpha Vantage's call transcripts. OpenRouter needs OpenRouter__ApiKey and Parallel__ApiKey for its web
+       search, the Claude API Anthropic__ApiKey (Claude searches with its own tool),
+       and both Sec__UserAgent, Tiingo__ApiKey, Finnhub__ApiKey and AlphaVantage__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
        or removes it) and whether to empty the database (no by default; yes drops and recreates only the app's
@@ -73,12 +81,12 @@ add_setting() {
 }
 
 forget_real_services() {
-    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|Parallel__BaseUrl|Logos__BaseUrl'
+    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|AlphaVantage__BaseUrl|Parallel__BaseUrl|Logos__BaseUrl|Anthropic__BaseUrl|Anthropic__PricesUrl|Research__Model'
 }
 
 use_real_services() {
     forget_real_services
-    add_setting "${real_services[@]}"
+    add_setting "${real_services[@]}" "$@"
 }
 
 choose_researcher() {
@@ -87,18 +95,30 @@ choose_researcher() {
         echo
         echo "Skąd badacz ma brać model i dokumenty spółek?"
         echo "  1) z bliźniaka: udawany model i przykładowe spółki, nic nie kosztuje (domyślnie)"
-        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo, newsów z Finnhub i wyszukiwania w sieci z Parallel: każde badanie kosztuje tokeny"
-        read -r -p "Wpisz 1 albo 2 i naciśnij Enter [1]: " answer || answer=1
+        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania w sieci z Parallel: każde badanie kosztuje tokeny"
+        echo "  3) z Opusa przez Claude API, z tymi samymi prawdziwymi dokumentami, kursami, newsami i transkryptami: każde badanie płacisz kredytami Claude API"
+        read -r -p "Wpisz 1, 2 albo 3 i naciśnij Enter [1]: " answer || answer=1
     fi
-    if [ "${answer:-1}" = 2 ]; then
-        has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
+    if [ "${answer:-1}" = 2 ] || [ "${answer:-1}" = 3 ]; then
+        if [ "$answer" = 3 ]; then
+            has_value Anthropic__ApiKey || missing+=("Anthropic__ApiKey=<twój klucz z https://platform.claude.com/settings/keys>")
+        else
+            has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
+            has_value Parallel__ApiKey || missing+=("Parallel__ApiKey=<twój klucz z https://platform.parallel.ai>")
+        fi
         has_value Sec__UserAgent || missing+=("Sec__UserAgent=\"<nazwa i e-mail kontaktowy, np. Jan Kowalski jan@example.com>\"")
         has_value Tiingo__ApiKey || missing+=("Tiingo__ApiKey=<twój klucz z https://www.tiingo.com/account/api/token, darmowe konto>")
         has_value Finnhub__ApiKey || missing+=("Finnhub__ApiKey=<twój klucz z https://finnhub.io/dashboard, darmowe konto>")
-        has_value Parallel__ApiKey || missing+=("Parallel__ApiKey=<twój klucz z https://platform.parallel.ai>")
+        has_value AlphaVantage__ApiKey || missing+=("AlphaVantage__ApiKey=<twój klucz z https://www.alphavantage.co/support/#api-key, darmowy>")
+        if [ ${#missing[@]} -eq 0 ] && [ "$answer" = 3 ]; then
+            use_real_services "${claude_api[@]}"
+            echo "Badacz użyje Opusa przez Claude API, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub i transkryptów z Alpha Vantage."
+            twins=0
+            return
+        fi
         if [ ${#missing[@]} -eq 0 ]; then
             use_real_services
-            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub i wyszukiwania z Parallel."
+            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania z Parallel."
             twins=0
             return
         fi

@@ -23,6 +23,7 @@ public sealed class LocalTwinTests
     [InlineData("Sec", "BaseUrl", "/sec/www/")]
     [InlineData("Sec", "DataUrl", "/sec/data/")]
     [InlineData("Parallel", "BaseUrl", "/parallel/")]
+    [InlineData("AlphaVantage", "BaseUrl", "/alphavantage/")]
     [Trait("criterion", "AC-service-twin-8")]
     public void The_development_configuration_points_every_service_at_the_address_the_twin_listens_on(
         string section,

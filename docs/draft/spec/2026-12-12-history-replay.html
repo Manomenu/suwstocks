@@ -437,8 +437,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Sprawdzasz cały system na minionym półroczu w kilka godzin, a nie tygodni</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
   <ul class="marks">
-    <li class="mark">4 kryteria</li>
-    <li class="mark waits">3 pytania czekają na Ciebie</li>
+    <li class="mark">5 kryteriów</li>
+    <li class="mark waits">2 pytania czekają na Ciebie</li>
   </ul>
 </header>
 
@@ -446,9 +446,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cel i stałe</h2>
   <p><b>Cel: wybierasz spółkę i dzień z przeszłości, a system przeżywa każdy dzień od tamtej pory do dziś tak, jak przeżyłby go naprawdę, i widzisz, co pokazał każdego ranka.</b> Przykład: AXON od 12 czerwca 2026. Pierwsze badanie odbywa się 12 czerwca, a potem idą poranki aż do 12 grudnia. Przy 7 sierpnia widzisz, że założenie o subskrypcjach się ruszyło, i wiesz dlaczego.</p>
   <ul class="leads">
-    <li><b>Powtórka zachowuje się jak produkt.</b> Ma te same procesy, polecenia, narzędzia i budżet, bo inna powtórka źle by go oceniła.<span class="note">Twoja stała z 10 grudnia, ADR 0007</span></li>
-    <li><b>Każde źródło odpowiada tak, jak odpowiedziałoby tego dnia.</b> Pamięć samego modelu przyjmujesz świadomie.<span class="note">ADR 0007, Twoja decyzja z 12 grudnia</span></li>
-    <li><b>Praca AI ma budżet w dolarach.</b> Powtórka nigdy go nie przekracza i zawsze kończy się wynikiem.<span class="note">Stała projektu</span></li>
+    <li><b>Powtórka zachowuje się jak produkt, a źródła jak w swoim dniu.</b> Te same procesy, polecenia, narzędzia i budżet; pamięć samego modelu przyjmujesz świadomie.<span class="note">Twoja stała z 10 grudnia, ADR 0007</span></li>
+    <li><b>Powtórka jest narzędziem trybu debug.</b> Wdrożona aplikacja jej nie ma, a spółka z powtórki jest osobna od tej, którą widzisz na co dzień.<span class="note">Twoja decyzja z 12 grudnia, spec „Tryb debug”</span></li>
+        <li><b>Praca AI ma budżet w dolarach.</b> Powtórka nigdy go nie przekracza i zawsze kończy się wynikiem.<span class="note">Stała projektu</span></li>
   </ul>
   <p class="muted">Usunięte: ręczny test poranka (sprawdza go powtórka) i prognozy analityków (nie mają historii, wypadły z sita).</p>
 </section>
@@ -456,8 +456,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div><span class="tag note">Ty</span><h4>Wybierasz spółkę i dzień</h4><p class="when">do roku wstecz</p><ul><li>widzisz koszt, zanim ruszy (AC-history-replay-6)</li></ul></div>
+    <div><span class="tag note">Ty</span><h4>Wybierasz spółkę i dzień</h4><p class="when">tryb debug, do roku wstecz</p><ul><li>widzisz koszt, zanim ruszy (AC-history-replay-6)</li></ul></div>
     <div><span class="tag accent">system</span><h4>Pierwsze badanie w dniu D</h4><p class="when">tak jak po dodaniu spółki</p><ul><li>niczego spoza swojego dnia nie widzi (AC-history-replay-7)</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Ustalasz tezę z Claude'em</h4><p class="when">nadal dzień D</p><ul><li>powtórka czeka, aż teza stanie (AC-history-replay-9)</li></ul></div>
     <div><span class="tag accent">system</span><h4>Poranek po poranku</h4><p class="when">od D do dziś</p><ul><li>a gdy powstaną, także badania przed i po wynikach oraz przegląd wspólnej wiedzy</li></ul></div>
     <div class="alt"><span class="tag note">Ty</span><h4>Przeglądasz poranki</h4><p class="when">dzień po dniu</p><ul><li>to samo, co widziałbyś wtedy rano (AC-history-replay-8)</li></ul></div>
   </div>
@@ -467,7 +468,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy uruchamiasz powtórkę</h3>
   <ul class="checks">
-    <li><code>AC-history-replay-5</code> <b>Powtórka nie dotyka Twoich prawdziwych spółek.</b> Spółka, teza i wiedza z powtórki żyją osobno, a Twoja lista do przeczytania i śledzone spółki są po niej takie same jak przed nią.</li>
+    <li><code>AC-history-replay-5</code> <b>Powtórka jest tylko w trybie debug i nie dotyka prawdziwych spółek.</b> Bez trybu debug nie da się jej uruchomić; spółka, teza i wiedza z powtórki żyją osobno, a Twoja lista do przeczytania i śledzone spółki są po niej takie same jak przed nią.</li>
+    <li><code>AC-history-replay-9</code> <b>Poranki ruszają dopiero, gdy ustalisz tezę.</b> Po pierwszym badaniu w dniu D powtórka czeka; gdy teza stanie tak jak zwykle, z Claude'em, poranki idą same od następnego dnia do dziś.</li>
     <li><code>AC-history-replay-6</code> <b>Przed startem widzisz koszt, a powtórka nie przekracza budżetu.</b> Koszt to liczba dni razy budżet dzienny spółki plus pierwsze badanie; gdy pieniądze się skończą, powtórka zatrzymuje się na ostatnim pełnym dniu i pokazuje dni, które przeszła.</li>
   </ul>
   <h3>Gdy przeglądasz powtórkę</h3>
@@ -481,6 +483,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Że model zapomni, co wie.</b> Polecenie mówi mu, że dziś jest dzień D i ma korzystać tylko z tego, co było wtedy wiadomo; to samo zdanie stoi w zwykłym działaniu.</li>
+    <li><b>Prawdziwego Claude'a w testach.</b> Test ustawia tezę tą samą akcją, którą Claude robi w Twoim imieniu; rozmowa z Claude'em zostaje Twoja.</li>
     <li><b>Szybkości.</b> Pół roku ma przejść w godziny, ale testy nie obiecują czasu; to zależy od modelu i liczby wywołań.</li>
     <li><b>Ocenę „czy system miał rację”.</b> Najpierw przeglądasz poranki sam; porównanie z tym, co się potem stało, przyjdzie, gdy będzie wiadomo, czego w nim szukać.</li>
   </ul>
@@ -494,12 +497,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="questions">
   <h2>Do rozstrzygnięcia</h2>
   <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Skąd teza w dniu D?</legend>
-      <p class="why">Teza pisana dziś zna przyszłość, więc nie może wejść do powtórki gotowa.</p>
-      <label data-recommended><input type="radio" value="pause"><span><b>Powtórka staje po pierwszym badaniu, a Ty piszesz tezę z Claude'em jak zwykle</b><small>Claude widzi aplikację w dniu D; potem poranki lecą same</small></span></label>
-      <label><input type="radio" value="none"><span><b>Bez tezy: poranki pokazują tylko zdarzenia</b><small>szybciej, ale nie sprawdzisz, czy ruszają się założenia</small></span></label>
-    </fieldset>
     <fieldset data-id="q2">
       <legend>Którą wyszukiwarkę z kopiami stron?</legend>
       <p class="why">Zmienia wyszukiwanie także w produkcie, bo powtórka ma działać tak samo.</p>

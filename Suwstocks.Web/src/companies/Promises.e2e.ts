@@ -54,7 +54,9 @@ const OPEN = ["oczekuje", "termin minął"];
 const SETTLED_LINE = /^Rozliczone: \d+$/u;
 
 function fold(page: Page): Locator {
-    return promisesOf(page).locator("details").filter({ has: page.getByText(SETTLED_LINE) });
+    return promisesOf(page)
+        .locator("details")
+        .filter({ has: page.getByText(SETTLED_LINE) });
 }
 
 async function unfold(page: Page, count: number): Promise<void> {

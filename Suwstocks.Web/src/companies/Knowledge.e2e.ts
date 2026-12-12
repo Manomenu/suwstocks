@@ -294,7 +294,7 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await expect(findings.locator("[data-fact]")).toHaveCount(2);
     await expect(findings).toContainText("przejęła dostawcę dronów");
     await expect(findings).toContainText("obniżyła ceny radiotelefonów");
-    await expect(findings.locator("details")).toHaveCount(0);
+    await expect(findings).not.toContainText(text.knowledge.earlier(1));
 });
 
 test("AC-company-knowledge-16: capital shows six facts for every period, each empty one as no data", async ({ page }) => {
@@ -528,6 +528,6 @@ test("AC-company-knowledge-29: every assumption of a revenue, a cost and an outs
     for (const name of ["Silniki przychodu", "Koszty"]) {
         const miedź = part(page, name).getByRole("region", { name: "Miedź" });
         await expect(facts(row(miedź, "Zależy od"))).toHaveCount(2);
-        await expect(row(miedź, "Zależy od").locator("details")).toHaveCount(0);
+        await expect(row(miedź, "Zależy od")).not.toContainText(text.knowledge.earlier(1));
     }
 });

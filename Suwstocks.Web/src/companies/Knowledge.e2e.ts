@@ -57,6 +57,11 @@ function row(scope: Locator, label: string): Locator {
     return scope.getByRole("listitem", { name: label, exact: true });
 }
 
+async function showsOnlyItsKindTitleAndSources(event: Locator, title: string): Promise<void> {
+    const sources = (await event.getByRole("link").allTextContents()).join("");
+    await expect(event).toHaveText(`2025-10-01${text.knowledge.eventKinds.legal}${title}${sources}`);
+}
+
 function facts(scope: Locator): Locator {
     return scope.locator("[data-fact]");
 }
@@ -102,7 +107,7 @@ test("AC-company-knowledge-2: a fact or an event without a source is refused, an
     }
 });
 
-test("AC-company-knowledge-14: a value from a primary source holds even when the press reports another", async ({ page }) => {
+test("AC-company-knowledge-14: a value from a primary source stands first even when the press reports another", async ({ page }) => {
     const ticker = await company(page);
     await share(page, ticker, 40, source("press"));
     await share(page, ticker, 34.5, source("filing"));
@@ -112,36 +117,50 @@ test("AC-company-knowledge-14: a value from a primary source holds even when the
 
     const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
     await expect(fact.first()).toContainText("34,5%");
-    await expect(fact.first()).toContainText("obowiązuje");
-    await expect(fact.filter({ hasText: "45%" })).toContainText("sporna");
+    await expect(fact.filter({ hasText: "45%" })).toBeVisible();
 });
 
-test("AC-company-knowledge-15: an event known only from the press is unconfirmed until a primary source joins it", async ({ page }) => {
+test("AC-company-knowledge-15: an event from the press shows the source kind and no mark of certainty", async ({ page }) => {
     const ticker = await company(page);
     const recorded = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const lawsuit = row(part(page, "Zdarzenia"), "Pozew o rynek kamer");
-    await expect(lawsuit).toContainText("niepotwierdzone");
+    await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /]);
+    await showsOnlyItsKindTitleAndSources(lawsuit, "Pozew o rynek kamer");
 
     await done(page, "record-event", { company: ticker, event: recorded.subject?.id, source: source("court", "Postanowienie sądu") });
     await page.reload();
 
-    await expect(lawsuit).not.toContainText("niepotwierdzone");
-    await expect(lawsuit.getByRole("link")).toHaveCount(2);
+    await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /, /^sąd, /]);
+    await showsOnlyItsKindTitleAndSources(lawsuit, "Pozew o rynek kamer");
 });
 
-test("AC-company-knowledge-10: two sources that disagree are shown side by side with the one that holds", async ({ page }) => {
+test("AC-company-knowledge-10: two sources that disagree are shown side by side with their source kinds and no mark", async ({ page }) => {
     const ticker = await company(page);
     await share(page, ticker, 34.5, source("filing"));
+    const shares = row(part(page, "Silniki przychodu"), SHARE);
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/]);
+    await expect(shares).not.toContainText("Źródła się różnią");
+
     await share(page, ticker, 40, source("press"));
+    await page.reload();
+
+    await expect(shares).toContainText("Źródła się różnią");
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
+});
+
+test("AC-company-knowledge-10: the press value read before the company's report still stands beside it", async ({ page }) => {
+    const ticker = await company(page);
+    await share(page, ticker, 40, source("press"));
+    await share(page, ticker, 34.5, source("filing"));
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
 
-    const fact = facts(row(part(page, "Silniki przychodu"), SHARE));
-    await expect(fact).toHaveCount(2);
-    await expect(fact.filter({ hasText: "34,5%" })).toContainText("obowiązuje");
-    await expect(fact.filter({ hasText: "40%" })).toContainText("sporna");
-    await expect(fact.filter({ hasText: "40%" })).toBeVisible();
+    const shares = row(part(page, "Silniki przychodu"), SHARE);
+    await expect(shares).toContainText("Źródła się różnią");
+    await expect(shares).not.toContainText("Wcześniejsze wartości");
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
 });
 
 test("AC-company-knowledge-11: the page shows the facts and the events as they were known at a chosen time", async ({ page }) => {
@@ -161,7 +180,6 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     const listed = part(page, "Zdarzenia").getByRole("listitem");
     await expect(listed).toHaveCount(1);
     await expect(listed.getByRole("link")).toHaveAttribute("href", lawsuit.url);
-    await expect(listed).toContainText("niepotwierdzone");
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza&na=${encodeURIComponent(probe.at)}`);
     await expect(listed).toHaveCount(2);
@@ -289,7 +307,7 @@ test("AC-company-knowledge-23: a competitor also has what it competes in and any
     await expect(findings.locator("[data-fact]")).toHaveCount(2);
     await expect(findings).toContainText("przejęła dostawcę dronów");
     await expect(findings).toContainText("obniżyła ceny radiotelefonów");
-    await expect(findings.getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
+    await expect(findings).not.toContainText(text.knowledge.earlier(1));
 });
 
 test("AC-company-knowledge-16: capital shows six facts for every period, each empty one as no data", async ({ page }) => {
@@ -523,6 +541,6 @@ test("AC-company-knowledge-29: every assumption of a revenue, a cost and an outs
     for (const name of ["Silniki przychodu", "Koszty"]) {
         const miedź = part(page, name).getByRole("region", { name: "Miedź" });
         await expect(facts(row(miedź, "Zależy od"))).toHaveCount(2);
-        await expect(row(miedź, "Zależy od").getByText(text.knowledge.statuses.superseded)).toHaveCount(0);
+        await expect(row(miedź, "Zależy od")).not.toContainText(text.knowledge.earlier(1));
     }
 });

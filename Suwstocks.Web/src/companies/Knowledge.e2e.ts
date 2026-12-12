@@ -57,6 +57,11 @@ function row(scope: Locator, label: string): Locator {
     return scope.getByRole("listitem", { name: label, exact: true });
 }
 
+async function showsOnlyItsKindTitleAndSources(event: Locator, title: string): Promise<void> {
+    const sources = (await event.getByRole("link").allTextContents()).join("");
+    await expect(event).toHaveText(`2025-10-01${text.knowledge.eventKinds.legal}${title}${sources}`);
+}
+
 function facts(scope: Locator): Locator {
     return scope.locator("[data-fact]");
 }
@@ -122,13 +127,13 @@ test("AC-company-knowledge-15: an event from the press shows the source kind and
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const lawsuit = row(part(page, "Zdarzenia"), "Pozew o rynek kamer");
     await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /]);
-    await expect(lawsuit).not.toContainText("potwierdz");
+    await showsOnlyItsKindTitleAndSources(lawsuit, "Pozew o rynek kamer");
 
     await done(page, "record-event", { company: ticker, event: recorded.subject?.id, source: source("court", "Postanowienie sądu") });
     await page.reload();
 
     await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /, /^sąd, /]);
-    await expect(lawsuit).not.toContainText("potwierdz");
+    await showsOnlyItsKindTitleAndSources(lawsuit, "Pozew o rynek kamer");
 });
 
 test("AC-company-knowledge-10: two sources that disagree are shown side by side with the one that holds", async ({ page }) => {

@@ -53,6 +53,47 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
             cancellationToken
         );
 
+    public async Task<ServiceReply<IReadOnlySet<int>, SecFailure>> NyseCompaniesAsync(CancellationToken cancellationToken) =>
+        (
+            await GetJsonAsync<SecExchangeList>(
+                new Uri(new Uri(options.Value.BaseUrl), "files/company_tickers_exchange.json"),
+                cancellationToken
+            )
+        ).Match(
+            found => ServiceReply<IReadOnlySet<int>, SecFailure>.Of(found.NyseCompanies()),
+            ServiceReply<IReadOnlySet<int>, SecFailure>.Of
+        );
+
+    public async Task<SecFailure?> SaveFactsArchiveAsync(string path, CancellationToken cancellationToken)
+    {
+        if (options.Value.UserAgent.Trim().Length == 0)
+        {
+            LogNoUserAgent();
+            return SecFailure.NotConfigured;
+        }
+        var address = new Uri(new Uri(options.Value.BaseUrl), "Archives/edgar/daily-index/xbrl/companyfacts.zip");
+        using var request = new HttpRequestMessage(HttpMethod.Get, address);
+        request.Headers.TryAddWithoutValidation("User-Agent", options.Value.UserAgent);
+        try
+        {
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                LogStatus((int)response.StatusCode, address.AbsolutePath);
+                return SecFailure.Unavailable;
+            }
+            await using var file = File.Create(path);
+            await response.Content.CopyToAsync(file, cancellationToken);
+            return null;
+        }
+        catch (Exception error)
+            when (error is HttpRequestException or IOException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            LogNoAnswer(error.GetType().Name, address.AbsolutePath);
+            return SecFailure.Unavailable;
+        }
+    }
+
     private static List<SecFiling> Filings(Cik cik, SecRecentFilings recent) =>
         [
             .. recent.AccessionNumber.Select(

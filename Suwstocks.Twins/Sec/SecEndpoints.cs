@@ -21,7 +21,10 @@ internal static class SecEndpoints
     {
         routes.MapGet("/www/{**path}", (string path, HttpContext context, SecState state) => Serve("www", path, context, state));
         routes.MapGet("/data/{**path}", (string path, HttpContext context, SecState state) => Serve("data", path, context, state));
+        routes.MapPost("/twin/companies", (TwinCompany company, SecSeeds seeds) => Results.Json(new { cik = seeds.Seed(company) }));
     }
+
+    private static Stream? Sample(string file) => typeof(SecEndpoints).Assembly.GetManifestResourceStream($"sec/{file}");
 
     private static IResult Serve(string host, string path, HttpContext context, SecState state)
     {
@@ -34,7 +37,12 @@ internal static class SecEndpoints
         {
             return Results.Content(RateExceeded, "text/html", statusCode: StatusCodes.Status403Forbidden);
         }
-        var sample = typeof(SecEndpoints).Assembly.GetManifestResourceStream($"sec/{host}/{path}");
+        var seeds = context.RequestServices.GetRequiredService<SecSeeds>();
+        if (seeds.Serve(host, path, Sample) is var (body, seededType))
+        {
+            return Results.Bytes(body, seededType);
+        }
+        var sample = Sample($"{host}/{path}");
         if (sample is null)
         {
             return host == "data"

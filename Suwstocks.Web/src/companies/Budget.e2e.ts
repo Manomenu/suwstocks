@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { follow } from "../../e2e/actions";
-import { amountOf, budgets, claudeResearches, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
+import { amountOf, budgets, claudeResearches, ownerResearches, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -53,6 +53,7 @@ function list(cost: number) {
 async function addedOnLight(page: Page, ticker: string, budget = "light"): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget } });
     expect(added.ok(), await added.text()).toBe(true);
+    await ownerResearches(page, ticker);
 }
 
 test("AC-research-budget-1 you pick the budget of the first research before it starts", async ({ page }) => {
@@ -68,8 +69,10 @@ test("AC-research-budget-1 you pick the budget of the first research before it s
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
     expect((await page.request.get("/api/companies/TLLY")).status()).toBe(404);
     await profiles.nth(2).click();
-    await dialog.getByRole("button", { name: "Zacznij badanie", exact: true }).click();
+    await dialog.getByRole("button", { name: text.buttons.addCompany, exact: true }).click();
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+    await expect(page.getByText(text.budget.firstAmount(options[2]?.first ?? 0), { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
     await researchEnded(page, "TLLY");
     expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain(told(options[2]?.first ?? 0));
 });

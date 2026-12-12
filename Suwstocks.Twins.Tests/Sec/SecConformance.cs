@@ -78,6 +78,29 @@ public abstract partial class SecConformance
     }
 
     [Fact]
+    public async Task The_exchange_list_names_its_fields_and_has_nyse_companies_by_number()
+    {
+        var reply = await SecWire.ExchangesAsync(Target);
+
+        Assert.Equal(HttpStatusCode.OK, reply.Status);
+        var fields = reply.Json.GetProperty("fields").EnumerateArray().Select(field => field.GetString()).ToList();
+        var (cik, exchange) = (fields.IndexOf("cik"), fields.IndexOf("exchange"));
+        Assert.True(cik >= 0 && exchange >= 0, string.Join(", ", fields));
+        Assert.Contains(reply.Json.GetProperty("data").EnumerateArray(), row =>
+            row[exchange].GetString() == "NYSE" && row[cik].ValueKind == JsonValueKind.Number
+        );
+    }
+
+    [Fact]
+    public async Task The_archive_of_all_company_facts_is_a_zip()
+    {
+        var (status, head) = await SecWire.FactsArchiveHeadAsync(Target);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("PK"u8.ToArray(), head);
+    }
+
+    [Fact]
     public async Task An_unknown_company_number_is_404()
     {
         var submissions = await SecWire.SubmissionsAsync(Target, "0000000000");

@@ -35,13 +35,17 @@ const pl = {
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
         showDebug: "Pokaż tryb debug",
-        startResearch: "Zacznij badanie",
+        addCompany: "Dodaj spółkę",
+        researchFirst: "Zbadaj spółkę",
         cancel: "Anuluj",
     },
     budget: {
         research: "Budżet rozpoznania",
-        researchHint: (ticker: string) => `Do tej kwoty pierwsze badanie ${ticker} pracuje swobodnie, potem już tylko zapisuje i kończy.`,
+        researchHint: (ticker: string) =>
+            `Najpierw zobaczysz czerwone flagi ${ticker}, za darmo. Pierwsze badanie zlecisz przyciskiem: do tej kwoty pracuje swobodnie, potem już tylko zapisuje i kończy.`,
         daily: "Budżet dzienny",
+        firstAmount: (amount: number | string) =>
+            `Budżet badania $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
         option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
             `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
@@ -178,6 +182,41 @@ const pl = {
         title: "Śledzone spółki",
         empty: "Nie śledzisz jeszcze żadnej spółki.",
     },
+    basics: {
+        title: "Czerwone flagi",
+        pending: "Liczę czerwone flagi. To chwila i nic nie kosztuje.",
+        rules: {
+            "share-issuance": "Rozwadnianie akcji",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        verdicts: {
+            flag: "flaga",
+            "no-flag": "bez flagi",
+            "no-data": "brak danych",
+        } satisfies Record<Schemas["BasicsVerdict"], string>,
+        flags: (count: number) => `czerwone flagi: ${String(count)}`,
+        reportForms: {
+            "annual-report": "10-K",
+            "quarterly-report": "10-Q",
+        } satisfies Record<Schemas["ReportForm"], string>,
+        afterReport: (form: string, day: string) => `po raporcie ${form} z ${day}`,
+        noReport: "bez raportu kwartalnego ani rocznego",
+        previous: (verdict: string) => `było: ${verdict}`,
+        studies: {
+            "share-issuance": "Daniel i Titman 2006",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        position: (position: number) => `${position} na 100`,
+        scale: (position: number, flagFrom: number, line: string) =>
+            `${position} na 100 spółek z NYSE; flaga od ${flagFrom}, czyli od ${line}`,
+        gaps: {
+            "filings-unavailable": "raporty spółki są teraz niedostępne; sprawdzę je ponownie",
+            "no-figures": "spółka nie podaje liczb w raportach dla giełdy w USA",
+            "short-share-history": "raporty roczne nie obejmują pełnych 5 lat liczby akcji",
+            "breakpoints-pending": "granice spółek z NYSE jeszcze się liczą",
+        } satisfies Record<Schemas["BasicsGap"], string>,
+        noData: (reason: string) => `brak danych: ${reason}`,
+        percent: (amount: string) => `${amount}%`,
+        issuance: (percent: string, from: string, to: string) => `${percent} akcji w 5 lat, ${from}–${to}`,
+    },
     chart: {
         views: "Widok wątków",
         viewNames: { list: "Lista", chart: "Wykres" },
@@ -216,6 +255,7 @@ const pl = {
             "owner-via-agent": "Automatycznie, po Twojej decyzji",
             "morning-run": "Poranny przebieg",
             "owner-in-debug": "Ty, w trybie debug",
+            "basics-check": "Czerwone flagi, liczone kodem",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
             "start-following-company": "Rozpoczęto śledzenie spółki",
@@ -241,6 +281,7 @@ const pl = {
             "mark-as-read": "Oznaczono jako przeczytane",
             "mark-as-unread": "Przywrócono do przeczytania",
             "set-daily-budget": "Zmieniono budżet dzienny",
+            "record-basics": "Policzono czerwone flagi",
             "keep-transcript": "Zachowano transkrypt rozmowy wynikowej",
         } satisfies Record<Schemas["ActionName"], string>,
     },
@@ -290,6 +331,7 @@ const pl = {
         "thread-not-closed": "Ten wątek jest otwarty.",
         "event-in-thread": "To zdarzenie już jest w wątku tego założenia.",
         "entry-unknown": "Tego wpisu już nie ma.",
+        "basics-incomplete": "Sprawdzenie czerwonych flag musi mieć odpowiedź przy każdej fladze.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Teza",

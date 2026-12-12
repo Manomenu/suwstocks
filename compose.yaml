@@ -39,6 +39,7 @@ services:
       AlphaVantage__ApiKey: ${AlphaVantage__ApiKey:-}
       AlphaVantage__BaseUrl:
       Logos__BaseUrl:
+      Basics__Interval:
       Debug__Enabled:
       Connection__PublicAddress: ${Connection__PublicAddress:-}
     depends_on:

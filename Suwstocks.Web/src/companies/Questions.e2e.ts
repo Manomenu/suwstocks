@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { claudeResearches, researchEnded, type Run, scriptResearch, WHILE_RESEARCHING } from "../../e2e/research";
+import { claudeResearches, ownerResearches, researchEnded, type Run, scriptResearch, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -19,6 +19,7 @@ async function followed(page: Page): Promise<void> {
     const added = await page.request.post("/api/actions/add-company", { data: { ticker: BRANNOCK } });
     if (added.status() === 422) return;
     expect(added.ok(), await added.text()).toBe(true);
+    await ownerResearches(page, BRANNOCK);
     await researchEnded(page, BRANNOCK);
     const thesis = await page.request.post("/api/actions/change-thesis", {
         data: {

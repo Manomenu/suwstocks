@@ -13,4 +13,5 @@ public enum JournalSubjectKind
     Verdict,
     Thread,
     ThreadEntry,
+    BasicsCheck,
 }

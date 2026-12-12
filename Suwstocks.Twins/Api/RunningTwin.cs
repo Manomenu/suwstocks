@@ -42,6 +42,8 @@ internal sealed class RunningTwin : IAsyncDisposable
 
     public AlphaVantageState AlphaVantage => app.Services.GetRequiredService<AlphaVantageState>();
 
+    public SecSeeds SecSeeds => app.Services.GetRequiredService<SecSeeds>();
+
     public FinnhubState Finnhub => app.Services.GetRequiredService<FinnhubState>();
 
     public Uri ParallelBaseAddress { get; }

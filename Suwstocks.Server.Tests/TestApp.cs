@@ -68,6 +68,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["Parallel:ApiKey"] = ParallelKey,
                             ["AlphaVantage:ApiKey"] = "test-alphavantage-key",
                             ["MorningRun:Enabled"] = "false",
+                            ["Basics:Enabled"] = "false",
                             ["Research:Budgets:OpenRouter:Light:First"] = "0.02",
                             ["Research:Budgets:OpenRouter:Light:Daily"] = "0.005",
                             ["Research:Budgets:OpenRouter:Recommended:First"] = "0.05",

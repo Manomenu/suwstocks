@@ -31,7 +31,7 @@ internal sealed partial class MorningRun(
             var research = registry.Actions.OfType<ResearchCompany>().Single();
             foreach (
                 var company in (await runs.FollowedAsync(cancellationToken)).Where(company =>
-                    company.StartedAt is not { } started || started < morning
+                    company.StartedAt is { } started && started < morning
                 )
             )
             {

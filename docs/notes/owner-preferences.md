@@ -3,16 +3,16 @@
 suwstocks is built for one investor, its owner, not for every way of investing. This file names the choices the
 product is tailored to: his style, his limits and his decisions about what to track. A rule of the product that exists
 only because of one of them says so where it appears (a spec, the interface: "Twoja decyzja") and points here.
-A new preference goes here the day the owner states it.
+A new preference goes here the day the owner states it, with that date.
 
 ## Style
 
 - Long-term investor: a position is held for 2, 5 or 10 years, never less than 2. Research and signals are judged on
-  that horizon; short-term effects (days, months) are left out, and the most recent decade of evidence counts most.
+  that horizon; short-term effects (days, months) are left out, and the most recent decade of evidence counts most. (2026-12-09)
 - Growth companies only: revenue growing and analysts raising their earnings forecasts over time (after Tomasz Trela).
-  Contrarian bets on shrinking businesses are not his style.
+  Contrarian bets on shrinking businesses are not his style. (2026-12-10)
 - No microcaps: a company below the 20th percentile of NYSE market caps is not tracked (data are poor, control is
-  weaker, analysts few). The line is computed, not a fixed amount, so it never needs updating.
+  weaker, analysts few). The line is computed, not a fixed amount, so it never needs updating. (2026-12-10)
 - The product does not impose this style (owner's decision 2026-12-12: suwstocks serves many investors). The growth and
   microcap conditions are his own filter, not a screen of the product; they come back only as a style each user sets for
   himself, once there are many accounts ("Na później"). The red flags of the product are only those that hold for every
@@ -20,12 +20,12 @@ A new preference goes here the day the owner states it.
 
 ## Scope
 
-- About 20 companies at a time, US first; the Warsaw exchange later.
+- About 20 companies at a time, US first; the Warsaw exchange later. (product brief, 2026-12-05)
 - For his own use and about five friends who invest, free of charge, for now. While it is built, the integrations stay on
-  his personal licences (such as a free data key); he fits the sources and their licences to the use when he deploys it.
-- Monitoring budget about 120 PLN (about 30 USD) a month for 20 companies; first research is a separate yearly pool.
+  his personal licences (such as a free data key); he fits the sources and their licences to the use when he deploys it. (2026-12-10, 2026-12-12)
+- Monitoring budget about 120 PLN (about 30 USD) a month for 20 companies; first research is a separate yearly pool. (written down 2026-12-10)
 
 ## Not tailored on purpose
 
-- The product never advises: no "buy", "avoid" or "attractive", whatever the style.
+- Whatever the style, the product does not advise: the principle in `product-principles.md`.
 - Relative valuation against a sector is left for later: it is sector-specific and a large topic.

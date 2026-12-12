@@ -80,8 +80,10 @@ async function threadOf(page: Page, ticker: string, title: string, from: Schemas
 
 test("AC-fact-evidence-1: every source at a fact and at an event of a thread opens into its key sentences", async ({ page }) => {
     const ticker = await company(page);
-    await done(page, "record-observation", share(ticker, source("filing", { kind: "quote", words: FILED })));
-    await done(page, "record-observation", share(ticker, source("press", { kind: "quote", words: REPORTED })));
+    const filed = source("filing", { kind: "quote", words: FILED });
+    const reported = source("press", { kind: "quote", words: REPORTED });
+    await done(page, "record-observation", share(ticker, filed));
+    await done(page, "record-observation", share(ticker, reported));
 
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
     const opens = engine(page).getByText(text.knowledge.evidence, { exact: true });
@@ -91,11 +93,14 @@ test("AC-fact-evidence-1: every source at a fact and at an event of a thread ope
     await opens.last().click();
     await expect(engine(page).getByText(FILED)).toBeVisible();
     await expect(engine(page).getByText(REPORTED)).toBeVisible();
+    for (const each of [filed, reported]) await expect(engine(page).locator(`a[href="${each.url}"]`)).toBeVisible();
 
-    const thread = await threadOf(page, ticker, `Przejęcie ${ticker}`, source("announcement", { kind: "quote", words: SAID }));
+    const announced = source("announcement", { kind: "quote", words: SAID });
+    const thread = await threadOf(page, ticker, `Przejęcie ${ticker}`, announced);
     await expect(thread.getByText(SAID)).toBeHidden();
     await thread.getByText(text.knowledge.evidence, { exact: true }).click();
     await expect(thread.getByText(SAID)).toBeVisible();
+    await expect(thread.locator(`a[href="${announced.url}"]`)).toBeVisible();
 });
 
 test("AC-fact-evidence-2: a source with no sentence to quote shows one sentence marked as an explanation", async ({ page }) => {
@@ -117,6 +122,7 @@ test("AC-fact-evidence-4: a fact or an event whose source has neither a quote no
 
     const fact = await act(page, "record-observation", share(ticker, source("filing", null)));
     const blank = await act(page, "record-observation", share(ticker, source("press", { kind: "quote", words: "  " })));
+    const priced = await act(page, "record-observation", share(ticker, source("prices", null)));
     const happening = await act(page, "record-event", {
         company: ticker,
         kind: "legal",
@@ -125,7 +131,7 @@ test("AC-fact-evidence-4: a fact or an event whose source has neither a quote no
         source: source("court", null),
     });
 
-    for (const refused of [fact, blank, happening]) {
+    for (const refused of [fact, blank, priced, happening]) {
         expect(refused.status()).toBe(422);
         expect(((await refused.json()) as { code: string }).code).toBe("evidence-missing");
     }

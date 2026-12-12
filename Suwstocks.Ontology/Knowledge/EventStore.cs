@@ -89,8 +89,8 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 {
                     @event,
                     source,
-                    kind = evidence is null ? null : KebabCase.Of(evidence.Kind),
-                    words = evidence?.Words.Trim(),
+                    kind = evidence?.KindColumn,
+                    words = evidence?.WordsColumn,
                 },
                 cancellationToken
             )
@@ -173,7 +173,9 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 """
                 INSERT INTO event_sources (event, source, evidence_kind, evidence)
                 SELECT @to, source, evidence_kind, evidence FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
-                ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING;
+                ON CONFLICT (event, source) WHERE removed_at IS NULL DO UPDATE SET
+                    evidence_kind = COALESCE(event_sources.evidence_kind, EXCLUDED.evidence_kind),
+                    evidence = COALESCE(event_sources.evidence, EXCLUDED.evidence);
                 UPDATE event_sources SET removed_at = now() WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
                 """,
                 new

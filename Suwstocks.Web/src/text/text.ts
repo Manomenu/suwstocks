@@ -429,6 +429,7 @@ const pl = {
         statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         explanation: "wyjaśnienie",
         wholeStatement: "cała wypowiedź",
+        sourceLink: "źródło",
         evidence: "co mówi źródło",
         quarter: (quarter: string, year: string) => `${quarter} kw. ${year}`,
         yes: "tak",

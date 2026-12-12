@@ -114,6 +114,7 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
     await expect(fact.getByRole("blockquote")).toHaveText(WORDS);
     await fact.getByText(text.knowledge.wholeStatement, { exact: true }).click();
     await expect(fact.getByText(WHOLE, { exact: false })).toBeVisible();
+    await expect(fact.getByRole("link", { name: text.knowledge.sourceLink, exact: true })).toHaveAttribute("href", url);
 
     const thread = page
         .getByRole("region", { name: text.threads.title, exact: true })
@@ -163,8 +164,9 @@ test("AC-fact-evidence-5: a quote from a call that is not in the words of the st
 
     const unsaid = await act(page, "record-observation", quoted({ kind: "quote", words: "we doubled our prices last year" }));
     const explained = await act(page, "record-observation", quoted({ kind: "explanation", words: "The CEO spoke about prices." }));
+    const broken = await act(page, "record-observation", quoted({ kind: "quote", words: "e raised pri" }));
 
-    for (const refused of [unsaid, explained]) {
+    for (const refused of [unsaid, explained, broken]) {
         expect(refused.status()).toBe(422);
         expect(((await refused.json()) as { code: string }).code).toBe("quote-not-said");
     }

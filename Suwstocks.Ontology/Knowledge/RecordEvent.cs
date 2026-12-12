@@ -34,7 +34,16 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.SourceInvalid);
         }
-        if ((await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken)).IsRefused(out var source, out var refusal))
+        if (
+            (
+                await KnowledgeStore.AddSourceAsync(
+                    scope,
+                    sourceInput,
+                    evidenceNeeded: input.Kind != EventKind.PriceMove,
+                    cancellationToken
+                )
+            ).IsRefused(out var source, out var refusal)
+        )
         {
             return Refuse(refusal);
         }

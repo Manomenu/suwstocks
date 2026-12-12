@@ -58,10 +58,11 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
     internal static async Task<ActionOutcome<long>> AddSourceAsync(
         ActionScope scope,
         SourceInput source,
+        bool evidenceNeeded,
         CancellationToken cancellationToken
     )
     {
-        if (source.Kind != SourceKind.Prices && string.IsNullOrWhiteSpace(source.Evidence?.Words))
+        if ((evidenceNeeded || source.Evidence is not null) && string.IsNullOrWhiteSpace(source.Evidence?.Words))
         {
             return ActionOutcome<long>.Of(ActionRefusal.EvidenceMissing);
         }
@@ -207,8 +208,8 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
                 {
                     observation,
                     source,
-                    kind = evidence is null ? null : KebabCase.Of(evidence.Kind),
-                    words = evidence?.Words.Trim(),
+                    kind = evidence?.KindColumn,
+                    words = evidence?.WordsColumn,
                 },
                 cancellationToken
             )

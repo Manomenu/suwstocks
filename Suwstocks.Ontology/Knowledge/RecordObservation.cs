@@ -65,7 +65,12 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             : null;
         var address = new SlotAddress(company.Value, indicator, named, rival?.Value, period);
 
-        if ((await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken)).IsRefused(out var source, out var refusal))
+        if (
+            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: true, cancellationToken)).IsRefused(
+                out var source,
+                out var refusal
+            )
+        )
         {
             return Refuse(refusal);
         }

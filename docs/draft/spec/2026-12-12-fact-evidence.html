@@ -438,7 +438,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Przy każdym fakcie widzisz zdania ze źródła, które go potwierdzają</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
   <ul class="marks">
-    <li class="mark">5 kryteriów</li>
+    <li class="mark">4 kryteria</li>
     <li class="mark waits">2 pytania czekają na Ciebie</li>
   </ul>
 </header>
@@ -479,8 +479,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy czytasz fakt albo zdarzenie</h3>
   <ul class="checks">
     <li><code>AC-fact-evidence-1</code> <b>Każde źródło pokazuje kluczowe zdania ze źródła.</b> Przy fakcie w wiedzy i przy zdarzeniu na osi wątku etykieta źródła rozwija się w cytat po angielsku i link do źródła, dla każdego źródła osobno.</li>
-    <li><code>AC-fact-evidence-2</code> <b>Dane bez zdania mają wyjaśnienie, odróżnione od cytatu.</b> Gdy źródło potwierdza fakt tabelą, wykresem albo obrazkiem, zamiast cytatu stoi jedno zdanie po angielsku: gdzie w źródle (strona, tabela, wykres), pozycja, okres i wartość, oznaczone jako „wyjaśnienie”.</li>
-    <li><code>AC-fact-evidence-3</code> <b>Nietypowy ruch ceny pokazuje swoje liczby.</b> Jego dowodem jest zmiana spółki, zmiana S&amp;P 500 i typowa wielkość ruchu tego dnia, wyliczone przez aplikację, nie napisane przez model.</li>
+    <li><code>AC-fact-evidence-2</code> <b>Dane bez zdania mają wyjaśnienie, odróżnione od cytatu.</b> Gdy źródło potwierdza fakt tabelą, wykresem, obrazkiem albo notowaniami (nietypowy ruch kursu: zmiana spółki, S&amp;P 500 i typowa wielkość ruchu), zamiast cytatu stoi jedno zdanie po angielsku: gdzie w źródle (strona, tabela, wykres), pozycja, okres i wartość, oznaczone jako „wyjaśnienie”.</li>
   </ul>
   <h3>Gdy badacz zapisuje fakt</h3>
   <ul class="checks">
@@ -493,6 +492,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Cytat leży przy powiązaniu faktu ze źródłem, nie przy źródle.</b> Jeden artykuł potwierdza kilka faktów innymi zdaniami, a fakt dalej jest zapisany raz.</li>
+    <li><b>Wyjaśnienie ruchu kursu pisze aplikacja, nie model.</b> Liczby wylicza ona sama z notowań, więc nie ma czego przepisywać ani zmyślać.</li>
     <li><b>Cytat jest zwinięty pod etykietą źródła.</b> Strona spółki ma mało tekstu; dowód jest jedno kliknięcie dalej, a nie w każdym wierszu.</li>
     <li><b>Że cytat z raportu czy artykułu jest dosłowny, trzyma test jakości na prawdziwym modelu.</b> Aplikacja ma u siebie tylko kopię rozmów, więc tylko tam sprawdza słowa sama; to samo dotyczy długości (1–3 zdania).</li>
   </ul>

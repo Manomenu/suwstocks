@@ -1,8 +1,7 @@
 namespace Suwstocks.Ontology.Knowledge;
 
 internal sealed record PromiseAddress(
-    string? Company,
-    long? Factor,
+    FactOwner Owner,
     Indicator Indicator,
     string? Subject,
     string? Period,

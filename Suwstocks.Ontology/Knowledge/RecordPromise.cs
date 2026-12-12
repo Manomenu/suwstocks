@@ -54,7 +54,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             {
                 return Refuse(ActionRefusal.FactorUnknown);
             }
-            address = address with { Company = null, Factor = factor, Subject = null };
+            address = address with { Owner = FactOwner.OfFactor(factor), Subject = null };
         }
         if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
         {
@@ -92,7 +92,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             return
                 target is { Stage: { } stage and not InitiativeStage.Abandoned, Low: null, High: null }
                 && string.IsNullOrWhiteSpace(target.Period)
-                ? new PromiseAddress(company.Value, null, indicator, subject, null, stage, null, null)
+                ? new PromiseAddress(FactOwner.OfCompany(company.Value), indicator, subject, null, stage, null, null)
                 : null;
         }
         return
@@ -102,7 +102,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             && rule.Checked(new ObservationValueInput(Number: low)) is not null
             && rule.Checked(new ObservationValueInput(Number: high)) is not null
             && rule.TryPeriod(target.Period, out var period)
-            ? new PromiseAddress(company.Value, null, indicator, subject, period, null, low, high)
+            ? new PromiseAddress(FactOwner.OfCompany(company.Value), indicator, subject, period, null, low, high)
             : null;
     }
 }

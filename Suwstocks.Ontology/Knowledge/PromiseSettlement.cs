@@ -46,9 +46,8 @@ internal static class PromiseSettlement
             .OfType<StageValue>()
             .Select(value => value.Stage)
             .ToList();
-        return stages.Count == 0 ? null
-            : stages[^1] == InitiativeStage.Abandoned ? PromiseState.NotDelivered
-            : stages.Any(stage => stage != InitiativeStage.Abandoned && stage >= promised) ? PromiseState.Delivered
+        return stages.Any(stage => stage != InitiativeStage.Abandoned && stage >= promised) ? PromiseState.Delivered
+            : stages.Count > 0 && stages[^1] == InitiativeStage.Abandoned ? PromiseState.NotDelivered
             : null;
     }
 }

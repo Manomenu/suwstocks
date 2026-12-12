@@ -21,6 +21,7 @@ public sealed record CompanyKnowledge(
                 .Concat(CostLines)
                 .Concat(Competitors)
                 .Concat(Initiatives)
+                .Concat(Factors)
                 .SelectMany(fundamental =>
                     fundamental.Slots.Select(slot => new FoundFact(company, fundamental.Name, fundamental.Competitor, slot))
                 ),

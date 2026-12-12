@@ -72,7 +72,13 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
         var named = rule.Part is FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative
             ? input.Subject?.Name.Trim()
             : null;
-        var address = new SlotAddress(factor is null ? company.Value : null, factor, indicator, named, rival?.Value, period);
+        var address = new SlotAddress(
+            factor is { } owned ? FactOwner.OfFactor(owned) : FactOwner.OfCompany(company.Value),
+            indicator,
+            named,
+            rival?.Value,
+            period
+        );
 
         if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
         {

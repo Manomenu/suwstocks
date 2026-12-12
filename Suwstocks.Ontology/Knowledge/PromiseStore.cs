@@ -16,8 +16,8 @@ internal static class PromiseStore
     {
         var parameters = new
         {
-            company = address.Company,
-            factor = address.Factor,
+            company = address.Owner.Company,
+            factor = address.Owner.Factor,
             indicator = KebabCase.Of(address.Indicator),
             subject = address.Subject,
             period = address.Period,

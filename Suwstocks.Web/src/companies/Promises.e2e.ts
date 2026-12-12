@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { act, done, fresh } from "../../e2e/actions";
+import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import { addCompany } from "../../e2e/research";
 
 type Schemas = components["schemas"];
@@ -63,7 +64,7 @@ test("AC-company-promises-1: a promise names its author, its deadline and what i
     const ticker = await company(page);
     const rollout = "Kasy samoobsługowe w całej sieci";
     await done(page, "record-promise", promise(ticker, REVENUE_2026));
-    await done(page, "record-promise", promise(ticker, REVENUE_2026, { source: source("transcript", "2026-02-25") }));
+    await done(page, "record-promise", promise(ticker, REVENUE_2026, { source: source("announcement", "2026-02-25") }));
     await done(
         page,
         "record-promise",
@@ -93,7 +94,7 @@ test("AC-company-promises-1: a promise names its author, its deadline and what i
     await expect(shown(page, rollout)).toContainText("Kasy samoobsługowe · Etap: wdrożona");
 });
 
-test("AC-company-promises-8: a factor is recorded once, and its facts and promises show on every company that depends on it", async ({
+test("AC-company-promises-8: a factor is recorded once, and its facts and promises show on every company that depends on it and are found by a search", async ({
     page,
 }) => {
     const miner = await company(page);
@@ -186,9 +187,20 @@ test("AC-company-promises-8: a factor is recorded once, and its facts and promis
     await expect(page.getByRole("region", { name: "Czynniki zewnętrzne", exact: true }).getByRole("region")).toHaveCount(1);
     await expect(page.getByRole("region", { name: copper })).toContainText("4,6");
     await expectState(page, forecast, "powyżej");
+
+    const searched = await asClaude(MCP_DOOR, (claude) => claude.callTool({ name: "search-knowledge", arguments: { text: copper } }));
+    const found = JSON.parse(textOf(searched)) as Schemas["KnowledgeFound"];
+    expect(
+        found.facts
+            .filter((fact) => fact.slot.indicator === "factor-level")
+            .map((fact) => fact.company.ticker)
+            .sort(),
+    ).toEqual([miner, smelter].sort());
 });
 
-test("AC-company-promises-4: a promise settles itself from the fact it points at", async ({ page }) => {
+test("AC-company-promises-4: a promise settles itself from the fact it points at, and a stage reached stays delivered after the initiative is abandoned", async ({
+    page,
+}) => {
     const ticker = await company(page);
     const guidance = "Przychód 2,6–2,7 mld $ w 2026";
     const rollout = "Kasy samoobsługowe w całej sieci do końca 2027";
@@ -228,11 +240,14 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     await stage("Kasy samoobsługowe", "deployed", "2027");
     await stage("Dostawy dronami", "pilot", "2026");
     await stage("Dostawy dronami", "abandoned", "2027");
+    await stage("Roboty magazynowe", "deployed", "2028");
+    await stage("Roboty magazynowe", "abandoned", "2029");
     await page.reload();
 
     await expectState(page, guidance, "dowiezione");
     await expectState(page, rollout, "dowiezione");
     await expectState(page, pilot, "niedowiezione");
+    await expectState(page, robots, "dowiezione");
 
     await revenue(page, ticker, 2_750_000_000);
     await page.reload();

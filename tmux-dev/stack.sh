@@ -13,6 +13,7 @@ real_services=(
     "Finnhub__BaseUrl=https://finnhub.io/api/v1/"
     "AlphaVantage__BaseUrl=https://www.alphavantage.co/"
     "Parallel__BaseUrl=https://api.parallel.ai/"
+    "Perplexity__BaseUrl=https://api.perplexity.ai/"
     "Logos__BaseUrl=https://logoapi.sh/"
 )
 claude_api=(
@@ -29,12 +30,12 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter, the SEC, Tiingo, Finnhub, Alpha Vantage and Parallel (bottom left), unless you choose the real services;
-         they read .env as the server does, so they accept the OpenRouter and Parallel keys the server sends.
+         the twins of OpenRouter, the SEC, Tiingo, Finnhub, Alpha Vantage, Parallel and Perplexity (bottom left), unless you choose the real services;
+         they read .env as the server does, so they accept the OpenRouter, Parallel and Perplexity keys the server sends.
        First it asks whether the researcher uses the twins (free, the default), the real
        model through OpenRouter, or Opus through the Claude API, both with the real SEC filings, Tiingo's prices,
-       Finnhub's news and Alpha Vantage's call transcripts. OpenRouter needs OpenRouter__ApiKey and Parallel__ApiKey for its web
-       search, the Claude API Anthropic__ApiKey (Claude searches with its own tool),
+       Finnhub's news and Alpha Vantage's call transcripts. OpenRouter needs OpenRouter__ApiKey and the key of its web
+       search: Parallel__ApiKey, or Perplexity__ApiKey when .env says Research__Search=Perplexity, the Claude API Anthropic__ApiKey (Claude searches with its own tool),
        and both Sec__UserAgent, Tiingo__ApiKey, Finnhub__ApiKey and AlphaVantage__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
@@ -81,7 +82,7 @@ add_setting() {
 }
 
 forget_real_services() {
-    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|AlphaVantage__BaseUrl|Parallel__BaseUrl|Logos__BaseUrl|Anthropic__BaseUrl|Anthropic__PricesUrl|Research__Model'
+    forget_setting 'OpenRouter__BaseUrl|Sec__BaseUrl|Sec__DataUrl|Tiingo__BaseUrl|Finnhub__BaseUrl|AlphaVantage__BaseUrl|Parallel__BaseUrl|Perplexity__BaseUrl|Logos__BaseUrl|Anthropic__BaseUrl|Anthropic__PricesUrl|Research__Model'
 }
 
 use_real_services() {
@@ -90,12 +91,12 @@ use_real_services() {
 }
 
 choose_researcher() {
-    local answer=1 missing=()
+    local answer=1 missing=() search=Parallel
     if [ -t 0 ]; then
         echo
         echo "Skąd badacz ma brać model i dokumenty spółek?"
         echo "  1) z bliźniaka: udawany model i przykładowe spółki, nic nie kosztuje (domyślnie)"
-        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania w sieci z Parallel: każde badanie kosztuje tokeny"
+        echo "  2) z prawdziwego modelu przez OpenRouter, prawdziwych dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania w sieci z Parallel albo Perplexity (Research__Search w .env): każde badanie kosztuje tokeny"
         echo "  3) z Opusa przez Claude API, z tymi samymi prawdziwymi dokumentami, kursami, newsami i transkryptami: każde badanie płacisz kredytami Claude API"
         read -r -p "Wpisz 1, 2 albo 3 i naciśnij Enter [1]: " answer || answer=1
     fi
@@ -104,7 +105,12 @@ choose_researcher() {
             has_value Anthropic__ApiKey || missing+=("Anthropic__ApiKey=<twój klucz z https://platform.claude.com/settings/keys>")
         else
             has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
-            has_value Parallel__ApiKey || missing+=("Parallel__ApiKey=<twój klucz z https://platform.parallel.ai>")
+            if grep -Eq '^Research__Search=["'"'"']?Perplexity' "$env_file" 2>/dev/null; then
+                search=Perplexity
+                has_value Perplexity__ApiKey || missing+=("Perplexity__ApiKey=<twój klucz z https://console.perplexity.ai>")
+            else
+                has_value Parallel__ApiKey || missing+=("Parallel__ApiKey=<twój klucz z https://platform.parallel.ai>")
+            fi
         fi
         has_value Sec__UserAgent || missing+=("Sec__UserAgent=\"<nazwa i e-mail kontaktowy, np. Jan Kowalski jan@example.com>\"")
         has_value Tiingo__ApiKey || missing+=("Tiingo__ApiKey=<twój klucz z https://www.tiingo.com/account/api/token, darmowe konto>")
@@ -118,7 +124,7 @@ choose_researcher() {
         fi
         if [ ${#missing[@]} -eq 0 ]; then
             use_real_services
-            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania z Parallel."
+            echo "Badacz użyje prawdziwego modelu przez OpenRouter, dokumentów z SEC, kursów z Tiingo, newsów z Finnhub, transkryptów z Alpha Vantage i wyszukiwania z $search."
             twins=0
             return
         fi

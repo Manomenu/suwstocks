@@ -10,8 +10,11 @@ public sealed class ParallelClientTests(TestDatabase database, ClassServer serve
 {
     private TestApp App => server.App;
 
-    private static Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(WebApplicationFactory<Program> app, string query) =>
-        app.Services.GetRequiredService<ParallelClient>().SearchAsync(query, TestContext.Current.CancellationToken);
+    private static Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(
+        WebApplicationFactory<Program> app,
+        string query,
+        DateOnly? asOf = null
+    ) => app.Services.GetRequiredService<ParallelClient>().SearchAsync(query, asOf, TestContext.Current.CancellationToken);
 
     private static SearchFailure? FailureOf(ServiceReply<WebSearchFound, SearchFailure> reply) =>
         reply.Match(_ => (SearchFailure?)null, failure => failure);
@@ -71,5 +74,17 @@ public sealed class ParallelClientTests(TestDatabase database, ClassServer serve
             [SearchFailure.NotConfigured, SearchFailure.NotConfigured, SearchFailure.OutOfCredits, SearchFailure.Unavailable],
             [FailureOf(withoutKey), FailureOf(withWrongKey), FailureOf(outOfCredits), FailureOf(unanswered)]
         );
+    }
+
+    [Fact]
+    public async Task A_search_as_of_a_past_day_is_not_sent_because_parallel_searches_only_today_s_web()
+    {
+        database.SkipWhenUnavailable();
+        var asked = App.Twin.Parallel.Received.Count;
+
+        var reply = await SearchAsync(App, "halvard", new DateOnly(2026, 6, 1));
+
+        Assert.Equal((SearchFailure?)SearchFailure.Unavailable, FailureOf(reply));
+        Assert.Equal(asked, App.Twin.Parallel.Received.Count);
     }
 }

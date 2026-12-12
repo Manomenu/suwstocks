@@ -34,7 +34,7 @@ just tmux-dev start
 ```
 
 First it asks where the researcher takes its model and the companies' filings from: the twin (press Enter; a pretend model
-and two sample companies, free) or the real model through OpenRouter, the real filings of the SEC, Tiingo's prices, Finnhub's news and Parallel's web search, which cost tokens.
+and two sample companies, free) or the real model through OpenRouter, the real filings of the SEC, Tiingo's prices, Finnhub's news and Parallel's web search (or Perplexity's, with `Research__Search=Perplexity` in `.env`), which cost tokens.
 The real ones need five lines in the `.env` file at the root of the repository, and the question says which one is
 missing:
 
@@ -44,6 +44,13 @@ Sec__UserAgent="<your name> <your contact e-mail>"
 Tiingo__ApiKey=<your key from https://www.tiingo.com/account/api/token, a free account>
 Finnhub__ApiKey=<your key from https://finnhub.io/dashboard, a free account>
 Parallel__ApiKey=<your key from https://platform.parallel.ai>
+```
+
+To search with Perplexity instead of Parallel, put these two lines in place of the last one:
+
+```sh
+Research__Search=Perplexity
+Perplexity__ApiKey=<your key from https://console.perplexity.ai>
 ```
 
 Then it asks whether to turn on the debug mode (press Enter for yes): a round button in the bottom right corner whose

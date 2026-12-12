@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 namespace Suwstocks.Server.Research;
 
 internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelOptions> options, ILogger<ParallelClient> logger)
+    : IWebSearch
 {
     public const decimal FastSearchPrice = 0.001m;
     public const int ResultsPerSearch = 5;
@@ -21,8 +22,17 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    public async Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(string query, CancellationToken cancellationToken)
+    public async Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(
+        string query,
+        DateOnly? asOf,
+        CancellationToken cancellationToken
+    )
     {
+        if (asOf is not null)
+        {
+            LogNoPointInTime();
+            return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailure.Unavailable);
+        }
         if (options.Value.ApiKey.Trim().Length == 0)
         {
             LogNoKey();
@@ -80,6 +90,12 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The web search needs a Parallel key: set Parallel__ApiKey in .env")]
     private partial void LogNoKey();
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Parallel's Search API cannot search the web as it was on a past day, so a search with a day is not sent"
+    )]
+    private partial void LogNoPointInTime();
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Parallel answered v1/search with HTTP {Status}: {Error}")]
     private partial void LogStatus(int status, string error);

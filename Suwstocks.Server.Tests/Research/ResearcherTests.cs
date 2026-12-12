@@ -697,6 +697,26 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
+    public async Task With_perplexity_chosen_the_web_search_call_goes_to_perplexity_and_not_to_parallel()
+    {
+        await using var perplexity = With(App, new() { ["Research:Search"] = "Perplexity" });
+        var parallel = App.Twin.Parallel.Searches.Count;
+        var searched = App.Twin.Perplexity.Searches.Count;
+
+        var run = await ResearchedAsync(
+            perplexity,
+            Halvard,
+            ModelTurn.CallsTools(WebSearch("halvard calibration market")),
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(Finish())
+        );
+
+        Assert.Equal(["halvard calibration market"], App.Twin.Perplexity.Searches.Skip(searched));
+        Assert.Equal(parallel, App.Twin.Parallel.Searches.Count);
+        Assert.Equal((true, 1), (run.Finished(), run.Searches));
+    }
+
+    [Fact]
     public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_after_the_budget_is_spent()
     {
         await using var tight = With(App, new() { ["Research:Budgets:OpenRouter:Recommended:First"] = "0.0015" });

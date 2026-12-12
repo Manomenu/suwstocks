@@ -39,15 +39,18 @@ internal static class PromiseSettlement
 
     private static PromiseState? ByStage(PromiseTarget target, InitiativeStage promised, IReadOnlyList<(string? Subject, Slot Slot)> slots)
     {
-        var stages = Of(target, slots)
+        var observations = Of(target, slots)
             .OrderBy(slot => slot.Period, StringComparer.Ordinal)
-            .SelectMany(slot => slot.Observations.Where(observation => observation.Status == ObservationStatus.Current))
+            .SelectMany(slot => slot.Observations)
+            .ToList();
+        var reached = observations
+            .Where(observation => observation.Status == ObservationStatus.Current || observation.Sources.Any(source => source.Primary))
             .Select(observation => observation.Value)
             .OfType<StageValue>()
-            .Select(value => value.Stage)
-            .ToList();
-        return stages.Any(stage => stage != InitiativeStage.Abandoned && stage >= promised) ? PromiseState.Delivered
-            : stages.Count > 0 && stages[^1] == InitiativeStage.Abandoned ? PromiseState.NotDelivered
+            .Any(value => value.Stage != InitiativeStage.Abandoned && value.Stage >= promised);
+        var last = observations.LastOrDefault(observation => observation.Status == ObservationStatus.Current)?.Value;
+        return reached ? PromiseState.Delivered
+            : last is StageValue { Stage: InitiativeStage.Abandoned } ? PromiseState.NotDelivered
             : null;
     }
 }

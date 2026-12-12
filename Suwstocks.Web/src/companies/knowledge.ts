@@ -11,7 +11,7 @@ export type Fundamental = Schemas["Fundamental"];
 export type Slot = Schemas["Slot"];
 export type Observation = Schemas["Observation"];
 export type Source = Schemas["Source"];
-export type Promise = Schemas["Promise"];
+export type CompanyPromise = Schemas["Promise"];
 type ObservationValue = Schemas["ObservationValue"];
 
 const { knowledge } = text;
@@ -80,7 +80,7 @@ export function slotLabel(slot: Pick<Slot, "indicator" | "period">): string {
     return period === null ? indicator : `${indicator} · ${period}`;
 }
 
-export function promiseTarget(promise: Promise): string {
+export function promiseTarget(promise: CompanyPromise): string {
     const { target } = promise;
     const label = [target.subject, slotLabel({ indicator: target.indicator, period: target.period ?? null })]
         .filter((part) => part !== null && part !== undefined)

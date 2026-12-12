@@ -10,7 +10,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
 
     private const double SimilarEnough = 0.6;
 
-    private const string SelectSlots = """
+    private static readonly string SelectSlots = $"""
         SELECT id, ticker, name, followed
         FROM (
             SELECT s.id, c.ticker, c.name, c.followed, max(greatest(
@@ -19,10 +19,8 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
             )) AS similarity
             FROM slots s
             LEFT JOIN factors f ON f.id = s.factor
-            JOIN companies c ON c.ticker = s.company OR EXISTS (
-                SELECT 1 FROM observations d JOIN slots ds ON ds.id = d.slot
-                WHERE ds.company = c.ticker AND ds.indicator = ANY(@dependsOn) AND lower(d.text) = lower(f.name)
-            )
+            LEFT JOIN ({KnowledgeStore.Dependents}) dep ON dep.factor = s.factor
+            JOIN companies c ON c.ticker = coalesce(s.company, dep.company)
             LEFT JOIN companies rival ON rival.ticker = s.competitor
             JOIN observations o ON o.slot = s.id
             GROUP BY s.id, c.ticker
@@ -68,6 +66,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
             similarEnough = SimilarEnough,
             mostHits = MostHits,
             dependsOn = KnowledgeStore.DependsOn,
+            asOf = (DateTimeOffset?)null,
         };
         IReadOnlyList<HitRow> slotHits;
         IReadOnlyList<HitRow> eventHits;

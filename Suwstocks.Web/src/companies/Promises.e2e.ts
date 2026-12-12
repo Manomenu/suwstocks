@@ -206,11 +206,13 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     const rollout = "Kasy samoobsługowe w całej sieci do końca 2027";
     const pilot = "Pilotaż dostaw dronami w 2027";
     const robots = "Roboty w każdym magazynie";
+    const shop = "Sklep internetowy w całym kraju";
     await done(page, "record-promise", promise(ticker, REVENUE_2026, { words: guidance }));
     for (const [words, name] of [
         [rollout, "Kasy samoobsługowe"],
         [pilot, "Dostawy dronami"],
         [robots, "Roboty magazynowe"],
+        [shop, "Sklep internetowy"],
     ] as const) {
         await done(
             page,
@@ -242,12 +244,15 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     await stage("Dostawy dronami", "abandoned", "2027");
     await stage("Roboty magazynowe", "deployed", "2028");
     await stage("Roboty magazynowe", "abandoned", "2029");
+    await stage("Sklep internetowy", "deployed", "2028");
+    await stage("Sklep internetowy", "abandoned", "2028");
     await page.reload();
 
     await expectState(page, guidance, "dowiezione");
     await expectState(page, rollout, "dowiezione");
     await expectState(page, pilot, "niedowiezione");
     await expectState(page, robots, "dowiezione");
+    await expectState(page, shop, "dowiezione");
 
     await revenue(page, ticker, 2_750_000_000);
     await page.reload();

@@ -7,14 +7,15 @@ namespace Suwstocks.Ontology.Knowledge;
 
 public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clock)
 {
-    private static readonly string DependedFactors = $"""
-        SELECT f.id FROM factors f
-        WHERE EXISTS (
-            SELECT 1 FROM observations d JOIN slots ds ON ds.id = d.slot
-            WHERE ds.company = @company AND ds.indicator = ANY(@dependsOn) AND lower(d.text) = lower(f.name)
-                AND {AsOf.Known("d.recorded_at")}
-        )
+    internal static readonly string Dependents = $"""
+        SELECT DISTINCT f.id AS factor, ds.company
+        FROM factors f
+        JOIN observations d ON lower(d.text) = lower(f.name)
+        JOIN slots ds ON ds.id = d.slot
+        WHERE ds.indicator = ANY(@dependsOn) AND {AsOf.Known("d.recorded_at")}
         """;
+
+    private static readonly string DependedFactors = $"SELECT dep.factor FROM ({Dependents}) dep WHERE dep.company = @company";
 
     private static readonly string Mine = $"(s.company = @company OR s.factor IN ({DependedFactors}))";
 
@@ -93,7 +94,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
         var competitorOf = await connection.QueryAsync<Company>(Command(SelectCompetitorOf));
         var promises = (await connection.QueryAsync<PromiseRow>(Command(SelectPromises))).ToList();
         var promiseSources = promises.Count == 0 ? [] : await connection.QueryAsync<SourceRow>(Command(SelectPromiseSources));
-        var today = promises.Count == 0 ? default : DateOnly.FromDateTime((asOf ?? clock.GetUtcNow()).UtcDateTime);
+        var today = DateOnly.FromDateTime((asOf ?? clock.GetUtcNow()).UtcDateTime);
         return KnowledgeShape.Of(
             new KnowledgeRows([.. slots], [.. observations], [.. sources], [.. promises], [.. promiseSources]),
             [.. competitorOf],
@@ -101,13 +102,12 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
         );
     }
 
-    internal static Task<long> FactorForChangeAsync(ActionScope scope, string name, CancellationToken cancellationToken) =>
-        scope.Connection.ExecuteScalarAsync<long>(
+    internal static Task FactorForChangeAsync(ActionScope scope, string name, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
             scope.Command(
                 """
                 INSERT INTO factors (name) VALUES (@name)
-                ON CONFLICT (lower(name)) DO UPDATE SET name = factors.name
-                RETURNING id
+                ON CONFLICT (lower(name)) DO NOTHING
                 """,
                 new { name },
                 cancellationToken

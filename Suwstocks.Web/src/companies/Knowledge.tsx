@@ -13,7 +13,7 @@ import {
     type NamedPart,
     type Observation,
     periodText,
-    type Promise,
+    type CompanyPromise,
     promiseTarget,
     type Slot,
     slotLabel,
@@ -167,7 +167,7 @@ function PerPeriod({ slots, title, id }: { slots: Slot[]; title: string; id: str
     );
 }
 
-const PROMISE_BADGE: Record<Promise["state"], "neutral" | "success" | "warning"> = {
+const PROMISE_BADGE: Record<CompanyPromise["state"], "neutral" | "success" | "warning"> = {
     pending: "neutral",
     delivered: "success",
     above: "neutral",
@@ -176,7 +176,7 @@ const PROMISE_BADGE: Record<Promise["state"], "neutral" | "success" | "warning">
     overdue: "warning",
 };
 
-function Promises({ promises }: { promises: Promise[] }) {
+function Promises({ promises }: { promises: CompanyPromise[] }) {
     if (promises.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.promises}</p>;
     return (
         <ul className="flex flex-col gap-3">

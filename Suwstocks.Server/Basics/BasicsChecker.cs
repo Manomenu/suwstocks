@@ -9,7 +9,7 @@ internal sealed partial class BasicsChecker(
     SecClient sec,
     TiingoClient prices,
     FrenchClient french,
-    AlphaVantageClient analysts,
+    ForecastClient analysts,
     IssuanceBreakpointsSource breakpoints,
     BasicsStore store,
     ActionPipeline pipeline,

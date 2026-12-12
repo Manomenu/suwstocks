@@ -61,13 +61,13 @@ twin and now and then, so a twin that drifts from its service shows as a red tes
   credits, so only with his consent).
 - Tiingo: `TIINGO_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's October 2025 prices).
 - Finnhub: `FINNHUB_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's news of the last week).
+- Alpha Vantage: `ALPHAVANTAGE_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free, but it spends 4 of the
+  key's 25 requests a day; it reads IBM's call of 2024Q1 and its earnings estimates).
 - Logos: `LOGOS_CONFORMANCE_URL=https://logoapi.sh/ dotnet test --project Suwstocks.Twins.Tests` (free; it reads Apple's logo).
 - The SEC: `SEC_CONFORMANCE_USER_AGENT="<name> <contact e-mail>" dotnet test --project Suwstocks.Twins.Tests` (free; it
   reads Apple's filings, and one request goes without a `User-Agent` on purpose).
 - Kenneth French's library: `FRENCH_CONFORMANCE_URL=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/ dotnet test --project Suwstocks.Twins.Tests`
   (free; it reads the NYSE market cap breakpoints).
-- Alpha Vantage: `ALPHAVANTAGE_CONFORMANCE_KEY=<key> dotnet test --project Suwstocks.Twins.Tests` (free, but it spends 2 of the
-  key's 25 requests a day; it reads Apple's earnings estimates).
 
 Without the variables those tests are skipped with the reason. The owner's own `.env` holds `OpenRouter__ApiKey`,
 `Anthropic__ApiKey`, `Sec__UserAgent`, `Tiingo__ApiKey`, `Finnhub__ApiKey` and `AlphaVantage__ApiKey` for the app; the quality of what a model writes is checked by quality tests outside the gate.

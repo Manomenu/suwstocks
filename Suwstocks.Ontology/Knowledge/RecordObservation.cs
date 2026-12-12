@@ -65,7 +65,10 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             : null;
         var address = new SlotAddress(company.Value, indicator, named, rival?.Value, period);
 
-        var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
+        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        {
+            return Refuse(ActionRefusal.StatementUnknown);
+        }
         var slot = await KnowledgeStore.SlotForChangeAsync(scope, address, cancellationToken);
         var claims = await KnowledgeStore.ClaimsAsync(scope, slot, cancellationToken);
         var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Primary)));

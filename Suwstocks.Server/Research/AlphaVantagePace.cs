@@ -1,6 +1,6 @@
-namespace Suwstocks.Server.Basics;
+namespace Suwstocks.Server.Research;
 
-internal sealed class ForecastPace(TimeProvider clock) : IDisposable
+internal sealed class AlphaVantagePace(TimeProvider clock) : IDisposable
 {
     public static readonly TimeSpan Gap = TimeSpan.FromSeconds(1.2);
 

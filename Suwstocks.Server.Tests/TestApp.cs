@@ -19,6 +19,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     [
         "--Sec:RequestsPerSecond=0",
         "--Finnhub:RequestsPerMinute=0",
+        "--AlphaVantage:RequestsPerDay=0",
     ];
 
     public RunningTwin Twin { get; } =
@@ -63,7 +64,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["Sec:UserAgent"] = "Suwstocks tests",
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
                             ["Finnhub:ApiKey"] = "test-finnhub-key",
-                            ["AlphaVantage:ApiKey"] = "test-alpha-vantage-key",
+                            ["AlphaVantage:ApiKey"] = "test-alphavantage-key",
                             ["MorningRun:Enabled"] = "false",
                             ["Basics:Enabled"] = "false",
                             ["Research:Budgets:OpenRouter:Light:First"] = "0.02",

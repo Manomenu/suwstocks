@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, cn, formatDate, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Button, cn, formatDate, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -8,6 +8,7 @@ import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
 import { refusalText } from "./follow";
+import { SourceLink } from "./SourceLink";
 import type { Assumption, ThesisProposal } from "./thesis";
 import { type CompanyThread, type CompanyThreads, openThreads } from "./threads";
 
@@ -70,9 +71,7 @@ function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
             <span className="text-sm">{entry.summary}</span>
             <span className="flex flex-wrap gap-x-3 text-sm">
                 {entry.sources.map((source) => (
-                    <Anchor key={source.id} href={source.url} target="_blank" rel="noreferrer">
-                        {source.title}
-                    </Anchor>
+                    <SourceLink key={source.id} source={source} label={source.title} />
                 ))}
             </span>
         </li>

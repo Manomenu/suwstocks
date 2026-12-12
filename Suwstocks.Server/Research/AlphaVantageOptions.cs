@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Suwstocks.Server.Basics;
+namespace Suwstocks.Server.Research;
 
 internal sealed class AlphaVantageOptions
 {

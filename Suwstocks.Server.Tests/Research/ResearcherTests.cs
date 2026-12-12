@@ -187,6 +187,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "list_filings",
                 "read_filing",
                 "read_company_facts",
+                "read_transcript",
                 "read_knowledge",
                 "read_relations",
                 "web_search",
@@ -212,6 +213,116 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
         Assert.Equal([Actor.Agent, Actor.Agent, run.StartedBy], history.Take(3).Select(entry => entry.Actor));
         Assert.Equal("Zapisano liczbę akcji.", history[0].Reason);
+    }
+
+    private Uri Statement(int number, string quarter = "2026Q3") =>
+        new(App.Twin.AlphaVantageBaseAddress, $"query?function=EARNINGS_CALL_TRANSCRIPT&symbol=HLVD&quarter={quarter}#statement-{number}");
+
+    private ScriptedCall Offering(int statement, string text, string kind = "transcript", string quarter = "2026Q3") =>
+        new(
+            "record_observation",
+            Arguments(
+                new
+                {
+                    indicator = "revenue-engine-offering",
+                    subject = new { name = "Oprogramowanie kalibracyjne" },
+                    value = new { text },
+                    source = new
+                    {
+                        url = Statement(statement, quarter),
+                        kind,
+                        title = "Rozmowa wynikowa 2026Q3",
+                        publishedOn = "2026-10-29",
+                    },
+                }
+            )
+        );
+
+    [Fact]
+    public async Task A_call_transcript_is_fetched_once_kept_in_the_app_and_a_fact_cites_one_of_its_statements_without_the_key()
+    {
+        await ResearchedAsync(App, Halvard);
+        var before = App.Twin.OpenRouter.Received.Count;
+        var asked = App.Twin.AlphaVantage.Asked.Count;
+        var marker = Guid.NewGuid().ToString("N")[..8];
+
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q3" })),
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = " 2026q3 " })),
+            ModelTurn.CallsTools(Offering(99, $"Wymyślona wypowiedź {marker}")),
+            ModelTurn.CallsTools(Offering(2, $"Oprogramowanie kalibracyjne dla zakładów energetycznych {marker}")),
+            ModelTurn.CallsTools(Finish())
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+        using var client = App.CreateClient();
+        var offering = (await Facts.KnowledgeAsync(client, Halvard))
+            .RevenueEngines.SelectMany(engine => engine.Slots)
+            .Where(slot => slot.Indicator == Indicator.RevenueEngineOffering)
+            .SelectMany(slot => slot.Observations)
+            .Single(observation => observation.Value is TextValue { Text: var text } && text.Contains(marker, StringComparison.Ordinal));
+        var source = Assert.Single(offering.Sources);
+
+        Assert.True(run.Finished());
+        Assert.Single(App.Twin.AlphaVantage.Asked.Skip(asked), call => call is { Symbol: Halvard, Quarter: "2026Q3" });
+        Assert.Contains("Ingrid Halvard", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Contains("#statement-2", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Equal(ToolMessage(requests[1]), ToolMessage(requests[2]));
+        Assert.Contains("statement-unknown", ToolMessage(requests[3]), StringComparison.Ordinal);
+        Assert.Equal(SourceKind.Transcript, source.Kind);
+        Assert.Equal(new Statement("2026Q3", 2, "Ingrid Halvard", "CEO", source.Statement?.Words ?? ""), source.Statement);
+        Assert.Contains("without losing a single utility customer", source.Statement?.Words, StringComparison.Ordinal);
+        Assert.DoesNotContain("apikey", source.Url.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("test-alphavantage-key", source.Url.AbsoluteUri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_statement_url_first_cited_as_another_kind_shows_its_statement_once_a_fact_cites_it_as_a_transcript()
+    {
+        await ResearchedAsync(App, Halvard);
+        var marker = Guid.NewGuid().ToString("N")[..8];
+
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2026Q2" })),
+            ModelTurn.CallsTools(Offering(2, $"Najpierw jako inne źródło {marker}", "other", "2026Q2")),
+            ModelTurn.CallsTools(Offering(2, $"Potem jako transkrypt {marker}", quarter: "2026Q2")),
+            ModelTurn.CallsTools(Finish())
+        );
+        using var client = App.CreateClient();
+        var sources = (await Facts.KnowledgeAsync(client, Halvard))
+            .RevenueEngines.SelectMany(engine => engine.Slots)
+            .SelectMany(slot => slot.Observations)
+            .Where(observation => observation.Value is TextValue { Text: var text } && text.Contains(marker, StringComparison.Ordinal))
+            .SelectMany(observation => observation.Sources)
+            .ToList();
+
+        Assert.True(run.Finished());
+        Assert.Equal(2, sources.Count);
+        Assert.All(sources, source => Assert.Equal((SourceKind.Transcript, 2), (source.Kind, source.Statement?.Number)));
+    }
+
+    [Fact]
+    public async Task Without_an_alpha_vantage_key_the_researcher_is_told_transcripts_are_not_available_and_the_research_still_finishes()
+    {
+        await using var noKey = With(App, new() { ["AlphaVantage:ApiKey"] = "" });
+        await ResearchedAsync(App, Halvard);
+        var before = App.Twin.OpenRouter.Received.Count;
+        var asked = App.Twin.AlphaVantage.Asked.Count;
+
+        var run = await ResearchedAsync(
+            noKey,
+            Halvard,
+            ModelTurn.CallsTool("read_transcript", Arguments(new { quarter = "2025Q4" })),
+            ModelTurn.CallsTools(Finish())
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+
+        Assert.True(run.Finished());
+        Assert.Equal(asked, App.Twin.AlphaVantage.Asked.Count);
+        Assert.Equal("Call transcripts are not available in this app: work from the filings.", ToolMessage(requests[1]));
     }
 
     [Fact]

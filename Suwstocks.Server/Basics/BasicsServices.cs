@@ -8,7 +8,6 @@ internal static class BasicsServices
     public static IServiceCollection AddBasics(this IServiceCollection services)
     {
         services.AddOptions<FrenchOptions>().BindConfiguration("French").ValidateDataAnnotations().ValidateOnStart();
-        services.AddOptions<AlphaVantageOptions>().BindConfiguration("AlphaVantage").ValidateDataAnnotations().ValidateOnStart();
         services
             .AddOptions<BasicsOptions>()
             .BindConfiguration(BasicsOptions.Section)
@@ -19,8 +18,7 @@ internal static class BasicsServices
             .ConfigurePrimaryHttpMessageHandler(() =>
                 new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate }
             );
-        services.AddHttpClient<AlphaVantageClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).RemoveAllLoggers();
-        services.AddSingleton<ForecastPace>();
+        services.AddHttpClient<ForecastClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).RemoveAllLoggers();
         services.AddSingleton<IssuanceBreakpointsSource>();
         services.AddTransient<BasicsChecker>();
         if (!ServerDefaults.WritingOpenApiDocument)

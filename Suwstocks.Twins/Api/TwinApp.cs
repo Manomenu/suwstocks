@@ -31,8 +31,8 @@ internal static class TwinApp
         builder.Services.AddSingleton(new SecState(time, builder.Configuration.GetValue("Sec:RequestsPerSecond", 10)));
         builder.Services.AddSingleton<TiingoState>();
         builder.Services.AddSingleton<SecSeeds>();
-        builder.Services.AddSingleton<AlphaVantageState>();
         builder.Services.AddSingleton(new FinnhubState(time, builder.Configuration.GetValue("Finnhub:RequestsPerMinute", 60)));
+        builder.Services.AddSingleton(new AlphaVantageState(time, builder.Configuration.GetValue("AlphaVantage:RequestsPerDay", 25)));
         builder.Services.AddSingleton(time);
 
         var app = builder.Build();

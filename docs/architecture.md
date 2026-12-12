@@ -10,7 +10,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
 - `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door; `Basics/`, the screen computed before research; `Research/`, the researcher and its clients; `WorkLog/`, the log of calls and steps.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
-- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo, Finnhub, French's library, Alpha Vantage): one ASP.NET process, never shipped, a folder per service, run by the tests, `just twin` and the compose profile `twins`; the SEC's samples embedded under `Sec/Samples/`.
+- `Suwstocks.Twins/` — the twins of the outside services: one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
@@ -160,22 +160,47 @@ library publishes every month, free (mba.tuck.dartmouth.edu, "Detail for ME Brea
   the fourth value. `FrenchClient` takes the latest month and keeps it for 12 hours.
 - The twin (`Suwstocks.Twins/French/`) builds the archive in memory, with a latest 20th percentile of 1011.61.
 
-### Alpha Vantage: the forecasts
+### Alpha Vantage: the forecasts of the screen
 
 The screen reads the analysts' consensus of earnings per share for the fiscal years (alphavantage.co/documentation,
-`EARNINGS_ESTIMATES`), on the free plan: 25 requests a day and one a second (both measured on 2026-12-10: over them the
-answer is `{"Information": ...}`), the owner's key in `.env`, never in the repository.
+`EARNINGS_ESTIMATES`), on the free plan: 25 requests a day and one a second for every function of the key together, so the forecasts share them
+with the call transcripts below (both measured on 2026-12-10: over them the answer is `{"Information": ...}`), the owner's
+key in `.env`, never in the repository.
 
 - `GET {AlphaVantage:BaseUrl}query?function=EARNINGS_ESTIMATES&symbol={TICKER}&apikey={key}` (`https://www.alphavantage.co/`):
   `{"symbol", "estimates": [{date, horizon, eps_estimate_average, eps_estimate_average_90_days_ago, eps_estimate_analyst_count, ...}]}`;
   the screen takes the `fiscal year` horizons. An unknown symbol answers `{}`, a missing or wrong key `{"Error Message": ...}`,
   the daily limit `{"Information": ...}` or `{"Note": ...}`, all with status 200; `0.0000` for 90 days ago means no value.
-- `AlphaVantageClient` maps them to `ForecastFailure`; its HTTP client logs nothing, because the key travels in the address.
-  `ForecastPace` lets one request out every 1.2 seconds, for every check together. A check asks once per company, so the
+- `ForecastClient` maps them to `ForecastFailure`; its HTTP client logs nothing, because the key travels in the address.
+  `AlphaVantagePace` lets one request of the key out every 1.2 seconds, forecasts and transcripts together. A check asks once per company, so the
   daily limit holds about 25 checks: enough for the followed companies, but a burst of additions in one day ends in
   „brak danych” for the forecasts until the retry a day later.
 - The twin (`Suwstocks.Twins/AlphaVantage/`) answers what a test seeded (`POST /alphavantage/twin/estimates`), `{}` for
-  another symbol and the error object without the key; `GET /alphavantage/twin/requests` lists the symbols asked.
+  another symbol; the key, the daily limit and `/twin/requests` are shared with the transcripts below.
+
+### Alpha Vantage: what management said on the earnings calls
+
+What the researcher uses of Alpha Vantage (alphavantage.co/documentation, "Earnings Call Transcript"; read for this on
+2026-12-10): free with a key, 25 requests a day for every function of one key together, for personal use only.
+
+- `GET {AlphaVantage:BaseUrl}query?function=EARNINGS_CALL_TRANSCRIPT&symbol={TICKER}&quarter=YYYYQn&apikey={AlphaVantage:ApiKey}`
+  (`https://www.alphavantage.co/`); the quarter is the company's fiscal one, from 2010Q1. The answer is `{symbol, quarter,
+  transcript: [{speaker, title, content, sentiment}]}`, one entry a statement in the order of the call; `title` is the
+  speaker's role (CEO, CFO, Analyst, Operator).
+- Every answer is HTTP 200. A refusal is a body without `transcript`: `Error Message` (a missing or wrong key, a wrong call),
+  `Information` or `Note` (the daily limit, whose text repeats the key, and the demo key). The docs name none of them; the
+  twin's texts are reconstructed. A quarter without a call has an empty `transcript`.
+- `AlphaVantageClient` maps them to `TranscriptFailure`: `NotConfigured` (no key, a message about the key), `RateLimited`
+  (a message about the limit), `NotFound` (no statements), `Unavailable` (the rest). Without a key it sends nothing; a message
+  goes to the log with the key masked.
+- The address with the key is used only for the request. The researcher's tool `read_transcript` reads a quarter from the
+  app's copy, or fetches it once and keeps it with the action `keep-transcript`, under the address without the key; each
+  statement's address is that address with `#statement-{n}`. A source of kind `transcript` must be such an address of a
+  statement the app keeps (`statement-unknown` otherwise), and the source then shows the statement: the quarter, the speaker,
+  the role and the words. A failure of Alpha Vantage is an answer to the model, never a failed research.
+- The twin (`Suwstocks.Twins/AlphaVantage/`) serves two calls of Halvard (`HLVD`, 2026Q3 and 2026Q2), an empty transcript
+  for any other quarter, `Error Message` without a key, and `Information` to the 26th request of a key in a UTC day
+  (`AlphaVantage:RequestsPerDay`, 0 turns it off for tests). `GET /alphavantage/twin/requests` lists what it was asked.
 
 ### The researcher's questions and the news it reads
 

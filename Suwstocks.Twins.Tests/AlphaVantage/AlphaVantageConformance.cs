@@ -32,7 +32,7 @@ public abstract class AlphaVantageConformance
     [Fact]
     public async Task The_estimates_hold_the_fiscal_years_with_the_average_and_the_average_of_90_days_ago()
     {
-        var reply = await EstimatesAsync(Target.Symbol, Target.Key);
+        var reply = await EstimatesAsync(Target.Ticker, Target.Key);
 
         Assert.True(reply.TryGetProperty("estimates", out var estimates), reply.ToString());
         var years = estimates.EnumerateArray().Where(entry => entry.GetProperty("horizon").GetString() == "fiscal year").ToList();
@@ -56,8 +56,24 @@ public abstract class AlphaVantageConformance
     [Fact]
     public async Task A_request_without_a_key_answers_an_error_message()
     {
-        var reply = await EstimatesAsync(Target.Symbol, null);
+        var reply = await EstimatesAsync(Target.Ticker, null);
 
         Assert.True(reply.TryGetProperty("Error Message", out _), reply.ToString());
+    }
+
+    [Fact]
+    public async Task The_transcript_of_a_quarter_is_a_list_of_statements_each_with_a_speaker_a_title_and_its_words()
+    {
+        var reply = await AlphaVantageWire.TranscriptAsync(Target, Target.Ticker, Target.Quarter, Target.Key);
+
+        Assert.Equal(Target.Quarter, reply.GetProperty("quarter").GetString());
+        var statements = reply.GetProperty("transcript").EnumerateArray().ToList();
+        Assert.NotEmpty(statements);
+        Assert.All(statements, statement =>
+        {
+            Assert.Equal(JsonValueKind.String, statement.GetProperty("speaker").ValueKind);
+            Assert.Equal(JsonValueKind.String, statement.GetProperty("title").ValueKind);
+            Assert.False(string.IsNullOrWhiteSpace(statement.GetProperty("content").GetString()));
+        });
     }
 }

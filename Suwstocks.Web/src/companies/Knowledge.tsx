@@ -20,6 +20,7 @@ import {
     valueText,
 } from "./knowledge";
 import { companyPath } from "../screen/screens";
+import { SourceLink } from "./SourceLink";
 
 const { knowledge } = text;
 
@@ -27,9 +28,7 @@ function Sources({ sources }: { sources: Source[] }) {
     return (
         <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
             {sources.map((source) => (
-                <Anchor key={source.id} href={source.url} target="_blank" rel="noreferrer" title={source.title}>
-                    {sourceText(source)}
-                </Anchor>
+                <SourceLink key={source.id} source={source} label={sourceText(source)} />
             ))}
         </span>
     );

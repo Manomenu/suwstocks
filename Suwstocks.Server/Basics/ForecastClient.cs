@@ -5,11 +5,11 @@ using Suwstocks.Server.Research;
 
 namespace Suwstocks.Server.Basics;
 
-internal sealed partial class AlphaVantageClient(
+internal sealed partial class ForecastClient(
     HttpClient http,
-    ForecastPace pace,
+    AlphaVantagePace pace,
     IOptions<AlphaVantageOptions> options,
-    ILogger<AlphaVantageClient> logger
+    ILogger<ForecastClient> logger
 )
 {
     public const string FiscalYear = "fiscal year";
@@ -21,7 +21,7 @@ internal sealed partial class AlphaVantageClient(
     {
         if (options.Value.ApiKey.Trim().Length == 0)
         {
-            LogNoAlphaVantageKey();
+            LogNoForecastKey();
             return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of(ForecastFailure.NotConfigured);
         }
         var address = new Uri(
@@ -34,18 +34,18 @@ internal sealed partial class AlphaVantageClient(
             using var response = await http.GetAsync(address, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                LogAlphaVantageStatus((int)response.StatusCode, ticker);
+                LogForecastStatus((int)response.StatusCode, ticker);
                 return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of(ForecastFailure.Unavailable);
             }
             var answer = await response.Content.ReadFromJsonAsync<AlphaVantageAnswer>(JsonSerializerOptions.Web, cancellationToken);
             if (answer?.Error is { } error)
             {
-                LogAlphaVantageRefused(ticker, error);
+                LogForecastRefused(ticker, error);
                 return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of(ForecastFailure.NotConfigured);
             }
             if ((answer?.Information ?? answer?.Note) is { } limit)
             {
-                LogAlphaVantageRefused(ticker, limit);
+                LogForecastRefused(ticker, limit);
                 return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of(ForecastFailure.RateLimited);
             }
             return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of([.. (answer?.Estimates ?? []).SelectMany(Estimate)]);
@@ -54,7 +54,7 @@ internal sealed partial class AlphaVantageClient(
             when (error is HttpRequestException or JsonException or OperationCanceledException && !cancellationToken.IsCancellationRequested
             )
         {
-            LogAlphaVantageNoAnswer(error.GetType().Name, ticker);
+            LogForecastNoAnswer(error.GetType().Name, ticker);
             return ServiceReply<IReadOnlyList<EarningsEstimate>, ForecastFailure>.Of(ForecastFailure.Unavailable);
         }
     }
@@ -83,14 +83,14 @@ internal sealed partial class AlphaVantageClient(
         Level = LogLevel.Warning,
         Message = "Analysts' forecasts need an Alpha Vantage key: set AlphaVantage__ApiKey in .env (a free key at alphavantage.co)"
     )]
-    private partial void LogNoAlphaVantageKey();
+    private partial void LogNoForecastKey();
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Alpha Vantage answered the forecasts of {Ticker} with HTTP {Status}")]
-    private partial void LogAlphaVantageStatus(int status, string ticker);
+    private partial void LogForecastStatus(int status, string ticker);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Alpha Vantage refused the forecasts of {Ticker}: {Message}")]
-    private partial void LogAlphaVantageRefused(string ticker, string message);
+    private partial void LogForecastRefused(string ticker, string message);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Alpha Vantage did not answer the forecasts of {Ticker}: {Kind}")]
-    private partial void LogAlphaVantageNoAnswer(string kind, string ticker);
+    private partial void LogForecastNoAnswer(string kind, string ticker);
 }

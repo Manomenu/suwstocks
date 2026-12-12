@@ -4,7 +4,6 @@ import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
 
 import { useNow } from "../api/clock";
-
 import { companyPath } from "../screen/screens";
 import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
@@ -180,7 +179,7 @@ function MorningProgress({ checks }: { checks: CompanyCheck[] }) {
 function Unchecked({ checks }: { checks: CompanyCheck[] }) {
     const overdue = checks.filter((check) => check.overdue);
     const now = useNow();
-    if (overdue.length === 0 || now === undefined) return null;
+    if (overdue.length === 0) return null;
     return (
         <ul aria-label={reading.unchecked} className="flex flex-col gap-3">
             {overdue.map((check) => (
@@ -190,7 +189,9 @@ function Unchecked({ checks }: { checks: CompanyCheck[] }) {
                         {check.name}
                     </Anchor>
                     <span className="text-muted-foreground">
-                        {check.checkedAt === null ? reading.neverChecked : reading.uncheckedSince(when(check.checkedAt, now))}
+                        {check.checkedAt === null
+                            ? reading.neverChecked
+                            : now !== undefined && reading.uncheckedSince(when(check.checkedAt, now))}
                     </span>
                 </li>
             ))}

@@ -13,11 +13,4 @@ internal interface IResearchModel
         ModelThinking thinking,
         CancellationToken cancellationToken
     );
-
-    Task<ServiceReply<WebSearchFound, ModelFailure>> SearchAsync(
-        string query,
-        int results,
-        int replyTokens,
-        CancellationToken cancellationToken
-    );
 }

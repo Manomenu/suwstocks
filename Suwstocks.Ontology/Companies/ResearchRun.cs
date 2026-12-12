@@ -13,6 +13,7 @@ public sealed record ResearchRun(
     int Documents,
     int News,
     int Searches,
+    bool SearchUnavailable,
     IReadOnlyList<ResearchAnswer> Questions,
     bool EverEnded
 );

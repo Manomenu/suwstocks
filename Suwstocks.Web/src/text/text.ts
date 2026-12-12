@@ -45,6 +45,13 @@ const pl = {
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
         option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
             `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
+        thinking: { default: "myślenie domyślne", medium: "myślenie średnie", high: "myślenie głębokie" } satisfies Record<
+            Schemas["ModelThinking"],
+            string
+        >,
+        workers: "Kto bada przy każdym profilu",
+        worker: (profile: Schemas["BudgetProfile"], model: string, thinking: Schemas["ModelThinking"]) =>
+            `${pl.budget.profiles[profile]}: ${model}, ${pl.budget.thinking[thinking]}`,
     },
     screen: {
         failed: "Nie udało się wczytać",
@@ -235,6 +242,7 @@ const pl = {
             "mark-as-unread": "Przywrócono do przeczytania",
             "record-promise": "Zapisano zapowiedź",
             "set-daily-budget": "Zmieniono budżet dzienny",
+            "keep-transcript": "Zachowano transkrypt rozmowy wynikowej",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -246,6 +254,8 @@ const pl = {
         "company-not-followed": "Nie śledzisz tej spółki.",
         "source-missing": "Brak źródła.",
         "source-invalid": "Źródło musi mieć adres, tytuł i datę.",
+        "statement-unknown": "Tej wypowiedzi nie ma w zachowanym transkrypcie rozmowy.",
+        "transcript-invalid": "Transkrypt musi mieć kwartał i wypowiedzi z mówcami.",
         "subject-invalid": "Ten fakt dotyczy czegoś innego.",
         "period-invalid": "Okres nie pasuje do tego faktu.",
         "indicator-missing": "Brakuje wskaźnika, którego dotyczy fakt.",
@@ -337,6 +347,10 @@ const pl = {
             ].join(""),
         news: (count: number) => `Przeczytano ${counted(count, "news", "newsy", "newsów")} o spółce i jej konkurentach.`,
         searches: (count: number) => (count === 0 ? "Nie szukał w sieci." : `Szukał w sieci ${counted(count, "raz", "razy", "razy")}.`),
+        searchUnavailable: (count: number) =>
+            count === 0
+                ? "Wyszukiwanie w sieci nie działało, więc badanie poszło bez niego."
+                : `Szukał w sieci ${counted(count, "raz", "razy", "razy")}, potem wyszukiwanie przestało działać i badanie poszło dalej bez niego.`,
         questions: (total: number, found: number) =>
             `Badacz przeszedł ${counted(total, "pytanie", "pytania", "pytań")} i coś znalazł przy ${found}.`,
         allQuestions: "Wszystkie pytania badacza",
@@ -363,6 +377,7 @@ const pl = {
             "model-rejected": "Badacz jest źle podłączony i nie przyjął zlecenia.",
             "model-unavailable": "Badacz chwilowo nie odpowiada.",
             "model-refused": "Badacz odmówił pracy nad tą spółką.",
+            "model-price-unknown": "Nie udało się sprawdzić cen badacza, więc badanie nie ruszyło. Spróbuj ponownie za kilka minut.",
             "sec-not-configured": "Badacz nie jest jeszcze podłączony do rejestru raportów spółek z USA, więc nie może zbadać spółki.",
             "sec-unknown-company": "W rejestrze raportów spółek z USA nie ma spółki o tym tickerze.",
             "sec-refused": "Rejestr raportów spółek chwilowo wstrzymał zapytania.",
@@ -416,6 +431,7 @@ const pl = {
         earlier: (count: number) => `Wcześniejsze wartości: ${count}`,
         recorded: (date: string) => `zapisano ${date}`,
         source: (kind: string, date: string) => `${kind}, ${date}`,
+        statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         quarter: (quarter: string, year: string) => `${quarter} kw. ${year}`,
         yes: "tak",
         no: "nie",

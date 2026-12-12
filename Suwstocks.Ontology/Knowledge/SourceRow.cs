@@ -2,9 +2,38 @@ using Suwstocks.Ontology.Actions;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-public sealed record SourceRow(long Backs, long Id, string Location, string Kind, string Title, DateOnly PublishedOn)
+public sealed record SourceRow(
+    long Backs,
+    long Id,
+    string Location,
+    string Kind,
+    string Title,
+    DateOnly PublishedOn,
+    string? Quarter,
+    int? Number,
+    string? Speaker,
+    string? Role,
+    string? Words
+)
 {
-    internal const string Columns = "src.id, src.url AS Location, src.kind, src.title, src.published_on AS PublishedOn";
+    internal const string Columns = """
+        src.id, src.url AS Location, src.kind, src.title, src.published_on AS PublishedOn,
+        tr.quarter, st.number, st.speaker, st.role, st.words
+        """;
 
-    internal Source ToSource() => new(Id, new Uri(Location), KebabCase.Parse<SourceKind>(Kind), Title, PublishedOn);
+    internal const string Sources = """
+        (sources src
+        LEFT JOIN transcript_statements st ON st.id = src.statement
+        LEFT JOIN transcripts tr ON tr.id = st.transcript)
+        """;
+
+    internal Source ToSource() =>
+        new(
+            Id,
+            new Uri(Location),
+            KebabCase.Parse<SourceKind>(Kind),
+            Title,
+            PublishedOn,
+            Number is { } number ? new Statement(Quarter ?? "", number, Speaker ?? "", Role ?? "", Words ?? "") : null
+        );
 }

@@ -56,7 +56,10 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             }
             address = address with { Company = null, Factor = factor, Subject = null };
         }
-        var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
+        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        {
+            return Refuse(ActionRefusal.StatementUnknown);
+        }
         var promise = await PromiseStore.PromiseForChangeAsync(
             scope,
             address,

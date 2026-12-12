@@ -616,6 +616,7 @@
       "suwstocks.server": {
         "type": "Project",
         "dependencies": {
+          "Anthropic": "[13.19.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "ModelContextProtocol.AspNetCore": "[2.4.1, )",
           "Suwbackkit.Server": "[0.6.0, )",
@@ -624,6 +625,15 @@
       },
       "suwstocks.twins": {
         "type": "Project"
+      },
+      "Anthropic": {
+        "type": "CentralTransitive",
+        "requested": "[13.19.0, )",
+        "resolved": "13.19.0",
+        "contentHash": "/Z8vCQgRvFLY27xLfyL+usKnj8JGjFsbtNWngPWxobdb5atsoKS+AdDM1KOOlh1+ef9KQledunac7vpnipFo3g==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.5.1"
+        }
       },
       "Dapper": {
         "type": "CentralTransitive",

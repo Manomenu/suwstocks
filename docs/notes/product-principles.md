@@ -25,5 +25,18 @@ weekly gardening.
   reading without a decision of the owner behind it, such as raw news shown to him.
 - **The product does not advise.** Goal: the decision stays the owner's. It sorts signal from noise against the thesis and shows
   facts. Refuses: any text that says what to do with the shares ("undervalued", "a good moment", "sell").
+- **Impact is a change in the investor, not traffic.** Goal: the people who use suwstocks hold theses, know their process and
+  know when they would exit; the owner learns it from an interview before and after about their last decision, a thesis with an
+  exit signal, and whether they come back unprompted. Refuses: a measure of visits, clicks or time in the app, and a feature
+  whose only purpose is to bring people back without a decision behind it.
+- **Knowledge of a company is shared, a thesis is private.** Goal: what is known about a company grows with every user who
+  follows it, so a copy of the code does not have it. Refuses: a per-user copy of a company's fact, and any view of another
+  user's thesis.
+- **The product does not show what others think or do.** Goal: the reasons behind a thesis stay the investor's own; imitating
+  near models is how people buy because others buy (René Girard, mimetic desire). Refuses: "N investors follow this", a
+  popularity ranking, another user's verdict or thesis.
+- **The reader sees evidence, not our doubt.** Goal: he trusts what he reads without checking it himself. Every fact
+  shows the quotes from its source that back it; how sure we are (how many independent researches confirm it) stays ours
+  (ADR 0006). Refuses: a fact shown with only a link, and a mark of our own confidence on what he reads.
 - **Every fact is recorded once.** Goal: one answer to "what do we know and from where". Views only show it. Refuses: a second place
   that keeps its own copy or its own version of a fact.

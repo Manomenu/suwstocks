@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Research;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.OpenRouter;
@@ -18,20 +19,20 @@ public sealed class OpenRouterClientTests(TestDatabase database, ClassServer ser
 
     private TestApp App => server.App;
 
-    private static Task<ServiceReply<ModelReply, ModelFailure>> AskAsync(
+    private static Task<ServiceReply<ModelReply, ModelRefusal>> AskAsync(
         WebApplicationFactory<Program> app,
         IReadOnlyList<ChatMessage> messages,
         params ChatTool[] tools
     ) =>
         app
             .Services.GetRequiredService<OpenRouterClient>()
-            .CompleteAsync(messages, tools, null, 4096, TestContext.Current.CancellationToken);
+            .CompleteAsync(messages, tools, null, ModelThinking.Default, TestContext.Current.CancellationToken);
 
-    private static ModelReply Answered(ServiceReply<ModelReply, ModelFailure> reply) =>
+    private static ModelReply Answered(ServiceReply<ModelReply, ModelRefusal> reply) =>
         reply.Match(answer => answer, failure => throw new InvalidOperationException($"expected an answer, got {failure}"));
 
-    private static ModelFailure? FailureOf(ServiceReply<ModelReply, ModelFailure> reply) =>
-        reply.Match(_ => (ModelFailure?)null, failure => failure);
+    private static ModelFailure? FailureOf(ServiceReply<ModelReply, ModelRefusal> reply) =>
+        reply.Match(_ => (ModelFailure?)null, refusal => refusal.Failure);
 
     private static WebApplicationFactory<Program> With(TestApp app, Dictionary<string, string?> settings) =>
         app.WithWebHostBuilder(builder =>
@@ -141,7 +142,10 @@ public sealed class OpenRouterClientTests(TestDatabase database, ClassServer ser
         database.SkipWhenUnavailable();
         await using var withoutKey = With(App, new() { ["OpenRouter:ApiKey"] = "" });
         await using var wrongKey = With(App, new() { ["OpenRouter:ApiKey"] = "not-the-key" });
-        await using var unknownModel = With(App, new() { ["OpenRouter:Model"] = "nosuch/model" });
+        await using var unknownModel = With(
+            App,
+            new() { ["OpenRouter:Model"] = "nosuch/model", ["OpenRouter:Names:nosuch/model"] = "No Such Model" }
+        );
         var before = App.Twin.OpenRouter.Received.Count;
 
         var noKey = await AskAsync(withoutKey, [ChatMessage.User("Research HLVD.")]);

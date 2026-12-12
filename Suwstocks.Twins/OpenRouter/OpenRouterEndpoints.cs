@@ -7,6 +7,7 @@ internal static class OpenRouterEndpoints
 {
     private const string BearerPrefix = "Bearer ";
     private const int CharactersPerToken = 4;
+    private const string PausesOnlyOnClaude = "A paused turn belongs to the Claude API: script the OpenRouter twin with another turn.";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -16,13 +17,13 @@ internal static class OpenRouterEndpoints
     public static void MapOpenRouter(this IEndpointRouteBuilder routes)
     {
         routes.MapPost("/api/v1/chat/completions", CompleteAsync);
+        routes.MapGet("/api/v1/models", (OpenRouterState state) => Results.Json(ModelList.Listed(state), Wire));
         routes.MapPost("/twin/script", (ModelTurn[] turns, OpenRouterState state) =>
         {
             state.Script(turns);
             return Results.NoContent();
         });
         routes.MapGet("/twin/requests", (OpenRouterState state) => state.Received.Select(request => request.Body));
-        routes.MapGet("/twin/searches", (OpenRouterState state) => state.Searches);
     }
 
     private static async Task<IResult> CompleteAsync(HttpContext context, OpenRouterState state, TimeProvider clock)
@@ -50,14 +51,6 @@ internal static class OpenRouterEndpoints
         {
             return Error(StatusCodes.Status400BadRequest, problem);
         }
-        if (OfferedTools.WebResults(body) is { } results)
-        {
-            if (!OfferedTools.SearchesWithExa(body))
-            {
-                return Error(StatusCodes.Status400BadRequest, "the twin searches only with engine exa, whose price is per request");
-            }
-            return Results.Json(Searched(body, results, state.Search(body), state, clock), Wire);
-        }
         var (turn, generation) = state.Answer(body);
         if (turn.DelayMs > 0)
         {
@@ -74,6 +67,7 @@ internal static class OpenRouterEndpoints
                 Completion(body, turn, generation, state, clock),
                 Wire
             ),
+            ModelTurnKind.Pauses => throw new UnreachableException(PausesOnlyOnClaude),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no answer: add it here."),
         };
     }
@@ -132,6 +126,7 @@ internal static class OpenRouterEndpoints
             ModelTurnKind.CallsTools => "tool_calls",
             ModelTurnKind.Refuses => "content_filter",
             ModelTurnKind.Says or ModelTurnKind.Fails or ModelTurnKind.FailsDuringGeneration => "stop",
+            ModelTurnKind.Pauses => throw new UnreachableException(PausesOnlyOnClaude),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no finish reason: add it here."),
         };
         var promptTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken);
@@ -164,56 +159,6 @@ internal static class OpenRouterEndpoints
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
                 Cost = turn.Cost ?? ((promptTokens + completionTokens) * OpenRouterState.PricePerToken),
-            },
-        };
-    }
-
-    private static object Searched(JsonElement body, int results, int generation, OpenRouterState state, TimeProvider clock)
-    {
-        var query = body.GetProperty("messages")[0].GetProperty("content").GetString() ?? "";
-        var pages = Enumerable
-            .Range(1, results)
-            .Select(found => new
-            {
-                Type = "url_citation",
-                UrlCitation = new
-                {
-                    Url = $"https://search.example/{generation}/{found}",
-                    Title = $"Search result {found}",
-                    Content = $"What the web says about {query}, page {found}.",
-                },
-            })
-            .ToList();
-        var promptTokens = (body.GetRawText().Length + JsonSerializer.Serialize(pages, Wire).Length) / CharactersPerToken;
-        const int CompletionTokens = 20;
-        return new
-        {
-            Id = $"gen-twin-search-{generation}",
-            Object = "chat.completion",
-            Created = clock.GetUtcNow().ToUnixTimeSeconds(),
-            Model = body.TryGetProperty("model", out var model) ? model.GetString() : state.Models.First(),
-            Choices = new[]
-            {
-                new
-                {
-                    Index = 0,
-                    Message = new
-                    {
-                        Role = "assistant",
-                        Content = $"Found {results} pages.",
-                        Annotations = pages,
-                    },
-                    FinishReason = "stop",
-                    NativeFinishReason = "stop",
-                },
-            },
-            Usage = new
-            {
-                PromptTokens = promptTokens,
-                CompletionTokens,
-                TotalTokens = promptTokens + CompletionTokens,
-                Cost = OpenRouterState.ExaSearchCost + ((promptTokens + CompletionTokens) * OpenRouterState.PricePerToken),
-                ServerToolUseDetails = new { WebSearchRequests = 1 },
             },
         };
     }

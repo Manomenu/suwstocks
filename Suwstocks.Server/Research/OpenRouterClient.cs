@@ -2,15 +2,14 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
+using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Server.Research;
 
 internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRouterOptions> options, ILogger<OpenRouterClient> logger)
+    : IResearchModel
 {
     private const int MaxLoggedBody = 500;
-
-    private const string WebPlugin = "web";
-    private const string SearchEngine = "exa";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -19,24 +18,29 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
     };
 
-    public async Task<ServiceReply<ModelReply, ModelFailure>> CompleteAsync(
+    public string Name => options.Value.Name;
+
+    public async Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
         string? forcedTool,
-        int maxReplyTokens,
+        ModelThinking thinking,
         CancellationToken cancellationToken
     )
     {
-        return await SendAsync(
+        var reply = await SendAsync(
             new ChatRequest(
                 options.Value.Model,
                 messages,
                 tools.Count == 0 ? null : tools,
                 forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
-                maxReplyTokens,
+                options.Value.MaxReplyTokens,
                 ProviderPreferences.CheapestFirst
             ),
             cancellationToken
+        );
+        return reply.Match(ServiceReply<ModelReply, ModelRefusal>.Of, failure =>
+            ServiceReply<ModelReply, ModelRefusal>.Of(new ModelRefusal(failure))
         );
     }
 
@@ -70,42 +74,6 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             LogNoAnswer(error.GetType().Name);
             return ServiceReply<ModelReply, ModelFailure>.Of(ModelFailure.Unavailable);
         }
-    }
-
-    public async Task<ServiceReply<WebSearchFound, ModelFailure>> SearchAsync(
-        string query,
-        int results,
-        int replyTokens,
-        CancellationToken cancellationToken
-    )
-    {
-        var reply = await SendAsync(
-            new ChatRequest(
-                options.Value.Model,
-                [ChatMessage.User(query)],
-                null,
-                null,
-                replyTokens,
-                ProviderPreferences.CheapestFirst,
-                [new ChatPlugin(WebPlugin, SearchEngine, results)]
-            ),
-            cancellationToken
-        );
-        return reply.Match(
-            found =>
-                ServiceReply<WebSearchFound, ModelFailure>.Of(
-                    new WebSearchFound(
-                        [
-                            .. (found.Message.Annotations ?? [])
-                                .Select(annotation => annotation.UrlCitation)
-                                .OfType<FoundPage>()
-                                .Where(page => page.Url is { Length: > 0 }),
-                        ],
-                        found.Usage
-                    )
-                ),
-            ServiceReply<WebSearchFound, ModelFailure>.Of
-        );
     }
 
     private static ModelFailure FailureOf(int status) =>

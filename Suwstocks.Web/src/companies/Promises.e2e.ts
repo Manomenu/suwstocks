@@ -51,16 +51,28 @@ function shown(page: Page, words: string): Locator {
 }
 
 const OPEN = ["oczekuje", "termin minął"];
+const SETTLED_LINE = /^Rozliczone: \d+$/u;
+
+function fold(page: Page): Locator {
+    return promisesOf(page).locator("details").filter({ has: page.getByText(SETTLED_LINE) });
+}
+
+async function unfold(page: Page, count: number): Promise<void> {
+    const summary = fold(page).getByText(SETTLED_LINE);
+    await expect(summary).toHaveText(`Rozliczone: ${String(count)}`);
+    await expect(fold(page).getByRole("listitem").first()).toBeHidden();
+    await summary.click();
+}
 
 async function expectState(page: Page, words: string, state: string): Promise<void> {
-    const settled = promisesOf(page).locator("details");
-    if (OPEN.includes(state)) {
-        await expect(settled.getByRole("listitem", { name: words, exact: true })).toHaveCount(0);
-    } else if (!(await settled.evaluate((details: HTMLDetailsElement) => details.open))) {
-        await expect(shown(page, words)).toBeHidden();
-        await settled.getByText(/^Rozliczone: \d+$/u).click();
-    }
+    await expect(fold(page).getByRole("listitem", { name: words, exact: true })).toHaveCount(OPEN.includes(state) ? 0 : 1);
     await expect(shown(page, words).getByText(state, { exact: true })).toBeVisible();
+}
+
+async function expectAboveFold(page: Page, words: string): Promise<void> {
+    const item = await shown(page, words).boundingBox();
+    const summary = await fold(page).getByText(SETTLED_LINE).boundingBox();
+    expect(item?.y ?? Infinity).toBeLessThan(summary?.y ?? -Infinity);
 }
 
 async function knowledgeOf(page: Page, ticker: string): Promise<void> {
@@ -188,6 +200,7 @@ test("AC-company-promises-8: a factor is recorded once, and its facts and promis
     expect(((await foreign.json()) as { code: string }).code).toBe("factor-unknown");
     const factor = page.getByRole("region", { name: "Czynniki zewnętrzne", exact: true }).getByRole("region", { name: copper });
     await expect(factor).toContainText("4,2");
+    await unfold(page, 1);
     await expectState(page, forecast, "poniżej");
 
     await level(smelter, 4.6);
@@ -195,6 +208,7 @@ test("AC-company-promises-8: a factor is recorded once, and its facts and promis
 
     await expect(page.getByRole("region", { name: "Czynniki zewnętrzne", exact: true }).getByRole("region")).toHaveCount(1);
     await expect(page.getByRole("region", { name: copper })).toContainText("4,6");
+    await unfold(page, 1);
     await expectState(page, forecast, "powyżej");
 
     const searched = await asClaude(MCP_DOOR, (claude) => claude.callTool({ name: "search-knowledge", arguments: { text: copper } }));
@@ -216,12 +230,14 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     const pilot = "Pilotaż dostaw dronami w 2027";
     const robots = "Roboty w każdym magazynie";
     const shop = "Sklep internetowy w całym kraju";
+    const warehouse = "Nowy magazyn w Teksasie";
     await done(page, "record-promise", promise(ticker, REVENUE_2026, { words: guidance }));
     for (const [words, name] of [
         [rollout, "Kasy samoobsługowe"],
         [pilot, "Dostawy dronami"],
         [robots, "Roboty magazynowe"],
         [shop, "Sklep internetowy"],
+        [warehouse, "Magazyn w Teksasie"],
     ] as const) {
         await done(
             page,
@@ -257,6 +273,9 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
     await stage("Sklep internetowy", "abandoned", "2028");
     await page.reload();
 
+    await unfold(page, 5);
+    await expectState(page, warehouse, "oczekuje");
+    await expectAboveFold(page, warehouse);
     await expectState(page, guidance, "dowiezione");
     await expectState(page, rollout, "dowiezione");
     await expectState(page, pilot, "niedowiezione");
@@ -265,10 +284,12 @@ test("AC-company-promises-4: a promise settles itself from the fact it points at
 
     await revenue(page, ticker, 2_750_000_000);
     await page.reload();
+    await unfold(page, 5);
     await expectState(page, guidance, "powyżej");
 
     await revenue(page, ticker, 2_500_000_000);
     await page.reload();
+    await unfold(page, 5);
     await expectState(page, guidance, "poniżej");
 });
 

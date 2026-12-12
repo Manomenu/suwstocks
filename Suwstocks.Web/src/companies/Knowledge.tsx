@@ -1,4 +1,4 @@
-import { Anchor, Button, formatDate, Input, Label, Paper } from "@maniumek/suwfrontkit";
+import { Anchor, Badge, Button, formatDate, Input, Label, Paper } from "@maniumek/suwfrontkit";
 import type { ReactNode } from "react";
 
 import { text } from "../text/text";
@@ -13,6 +13,8 @@ import {
     type NamedPart,
     type Observation,
     periodText,
+    type CompanyPromise,
+    promiseTarget,
     type Slot,
     slotLabel,
     type Source,
@@ -160,6 +162,67 @@ function PerPeriod({ slots, title, id }: { slots: Slot[]; title: string; id: str
     );
 }
 
+const PROMISE_BADGE: Record<CompanyPromise["state"], "neutral" | "success" | "warning"> = {
+    pending: "neutral",
+    delivered: "success",
+    above: "neutral",
+    below: "neutral",
+    "not-delivered": "warning",
+    overdue: "warning",
+};
+
+const SETTLED: Record<CompanyPromise["state"], boolean> = {
+    pending: false,
+    overdue: false,
+    delivered: true,
+    above: true,
+    below: true,
+    "not-delivered": true,
+};
+
+function PromiseList({ promises }: { promises: CompanyPromise[] }) {
+    return (
+        <ul className="flex flex-col gap-3">
+            {promises.map((promise) => (
+                <li key={promise.id} aria-label={promise.words} data-promise className="flex flex-col gap-0.5">
+                    <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span>{promise.words}</span>
+                        <Badge variant={PROMISE_BADGE[promise.state]}>{knowledge.promiseStates[promise.state]}</Badge>
+                    </div>
+                    <span className="text-sm text-muted-foreground">
+                        {[
+                            `${promise.author.name} (${knowledge.authorKinds[promise.author.kind]})`,
+                            knowledge.said(promise.saidOn),
+                            promise.deadline == null ? knowledge.noDeadline : knowledge.due(promise.deadline),
+                        ].join(" · ")}
+                    </span>
+                    <span className="text-sm">{promiseTarget(promise)}</span>
+                    <Sources sources={promise.sources} />
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Promises({ promises }: { promises: CompanyPromise[] }) {
+    if (promises.length === 0) return <p className="text-sm text-muted-foreground">{knowledge.none.promises}</p>;
+    const open = promises.filter((promise) => !SETTLED[promise.state]);
+    const settled = promises.filter((promise) => SETTLED[promise.state]);
+    return (
+        <div className="flex flex-col gap-3">
+            {open.length > 0 && <PromiseList promises={open} />}
+            {settled.length > 0 && (
+                <details>
+                    <summary className="cursor-pointer text-sm text-muted-foreground">{knowledge.settledPromises(settled.length)}</summary>
+                    <div className="pt-3">
+                        <PromiseList promises={settled} />
+                    </div>
+                </details>
+            )}
+        </div>
+    );
+}
+
 function Cause({ move, events }: { move: CompanyEvent; events: CompanyEvent[] }) {
     if (move.cause == null) return <span className="text-sm">{knowledge.noCause}</span>;
     const cause = events.find((one) => String(one.id) === String(move.cause));
@@ -263,6 +326,14 @@ export function Knowledge({
                             label={(slot) => (slot.indicator === "initiative-stage" ? (periodText(slot.period) ?? "") : slotLabel(slot))}
                         />
                     </Part>
+                    <Part title={knowledge.parts.promises} id={ANCHORS.promises}>
+                        <Promises promises={known.promises} />
+                    </Part>
+                    {known.factors.length > 0 && (
+                        <Part title={knowledge.parts.factors}>
+                            <Many fundamentals={known.factors} part="factor" none="" />
+                        </Part>
+                    )}
                     <Part title={knowledge.parts.capitalAndPeople}>
                         <PerPeriod slots={known.capital} title={knowledge.capital} id={ANCHORS.capital} />
                         <section id={ANCHORS.management} aria-label={knowledge.management} className="flex flex-col gap-2">

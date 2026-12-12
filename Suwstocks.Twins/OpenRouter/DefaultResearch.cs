@@ -427,7 +427,7 @@ internal static partial class DefaultResearch
             ?? NeitherRecorded().Matches(string.Join('\n', messages.Select(Text))).LastOrDefault()
         )
             ?.Groups[1]
-            .Value.Split(", ") ?? [];
+            .Value.Split("; ") ?? [];
         return ModelTurn.CallsTool(
             "finish",
             Json(
@@ -443,7 +443,7 @@ internal static partial class DefaultResearch
         );
     }
 
-    [GeneratedRegex(@"Not recorded yet: (.+?)\.(?:\s|$)")]
+    [GeneratedRegex(@"Not recorded yet: (.+?)\.(?: Finish is refused|$)")]
     private static partial Regex NotRecorded();
 
     [GeneratedRegex(@"Not finished: the facts (.+?) are neither recorded nor listed")]

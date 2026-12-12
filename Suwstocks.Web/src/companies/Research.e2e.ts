@@ -459,17 +459,15 @@ test("AC-company-knowledge-38: a first research cannot finish until every revenu
             value,
             source: { url: `https://example.com/${marker}-${indicator}-${name}`, kind: "press", title: "Corvane", publishedOn: "2026-11-20" },
         });
-    const others = REQUIRED_FACTS.filter((fact) => !["shares-outstanding", "revenue-engine-share"].includes(fact));
+    const others = REQUIRED_FACTS.filter((fact) => fact !== "revenue-engine-share");
     await scriptResearch(page, "CRVN", [
         engine("revenue-engine-payer", "Subskrypcje", { text: "floty ciężarówek" }),
         engine("revenue-engine-offering", "Subskrypcje", { text: "śledzenie pojazdów" }),
         engine("revenue-engine-share", "Sprzęt", { number: 20 }, "2025"),
         call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: others }),
         call("list_filings", {}),
-        call("finish", {
-            summary: `Zapisano silniki ${marker}.`,
-            notFound: [...others, "revenue-engine-payer of Sprzęt", "revenue-engine-offering of Sprzęt"],
-        }),
+        call("note_not_found", { indicators: ["revenue-engine-offering of Sprzęt"] }),
+        call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: [...others, "revenue-engine-payer of Sprzęt"] }),
     ]);
 
     await claudeResearches("CRVN");
@@ -482,6 +480,8 @@ test("AC-company-knowledge-38: a first research cannot finish until every revenu
     expect(refused).toContain("revenue-engine-payer of Sprzęt");
     expect(refused).toContain("revenue-engine-offering of Sprzęt");
     expect(refused).not.toContain("of Subskrypcje");
+    expect(replies.find(([name]) => name === "note_not_found")?.[1]).toContain("Noted as not found: revenue-engine-offering of Sprzęt");
+    expect(replies.filter(([name]) => name === "finish")).toHaveLength(1);
 });
 
 test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found ends finished and keeps what it recorded", async ({

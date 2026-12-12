@@ -71,11 +71,12 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
         }
         var slot = await KnowledgeStore.SlotForChangeAsync(scope, address, cancellationToken);
         var claims = await KnowledgeStore.ClaimsAsync(scope, slot, cancellationToken);
-        var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Primary)));
+        var backing = claims.Select(claim => (claim.Row.Id, claim.Primary)).ToList();
+        var current = CurrentObservation.Of(backing);
         var same = claims
             .Where(claim =>
                 claim.Row.Value == value
-                && (rule.Accumulates || CurrentObservation.StatusOf(claim.Row.Id, current ?? 0) != ObservationStatus.Superseded)
+                && (rule.Accumulates || CurrentObservation.StatusOf((claim.Row.Id, claim.Primary), backing) != ObservationStatus.Superseded)
             )
             .Select(claim => (long?)claim.Row.Id)
             .FirstOrDefault();

@@ -141,7 +141,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
         var slot = Facts.ShareSlot(await Facts.KnowledgeAsync(client, ticker));
 
         Assert.Equal(
-            [(30m, ObservationStatus.Superseded), (34.5m, ObservationStatus.Current), (40m, ObservationStatus.Disputed)],
+            [(30m, ObservationStatus.Disputed), (34.5m, ObservationStatus.Current), (40m, ObservationStatus.Disputed)],
             slot.Observations.Select(observation => (Assert.IsType<NumberValue>(observation.Value).Number, observation.Status))
         );
     }

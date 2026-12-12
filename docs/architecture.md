@@ -352,8 +352,9 @@ The facts about a company, stored once (ADR 0001, decisions 4, 5 and 8), in six 
 `Indicator` is the closed list of what a slot can hold, and `IndicatorRule` gives each its part of the fundamentals (revenue engine,
 competitor, initiative, capital, management), the kind of its value and its period (none, a year or a quarter, a year): one table,
 so a new indicator is one line there, its words in the dictionary (a missing one fails `tsc`) and nothing else. Status is never
-stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; an older one is
-superseded, a newer one that lost to a primary source is disputed. A value equal to the one that holds (or a disputed one) adds its
+stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; one without a primary source
+that differs from a primary one that holds is disputed, whether it was recorded before or after it, because the order of recording
+is ours and not the world's; any other older one is superseded. A value equal to the one that holds (or a disputed one) adds its
 source to it instead of a second observation. A new leader recorded over a known one is also a `management-change` event.
 
 Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,

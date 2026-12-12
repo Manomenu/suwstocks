@@ -150,6 +150,19 @@ test("AC-company-knowledge-10: two sources that disagree are shown side by side 
     await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
 });
 
+test("AC-company-knowledge-10: the press value read before the company's report still stands beside it", async ({ page }) => {
+    const ticker = await company(page);
+    await share(page, ticker, 40, source("press"));
+    await share(page, ticker, 34.5, source("filing"));
+
+    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+
+    const shares = row(part(page, "Silniki przychodu"), SHARE);
+    await expect(shares).toContainText("Źródła się różnią");
+    await expect(shares).not.toContainText("Wcześniejsze wartości");
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
+});
+
 test("AC-company-knowledge-11: the page shows the facts and the events as they were known at a chosen time", async ({ page }) => {
     const ticker = await company(page);
     const lawsuit = source("press", "Reuters");

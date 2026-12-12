@@ -253,9 +253,9 @@ the logos of about 6,500 US tickers; a logo is a trademark of its company and is
 
 ### The unusual price move
 
-With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days
-ago (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
-times the standard deviation of that difference over the 60 sessions before, which also give the beta (1 when `SPY` stood
+With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes from a year of sessions before the
+first day it judges (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
+times the standard deviation of that difference over the 250 sessions (a year) before, or all of them from 60 on when the company has fewer,, which also give the beta (1 when `SPY` stood
 still in all of them, which only a twin's series does); only the last month is judged. The moves no
 `price-move` event with a verdict covers yet go into the model's task, each with the source to cite and the company's
 known events around them; the model records each as an event of kind `price-move` whose `cause` is the event that

@@ -4,6 +4,8 @@ namespace Suwstocks.Server.Tests.Research;
 
 public sealed class PriceMovesTests
 {
+    private const int Window = PriceMoves.Sessions;
+    private const int Before = Window + 10;
     private static readonly DateOnly FirstDay = new(2026, 1, 1);
 
     private static List<DailyClose> Closes(IEnumerable<double> changes)
@@ -26,20 +28,30 @@ public sealed class PriceMovesTests
     [Fact]
     public void A_drop_after_calm_sessions_is_unusual_and_the_same_drop_among_jumpy_sessions_is_not()
     {
-        var calm = Closes([.. Alternating(70, 0.3), -4]);
-        var jumpy = Closes([.. Alternating(70, 3), -4]);
+        var calm = Closes([.. Alternating(Before, 0.3), -4]);
+        var jumpy = Closes([.. Alternating(Before, 3), -4]);
 
-        var move = Assert.Single(PriceMoves.Unusual(calm, Flat(71), FirstDay));
-        Assert.Empty(PriceMoves.Unusual(jumpy, Flat(71), FirstDay));
-        Assert.Equal((FirstDay.AddDays(71), -4.0), (move.Day, Math.Round(move.Change, 6)));
+        var move = Assert.Single(PriceMoves.Unusual(calm, Flat(Before + 1), FirstDay));
+        Assert.Empty(PriceMoves.Unusual(jumpy, Flat(Before + 1), FirstDay));
+        Assert.Equal((FirstDay.AddDays(Before + 1), -4.0), (move.Day, Math.Round(move.Change, 6)));
         Assert.InRange(move.Typical, 0.29, 0.31);
+    }
+
+    [Fact]
+    public void A_jumpy_last_quarter_of_a_calm_year_does_not_hide_a_large_drop()
+    {
+        var company = Closes([.. Alternating(Before - 60, 0.3), .. Alternating(60, 3), -6]);
+
+        var moves = PriceMoves.Unusual(company, Flat(Before + 1), FirstDay.AddDays(Before + 1));
+
+        Assert.Equal(FirstDay.AddDays(Before + 1), Assert.Single(moves).Day);
     }
 
     [Fact]
     public void The_market_move_of_the_same_day_is_taken_away()
     {
-        var company = Closes([.. Alternating(70, 0.3), -4]);
-        var market = Closes([.. Enumerable.Repeat(0.0, 70), -4]);
+        var company = Closes([.. Alternating(Before, 0.3), -4]);
+        var market = Closes([.. Enumerable.Repeat(0.0, Before), -4]);
 
         Assert.Empty(PriceMoves.Unusual(company, market, FirstDay));
     }
@@ -47,8 +59,8 @@ public sealed class PriceMovesTests
     [Fact]
     public void A_company_that_moves_twice_as_much_as_the_market_is_judged_against_twice_the_market_move()
     {
-        var market = Enumerable.Range(0, 70).Select(index => index % 2 == 0 ? 0.5 : -0.5).ToList();
-        var own = Enumerable.Range(0, 70).Select(index => index % 4 < 2 ? 0.3 : -0.3).ToList();
+        var market = Enumerable.Range(0, Before).Select(index => index % 2 == 0 ? 0.5 : -0.5).ToList();
+        var own = Enumerable.Range(0, Before).Select(index => index % 4 < 2 ? 0.3 : -0.3).ToList();
         var company = Closes([.. market.Zip(own, (move, noise) => (2 * move) + noise), -10]);
         var marketCloses = Closes([.. market, -5]);
         var drop = Closes([.. market.Zip(own, (move, noise) => (2 * move) + noise), -5]);
@@ -59,20 +71,28 @@ public sealed class PriceMovesTests
     }
 
     [Fact]
-    public void A_day_without_sixty_sessions_before_it_or_before_the_first_day_looked_at_is_not_judged()
+    public void A_company_listed_shorter_than_the_window_is_judged_against_all_its_sessions_from_the_fewest_on()
     {
-        var few = Closes([.. Alternating(40, 0.3), -4]);
-        var enough = Closes([.. Alternating(70, 0.3), -4]);
+        var young = Closes([.. Alternating(100, 0.3), -4]);
+        var tooYoung = Closes([.. Alternating(PriceMoves.FewestSessions - 10, 0.3), -4]);
 
-        Assert.Empty(PriceMoves.Unusual(few, Flat(41), FirstDay));
-        Assert.Empty(PriceMoves.Unusual(enough, Flat(71), FirstDay.AddDays(72)));
+        Assert.Single(PriceMoves.Unusual(young, Flat(101), FirstDay));
+        Assert.Empty(PriceMoves.Unusual(tooYoung, Flat(PriceMoves.FewestSessions - 9), FirstDay));
+    }
+
+    [Fact]
+    public void A_day_before_the_first_day_looked_at_is_not_judged()
+    {
+        var enough = Closes([.. Alternating(Before, 0.3), -4]);
+
+        Assert.Empty(PriceMoves.Unusual(enough, Flat(Before + 1), FirstDay.AddDays(Before + 2)));
     }
 
     [Fact]
     public void Only_days_both_series_have_count()
     {
-        var company = Closes([.. Alternating(70, 0.3), -4]);
-        var market = Flat(71).Where(close => close.Day != FirstDay.AddDays(71)).ToList();
+        var company = Closes([.. Alternating(Before, 0.3), -4]);
+        var market = Flat(Before + 1).Where(close => close.Day != FirstDay.AddDays(Before + 1)).ToList();
 
         Assert.Empty(PriceMoves.Unusual(company, market, FirstDay));
     }

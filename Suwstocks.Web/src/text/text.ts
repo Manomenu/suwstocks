@@ -254,7 +254,7 @@ const pl = {
         "source-missing": "Brak źródła.",
         "source-invalid": "Źródło musi mieć adres, tytuł i datę.",
         "statement-unknown": "Tej wypowiedzi nie ma w zachowanym transkrypcie rozmowy.",
-        "evidence-missing": "Źródło musi mieć kluczowe zdania, które potwierdzają fakt, albo wyjaśnienie, gdzie to w nim stoi.",
+        "evidence-missing": "Źródło musi mieć najważniejsze zdania, które potwierdzają fakt, albo wyjaśnienie, gdzie to w nim stoi.",
         "quote-not-said": "Tych słów nie ma we wskazanej wypowiedzi z rozmowy.",
         "transcript-invalid": "Transkrypt musi mieć kwartał i wypowiedzi z mówcami.",
         "subject-invalid": "Ten fakt dotyczy czegoś innego.",

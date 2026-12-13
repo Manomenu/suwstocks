@@ -61,13 +61,13 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     page,
 }) => {
     await followed(page);
-    await page.goto(`/spolki/${BRANNOCK}`);
+    await page.goto(`/companies/${BRANNOCK}`);
 
     await researched(page, "finished");
 
     await expect(page.getByText(`${research.news(2)} ${research.searches(0)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: research.questions(5, 1), exact: true })).toContainText(
-        `${research.questionKinds.legal()} Pozew opisany w newsie: Brannock Optics faces a patent suit over its lens coating.`,
+        `${research.questionKinds.legal()} A lawsuit described in the news: Brannock Optics faces a patent suit over its lens coating.`,
     );
 
     await act(page, "record-observation", {
@@ -98,7 +98,7 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
         { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
         { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
     ]);
-    await page.goto(`/spolki/${BRANNOCK}`);
+    await page.goto(`/companies/${BRANNOCK}`);
 
     await researched(page, "finished");
 

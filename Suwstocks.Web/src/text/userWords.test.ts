@@ -33,7 +33,16 @@ describe("every message the user reads", () => {
     it.each(MESSAGES)("%s names no service, setting or file", (path, message) => {
         expect(
             technicalWordsIn(message),
-            `"${message}" (${path}) is written for a developer: say in the user's words what happened and what he can do, call the model "badacz" and the SEC "rejestr raportów spółek", and leave the service, setting or file to the server log`,
+            `"${message}" (${path}) is written for a developer: say in the user's words what happened and what he can do, call the model "the researcher" and the SEC "the registry of US company filings", and leave the service, setting or file to the server log`,
+        ).toEqual([]);
+    });
+});
+
+describe("the dictionary", () => {
+    it.each(Object.entries(text).flatMap(([group, value]) => messagesOf(value, group)))("%s is in English", (path, message) => {
+        expect(
+            message.match(/[ąćęłńóśźż]/giu) ?? [],
+            `"${message}" (${path}) is Polish: the interface speaks English, so write it in English; Polish waits in "Na później"`,
         ).toEqual([]);
     });
 });

@@ -76,7 +76,7 @@ async function threadCiting(page: Page, url: string): Promise<string> {
     );
     await done(page, "assign-verdict", { event: event.subject?.id, verdict: "supports", assumption, reason: "Prezes o cenach." }, AGENT);
     await done(page, "open-thread", { event: event.subject?.id, title, summary: "Zarząd podniósł ceny.", assumption }, AGENT);
-    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    await page.goto(`/companies/${ticker}?tab=threads`);
     return title;
 }
 
@@ -97,7 +97,7 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
     const engine = `Kalibracja ${fresh()}`;
     await done(page, "record-observation", offering("HLVD", engine, url));
 
-    await page.goto("/spolki/HLVD?zakladka=wiedza");
+    await page.goto("/companies/HLVD?tab=knowledge");
     const said = page
         .getByRole("region", { name: engine, exact: true })
         .getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
@@ -124,8 +124,8 @@ test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited 
 
     expect(refused.status()).toBe(422);
     expect(await refused.text()).toContain("statement-unknown");
-    await page.goto("/spolki/HLVD?zakladka=wiedza");
-    await expect(page.getByRole("region", { name: "Wiedza", exact: true })).toBeVisible();
+    await page.goto("/companies/HLVD?tab=knowledge");
+    await expect(page.getByRole("region", { name: "Knowledge", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: engine, exact: true })).toHaveCount(0);
 });
 

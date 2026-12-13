@@ -22,7 +22,7 @@ import { Threads } from "./Threads";
 import { ThreadsChart } from "./ThreadsChart";
 import { type CompanyThreads, openThreads, threadWords } from "./threads";
 
-const AS_OF = "na";
+const AS_OF = "asOf";
 
 interface Shown {
     company: Company;

@@ -38,7 +38,7 @@ async function withEntry(page: Page): Promise<string> {
         kind: "contract",
         title: "Kontrakt na 12 mln USD",
         occurredOn: "2026-11-02",
-        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Komunikat", publishedOn: "2026-11-02" },
+        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Announcement", publishedOn: "2026-11-02" },
     });
     await agent(page, "assign-verdict", { event, verdict: "supports", assumption, reason: "Kontrakt jest abonamentowy." });
     await agent(page, "open-thread", { event, assumption, title: "Kontrakt na 12 mln USD", summary: "Klient kupił abonament na 3 lata." });
@@ -63,11 +63,11 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
     },
     followed: async (page) => {
         const { name } = await followed(page);
-        return { path: "/spolki", readsServer: true, ready: (shown) => shown.getByRole("link", { name: new RegExp(name, "u") }) };
+        return { path: "/companies", readsServer: true, ready: (shown) => shown.getByRole("link", { name: new RegExp(name, "u") }) };
     },
     company: async (page) => {
         const { ticker, name } = await followed(page);
-        return { path: `/spolki/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
+        return { path: `/companies/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
 };
 
@@ -78,9 +78,9 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
     },
     followed: async (page) => {
         await followNothing(page);
-        return { path: "/spolki", sentence: text.followed.empty };
+        return { path: "/companies", sentence: text.followed.empty };
     },
-    company: () => Promise.resolve({ path: `/spolki/${freshTicker()}`, sentence: text.companies.unknown }),
+    company: () => Promise.resolve({ path: `/companies/${freshTicker()}`, sentence: text.companies.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {
@@ -123,7 +123,16 @@ function contractWords(): string[] {
     const contract = JSON.parse(readFileSync(path.join(import.meta.dirname, "../../contract/openapi.json"), "utf8")) as {
         components: { schemas: Record<string, { enum?: string[] }> };
     };
-    return Object.values(contract.components.schemas).flatMap((schema) => schema.enum ?? []);
+    const labels = new Set(labelsOf(text).flatMap((label) => label.match(/[\p{L}-]+/gu) ?? []));
+    return Object.values(contract.components.schemas)
+        .flatMap((schema) => schema.enum ?? [])
+        .filter((word) => !labels.has(word));
+}
+
+function labelsOf(value: unknown): string[] {
+    if (typeof value === "string") return [value];
+    if (typeof value === "object" && value !== null) return Object.values(value).flatMap(labelsOf);
+    return [];
 }
 
 for (const screen of SCREEN_NAMES) {
@@ -210,14 +219,14 @@ test("the last shown company stays on screen when the server stops answering, wi
     await page.goBack();
 
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page.getByText(/^Brak połączenia, stan z \d\d:\d\d\.$/u)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/^No connection, state as of \d\d:\d\d\.$/u)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 });
 
 test("a change made elsewhere shows on the open company page without a reload", async ({ page }) => {
     await page.clock.install();
     const { ticker } = await followed(page);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
 
     const response = await page.request.post("/api/actions/stop-following-company", { data: { ticker } });

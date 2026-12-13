@@ -168,6 +168,32 @@ What the researcher uses of Parallel's Search API (docs.parallel.ai, read 2026-1
 - The twin (`Suwstocks.Twins/Parallel/`) checks the key (`Parallel:ApiKey`), answers 422 without queries or with
   `max_results` beside them, otherwise up to five made-up pages that quote the query and one `sku_search`; a query with
   `out-of-credits` in it gets 402 (its body is reconstructed). It keeps every query it got: `GET /parallel/twin/searches`.
+### Perplexity: the web search as it was on a given day
+
+Perplexity's Search API (docs.perplexity.ai, read 2026-12-13) stands beside Parallel behind one interface, `IWebSearch`;
+`Research:Search` (`Parallel`, the default, or `Perplexity`; `Research__Search` in `.env`) picks which one the researcher
+calls. Perplexity is here for its Time Machine: a search can ask for the web as it was at a past moment, which the replay of
+history (ADR 0007) needs, and Parallel cannot (its Lookback goes through sales).
+
+- `POST {Perplexity:BaseUrl}search` (`https://api.perplexity.ai/`), `Authorization: Bearer` with `Perplexity:ApiKey`. The
+  body: `query` (one), `search_type: "fast"`, `max_results` (5) and `max_tokens_per_page` (400, about Parallel's 1500
+  characters a result). A search with a day adds `snapshot_as_of`, the start of that day in UTC (`2026-11-01T00:00:00Z`):
+  the web as it was before anything of that day happened.
+- The answer: `results` of `title`, `url`, `snippet`, `date` (may be missing) and `last_updated` (missing on a snapshot),
+  and `id`. It carries no cost and no usage, and is billed per successful request, so `PerplexityClient.FastSearchPrice`
+  ($0.001 a fast search) is its cost, kept in the code for the same reason as Parallel's.
+- Limits: the Time Machine allows 50 requests in total for each API on every self-serve tier (more only through sales),
+  and only up to 365 days back; over the limit it answers 429. So the researcher sends no day today (`asOf: null`), and
+  only the replay will. Parallel refuses a search with a day without sending it (`Unavailable`), so a replay never reads
+  today's web by mistake.
+- Billing is prepaid credits: when they run out the key is blocked and requests get 402, so with auto-refill off nothing is
+  spent past what was bought. Failures map as Parallel's: `NotConfigured` (no key, 401, 403), `OutOfCredits` (402),
+  `Unavailable` (the rest, 400 and 429 included).
+- The twin (`Suwstocks.Twins/Perplexity/`) checks the Bearer key (`Perplexity:ApiKey`), answers 400 with one to five
+  queries missing, `max_results` outside 1 to 20, or a `snapshot_as_of` without a zone, in the future, older than 365 days
+  or beside `search_recency_filter`; the 51st snapshot gets 429; a query with `out-of-credits` in it gets 402. It keeps
+  every query it got: `GET /perplexity/twin/searches`.
+
 ### Alpha Vantage: what management said on the earnings calls
 
 What the researcher uses of Alpha Vantage (alphavantage.co/documentation, "Earnings Call Transcript"; read for this on
@@ -210,7 +236,7 @@ company by its ticker), `read_relations` (the facts other companies recorded abo
 
 The model may also search the web with its own tool `web_search`, one query a call, as often as it likes, which the
 server runs itself, not the model's provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
-Completions (a real research searched 5 times where 3 were offered). The server sends each query as one search to Parallel
+Completions (a real research searched 5 times where 3 were offered). The server sends each query as one search to Parallel or Perplexity
 (below), gives the pages back as the tool's result, adds the search's price to what the research spent and writes the
 search's own model-call line (its cost and `searches` 1). A search asked for once the budget is spent is refused, also within
 the reply of earlier searches. A search that fails, for any reason, is answered to the model as "web search does not work
@@ -482,15 +508,15 @@ and starts the run in the background; it ends with `finish-research`, which name
   model as the tool's answer, with the refusal's code and sentence, so it can correct the call. A reply without a tool call
   also finishes the run.
 - The prompt (`ResearchPrompt`) asks for facts only from documents read in the run, a source on each, no opinions and no
-  advice to buy or sell, titles and texts in Polish. What a model writes is checked by a quality test outside the gate.
+  advice to buy or sell, titles and texts in English. What a model writes is checked by a quality test outside the gate.
 - Limits, in `appsettings.json` under `Research` (`ResearchOptions`): `MaxTurns` (20), the requests to the model in one
   run; `MaxCharactersPerRead` (12000), the characters one read of a filing or of the facts returns.
-- Failures end the run as failed, with a value of `ResearchFailure` the screen words in Polish: each `ModelFailure` and the
+- Failures end the run as failed, with a value of `ResearchFailure` the screen words in the user's language: each `ModelFailure` and the
   model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
   answer to the model instead); each `PriceFailure`; an unusual price move left unjudged; the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
   run the last process left going.
 - A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need five
-  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"`, `Tiingo__ApiKey=<key>`, `Finnhub__ApiKey=<key>` and `Parallel__ApiKey=<key>`, and the start writes the real
+  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"`, `Tiingo__ApiKey=<key>`, `Finnhub__ApiKey=<key>` and `Parallel__ApiKey=<key>` (or `Perplexity__ApiKey=<key>` with `Research__Search=Perplexity`), and the start writes the real
   addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
   own and point their server at it.
 

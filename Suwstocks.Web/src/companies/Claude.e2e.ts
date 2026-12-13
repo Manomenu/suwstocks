@@ -59,10 +59,10 @@ test("AC-thesis-with-claude-3: a thesis Claude writes on the owner's word holds,
     await add(page, ticker);
 
     await thesisThroughClaude(ticker, true);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
-    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await expect(page.getByText("You follow this company.", { exact: true })).toBeVisible();
     const journal = await journalWithoutResearch(page, ticker);
     expect(journal).toHaveLength(2);
     expect(journal[0]).toMatchObject({ actor: "owner-via-claude", action: "change-thesis" });
@@ -75,7 +75,7 @@ test("AC-thesis-with-claude-3: a thesis Claude writes without the owner's word i
     await add(page, ticker);
 
     const result = await thesisThroughClaude(ticker, false);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     expect(result.isError).toBe(true);
     await expect(page.getByRole("tab", { name: text.companies.tabNames.overview, exact: true })).toBeDisabled();

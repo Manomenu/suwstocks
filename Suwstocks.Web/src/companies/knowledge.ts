@@ -33,7 +33,6 @@ export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): st
         : `fact-competitor-${competitor.ticker}`;
 }
 
-const QUARTERS = ["I", "II", "III", "IV"];
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function formatted(options: Intl.NumberFormatOptions, value: number): string {
@@ -42,7 +41,7 @@ function formatted(options: Intl.NumberFormatOptions, value: number): string {
 
 const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
     text: String,
-    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, value),
+    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact", minimumFractionDigits: 0 }, value),
     percent: (value) => formatted({ style: "percent" }, value / 100),
     count: (value) => formatted({ notation: "compact" }, value),
     year: String,
@@ -82,7 +81,7 @@ export function valueText(slot: Slot, observation: Observation): string {
 export function periodText(period: string | null): string | null {
     if (period === null) return null;
     const [year = period, quarter] = period.split("-Q");
-    return quarter === undefined ? year : knowledge.quarter(QUARTERS[Number(quarter) - 1] ?? quarter, year);
+    return quarter === undefined ? year : knowledge.quarter(quarter, year);
 }
 
 export function slotLabel(slot: Pick<Slot, "indicator" | "period">): string {

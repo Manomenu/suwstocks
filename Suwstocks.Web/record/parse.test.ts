@@ -38,7 +38,7 @@ test.each([
     [["demo"], "at least one block"],
     [["demo", "--dance"], "no block --dance"],
     [["demo", "--fill", "Ticker"], "--fill <label> <text> takes 2 argument(s), got 1"],
-    [["demo", "/spolki"], "belongs to no block"],
+    [["demo", "/companies"], "belongs to no block"],
     [["demo", "--url", "--reload"], "--url takes one address"],
 ])("%j is refused with a sentence that says the fix", (argv, sentence) => {
     expect(() => parse(argv, BLOCKS, URL)).toThrow(Mistake);

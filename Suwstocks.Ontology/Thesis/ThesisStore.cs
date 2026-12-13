@@ -156,11 +156,19 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO assumptions (company, position, kind, claim, indicator, subject, competitor, period, event_kind, threshold, horizon)
-                VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon)
+                INSERT INTO assumptions (company, position, kind, claim, indicator, subject, competitor, period, event_kind, threshold, horizon, added_at)
+                VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon, @now)
                 RETURNING id
                 """,
-                DraftParameters(draft, new { company, position }),
+                DraftParameters(
+                    draft,
+                    new
+                    {
+                        company,
+                        position,
+                        now = scope.Now,
+                    }
+                ),
                 cancellationToken
             )
         );
@@ -200,7 +208,7 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
 
     internal static Task RemoveAssumptionAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
-            scope.Command("UPDATE assumptions SET removed_at = now() WHERE id = @id", new { id }, cancellationToken)
+            scope.Command("UPDATE assumptions SET removed_at = @now WHERE id = @id", new { id, now = scope.Now }, cancellationToken)
         );
 
     internal static Task<long> AddStateAsync(
@@ -212,10 +220,11 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO assumption_states (assumption, state, event) VALUES (@assumption, @state, @event) RETURNING id",
+                "INSERT INTO assumption_states (assumption, state, event, at) VALUES (@assumption, @state, @event, @now) RETURNING id",
                 new
                 {
                     assumption,
+                    now = scope.Now,
                     state = KebabCase.Of(state),
                     @event,
                 },
@@ -233,8 +242,8 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO thesis_changes (company, edit, status, decided_at)
-                VALUES (@company, CAST(@edit AS jsonb), @status, CASE WHEN @waiting THEN NULL ELSE now() END)
+                INSERT INTO thesis_changes (company, edit, status, proposed_at, decided_at)
+                VALUES (@company, CAST(@edit AS jsonb), @status, @now, CASE WHEN @waiting THEN NULL ELSE @now END)
                 RETURNING id
                 """,
                 new
@@ -243,6 +252,7 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                     edit = JsonSerializer.Serialize(edit, Json),
                     status = KebabCase.Of(status),
                     waiting = status == ProposalStatus.Waiting,
+                    now = scope.Now,
                 },
                 cancellationToken
             )
@@ -273,10 +283,11 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
     ) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "UPDATE thesis_changes SET status = @status, decided_at = now(), edit = CAST(@edit AS jsonb) WHERE id = @id",
+                "UPDATE thesis_changes SET status = @status, decided_at = @now, edit = CAST(@edit AS jsonb) WHERE id = @id",
                 new
                 {
                     id,
+                    now = scope.Now,
                     status = KebabCase.Of(status),
                     edit = JsonSerializer.Serialize(edit, Json),
                 },
@@ -310,8 +321,8 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
     internal static Task CloseProposalThreadsAsync(ActionScope scope, long proposal, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                $"UPDATE threads SET closed_as = '{KebabCase.Of(ThreadClosure.Noise)}', closed_at = now() WHERE proposal = @proposal AND closed_as IS NULL",
-                new { proposal },
+                $"UPDATE threads SET closed_as = '{KebabCase.Of(ThreadClosure.Noise)}', closed_at = @now WHERE proposal = @proposal AND closed_as IS NULL",
+                new { proposal, now = scope.Now },
                 cancellationToken
             )
         );

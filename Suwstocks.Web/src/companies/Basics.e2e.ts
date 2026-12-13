@@ -28,20 +28,20 @@ test("AC-investment-basics-2 AC-investment-basics-8 right after adding, before a
 }) => {
     const ticker = fresh();
     await steadyCompany(page, ticker);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     await addHere(page);
 
     await expect(row(page, "share-issuance")).toContainText(
-        `${basics.rules["share-issuance"]}${basics.verdicts["no-flag"]}${basics.issuance("+25,0%", String(LAST_YEAR - 5), String(LAST_YEAR))}`,
+        `${basics.rules["share-issuance"]}${basics.verdicts["no-flag"]}${basics.issuance("+25.0%", String(LAST_YEAR - 5), String(LAST_YEAR))}`,
         BASICS_CHECKED,
     );
     await expect(row(page, "share-issuance")).toContainText(`${basics.position(38)} · ${basics.studies["share-issuance"]}`);
-    await expect(row(page, "share-issuance").getByRole("meter", { name: basics.scale(38, 90, "+87,0%"), exact: true })).toBeVisible();
+    await expect(row(page, "share-issuance").getByRole("meter", { name: basics.scale(38, 90, "+87.0%"), exact: true })).toBeVisible();
     await expect(screen(page)).toContainText(`${basics.flags(0)} · ${basics.afterReport("10-Q", "")}`);
     expect(((await (await page.request.get("/api/research")).json()) as Run[]).filter((run) => run.ticker === ticker)).toHaveLength(0);
 
-    await page.goto("/spolki");
+    await page.goto("/companies");
     await expect(page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: ticker })).toContainText(
         basics.flags(0),
     );
@@ -60,11 +60,11 @@ test("AC-investment-basics-4 a missing number is no data with its reason, never 
         expect(added.ok(), await added.text()).toBe(true);
     }
 
-    await page.goto(`/spolki/${unknown}`);
+    await page.goto(`/companies/${unknown}`);
     await expect(row(page, "share-issuance")).toContainText(basics.noData(basics.gaps["no-figures"]), BASICS_CHECKED);
     await expect(screen(page)).toContainText(`${basics.flags(0)} · ${basics.noReport}`);
 
-    await page.goto(`/spolki/${short}`);
+    await page.goto(`/companies/${short}`);
     await expect(row(page, "share-issuance")).toContainText(basics.noData(basics.gaps["short-share-history"]), BASICS_CHECKED);
     await expect(row(page, "share-issuance")).not.toContainText(/%/u);
     await expect(row(page, "share-issuance").getByRole("meter")).toHaveCount(0);
@@ -92,7 +92,7 @@ test("AC-investment-basics-7 every red flag has an answer at every checked compa
     const checked = await basicsOf(page, ticker);
 
     expect(checked.answers.map((answer) => answer.rule).sort()).toEqual([...RULES].sort());
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     for (const rule of RULES) await expect(row(page, rule)).toBeVisible();
     const summaries = (await (await page.request.get("/api/basics")).json()) as { ticker: string }[];
     for (const { ticker: each } of summaries) {
@@ -108,7 +108,7 @@ test("AC-investment-basics-6 after a new report the flags are computed again and
     await seedReports(page, ticker, { diluted: STEADY, filings: reports(LAST_YEAR - 1, daysAgo(70)) });
     const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(added.ok(), await added.text()).toBe(true);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await expect(row(page, "share-issuance")).toContainText(basics.verdicts["no-flag"], BASICS_CHECKED);
     await expect(row(page, "share-issuance")).not.toContainText(basics.previous(""));
 
@@ -129,7 +129,7 @@ test("a company you do not follow is not checked, so its page shows no red flags
     expect(added.ok(), await added.text()).toBe(true);
     await done(page, "stop-following-company", { ticker }, OWNER);
 
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     await expect(page.getByText(text.companies.notFollowed)).toBeVisible();
     await expect(screen(page)).toHaveCount(0);
@@ -157,7 +157,7 @@ test("AC-thesis-threads-58 the company page keeps four tabs in one order, greys 
         },
         { kind: "Says", text: "Gotowe.", cost: 1000 },
     ]);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await addHere(page);
 
     const tabs = page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab");

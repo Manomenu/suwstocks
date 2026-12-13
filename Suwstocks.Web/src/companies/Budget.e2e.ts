@@ -66,7 +66,7 @@ test("AC-research-budget-1 you pick the budget of the first research when you st
 }) => {
     const options = await budgets(page);
     await scriptResearch(page, "TLLY", [SPENT_AT_ONCE]);
-    await page.goto("/spolki/TLLY");
+    await page.goto("/companies/TLLY");
 
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
@@ -92,8 +92,8 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await scriptResearch(page, "FNSH", [SPENT_AT_ONCE, SPENT_AT_ONCE]);
     await follow(page, "FNSH");
     await researchEnded(page, "FNSH");
-    await page.goto("/spolki/FNSH");
-    const profiles = choice(page, "Budżet dzienny").getByRole("radio");
+    await page.goto("/companies/FNSH");
+    const profiles = choice(page, "Daily budget").getByRole("radio");
     await expect(profiles).toHaveText(options.map((option) => text.budget.option(option.profile, option.daily)));
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
 
@@ -123,10 +123,10 @@ test("AC-research-budget-16 AC-research-budget-18 after its budget the researche
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");
-    await page.goto("/spolki/BDGL?zakladka=wiedza");
+    await page.goto("/companies/BDGL?tab=knowledge");
 
-    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText("press, 2026-11-20")).toBeVisible();
     const requests = await requestsOf(page, "Budgley Corp.");
     expect(requests).toHaveLength(4);
     expect(requests.slice(2).map((body) => (body.tools ?? []).map((tool) => tool.function?.name))).toEqual([
@@ -154,11 +154,11 @@ test("AC-research-budget-9 a research that spent its budget ends finished, with 
 
     await addedOnLight(page, "OVRS", "extended");
     await researchEnded(page, "OVRS");
-    await page.goto("/spolki/OVRS?zakladka=wiedza");
+    await page.goto("/companies/OVRS?tab=knowledge");
 
-    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText(/^Researched /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    await expect(page.getByText("press, 2026-11-20")).toBeVisible();
     expect(await requestsOf(page, "Overson Corp.")).toHaveLength(3);
 });
 
@@ -182,7 +182,7 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
 
     await addedOnLight(page, "QWLL");
     await researchEnded(page, "QWLL");
-    await page.goto("/spolki/QWLL?zakladka=wiedza");
+    await page.goto("/companies/QWLL?tab=knowledge");
 
     await expect(page.getByText(text.research.searches(2), { exact: true })).toBeVisible();
     expect(await searchesOf(page, "QWLL")).toEqual(["QWLL customers", "QWLL suppliers"]);
@@ -208,12 +208,12 @@ test("AC-research-budget-17 a search asked for after the budget is spent does no
 
     await addedOnLight(page, "SPFD");
     await researchEnded(page, "SPFD");
-    await page.goto("/spolki/SPFD?zakladka=wiedza");
+    await page.goto("/companies/SPFD?tab=knowledge");
 
     const searched = await searchesOf(page, "SPFD");
     expect(searched).toEqual(queries.slice(0, 3));
     await expect(page.getByText(text.research.searches(searched.length), { exact: true })).toBeVisible();
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    await expect(page.getByText("press, 2026-11-20")).toBeVisible();
 });
 
 test("AC-research-budget-19 a step dearer than the whole budget or five times the typical step is marked in the trace, and the research goes on", async ({
@@ -249,11 +249,11 @@ test("AC-research-budget-20 when the web search does not work the research goes 
 
     await addedOnLight(page, "PSDN");
     await researchEnded(page, "PSDN");
-    await page.goto("/spolki/PSDN?zakladka=wiedza");
+    await page.goto("/companies/PSDN?tab=knowledge");
 
-    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    await expect(page.getByText(/^Researched /u)).toBeVisible();
     await expect(page.getByText(text.research.searchUnavailable(1), { exact: true })).toBeVisible();
     await expect(page.getByText(text.research.searches(1), { exact: true })).toHaveCount(0);
-    await expect(page.getByText("prasa, 2026-11-20")).toBeVisible();
+    await expect(page.getByText("press, 2026-11-20")).toBeVisible();
     expect(await searchesOf(page, "PSDN")).toEqual(["PSDN customers", "PSDN out-of-credits suppliers"]);
 });

@@ -16,6 +16,7 @@ public static class OntologyServices
     public static IServiceCollection AddOntology(this IServiceCollection services, IConfiguration configuration, bool migrateOnStart)
     {
         services.AddDatabase(configuration, migrateOnStart);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ActionPipeline>();
         services.AddSingleton<ActionRegistry>();
         services.AddSingleton<Journal>();

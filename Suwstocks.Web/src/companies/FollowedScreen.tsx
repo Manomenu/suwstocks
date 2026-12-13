@@ -11,7 +11,7 @@ import { text } from "../text/text";
 const { followed } = text;
 
 function byName(left: Company, right: Company): number {
-    return left.name.localeCompare(right.name, "pl");
+    return left.name.localeCompare(right.name, text.locale);
 }
 
 export function FollowedScreen() {

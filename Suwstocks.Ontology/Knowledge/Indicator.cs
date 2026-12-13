@@ -18,6 +18,7 @@ public enum Indicator
     CostLineShare,
     CostLineUnitCost,
     CostLineDependsOn,
+    Revenue,
     OperatingMargin,
     CompetitorStrength,
     CompetitorWeakness,
@@ -35,4 +36,5 @@ public enum Indicator
     LeaderFounder,
     LeaderSince,
     ManagementShareholding,
+    FactorLevel,
 }

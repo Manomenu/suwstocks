@@ -378,6 +378,7 @@ test("AC-company-knowledge-17: management is shown only as facts with their sour
         "Result",
         "Competitors",
         "Initiatives",
+        "Promises",
         "Capital and people",
         "Events",
     ]);

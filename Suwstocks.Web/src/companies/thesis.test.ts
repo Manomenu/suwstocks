@@ -17,6 +17,8 @@ const KNOWN: CompanyKnowledge = {
     capital: [{ id: null, indicator: "net-debt", kind: "money", period: null, observations: [] }],
     management: [],
     competitorOf: [],
+    factors: [],
+    promises: [],
 };
 
 describe("editText", () => {

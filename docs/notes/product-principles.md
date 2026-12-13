@@ -11,14 +11,19 @@ weekly gardening.
   Refuses: a limit counted in turns, calls or tokens as a stand-in for cost, a worst-case reserve that keeps the model from working,
   and model work with no budget at all.
 
-- **Enforce by structure, not by prose.** Goal: a rule holds with the weakest model too. What the researcher must do is held by the
+- **Built for very capable models.** Goal: the product gets better as models do, instead of being shaped around what a weaker
+  model cannot do. Prompts, tools and limits assume a frontier model. A cheaper model (DeepSeek through OpenRouter) only checks,
+  cheaply, that the flow works end to end; the quality of the product is never judged or tuned on it. Refuses: a guardrail, a
+  preset or a prompt rule added because a weaker model needed it.
+
+- **Enforce by structure, not by prose.** Goal: a rule the product depends on holds without trusting the model. What the researcher must do is held by the
   server: a refusal, a required field, a tool that is not offered. Refuses: a sentence added to a prompt that asks the model to behave,
   where the server could refuse or the tool could say what it takes before the mistake is made.
 - **Freedom inside the goal.** Goal: the researcher reaches the goal cheaper and better by choosing its own way. The server guards
   only the goal's invariants (the budget, every required fact recorded or named as missing, nothing written but through an action);
   how many searches, reads or steps, and in what order, is the model's choice. Microsoft's Freehand harness (December 2026, one tool,
-  a short prompt, few guardrails) beat the vendors' own harnesses on frontier models at about half the cost; its authors also found
-  that weaker models gained from presets, so a guardrail earns its place by a measured run, not by a guess. Refuses: a cap on
+  a short prompt, few guardrails) beat the vendors' own harnesses on frontier models at about half the cost, so a guardrail earns its place by a
+  measured run on a capable model, not by a guess. Refuses: a cap on
   searches per step, on turns or on reads, a fixed sequence of phases, and a prompt rule about strategy, where the goal's invariant
   already holds.
 - **Attention saved is the measure.** Goal: minutes a day for twenty companies. Refuses: an entry, a screen or a number that adds

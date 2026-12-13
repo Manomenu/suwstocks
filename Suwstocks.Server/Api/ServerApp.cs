@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
 using Suwstocks.Server.Logos;
@@ -32,7 +33,12 @@ internal static class ServerApp
         {
             builder.Configuration["MorningRun:Enabled"] = "false";
             builder.Services.AddSingleton<ReplayDays>();
-            builder.Services.AddSingleton<TimeProvider, ReplayClock>();
+            builder.Services.AddSingleton<TimeProvider>(provider => new ReplayClock(
+                provider.GetRequiredService<ReplayDays>(),
+                TimeSpan.FromDays(1)
+                    - provider.GetRequiredService<IOptions<MorningRunOptions>>().Value.Time.ToTimeSpan()
+                    - TimeSpan.FromSeconds(1)
+            ));
         }
         builder.Services.AddOntology(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         if (replay && !ServerDefaults.WritingOpenApiDocument)

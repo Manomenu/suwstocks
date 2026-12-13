@@ -1,9 +1,7 @@
 namespace Suwstocks.Server.Replay;
 
-internal sealed class ReplayClock(ReplayDays days) : TimeProvider
+internal sealed class ReplayClock(ReplayDays days, TimeSpan heldAfterMorning) : TimeProvider
 {
-    private static readonly TimeSpan BeforeMidnight = new(17, 59, 59);
-
     public override DateTimeOffset GetUtcNow()
     {
         var real = System.GetUtcNow();
@@ -12,6 +10,6 @@ internal sealed class ReplayClock(ReplayDays days) : TimeProvider
             return real;
         }
         var spent = real - replayed.EnteredAt;
-        return replayed.Morning + (spent < BeforeMidnight ? spent : BeforeMidnight);
+        return replayed.Morning + (spent < heldAfterMorning ? spent : heldAfterMorning);
     }
 }

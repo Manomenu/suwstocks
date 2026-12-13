@@ -12,7 +12,7 @@ internal sealed class SecPace(TimeProvider clock) : IDisposable
         await turn.WaitAsync(cancellationToken);
         try
         {
-            var wait = next - clock.GetUtcNow();
+            var wait = TimeSpan.FromTicks(Math.Min((next - clock.GetUtcNow()).Ticks, Gap.Ticks));
             if (wait > TimeSpan.Zero)
             {
                 await Task.Delay(wait, clock, cancellationToken);

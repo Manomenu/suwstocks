@@ -37,7 +37,10 @@ export function App() {
                         {VIEWS[open.name](open.params)}
                     </ErrorBoundary>
                 </main>
-                {open.name === "company" && <DebugPanel key={open.params["ticker"]} ticker={open.params["ticker"] ?? ""} />}
+                <DebugPanel
+                    key={open.params["ticker"] ?? open.name}
+                    ticker={open.name === "company" ? (open.params["ticker"] ?? "") : null}
+                />
             </LinkProvider>
         </AppTitle>
     );

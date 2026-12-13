@@ -89,6 +89,7 @@ internal static class ResearchServices
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<MorningClock>();
+        services.AddSingleton<MorningStart>();
         services.AddTransient<Researcher>();
         services.AddTransient<InsiderTrades>();
         services.AddMemoryCache();

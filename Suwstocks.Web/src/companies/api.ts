@@ -182,6 +182,27 @@ export const debugQuery = queryOptions({
     staleTime: Number.POSITIVE_INFINITY,
 });
 
+export type ReplayState = Schemas["ReplayState"];
+
+export const { codeOf: replayRefusalOf } = refusalReader<Schemas["ReplayRefusal"]>();
+
+export const replayQuery = queryOptions({
+    queryKey: ["replay"],
+    queryFn: () => dataOf(api.GET("/api/replay")),
+});
+
+export function startReplay(day: string): Promise<ReplayState> {
+    return dataOf(api.POST("/api/replay/start", { body: { day } }));
+}
+
+export function nextDay(): Promise<ReplayState> {
+    return dataOf(api.POST("/api/replay/next-day"));
+}
+
+export function goToDay(day: string): Promise<ReplayState> {
+    return dataOf(api.POST("/api/replay/go-to", { body: { day } }));
+}
+
 export function researchAgain(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/research-company", { body: { ticker }, params: { header: { Actor: "owner-in-debug" } } }));
 }

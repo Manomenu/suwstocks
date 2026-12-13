@@ -67,6 +67,12 @@ internal static partial class DefaultResearch
                 Observe("revenue-engine-share", "Calibration and software subscriptions", 29m, annual),
                 Happened(current)
             ),
+            (1, true, { Annual: { } annual, Current: null }) => ModelTurn.CallsTools(Read(annual)),
+            (2, true, { Annual: { } annual, Current: null }) => ModelTurn.CallsTools(
+                Observe("shares-outstanding", null, 41_250_000m, annual),
+                Observe("net-debt", null, 63_800_000m, annual),
+                Observe("revenue-engine-share", "Kalibracja i subskrypcje oprogramowania", 29m, annual)
+            ),
             (3, true, _) when judged is var (@event, assumption) => ModelTurn.CallsTools(
                 Judge(@event, assumption),
                 Open(@event, assumption)

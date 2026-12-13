@@ -206,7 +206,7 @@ internal static class ResearchPrompt
     public static string Task(SecCompany company, DateOnly today) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}."
+            $"Research {company.Name} ({company.Ticker.Value}), CIK {company.Cik.Value}. Today is {today:yyyy-MM-dd}: use only what was known by that day, from your own memory too."
         );
 
     public static string Budget(decimal budget) =>

@@ -33,6 +33,9 @@ export const en = {
         copy: "Copy",
         close: "Close",
         researchAgain: "Generate the knowledge again",
+        startReplay: "Start the replay",
+        nextDay: "Go to the next day",
+        goToDay: "Go to this day",
         showDebug: "Show debug mode",
         startResearch: "Start research",
         researchFirst: "Research the company",
@@ -88,6 +91,26 @@ export const en = {
         researchAgainHint: (ticker: string) =>
             `Runs the researcher for ${ticker} once more: it reads the documents and records facts; what it already knows stays`,
         researching: "This company is being researched",
+    },
+    replay: {
+        startDay: "The day the replay begins on",
+        startHint: "The app moves to that day and stays on it; then add a company as usual",
+        day: (day: string) =>
+            `The replay is on ${new Date(`${day}T12:00:00Z`).toLocaleDateString(en.locale, { day: "numeric", month: "long", year: "numeric" })}`,
+        nextHint: "Runs what the app does on the morning of a new day",
+        moving: "Moving on",
+        laterDay: "Or a later day, up to today",
+        laterOutside: "Choose a day after the one the replay is on, up to today.",
+        refusals: {
+            started: "The replay has already started: go to the next day, or start the app again with a fresh replay.",
+            "not-started": "The replay has not started yet: choose the day it begins on.",
+            "not-in-the-past": "A replay begins on a day before today.",
+            "companies-exist":
+                "This replay already has companies: start the app again with a fresh replay and start it before adding a company.",
+            "research-running": "The research of this day is still running: go on once it ends.",
+            "not-later": "The replay only moves forward: choose a day after the one it is on.",
+            "reached-today": "That day is after today: the replay reaches today at most.",
+        } satisfies Record<Schemas["ReplayRefusal"], string>,
     },
     connection: {
         title: "Connect Claude Desktop",

@@ -435,10 +435,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Przechodzisz dzień po dniu przez minione półrocze spółki, sam albo z Claude'em</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-13</span></div>
   <ul class="marks">
     <li class="mark">5 kryteriów</li>
-    <li class="mark waits">czeka na Twoją zgodę</li>
   </ul>
 </header>
 
@@ -455,9 +454,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div><span class="tag note">Ty albo Claude</span><h4>Start: spółka i dzień D</h4><p class="when">panel debug</p><ul><li>pierwsze badanie jak po dodaniu spółki</li></ul></div>
+    <div><span class="tag note">Ty albo Claude</span><h4>Start: dzień D</h4><p class="when">panel debug</p><ul><li>potem dodajesz spółkę jak zwykle i czytasz jej pierwsze badanie</li></ul></div>
     <div class="alt"><span class="tag note">Ty albo Claude</span><h4>Teza, poranek, reakcja</h4><p class="when">ten sam dzień</p><ul><li>wszystko jak na co dzień, na spółce z powtórki</li></ul></div>
-    <div><span class="tag accent">system</span><h4>Następny dzień</h4><p class="when">przycisk w panelu debug</p><ul><li>dzieje się to, co przynosi nowy dzień: poranek, a gdy powstaną, badania wyników i przegląd wiedzy</li></ul></div>
+    <div><span class="tag accent">system</span><h4>Następny albo wybrany dzień</h4><p class="when">przycisk w panelu debug</p><ul><li>dzieje się to, co przynosi nowy dzień: poranek, a gdy powstaną, badania wyników i przegląd wiedzy</li></ul></div>
   </div>
   <p class="muted">Pętla: teza, poranek, reakcja, następny dzień, aż do dziś.</p>
 </section>
@@ -466,11 +465,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy uruchamiasz powtórkę</h3>
   <ul class="checks">
-    <li><code>AC-history-replay-5</code> <b>Powtórka jest tylko w trybie debug i nie dotyka prawdziwych spółek.</b> Bez trybu debug nie da się jej uruchomić; spółka, teza i wiedza z powtórki żyją osobno, a Twoja lista do przeczytania i śledzone spółki są po niej takie same jak przed nią.</li>
+    <li><code>AC-history-replay-5</code> <b>Powtórka jest tylko w trybie debug i nie dotyka prawdziwych spółek.</b> Aplikację uruchamiasz w powtórce tylko razem z trybem debug, a zwykła aplikacja jej nie ma; spółka, teza i wiedza z powtórki żyją w osobnej bazie, więc Twoja lista do przeczytania i śledzone spółki są po niej takie same jak przed nią.</li>
   </ul>
   <h3>Gdy przechodzisz przez dni</h3>
   <ul class="checks">
-    <li><code>AC-history-replay-9</code> <b>Dzień zmienia się tylko przyciskiem „Następny dzień”.</b> Po pierwszym badaniu powtórka stoi w dniu D; przycisk w panelu debug przesuwa ją o jeden dzień i uruchamia to, co produkt robi rano nowego dnia, a bez kliknięcia nic się nie dzieje.</li>
+    <li><code>AC-history-replay-9</code> <b>Dzień zmienia się tylko przyciskiem.</b> Po pierwszym badaniu powtórka stoi w dniu D; „Go to the next day” przesuwa ją o jeden dzień, a „Go to this day” na wybrany późniejszy dzień, najwyżej do dziś. Każdy z nich uruchamia to, co produkt robi rano nowego dnia; pominięte dni nadrabia poranne badanie, tak jak po Twojej nieobecności. Bez kliknięcia nic się nie dzieje.</li>
     <li><code>AC-history-replay-8</code> <b>Na spółce z powtórki robisz wszystko jak na co dzień.</b> Widzisz poranek tego dnia w zwykłym widoku, a teza ustalona albo zmieniona z Claude'em działa w kolejnych dniach jak w produkcie.</li>
     <li><code>AC-history-replay-7</code> <b>Żaden dzień nie widzi niczego nowszego niż on sam.</b> Każde źródło przy fakcie, zdarzeniu czy wątku danego dnia (raport, news, kurs, rozmowa, strona z sieci) ma datę z tego dnia albo wcześniejszą.</li>
   </ul>
@@ -488,7 +487,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Ocenę „czy system miał rację”.</b> Najpierw przechodzisz dni sam; porównanie z tym, co się potem stało, przyjdzie, gdy będzie wiadomo, czego w nim szukać.</li>
   </ul>
   <div class="cols">
-    <div class="chosen"><h4>Wyszukiwarka z kopiami stron, wymienna w konfiguracji</h4><p>Badacz szuka w sieci jednym narzędziem, które zawsze dostaje dzień z zegara; w produkcie to dziś, więc produkt i powtórka szukają tak samo. Za nim stoi Perplexity Time Machine albo Parallel Lookback, wybrane w konfiguracji; który lepszy, ocenimy, gdy Parallel da dostęp.</p></div>
+    <div class="chosen"><h4>Wyszukiwarka z kopiami stron, wymienna w konfiguracji</h4><p>W powtórce badacz szuka w kopiach stron z jej dnia, także na Opusie, który wtedy używa tego samego narzędzia co inni zamiast własnego. W produkcie szuka w żywej sieci, dopóki kopie stron są limitowane (Perplexity daje 50 zapytań). Za narzędziem stoi Perplexity Time Machine albo Parallel Lookback, wybrane w konfiguracji.</p></div>
+    <div class="chosen"><h4>Rozmowa wynikowa od dnia raportu</h4><p>Usługa transkryptów nie podaje dnia rozmowy, więc w powtórce rozmowa za kwartał jest widoczna od dnia, w którym spółka złożyła raport za ten kwartał. To zwykle kilka tygodni po rozmowie: powtórka widzi ją później niż Ty w życiu, ale nigdy za wcześnie.</p></div>
+    <div class="chosen"><h4>Powtórka to osobne uruchomienie aplikacji</h4><p>Przy starcie aplikacji wybierasz powtórkę i dostajesz jej własną bazę; zwykłe spółki w tym czasie czekają. Jedna spółka z powtórką w tej samej bazie wymagałaby własnego zegara w każdym zapytaniu.</p></div>
     <div class="rejected"><h4>Filtr dat na zwykłej wyszukiwarce</h4><p>Strona o wynikach z maja, poprawiona w sierpniu, przechodzi przez filtr z treścią z sierpnia; w badaniu ACL 2026 tak wyciekała odpowiedź w 41–55% pytań.</p></div>
     <div class="rejected"><h4>Bieg sam do dziś</h4><p>Teza stałaby od dnia D, a w życiu poprawiasz ją po każdym sygnale; powtórka sprawdzałaby inny produkt niż ten, którego używasz.</p></div>
   </div>

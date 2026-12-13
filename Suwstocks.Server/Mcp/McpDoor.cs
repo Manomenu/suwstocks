@@ -14,7 +14,11 @@ internal static class McpDoor
         + "Read before you propose a change, and change it only through these tools; run an owner-only action only when the owner "
         + "asked for it in so many words in this conversation. Never advise buying or selling.";
 
-    public static IServiceCollection AddMcpDoor(this IServiceCollection services, IReadOnlyList<ReadTool> reads)
+    public static IServiceCollection AddMcpDoor(
+        this IServiceCollection services,
+        IReadOnlyList<ReadTool> reads,
+        IReadOnlyList<CommandTool> commands
+    )
     {
         var names = reads.Select(read => read.Name).ToHashSet();
         services
@@ -43,6 +47,21 @@ internal static class McpDoor
                                     Name = read.Name,
                                     Description = read.Description,
                                     ReadOnly = true,
+                                    Services = provider,
+                                    SerializerOptions = json,
+                                }
+                            )
+                        );
+                    }
+                    foreach (var command in commands)
+                    {
+                        tools.Add(
+                            McpServerTool.Create(
+                                command.Command,
+                                new McpServerToolCreateOptions
+                                {
+                                    Name = command.Name,
+                                    Description = command.Description,
                                     Services = provider,
                                     SerializerOptions = json,
                                 }

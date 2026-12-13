@@ -444,7 +444,9 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     expect(task).toContain("named in finish's notFound: ");
     expect(task).toContain("net-debt");
     const afterStep = told.filter((content) => content.startsWith("Turn "));
-    expect(afterStep[0]).toMatch(/^Turn 1: the conversation is \d+ tokens, \d+ tokens in all so far, \$[\d.]+ of \$[\d.]+ spent, [\d.]+ minutes\.$/u);
+    expect(afterStep[0]).toMatch(
+        /^Turn 1: the conversation is \d+ tokens, \d+ tokens in all so far, \$[\d.]+ of \$[\d.]+ spent, [\d.]+ minutes\.$/u,
+    );
     expect(told.some((content) => content.startsWith("Not recorded yet: "))).toBe(false);
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });

@@ -169,7 +169,10 @@ internal static class ResearchPrompt
             '\n',
             [
                 "",
-                string.Create(CultureInfo.InvariantCulture, $"News since {since:yyyy-MM-dd}, newest first, at most {most} about each company, each summary cut to {SummaryLength} characters (its url has the whole item):"),
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"News since {since:yyyy-MM-dd}, newest first, at most {most} about each company, each summary cut to {SummaryLength} characters (its url has the whole item):"
+                ),
                 .. news.SelectMany(about =>
                     (IEnumerable<string>)
                         [

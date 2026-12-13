@@ -7,5 +7,6 @@ public sealed record CompanyEvent(
     DateOnly OccurredOn,
     long? Cause,
     IReadOnlyList<Source> Sources,
-    DateTimeOffset? MergedAt
+    DateTimeOffset? MergedAt,
+    InsiderTrade? Trade = null
 );

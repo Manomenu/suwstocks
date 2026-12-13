@@ -135,50 +135,52 @@ test("a company you do not follow is not checked, so its page shows no red flags
     await expect(screen(page)).toHaveCount(0);
 });
 
-test("AC-thesis-threads-58 the company page keeps four tabs in one order, greys out the empty ones, opens on the red flags before research and stays there when knowledge arrives", RESEARCH, async ({
-    page,
-}) => {
-    const ticker = fresh();
-    await steadyCompany(page, ticker);
-    await scriptResearch(page, ticker, [
-        {
-            kind: "CallsTools",
-            calls: [
-                {
-                    name: "record_observation",
-                    arguments: JSON.stringify({
-                        indicator: "shares-outstanding",
-                        period: "2025",
-                        value: { number: 50_000_000 },
-                        source: { url: `https://example.com/${ticker}`, kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
-                    }),
-                },
-            ],
-        },
-        { kind: "Says", text: "Gotowe.", cost: 1000 },
-    ]);
-    await page.goto(`/companies/${ticker}`);
-    await addHere(page);
+test(
+    "AC-thesis-threads-58 the company page keeps four tabs in one order, greys out the empty ones, opens on the red flags before research and stays there when knowledge arrives",
+    RESEARCH,
+    async ({ page }) => {
+        const ticker = fresh();
+        await steadyCompany(page, ticker);
+        await scriptResearch(page, ticker, [
+            {
+                kind: "CallsTools",
+                calls: [
+                    {
+                        name: "record_observation",
+                        arguments: JSON.stringify({
+                            indicator: "shares-outstanding",
+                            period: "2025",
+                            value: { number: 50_000_000 },
+                            source: { url: `https://example.com/${ticker}`, kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+                        }),
+                    },
+                ],
+            },
+            { kind: "Says", text: "Gotowe.", cost: 1000 },
+        ]);
+        await page.goto(`/companies/${ticker}`);
+        await addHere(page);
 
-    const tabs = page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab");
-    const names = text.companies.tabNames;
-    await expect(tabs).toHaveText([names.overview, names.threads, names.knowledge, names.flags]);
-    const flags = tabs.filter({ hasText: names.flags });
-    await expect(flags).toHaveAttribute("aria-selected", "true", BASICS_CHECKED);
-    await expect(flags).toBeEnabled();
-    await expect(row(page, "share-issuance")).toBeVisible(BASICS_CHECKED);
-    for (const empty of [names.overview, names.threads, names.knowledge]) {
-        await expect(tabs.filter({ hasText: empty })).toBeDisabled();
-    }
-    await tabs.filter({ hasText: names.knowledge }).click({ force: true });
-    await expect(flags).toHaveAttribute("aria-selected", "true");
+        const tabs = page.getByRole("tablist", { name: text.companies.tabs, exact: true }).getByRole("tab");
+        const names = text.companies.tabNames;
+        await expect(tabs).toHaveText([names.overview, names.threads, names.knowledge, names.flags]);
+        const flags = tabs.filter({ hasText: names.flags });
+        await expect(flags).toHaveAttribute("aria-selected", "true", BASICS_CHECKED);
+        await expect(flags).toBeEnabled();
+        await expect(row(page, "share-issuance")).toBeVisible(BASICS_CHECKED);
+        for (const empty of [names.overview, names.threads, names.knowledge]) {
+            await expect(tabs.filter({ hasText: empty })).toBeDisabled();
+        }
+        await tabs.filter({ hasText: names.knowledge }).click({ force: true });
+        await expect(flags).toHaveAttribute("aria-selected", "true");
 
-    await researchHere(page);
-    const knowledge = tabs.filter({ hasText: names.knowledge });
-    await expect(knowledge).toBeEnabled({ timeout: 20_000 });
-    await expect(tabs).toHaveText([names.overview, names.threads, names.knowledge, names.flags]);
-    await expect(flags).toHaveAttribute("aria-selected", "true");
-    await expect(row(page, "share-issuance")).toBeVisible();
-    await knowledge.click();
-    await expect(knowledge).toHaveAttribute("aria-selected", "true");
-});
+        await researchHere(page);
+        const knowledge = tabs.filter({ hasText: names.knowledge });
+        await expect(knowledge).toBeEnabled({ timeout: 20_000 });
+        await expect(tabs).toHaveText([names.overview, names.threads, names.knowledge, names.flags]);
+        await expect(flags).toHaveAttribute("aria-selected", "true");
+        await expect(row(page, "share-issuance")).toBeVisible();
+        await knowledge.click();
+        await expect(knowledge).toHaveAttribute("aria-selected", "true");
+    },
+);

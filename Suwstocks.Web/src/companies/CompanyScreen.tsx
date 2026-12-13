@@ -5,7 +5,17 @@ import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
-import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, firstFilled, tabOf, THREADS_VIEWS, viewOf, withTab, withView } from "../screen/screens";
+import {
+    COMPANY_ANCHORS,
+    COMPANY_TABS,
+    type CompanyTab,
+    firstFilled,
+    tabOf,
+    THREADS_VIEWS,
+    viewOf,
+    withTab,
+    withView,
+} from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";

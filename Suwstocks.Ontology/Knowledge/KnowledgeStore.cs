@@ -237,10 +237,11 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO observations (slot, text, number, flag, stage) VALUES (@slot, @text, @number, @flag, @stage) RETURNING id",
+                "INSERT INTO observations (slot, text, number, flag, stage, recorded_at) VALUES (@slot, @text, @number, @flag, @stage, @now) RETURNING id",
                 new
                 {
                     slot,
+                    now = scope.Now,
                     text = (value as TextValue)?.Text,
                     number = (value as NumberValue)?.Number,
                     flag = (value as FlagValue)?.Flag,
@@ -253,8 +254,13 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
     internal static Task BackObservationAsync(ActionScope scope, long observation, long source, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO observation_sources (observation, source) VALUES (@observation, @source) ON CONFLICT DO NOTHING",
-                new { observation, source },
+                "INSERT INTO observation_sources (observation, source, added_at) VALUES (@observation, @source, @now) ON CONFLICT DO NOTHING",
+                new
+                {
+                    observation,
+                    source,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );

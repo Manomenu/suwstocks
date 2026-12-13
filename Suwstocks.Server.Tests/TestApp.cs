@@ -13,6 +13,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
     public const string OpenRouterKey = "test-openrouter-key";
     public const string Model = "test/model";
     public const string ParallelKey = "test-parallel-key";
+    public const string PerplexityKey = "test-perplexity-key";
     public const string AnthropicKey = "test-anthropic-key";
     public const string ClaudeModel = "claude-opus-5-5";
 
@@ -25,7 +26,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
 
     public RunningTwin Twin { get; } =
         RunningTwin.Start(
-            [.. RatesUncountedWhileResearchTestsStopTheClock, $"--Parallel:ApiKey={ParallelKey}"],
+            [.. RatesUncountedWhileResearchTestsStopTheClock, $"--Parallel:ApiKey={ParallelKey}", $"--Perplexity:ApiKey={PerplexityKey}"],
             new OpenRouterState(OpenRouterKey, [Model]),
             anthropic: new AnthropicState(AnthropicKey, [ClaudeModel])
         );
@@ -42,6 +43,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
             ["Logos:BaseUrl"] = twin.LogoBaseAddress.AbsoluteUri,
             ["Finnhub:BaseUrl"] = twin.FinnhubBaseAddress.AbsoluteUri,
             ["Parallel:BaseUrl"] = twin.ParallelBaseAddress.AbsoluteUri,
+            ["Perplexity:BaseUrl"] = twin.PerplexityBaseAddress.AbsoluteUri,
             ["AlphaVantage:BaseUrl"] = twin.AlphaVantageBaseAddress.AbsoluteUri,
         };
 
@@ -66,6 +68,7 @@ internal sealed class TestApp : WebApplicationFactory<Program>
                             ["Tiingo:ApiKey"] = "test-tiingo-key",
                             ["Finnhub:ApiKey"] = "test-finnhub-key",
                             ["Parallel:ApiKey"] = ParallelKey,
+                            ["Perplexity:ApiKey"] = PerplexityKey,
                             ["AlphaVantage:ApiKey"] = "test-alphavantage-key",
                             ["MorningRun:Enabled"] = "false",
                             ["Research:Budgets:OpenRouter:Light:First"] = "0.02",

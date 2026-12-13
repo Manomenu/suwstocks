@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
 
+import { useNow } from "../api/clock";
 import { companyPath } from "../screen/screens";
 import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
@@ -177,6 +178,7 @@ function MorningProgress({ checks }: { checks: CompanyCheck[] }) {
 
 function Unchecked({ checks }: { checks: CompanyCheck[] }) {
     const overdue = checks.filter((check) => check.overdue);
+    const now = useNow();
     if (overdue.length === 0) return null;
     return (
         <ul aria-label={reading.unchecked} className="flex flex-col gap-3">
@@ -187,7 +189,9 @@ function Unchecked({ checks }: { checks: CompanyCheck[] }) {
                         {check.name}
                     </Anchor>
                     <span className="text-muted-foreground">
-                        {check.checkedAt === null ? reading.neverChecked : reading.uncheckedSince(when(check.checkedAt))}
+                        {check.checkedAt === null
+                            ? reading.neverChecked
+                            : now !== undefined && reading.uncheckedSince(when(check.checkedAt, now))}
                     </span>
                 </li>
             ))}
@@ -201,10 +205,11 @@ function Quiet({ checks }: { checks: CompanyCheck[] }) {
         .map((check) => String(check.checkedAt))
         .sort()
         .at(-1);
+    const now = useNow();
     return (
         <div className="flex flex-col gap-1 text-muted-foreground">
             <p>{reading.empty}</p>
-            {latest !== undefined && <p>{reading.checked(fresh.length, when(latest))}</p>}
+            {latest !== undefined && now !== undefined && <p>{reading.checked(fresh.length, when(latest, now))}</p>}
         </div>
     );
 }

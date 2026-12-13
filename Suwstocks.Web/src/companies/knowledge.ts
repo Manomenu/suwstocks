@@ -41,7 +41,7 @@ function formatted(options: Intl.NumberFormatOptions, value: number): string {
 
 const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
     text: String,
-    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact" }, value),
+    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact", minimumFractionDigits: 0 }, value),
     percent: (value) => formatted({ style: "percent" }, value / 100),
     count: (value) => formatted({ notation: "compact" }, value),
     year: String,

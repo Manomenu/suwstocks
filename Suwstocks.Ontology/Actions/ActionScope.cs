@@ -3,14 +3,22 @@ using Npgsql;
 
 namespace Suwstocks.Ontology.Actions;
 
-internal sealed class ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction, Actor actor, List<RanAlong> along)
+internal sealed class ActionScope(
+    NpgsqlConnection connection,
+    NpgsqlTransaction transaction,
+    Actor actor,
+    DateTimeOffset now,
+    List<RanAlong> along
+)
 {
-    public ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction, Actor actor)
-        : this(connection, transaction, actor, []) { }
+    public ActionScope(NpgsqlConnection connection, NpgsqlTransaction transaction, Actor actor, DateTimeOffset now)
+        : this(connection, transaction, actor, now, []) { }
 
     public NpgsqlConnection Connection => connection;
 
     public Actor Actor => actor;
+
+    public DateTimeOffset Now => now;
 
     public IReadOnlyList<RanAlong> Along => along;
 
@@ -36,7 +44,7 @@ internal sealed class ActionScope(NpgsqlConnection connection, NpgsqlTransaction
         {
             return ActionOutcome<ActionEffect>.Of(ActionRefusal.ActorNotAllowed);
         }
-        var outcome = await action.RunAsync(input, new ActionScope(connection, transaction, by, along), cancellationToken);
+        var outcome = await action.RunAsync(input, new ActionScope(connection, transaction, by, now, along), cancellationToken);
         if (!outcome.IsRefused(out var effect, out _))
         {
             along.Add(new RanAlong(by, action.Name, effect, input.Reason));

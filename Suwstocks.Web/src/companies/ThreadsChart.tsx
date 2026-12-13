@@ -2,6 +2,7 @@ import { cn, formatDate, Paper, SegmentedControl } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
+import { useNow } from "../api/clock";
 import { Bone } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
@@ -143,7 +144,9 @@ export function ThreadsChart({ ticker, shown }: { ticker: string; shown: Shown }
     const [picked, setPicked] = useState<string | null>(null);
     const [years, setYears] = useState<(typeof YEARS)[number]>("1");
     const withIrrelevant = irrelevant === "shown";
-    const to = new Date().toISOString().slice(0, 10);
+    const now = useNow();
+    if (now === undefined) return <Bone className="h-48 w-full" />;
+    const to = now.toISOString().slice(0, 10);
     const from = yearsBefore(to, Number(years));
     const closes = (prices.data ?? []).filter((close) => close.day >= from);
     const shownMarkers = markers(shown, from, withIrrelevant);

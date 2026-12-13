@@ -241,10 +241,12 @@ internal static class ResearchPrompt
             $"Spent ${spent:0.0000} of ${budget:0.000}. Record now what you have read and not recorded yet."
         );
 
+    public static string Listed(IReadOnlyList<string> facts) => string.Join("; ", facts);
+
     public static string Missing(IReadOnlyList<string> facts) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"Not recorded yet: {string.Join(", ", facts)}. Finish is refused until each is recorded from a document or listed in finish's notFound."
+            $"Not recorded yet: {Listed(facts)}. Finish is refused until each is recorded from a document or listed in finish's notFound."
         );
 
     public const string Searches =

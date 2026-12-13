@@ -105,7 +105,7 @@ async function namedOnHoverAndFocus(page: Page, ticker: string): Promise<void> {
 
 async function shownAsEnded(page: Page, ticker: string): Promise<void> {
     await expect(researchMark(page, ticker)).toHaveCount(0);
-    await expect(page.getByText(/^Badanie trwa/u)).toHaveCount(0);
+    await expect(page.getByText(/^Research running/u)).toHaveCount(0);
 }
 
 test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
@@ -303,7 +303,7 @@ test("AC-company-knowledge-24: during a research the researcher reads a company'
     expect(reads[3]?.[1]).toContain("is not a US ticker: send one such as AAPL.");
 });
 
-test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, refused a fourth read without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
+test("AC-company-knowledge-33: a research that reads until its last turn still ends finished with what it recorded, told its budget from the start, read a fourth part without a record, and after its budget only recording and finish in its last two, over a filings list that knows foreign reports and leaves out insider trades", async ({
     page,
 }) => {
     await known(page, "WRNF");
@@ -355,7 +355,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     expect(ofCompany.at(-3)?.tool_choice).toBeUndefined();
     const reads = last?.messages.filter((message) => message.role === "tool").slice(3) ?? [];
     expect(reads.slice(0, 3).map((message) => message.content?.startsWith("Characters "))).toEqual([true, true, true]);
-    expect(reads[3]?.content).toMatch(/^Refused, nothing read: you read 3 parts since your last record\./u);
+    expect(reads[3]?.content).toMatch(/^Characters /u);
     expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
     expect(reads[5]?.content).toMatch(/^Characters /u);
     expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: the budget is spent/u);
@@ -444,6 +444,49 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     expect(missing).toContain("net-debt");
     expect(missing).not.toContain("shares-outstanding");
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
+});
+
+test("AC-company-knowledge-38: a first research cannot finish until every revenue engine it recorded has its payer and its offering, recorded or named as not found for that engine", async ({
+    page,
+}) => {
+    await known(page, "CRVN");
+    const marker = fresh(10);
+    const engine = (indicator: string, name: string, value: object, period?: string) =>
+        call("record_observation", {
+            indicator,
+            subject: { name },
+            ...(period === undefined ? {} : { period }),
+            value,
+            source: {
+                url: `https://example.com/${marker}-${indicator}-${name}`,
+                kind: "press",
+                title: "Corvane",
+                publishedOn: "2026-11-20",
+            },
+        });
+    const others = REQUIRED_FACTS.filter((fact) => fact !== "revenue-engine-share");
+    await scriptResearch(page, "CRVN", [
+        engine("revenue-engine-payer", "Subskrypcje", { text: "floty ciężarówek" }),
+        engine("revenue-engine-offering", "Subskrypcje", { text: "śledzenie pojazdów" }),
+        engine("revenue-engine-share", "Sprzęt", { number: 20 }, "2025"),
+        call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: others }),
+        call("list_filings", {}),
+        call("note_not_found", { indicators: ["revenue-engine-offering of Sprzęt"] }),
+        call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: [...others, "revenue-engine-payer of Sprzęt"] }),
+    ]);
+
+    await claudeResearches("CRVN");
+    await researchEnded(page, "CRVN");
+    await page.goto("/companies/CRVN?tab=knowledge");
+
+    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    const { replies } = await researchSeen(page, marker);
+    const refused = replies.find(([name, content]) => name === "finish" && content.startsWith("Not finished: the facts "))?.[1] ?? "";
+    expect(refused).toContain("revenue-engine-payer of Sprzęt");
+    expect(refused).toContain("revenue-engine-offering of Sprzęt");
+    expect(refused).not.toContain("of Subskrypcje");
+    expect(replies.find(([name]) => name === "note_not_found")?.[1]).toContain("Noted as not found: revenue-engine-offering of Sprzęt");
+    expect(replies.filter(([name]) => name === "finish")).toHaveLength(1);
 });
 
 test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found ends finished and keeps what it recorded", async ({

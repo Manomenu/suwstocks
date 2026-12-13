@@ -5,6 +5,7 @@ using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
 using Suwstocks.Twins.Parallel;
+using Suwstocks.Twins.Perplexity;
 using Suwstocks.Twins.Sec;
 using Suwstocks.Twins.Tiingo;
 
@@ -25,6 +26,7 @@ internal sealed class RunningTwin : IAsyncDisposable
         LogoBaseAddress = new Uri(address, "logos/");
         FinnhubBaseAddress = new Uri(address, "finnhub/api/v1/");
         ParallelBaseAddress = new Uri(address, "parallel/");
+        PerplexityBaseAddress = new Uri(address, "perplexity/");
         AlphaVantageBaseAddress = new Uri(address, "alphavantage/");
     }
 
@@ -47,6 +49,10 @@ internal sealed class RunningTwin : IAsyncDisposable
     public Uri ParallelBaseAddress { get; }
 
     public ParallelState Parallel => app.Services.GetRequiredService<ParallelState>();
+
+    public Uri PerplexityBaseAddress { get; }
+
+    public PerplexityState Perplexity => app.Services.GetRequiredService<PerplexityState>();
 
     public TiingoState Tiingo => app.Services.GetRequiredService<TiingoState>();
 

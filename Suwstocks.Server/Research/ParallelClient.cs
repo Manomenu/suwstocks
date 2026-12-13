@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 namespace Suwstocks.Server.Research;
 
 internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelOptions> options, ILogger<ParallelClient> logger)
+    : IWebSearch
 {
     public const decimal FastSearchPrice = 0.001m;
     public const int ResultsPerSearch = 5;
@@ -21,8 +22,17 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    public async Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(string query, CancellationToken cancellationToken)
+    public async Task<ServiceReply<WebSearchFound, SearchFailure>> SearchAsync(
+        string query,
+        DateOnly? asOf,
+        CancellationToken cancellationToken
+    )
     {
+        if (asOf is not null)
+        {
+            LogNoPointInTime();
+            return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailure.Unavailable);
+        }
         if (options.Value.ApiKey.Trim().Length == 0)
         {
             LogNoKey();
@@ -43,14 +53,7 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
             {
                 var body = await response.Content.ReadAsStringAsync(cancellationToken);
                 LogStatus((int)response.StatusCode, body[..Math.Min(body.Length, MaxLoggedBody)]);
-                return ServiceReply<WebSearchFound, SearchFailure>.Of(
-                    (int)response.StatusCode switch
-                    {
-                        StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden => SearchFailure.NotConfigured,
-                        StatusCodes.Status402PaymentRequired => SearchFailure.OutOfCredits,
-                        _ => SearchFailure.Unavailable,
-                    }
-                );
+                return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailures.FromStatus((int)response.StatusCode));
             }
             var answer = await response.Content.ReadFromJsonAsync<ParallelAnswer>(Wire, cancellationToken);
             return ServiceReply<WebSearchFound, SearchFailure>.Of(
@@ -69,9 +72,7 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
                 )
             );
         }
-        catch (Exception error)
-            when (error is HttpRequestException or JsonException or OperationCanceledException && !cancellationToken.IsCancellationRequested
-            )
+        catch (Exception error) when (SearchFailures.IsNoAnswer(error, cancellationToken))
         {
             LogNoAnswer(error.GetType().Name);
             return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailure.Unavailable);
@@ -80,6 +81,12 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The web search needs a Parallel key: set Parallel__ApiKey in .env")]
     private partial void LogNoKey();
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Parallel's Search API cannot search the web as it was on a past day, so a search with a day is not sent"
+    )]
+    private partial void LogNoPointInTime();
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Parallel answered v1/search with HTTP {Status}: {Error}")]
     private partial void LogStatus(int status, string error);

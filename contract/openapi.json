@@ -72,6 +72,25 @@
         }
       }
     },
+    "/api/clock": {
+      "get": {
+        "tags": [
+          "ClockEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerTime"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/debug": {
       "get": {
         "tags": [
@@ -4782,6 +4801,18 @@
           }
         }
       },
+      "ServerTime": {
+        "required": [
+          "now"
+        ],
+        "type": "object",
+        "properties": {
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "SetDailyBudgetInput": {
         "required": [
           "ticker",
@@ -5633,6 +5664,9 @@
     },
     {
       "name": "ConnectionEndpoints"
+    },
+    {
+      "name": "ClockEndpoints"
     },
     {
       "name": "Suwstocks.Server"

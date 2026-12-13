@@ -4,7 +4,7 @@ import type { components } from "../src/api/openapi";
 
 export type JournalEntry = components["schemas"]["JournalEntry"];
 
-const RESEARCH: ReadonlySet<JournalEntry["action"]> = new Set(["research-company", "finish-research", "mark-as-read"]);
+const RESEARCH: ReadonlySet<JournalEntry["action"]> = new Set(["research-company", "finish-research", "mark-as-read", "record-basics"]);
 
 export async function journalOf(page: Page, ticker: string): Promise<JournalEntry[]> {
     const response = await page.request.get(`/api/companies/${ticker}/history`);

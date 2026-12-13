@@ -18,12 +18,9 @@ public sealed record SourceRow(
     string? ProofWords
 )
 {
-    internal static string Columns(string? evidenceOf) =>
-        evidenceOf is null ? ColumnsOf("NULL", "NULL") : ColumnsOf($"{evidenceOf}.evidence_kind", $"{evidenceOf}.evidence");
-
-    private static string ColumnsOf(string proofKind, string proofWords) => $"""
+    internal static string Columns(string link) => $"""
         src.id, src.url AS Location, src.kind, src.title, src.published_on AS PublishedOn,
-        tr.quarter, st.number, st.speaker, st.role, st.words, {proofKind} AS ProofKind, {proofWords} AS ProofWords
+        tr.quarter, st.number, st.speaker, st.role, st.words, {link}.evidence_kind AS ProofKind, {link}.evidence AS ProofWords
         """;
 
     internal const string Sources = """

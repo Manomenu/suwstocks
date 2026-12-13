@@ -46,9 +46,6 @@ internal sealed class ResearchTools(
     public const string NoteNotFound = "note_not_found";
     private const string Proxy = "DEF 14A";
     private static readonly string[] AnnualReports = ["10-K", "20-F", "40-F"];
-    private const int ReadsBeforeRecord = 3;
-    private const int EmptyRead = 50;
-
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
     private const int MaxAnswer = 500;
@@ -71,8 +68,6 @@ internal sealed class ResearchTools(
 
     private IReadOnlyList<SecFiling>? filings;
 
-    private int readsSinceRecord;
-
     public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
             .. Knowing(json),
@@ -82,8 +77,8 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 Finish,
                 judges
-                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
-                    : $"Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, and the payer and the offering of every revenue engine you recorded, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt, or for one engine as the missing list names it, such as revenue-engine-payer of Subscriptions) when the documents you read do not state it, or the finish is refused.",
+                    ? "Ends the research with a short summary, in English, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
+                    : $"Ends the research with a short summary, in English, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, and the payer and the offering of every revenue engine you recorded, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt, or for one engine as the missing list names it, such as revenue-engine-payer of Subscriptions) when the documents you read do not state it, or the finish is refused.",
                 Schema<FinishArguments>(json)
             ),
         ];
@@ -97,12 +92,12 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 Open,
-                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in Polish.",
+                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in English.",
                 Schema<OpenThreadInput>(json)
             ),
             ChatTool.Of(
                 Extend,
-                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed.",
                 Schema<ExtendThreadInput>(json)
             ),
         ];
@@ -111,7 +106,7 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 NoteNotFound,
-                $"Names the facts (by indicator, such as net-debt, or for one revenue engine as the missing list names it, such as revenue-engine-payer of Subscriptions) that the documents you read do not state, so finish counts them as not found. After {ReadsBeforeRecord} reads of a document part or of figures without recording, reading is refused until you record what they state or name here what they do not.",
+                "Names the facts (by indicator, such as net-debt, or for one revenue engine as the missing list names it, such as revenue-engine-payer of Subscriptions) that the documents you read do not state, so finish counts them as not found.",
                 Schema<NotFoundArguments>(json)
             ),
         ];
@@ -120,7 +115,7 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 Close,
-                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in Polish.",
+                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in English.",
                 Schema<CloseThreadInput>(json)
             ),
         ];
@@ -196,47 +191,8 @@ internal sealed class ResearchTools(
         {
             return ToolOutcome.Answer($"The arguments are not a JSON object ({error.Message}): send them again as one.");
         }
-        if (await ReadRefusalAsync(call.Function.Name, arguments, cancellationToken) is { } refused)
-        {
-            return ToolOutcome.Answer(refused);
-        }
-        var recordedBefore = tally.Facts + tally.Events;
-        var outcome = await RunAsync(call.Function.Name, arguments, cancellationToken);
-        if (tally.Facts + tally.Events > recordedBefore)
-        {
-            readsSinceRecord = 0;
-        }
-        else if (Reads(call.Function.Name, arguments) && !Empty(outcome.Result))
-        {
-            readsSinceRecord++;
-        }
-        return outcome;
+        return await RunAsync(call.Function.Name, arguments, cancellationToken);
     }
-
-    private async Task<string?> ReadRefusalAsync(string tool, JsonObject arguments, CancellationToken cancellationToken)
-    {
-        if (!requiresFacts || readsSinceRecord < ReadsBeforeRecord || !Reads(tool, arguments))
-        {
-            return null;
-        }
-        var missing = await MissingAsync([], cancellationToken);
-        return missing.Count == 0
-            ? null
-            : $"Refused, nothing read: you read {readsSinceRecord} parts since your last record. Record now what they state with {RecordFact}, and name with {NoteNotFound} the facts they do not state; then read on. Not recorded yet: {ResearchPrompt.Listed(missing)}.";
-    }
-
-    private static bool Empty(string read) => read.Split("\n\n", 2) is not [_, var text] || text.Trim().Length < EmptyRead;
-
-    private static bool Reads(string tool, JsonObject arguments) =>
-        tool switch
-        {
-            ReadFiling => arguments["find"] is not JsonValue find
-                || find.GetValueKind() != JsonValueKind.String
-                || string.IsNullOrWhiteSpace(find.GetValue<string>()),
-            ReadCompanyFacts => arguments["concepts"] is JsonArray { Count: > 0 },
-            ReadTranscript => true,
-            _ => false,
-        };
 
     private async Task<ToolOutcome> NoteAsync(NotFoundArguments? arguments, CancellationToken cancellationToken)
     {
@@ -261,12 +217,7 @@ internal sealed class ResearchTools(
         {
             return ToolOutcome.Answer($"Refused, nothing noted: {string.Join(" ", unread)}");
         }
-        var missingBefore = (await MissingAsync([], cancellationToken)).Count;
         notedNotFound.UnionWith(named);
-        if ((await MissingAsync([], cancellationToken)).Count < missingBefore)
-        {
-            readsSinceRecord = 0;
-        }
         return ToolOutcome.Answer($"Noted as not found: {string.Join(", ", named)}. Finish counts them as not found; read on.");
     }
 
@@ -403,11 +354,9 @@ internal sealed class ResearchTools(
                 && engines.Any(recorded => string.Equals(recorded.Name, engine, StringComparison.OrdinalIgnoreCase)),
         };
 
-    public bool OnlyFinishing { get; set; }
-
     public async Task<ToolOutcome> FinishedAsync(FinishArguments? arguments, CancellationToken cancellationToken)
     {
-        if (OnlyFinishing)
+        if (tally.Exhausted)
         {
             return Finished(arguments);
         }
@@ -483,7 +432,7 @@ internal sealed class ResearchTools(
             ? null
             : ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
-                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
+                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nothing found in the researched period.\""
             );
     }
 
@@ -695,7 +644,7 @@ internal sealed class ResearchTools(
             }
         }
         return ToolOutcome.Answer(
-            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Rozmowa wynikowa {quarter}\" and the day of the call.\n\n"
+            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Earnings call {quarter}\" and the day of the call.\n\n"
                 + JsonSerializer.Serialize(
                     kept.Statements.Select(statement => new ListedStatement(
                         statement.Number,

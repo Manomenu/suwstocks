@@ -90,17 +90,19 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     ]);
 
     await addCompany(page, TICKER);
-    await page.goto(`/spolki/${TICKER}?zakladka=wiedza`);
+    await page.goto(`/companies/${TICKER}?tab=knowledge`);
 
     await expect(management(page)).toHaveText([
-        `${daysAgo(4)}Moss Hana, Chief Financial Officer: sprzedaż 4000 akcji po średnio 17,50 USD`,
-        `${daysAgo(6)}Hale Ian, członek rady dyrektorów: kupno 500 akcji po średnio 8,00 USD`,
+        `${daysAgo(4)}Moss Hana, Chief Financial Officer: sold 4,000 shares at $17.50 on average`,
+        `${daysAgo(6)}Hale Ian, director: bought 500 shares at $8.00 on average`,
     ]);
     const trades = events(page).filter({ hasText: knowledge.eventKinds["insider-trade"] });
     await expect(trades).toHaveCount(2);
     for (const trade of await trades.all()) {
         await expect(trade.getByRole("link")).toHaveText(new RegExp(`^${knowledge.sourceKinds.regulator}, `, "u"));
         await expect(trade.getByRole("link")).toHaveAttribute("href", /\/Archives\/edgar\/data\/9000032\/\d+\/xslF345X06\/form4\.xml$/u);
+        await trade.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
+        await expect(trade).toContainText(`${knowledge.explanation}: Table of non-derivative transactions:`);
     }
 
     const byResearcher = await act(page, "record-event", {

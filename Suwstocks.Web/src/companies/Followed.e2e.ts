@@ -27,13 +27,13 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     await follow(page, stopped.ticker);
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
 
-    await page.goto(`/spolki/${clicked.ticker}`);
+    await page.goto(`/companies/${clicked.ticker}`);
     await startFollowingHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: text.buttons.stopFollowing, exact: true })).toBeVisible();
     await researchRead(page, clicked.ticker);
 
-    await page.goto(`/spolki/${mistaken}`);
+    await page.goto(`/companies/${mistaken}`);
     await startFollowingHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: text.buttons.stopFollowing, exact: true }).click();
@@ -43,10 +43,10 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     await page.reload();
     await expect(page.getByText(text.companies.notFollowed, { exact: true })).toBeVisible();
 
-    await page.goto("/spolki");
+    await page.goto("/companies");
     const rows = page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run });
 
-    await expect(rows).toHaveText([first, second, clicked].map((company) => `${company.name}${company.ticker}`));
+    await expect(rows).toHaveText([first, second, clicked].map((company) => new RegExp(`^${company.name}${company.ticker}`)));
     for (const company of [first, second]) {
         const row = rows.filter({ hasText: company.ticker });
         await expect(
@@ -55,14 +55,14 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     }
 
     await rows.filter({ hasText: second.ticker }).getByRole("link").click();
-    await expect(page).toHaveURL(`/spolki/${second.ticker}`);
+    await expect(page).toHaveURL(`/companies/${second.ticker}`);
     await expect(page.getByRole("heading", { level: 1, name: second.name, exact: true })).toBeVisible();
 });
 
 test("AC-followed-companies-3 the followed companies say so in one sentence when no company is followed", SOLO, async ({ page }) => {
     await followNothing(page);
 
-    await page.goto("/spolki");
+    await page.goto("/companies");
 
     await expect(page.getByText(text.followed.empty, { exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: text.followed.title })).toHaveCount(0);

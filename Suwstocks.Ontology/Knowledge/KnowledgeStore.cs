@@ -52,7 +52,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
         """;
 
     private static readonly string SelectPromiseSources = $"""
-        SELECT ps.promise AS Backs, {SourceRow.Columns(null)}
+        SELECT ps.promise AS Backs, {SourceRow.Columns("ps")}
         FROM promise_sources ps
         JOIN {SourceRow.Sources} ON src.id = ps.source
         JOIN promises p ON p.id = ps.promise

@@ -11,6 +11,7 @@ const FILED = "Revenue from cloud subscriptions was 34.5 percent of total revenu
 const REPORTED = "Analysts note that cloud now makes up roughly a third of the company's sales.";
 const TABLE = "Segment table, third quarter of 2025: cloud subscriptions, 34.5% of revenue.";
 const SAID = "We closed the acquisition of Brightline on October 1.";
+const GUIDED = "We expect revenue of 2.6 to 2.7 billion dollars in 2026.";
 
 function source(kind: Schemas["SourceKind"], evidence: Schemas["Evidence"] | null): Schemas["SourceInput"] {
     return { url: `https://example.com/${fresh(12)}`, kind, title: "Dokument", publishedOn: "2025-10-28", evidence };
@@ -27,6 +28,17 @@ function share(ticker: string, from: Schemas["SourceInput"]): Schemas["RecordObs
     };
 }
 
+function promise(ticker: string, from: Schemas["SourceInput"]) {
+    return {
+        company: ticker,
+        author: { kind: "company", name: "Zarząd spółki" },
+        words: "Przychód 2,6–2,7 mld $ w 2026",
+        deadline: "2026-12-31",
+        target: { indicator: "revenue", period: "2026", low: 2_600_000_000, high: 2_700_000_000 },
+        source: from,
+    };
+}
+
 async function company(page: Page): Promise<string> {
     const ticker = fresh();
     await addCompany(page, ticker);
@@ -34,7 +46,7 @@ async function company(page: Page): Promise<string> {
 }
 
 function engine(page: Page): Locator {
-    return page.getByRole("region", { name: "Wiedza", exact: true }).getByRole("region", { name: "Chmura dowodów", exact: true });
+    return page.getByRole("region", { name: "Knowledge", exact: true }).getByRole("region", { name: "Chmura dowodów", exact: true });
 }
 
 async function threadOf(page: Page, ticker: string, title: string, from: Schemas["SourceInput"]): Promise<Locator> {
@@ -74,7 +86,7 @@ async function threadOf(page: Page, ticker: string, title: string, from: Schemas
         AGENT,
     );
     await done(page, "open-thread", { event: event.subject?.id, title, summary: "Spółka domknęła przejęcie.", assumption }, AGENT);
-    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    await page.goto(`/companies/${ticker}?tab=threads`);
     return page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article", { name: title, exact: true });
 }
 
@@ -85,8 +97,8 @@ test("AC-fact-evidence-1: every source at a fact and at an event of a thread ope
     await done(page, "record-observation", share(ticker, filed));
     await done(page, "record-observation", share(ticker, reported));
 
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-    const opens = engine(page).getByText(text.knowledge.evidence, { exact: true });
+    await page.goto(`/companies/${ticker}?tab=knowledge`);
+    const opens = engine(page).getByRole("button", { name: text.buttons.showEvidence, exact: true });
     await expect(opens).toHaveCount(2);
     await expect(engine(page).getByText(FILED)).toBeHidden();
     await opens.first().click();
@@ -95,10 +107,17 @@ test("AC-fact-evidence-1: every source at a fact and at an event of a thread ope
     await expect(engine(page).getByText(REPORTED)).toBeVisible();
     for (const each of [filed, reported]) await expect(engine(page).locator(`a[href="${each.url}"]`)).toBeVisible();
 
+    await done(page, "record-promise", promise(ticker, source("announcement", { kind: "quote", words: GUIDED })));
+    await page.reload();
+    const promised = page.locator("[data-promise]");
+    await expect(promised.getByText(GUIDED)).toBeHidden();
+    await promised.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
+    await expect(promised.getByText(GUIDED)).toBeVisible();
+
     const announced = source("announcement", { kind: "quote", words: SAID });
     const thread = await threadOf(page, ticker, `Przejęcie ${ticker}`, announced);
     await expect(thread.getByText(SAID)).toBeHidden();
-    await thread.getByText(text.knowledge.evidence, { exact: true }).click();
+    await thread.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
     await expect(thread.getByText(SAID)).toBeVisible();
     await expect(thread.locator(`a[href="${announced.url}"]`)).toBeVisible();
 });
@@ -107,8 +126,8 @@ test("AC-fact-evidence-2: a source with no sentence to quote shows one sentence 
     const ticker = await company(page);
     await done(page, "record-observation", share(ticker, source("filing", { kind: "explanation", words: TABLE })));
 
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-    await engine(page).getByText(text.knowledge.evidence, { exact: true }).click();
+    await page.goto(`/companies/${ticker}?tab=knowledge`);
+    await engine(page).getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
 
     const explained = engine(page).getByText(TABLE).locator("..");
     await expect(explained).toBeVisible();
@@ -131,7 +150,9 @@ test("AC-fact-evidence-4: a fact or an event whose source has neither a quote no
         source: source("court", null),
     });
 
-    for (const refused of [fact, blank, priced, happening]) {
+    const promised = await act(page, "record-promise", promise(ticker, source("announcement", null)));
+
+    for (const refused of [fact, blank, priced, happening, promised]) {
         expect(refused.status()).toBe(422);
         expect(((await refused.json()) as { code: string }).code).toBe("evidence-missing");
     }
@@ -139,4 +160,5 @@ test("AC-fact-evidence-4: a fact or an event whose source has neither a quote no
     expect(knowledge.revenueEngines).toHaveLength(0);
     const events = (await (await page.request.get(`/api/companies/${ticker}/events`)).json()) as unknown[];
     expect(events).toHaveLength(0);
+    expect(knowledge.promises).toHaveLength(0);
 });

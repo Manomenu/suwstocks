@@ -57,7 +57,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             address = address with { Owner = FactOwner.OfFactor(factor), Subject = null };
         }
         if (
-            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: false, cancellationToken)).IsRefused(
+            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: true, cancellationToken)).IsRefused(
                 out var source,
                 out var refusal
             )
@@ -76,7 +76,7 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             input.Deadline,
             cancellationToken
         );
-        await PromiseStore.BackAsync(scope, promise, source, cancellationToken);
+        await PromiseStore.BackAsync(scope, promise, source, sourceInput.Evidence, cancellationToken);
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Promise, promise));
     }
 

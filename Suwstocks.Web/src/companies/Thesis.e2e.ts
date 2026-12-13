@@ -79,19 +79,19 @@ async function thesisOf(page: Page, ticker: string): Promise<Schemas["CompanyThe
 }
 
 function region(page: Page): Locator {
-    return page.getByRole("region", { name: "Teza", exact: true });
+    return page.getByRole("region", { name: "Thesis", exact: true });
 }
 
 function assumption(page: Page, claim: string): Locator {
-    return region(page).getByRole("list", { name: "Założenia", exact: true }).getByRole("listitem", { name: claim, exact: true });
+    return region(page).getByRole("list", { name: "Assumptions", exact: true }).getByRole("listitem", { name: claim, exact: true });
 }
 
 function proposals(page: Page): Locator {
-    return region(page).getByRole("article", { name: "Propozycja", exact: true });
+    return region(page).getByRole("article", { name: "Proposal", exact: true });
 }
 
 async function open(page: Page, ticker: string) {
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await expect(page.getByRole("heading", { level: 1, name: ticker, exact: true })).toBeVisible();
 }
 
@@ -139,7 +139,7 @@ test("AC-living-thesis-3: every assumption shows its claim, what it looks at, it
     await open(page, ticker);
 
     const shown = assumption(page, "Policja nie ma równej alternatywy");
-    await expect(shown).toContainText(`${text.thesis.looksAt}zdarzenia: Wyniki`);
+    await expect(shown).toContainText(`${text.thesis.looksAt}events: Results`);
     await expect(shown).toContainText(`${text.thesis.breaksWhen}duże miasto przechodzi do konkurenta`);
     await expect(shown).toContainText(`${text.thesis.horizon}do końca 2027`);
 });
@@ -172,11 +172,11 @@ test("AC-living-thesis-4: an assumption looks at a fact of the knowledge and lea
     );
     await open(page, ticker);
     await assumption(page, "Chmura rośnie szybciej niż sprzęt")
-        .getByRole("link", { name: "Tempo wzrostu · chmura dowodów", exact: true })
+        .getByRole("link", { name: "Growth rate · chmura dowodów", exact: true })
         .click();
 
     await expect(page.locator(":target")).toHaveAttribute("aria-label", "Chmura dowodów");
-    await expect(page.getByRole("region", { name: "Wiedza", exact: true }).locator(":target")).toBeInViewport();
+    await expect(page.getByRole("region", { name: "Knowledge", exact: true }).locator(":target")).toBeInViewport();
 });
 
 test("AC-living-thesis-5: when no falsifiable assumption can be built, the page says it sees no thesis and why", async ({ page }) => {
@@ -191,7 +191,7 @@ test("AC-living-thesis-5: when no falsifiable assumption can be built, the page 
     );
     await open(page, ticker);
 
-    await expect(region(page)).toContainText("Nie widzę tezy: Przychody zależą od jednego kontraktu, którego warunków nie znamy.");
+    await expect(region(page)).toContainText("No thesis in sight: Przychody zależą od jednego kontraktu, którego warunków nie znamy.");
 });
 
 test("AC-living-thesis-14: the product proposes a first version and you reject it and start from your own sentence", async ({ page }) => {
@@ -206,8 +206,8 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     );
     await open(page, ticker);
 
-    await expect(proposals(page)).toContainText(`${text.thesis.followsFrom}: Tempo wzrostu · III kw. 2025, Chmura dowodów: 31%`);
-    await proposals(page).getByRole("button", { name: "Odrzuć", exact: true }).click();
+    await expect(proposals(page)).toContainText(`${text.thesis.followsFrom}: Growth rate · Q3 2025, Chmura dowodów: 31%`);
+    await proposals(page).getByRole("button", { name: "Reject", exact: true }).click();
     await expect(proposals(page)).toHaveCount(0);
     await owns(page, ticker, [added("Moje założenie")], "Moje własne zdanie.");
     await nextRefresh(page);
@@ -241,9 +241,9 @@ test("AC-living-thesis-8: only you change the content of the thesis; the product
 
     await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
     await expect(region(page).getByText("Zdanie agenta.")).toHaveCount(0);
-    await expect(assumption(page, "Chmura rośnie")).toContainText("pod presją");
+    await expect(assumption(page, "Chmura rośnie")).toContainText("under pressure");
     await expect(assumption(page, "Drony to osobna linia")).toHaveCount(0);
-    await expect(proposals(page)).toContainText("nowe założenie „Drony to osobna linia”");
+    await expect(proposals(page)).toContainText("new assumption “Drony to osobna linia”");
 });
 
 test("AC-living-thesis-10: a company with a broken assumption is marked thesis to rethink until you change the thesis or stop following it", async ({
@@ -260,9 +260,9 @@ test("AC-living-thesis-10: a company with a broken assumption is marked thesis t
     await done(page, "change-assumption-state", { assumption: only?.id, state: "broken", reason: "Dwa kwartały wolniej" }, AGENT);
     await nextRefresh(page);
     await expect(mark).toBeVisible();
-    await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Stop following", exact: true }).click();
     await expect(mark).toHaveCount(0);
-    await page.getByRole("button", { name: "Zacznij śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Start following", exact: true }).click();
     await expect(mark).toBeVisible();
     await owns(page, ticker, [], "Axon sprzedaje chmurę, przemyślane.");
     await nextRefresh(page);
@@ -311,14 +311,14 @@ test("AC-living-thesis-11 AC-thesis-threads-53: every change of the thesis and o
     await region(page).getByText(text.thesis.history, { exact: true }).click();
     const history = region(page).getByRole("list", { name: text.thesis.history, exact: true }).getByRole("listitem");
     await expect(history).toHaveCount(2);
-    await expect(history.nth(0)).toContainText("Badacz");
+    await expect(history.nth(0)).toContainText("Researcher");
     await expect(history.nth(0)).toContainText(
-        "Zmieniono stan założenia: „Pakiet kamera i chmura nie zostanie zakazany”: pod presją · zdarzenie: Sąd dopuścił pozew zbiorowy",
+        "Changed the state of an assumption: “Pakiet kamera i chmura nie zostanie zakazany”: under pressure · event: Sąd dopuścił pozew zbiorowy",
     );
     await expect(history.nth(0)).toContainText(/\d\d:\d\d/u);
-    await expect(history.nth(1)).toContainText("Ty");
+    await expect(history.nth(1)).toContainText("You");
     await expect(history.nth(1)).toContainText(
-        "Zmieniono tezę: tekst tezy „Axon sprzedaje chmurę.”; nowe założenie „Pakiet kamera i chmura nie zostanie zakazany”",
+        "Changed the thesis: thesis text “Axon sprzedaje chmurę.”; new assumption “Pakiet kamera i chmura nie zostanie zakazany”",
     );
 });
 
@@ -337,13 +337,7 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and its thr
             kind: "announcement",
             title: "Kontrakt na chmurę",
             occurredOn: "2026-11-02",
-            source: {
-                url: `https://example.com/${fresh(12)}`,
-                kind: "announcement",
-                title: "Komunikat",
-                publishedOn: "2026-11-02",
-                evidence: EVIDENCE,
-            },
+            source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: "Announcement", publishedOn: "2026-11-02", evidence: EVIDENCE },
         },
         AGENT,
     );
@@ -366,22 +360,22 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and its thr
     await open(page, ticker);
 
     const reworded = assumption(page, "Chmura rośnie szybciej niż sprzęt");
-    await expect(reworded).toContainText("wzmocnione");
+    await expect(reworded).toContainText("strengthened");
     await reworded.getByText(text.thesis.assumptionHistory, { exact: true }).click();
     const kept = reworded.getByRole("list", { name: text.thesis.assumptionHistory, exact: true }).getByRole("listitem");
     await expect(kept).toHaveCount(3);
-    await expect(kept.nth(0)).toContainText("nowe brzmienie założenia: „Chmura rośnie szybciej niż sprzęt”");
-    await expect(kept.nth(1)).toContainText("„Chmura rośnie szybciej niż sprzęt”: wzmocnione");
-    await expect(kept.nth(2)).toContainText("nowe założenie „Chmura rośnie”");
+    await expect(kept.nth(0)).toContainText("assumption reworded: “Chmura rośnie szybciej niż sprzęt”");
+    await expect(kept.nth(1)).toContainText("“Chmura rośnie szybciej niż sprzęt”: strengthened");
+    await expect(kept.nth(2)).toContainText("new assumption “Chmura rośnie”");
 
     const replaced = assumption(page, "Drony to osobna linia przychodów");
     await replaced.getByText(text.thesis.assumptionHistory, { exact: true }).click();
     const restarted = replaced.getByRole("list", { name: text.thesis.assumptionHistory, exact: true }).getByRole("listitem");
     await expect(restarted).toHaveCount(1);
-    await expect(restarted.first()).toContainText("założenie zastąpione przez „Drony to osobna linia przychodów”");
+    await expect(restarted.first()).toContainText("assumption replaced by “Drony to osobna linia przychodów”");
     await expect(assumption(page, "Drony to opcja")).toHaveCount(0);
 
-    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    await page.goto(`/companies/${ticker}?tab=threads`);
     const thread = page
         .getByRole("region", { name: text.threads.title, exact: true })
         .getByRole("article", { name: "Kontrakt na chmurę", exact: true });
@@ -419,7 +413,7 @@ test("a proposal accepted on the page disappears before the server answers, and 
         await route.continue();
     });
 
-    await proposals(page).getByRole("button", { name: "Przyjmij", exact: true }).click();
+    await proposals(page).getByRole("button", { name: "Accept", exact: true }).click();
 
     await expect(proposals(page)).toHaveCount(0);
     answer();

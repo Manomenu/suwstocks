@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
-import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
+import { claudeResearches, noResearchRunning, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -21,7 +21,7 @@ function call(name: string, args: object): { kind: string; calls: { name: string
 async function statementRead(page: Page): Promise<string> {
     const response = await page.request.post("/api/actions/add-company", { data: { ticker: "HLVD" } });
     expect(response.ok() || response.status() === 422).toBe(true);
-    await researchEnded(page, "HLVD");
+    await noResearchRunning(page, "HLVD");
     await scriptResearch(page, "HLVD", [
         call("read_transcript", { quarter: "2026Q3" }),
         call("finish", { summary: "Przeczytano rozmowę.", notFound: REQUIRED_FACTS }),
@@ -82,7 +82,7 @@ async function threadCiting(page: Page, url: string): Promise<string> {
     );
     await done(page, "assign-verdict", { event: event.subject?.id, verdict: "supports", assumption, reason: "Prezes o cenach." }, AGENT);
     await done(page, "open-thread", { event: event.subject?.id, title, summary: "Zarząd podniósł ceny.", assumption }, AGENT);
-    await page.goto(`/spolki/${ticker}?zakladka=watki`);
+    await page.goto(`/companies/${ticker}?tab=threads`);
     return title;
 }
 
@@ -103,7 +103,7 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
     const engine = `Kalibracja ${fresh()}`;
     await done(page, "record-observation", offering("HLVD", engine, url));
 
-    await page.goto("/spolki/HLVD?zakladka=wiedza");
+    await page.goto("/companies/HLVD?tab=knowledge");
     const said = page
         .getByRole("region", { name: engine, exact: true })
         .getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
@@ -136,8 +136,8 @@ test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited 
 
     expect(refused.status()).toBe(422);
     expect(await refused.text()).toContain("statement-unknown");
-    await page.goto("/spolki/HLVD?zakladka=wiedza");
-    await expect(page.getByRole("region", { name: "Wiedza", exact: true })).toBeVisible();
+    await page.goto("/companies/HLVD?tab=knowledge");
+    await expect(page.getByRole("region", { name: "Knowledge", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: engine, exact: true })).toHaveCount(0);
 });
 
@@ -170,7 +170,7 @@ test("AC-fact-evidence-5: a quote from a call that is not in the words of the st
         expect(refused.status()).toBe(422);
         expect(((await refused.json()) as { code: string }).code).toBe("quote-not-said");
     }
-    await page.goto("/spolki/HLVD?zakladka=wiedza");
-    await expect(page.getByRole("region", { name: "Wiedza", exact: true })).toBeVisible();
+    await page.goto("/companies/HLVD?tab=knowledge");
+    await expect(page.getByRole("region", { name: "Knowledge", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: engine, exact: true })).toHaveCount(0);
 });

@@ -40,14 +40,14 @@ internal static class ResearchPrompt
         - Every fact and event names its source: the filing's url from list_filings, kind "filing", a title such as
           "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
-          "transcript", a title such as "Rozmowa wynikowa 2026Q3" and the day of the call.
+          "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
         - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
           "quote" with the one to three key sentences that back the fact, word for word (translated into English when the
           document is in another language; a call's statement word for word, parts left out joined with ...), or, only
           when the document has no sentence to quote (a table, XBRL figures, a chart, a picture), kind "explanation" with
           one sentence on where in the document and which item, period and value back the fact. A price move needs none.
         - No opinions, no forecasts of your own, no advice to buy or sell.
-        - Write titles, names and text values in Polish. Money is a plain number in US dollars (63800000), a percentage a
+        - Write titles, names and text values in English. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
         - When a tool refuses, read its reason, correct the call and try again, or move on.
         - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
@@ -71,10 +71,10 @@ internal static class ResearchPrompt
            fundamentals or undermines the thesis (send the proposal: the draft of the assumption it calls for), or
            noise. Judge only from what the documents say; when in doubt between noise and a verdict, give the verdict.
         6. For every verdict other than noise, extend the open thread of the same story with extend_thread, or open a new
-           one with open_thread: a short title of the story and one sentence on what happened, in Polish.
+           one with open_thread: a short title of the story and one sentence on what happened, in English.
         7. When the task lists unusual price moves, look for the cause of each among the events you recorded in this run,
            the company's known events the task lists and its filings filed that day or just before. Record each move with
-           record_event: kind price-move, a Polish title with the move (such as "Kurs -12,1% w jeden dzień"), its day, the
+           record_event: kind price-move, an English title with the move (such as "Price -12.1% in one day"), its day, the
            source the move names and cause: the id of the event that explains it, or no cause when nothing does. A move
            that names its event is recorded already: skip recording it. Then give every move a verdict as in step 5 and,
            unless it is noise, a thread as in step 6, whose sentence names the cause or says that none was found.
@@ -83,7 +83,7 @@ internal static class ResearchPrompt
            and the day it was published; then a verdict and a thread as in steps 5 and 6. Leave the rest without a trace:
            no event, no verdict, no thread.
         9. The task lists the questions you must answer. Finish with an answer to each, by its number: found is true when
-           you found something new about it in this run, and the answer is one sentence in Polish on what you found or that
+           you found something new about it in this run, and the answer is one sentence in English on what you found or that
            nothing was found. Ask yourself more questions when something leads you to them, and list them in ownQuestions
            with what you found. A finish that leaves a question out is refused: nothing found is an answer too.
         """;
@@ -235,7 +235,7 @@ internal static class ResearchPrompt
     public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
+            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in English, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
         );
 
     public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";

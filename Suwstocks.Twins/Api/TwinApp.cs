@@ -31,6 +31,7 @@ internal static class TwinApp
         var time = clock ?? TimeProvider.System;
         builder.Services.AddSingleton(new SecState(time, builder.Configuration.GetValue("Sec:RequestsPerSecond", 10)));
         builder.Services.AddSingleton<TiingoState>();
+        builder.Services.AddSingleton<SecSeeds>();
         builder.Services.AddSingleton(new FinnhubState(time, builder.Configuration.GetValue("Finnhub:RequestsPerMinute", 60)));
         builder.Services.AddSingleton(new ParallelState(builder.Configuration.GetValue("Parallel:ApiKey", "")));
         builder.Services.AddSingleton(new PerplexityState(builder.Configuration.GetValue("Perplexity:ApiKey", "")));

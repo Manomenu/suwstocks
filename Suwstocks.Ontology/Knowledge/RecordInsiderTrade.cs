@@ -49,7 +49,7 @@ public sealed class RecordInsiderTrade : ActionDefinition<RecordInsiderTradeInpu
             return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, same));
         }
         if (
-            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: false, cancellationToken)).IsRefused(
+            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: true, cancellationToken)).IsRefused(
                 out var source,
                 out var refusal
             )
@@ -66,7 +66,7 @@ public sealed class RecordInsiderTrade : ActionDefinition<RecordInsiderTradeInpu
             null,
             cancellationToken
         );
-        await EventStore.BackAsync(scope, added, source, null, cancellationToken);
+        await EventStore.BackAsync(scope, added, source, sourceInput.Evidence, cancellationToken);
         await EventStore.AddTradeAsync(scope, added, input, cancellationToken);
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, added));
     }

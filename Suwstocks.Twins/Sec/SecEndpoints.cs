@@ -24,6 +24,7 @@ internal static partial class SecEndpoints
     {
         routes.MapGet("/www/{**path}", (string path, HttpContext context, SecState state) => Serve("www", path, context, state));
         routes.MapGet("/data/{**path}", (string path, HttpContext context, SecState state) => Serve("data", path, context, state));
+        routes.MapPost("/twin/companies", (TwinCompany company, SecSeeds seeds) => Results.Json(new { cik = seeds.Seed(company) }));
         routes.MapPost("/twin/insider-filings", (TwinInsiderFiling filing, SecState state) =>
         {
             state.Seed(filing);
@@ -35,6 +36,8 @@ internal static partial class SecEndpoints
             return Results.NoContent();
         });
     }
+
+    private static Stream? Sample(string file) => typeof(SecEndpoints).Assembly.GetManifestResourceStream($"sec/{file}");
 
     private static IResult Serve(string host, string path, HttpContext context, SecState state)
     {
@@ -57,7 +60,12 @@ internal static partial class SecEndpoints
                 ? Results.Text(OwnershipDocument.Of(seeded), "application/xml")
                 : Results.Content(NotFoundPage, "text/html", statusCode: StatusCodes.Status404NotFound);
         }
-        var sample = typeof(SecEndpoints).Assembly.GetManifestResourceStream($"sec/{host}/{path}");
+        var seeds = context.RequestServices.GetRequiredService<SecSeeds>();
+        if (seeds.Serve(host, path, Sample) is var (body, seededType))
+        {
+            return Results.Bytes(body, seededType);
+        }
+        var sample = Sample($"{host}/{path}");
         if (sample is null)
         {
             return host == "data"

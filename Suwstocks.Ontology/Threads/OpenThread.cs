@@ -11,7 +11,7 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
     public override string Description =>
         "Opens a thread: one story of a company followed over time, which belongs to one assumption (its id) or, without an assumption, "
         + "to the waiting thesis proposal its outside-thesis verdict made (refused when that proposal is no longer waiting). It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
-        + "without one), a short title of the story and a one-sentence summary of what happened, both in Polish; the thread then reaches the "
+        + "without one), a short title of the story and a one-sentence summary of what happened, both in English; the thread then reaches the "
         + "owner's reading list. An event of a story that already has a thread extends that thread instead (extend-thread).";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;

@@ -54,7 +54,7 @@ internal static partial class DefaultResearch
                             {
                                 thread,
                                 @as = "resolved",
-                                reason = "Historia tego ruchu się skończyła.",
+                                reason = "The story of this move has ended.",
                             }
                         )
                     )),
@@ -64,7 +64,7 @@ internal static partial class DefaultResearch
             (2, true, { Annual: { } annual, Current: { } current }) => ModelTurn.CallsTools(
                 Observe("shares-outstanding", null, 41_250_000m, annual),
                 Observe("net-debt", null, 63_800_000m, annual),
-                Observe("revenue-engine-share", "Kalibracja i subskrypcje oprogramowania", 29m, annual),
+                Observe("revenue-engine-share", "Calibration and software subscriptions", 29m, annual),
                 Happened(current)
             ),
             (1, true, { Annual: { } annual, Current: null }) => ModelTurn.CallsTools(Read(annual)),
@@ -78,12 +78,12 @@ internal static partial class DefaultResearch
                 Open(@event, assumption)
             ),
             (_, true, _) => Finish(
-                "Z raportu rocznego 10-K zapisano liczbę akcji, dług netto i udział kalibracji i subskrypcji w przychodach za 2025, a z raportu 8-K program skupu akcji.",
+                "From the 10-K annual report: the share count, the net debt and the share of calibration and subscriptions in 2025 revenue; from the 8-K report: the share buyback program.",
                 messages,
                 moves.Count > 0
             ),
-            _ when moves.Count > 0 => Finish("Oceniono nietypowe ruchy kursu.", messages, movesFound: true),
-            _ => Finish("Bliźniak nie ma przykładowych faktów tej spółki: nic nie zapisano.", messages, movesFound: false),
+            _ when moves.Count > 0 => Finish("Judged the unusual price moves.", messages, movesFound: true),
+            _ => Finish("The twin has no sample facts for this company: nothing was recorded.", messages, movesFound: false),
         };
         return turn with { DelayMs = TurnDelayMs };
     }
@@ -160,7 +160,7 @@ internal static partial class DefaultResearch
         {
             url = filing["url"]?.GetValue<string>(),
             kind = "filing",
-            title = $"{filing["form"]?.GetValue<string>()} z {filing["filingDate"]?.GetValue<string>()}",
+            title = $"{filing["form"]?.GetValue<string>()} of {filing["filingDate"]?.GetValue<string>()}",
             publishedOn = filing["filingDate"]?.GetValue<string>(),
         };
 
@@ -186,7 +186,7 @@ internal static partial class DefaultResearch
                 new
                 {
                     kind = "capital",
-                    title = "Program skupu akcji do 40 mln USD",
+                    title = "Share buyback program of up to USD 40 million",
                     occurredOn = "2026-11-17",
                     source = Source(filing),
                 }
@@ -266,7 +266,7 @@ internal static partial class DefaultResearch
                             new
                             {
                                 kind = "price-move",
-                                title = $"Kurs {change.ToString("+0.0;-0.0", CultureInfo.InvariantCulture).Replace('.', ',')}% w jeden dzień",
+                                title = $"Price {change.ToString("+0.0;-0.0", CultureInfo.InvariantCulture)}% in one day",
                                 occurredOn = day,
                                 source = move["source"],
                                 cause = known.TryGetValue(day, out var cause) ? cause.Id : (long?)null,
@@ -301,8 +301,8 @@ internal static partial class DefaultResearch
                     var day = move["day"]?.GetValue<string>() ?? "";
                     var falls = (move["change"]?.GetValue<decimal>() ?? 0) < 0;
                     var why = known.TryGetValue(day, out var cause)
-                        ? $"Przyczyna: {cause.Title}."
-                        : "Nie znalazłem przyczyny w zdarzeniach ani w dokumentach spółki.";
+                        ? $"Cause: {cause.Title}."
+                        : "Found no cause in the events or in the company's documents.";
                     return new[]
                     {
                         new ScriptedCall(
@@ -324,7 +324,7 @@ internal static partial class DefaultResearch
                                 {
                                     @event = events[index],
                                     assumption,
-                                    title = $"Ruch kursu {day}",
+                                    title = $"Price move {day}",
                                     summary = why,
                                 }
                             )
@@ -362,7 +362,7 @@ internal static partial class DefaultResearch
                     @event,
                     verdict = "supports",
                     assumption,
-                    reason = "Skup akcji za 40 mln USD pokazuje, że spółka ma wolną gotówkę.",
+                    reason = "A USD 40 million share buyback shows the company has spare cash.",
                 }
             )
         );
@@ -375,8 +375,8 @@ internal static partial class DefaultResearch
                 {
                     @event,
                     assumption,
-                    title = "Skup akcji",
-                    summary = "Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.",
+                    title = "Share buyback",
+                    summary = "Management announced a share buyback of up to USD 40 million, paid from cash.",
                 }
             )
         );
@@ -412,13 +412,13 @@ internal static partial class DefaultResearch
                 {
                     _ when asked.Contains("sue", StringComparison.Ordinal) && suit is not null => (
                         true,
-                        $"Pozew opisany w newsie: {suit}."
+                        $"A lawsuit described in the news: {suit}."
                     ),
                     _ when asked.Contains("price move", StringComparison.Ordinal) && movesFound => (
                         true,
-                        "Kurs ruszył się nietypowo; ruchy ocenione wyżej."
+                        "The price moved unusually; the moves are judged above."
                     ),
-                    _ => (false, "Nic nowego w tym badaniu."),
+                    _ => (false, "Nothing new in this research."),
                 };
                 return new
                 {

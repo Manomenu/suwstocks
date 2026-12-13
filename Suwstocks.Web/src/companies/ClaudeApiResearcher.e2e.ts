@@ -21,14 +21,14 @@ function workers(page: Page, label: string) {
 }
 
 const SET_FOR_EACH_PROFILE = [
-    "Light: DeepSeek V4 Flash, myślenie domyślne",
-    "Zalecany: DeepSeek V4 Flash, myślenie średnie",
-    "Extended: DeepSeek V4 Flash, myślenie głębokie",
+    "Light: DeepSeek V4 Flash, default thinking",
+    "Recommended: DeepSeek V4 Flash, medium thinking",
+    "Extended: DeepSeek V4 Flash, deep thinking",
 ];
 
 test("AC-claude-api-researcher-4 under each budget profile you see the model and the depth of its thinking", async ({ page }) => {
     test.skip(ON_THE_STACK, "the browser tests set a different thinking for each profile; the stack keeps the settings of the app");
-    await page.goto("/spolki/OPSM");
+    await page.goto("/companies/OPSM");
 
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 

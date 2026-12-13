@@ -9,4 +9,5 @@ internal enum FundamentalPart
     Initiative,
     Capital,
     Management,
+    Factor,
 }

@@ -55,6 +55,7 @@ internal static class AssumptionRules
                 period,
                 null
             ),
+            FundamentalPart.Factor => null,
             FundamentalPart.Result or FundamentalPart.Capital or FundamentalPart.Management => new CheckedWatch(
                 indicator,
                 null,

@@ -28,7 +28,10 @@ internal static class ResearchPrompt
            documents what the company's largest costs are and their share of revenue, what the operating margin is in each
            quarter, what each revenue engine counts in (stores, tons, subscribers), how many and the revenue of one, what
            outside factor an engine or a cost depends on and how strongly by the company's own words, and which programs
-           management announces, pilots or rolls out, even inside its own business, and what each acts on.
+           management announces, pilots or rolls out, even inside its own business, and what each acts on. A forecast or
+           promise with a deadline (guidance for revenue or margin, a program's rollout date, a regulator's, customer's or
+           bank's forecast of the company or of a factor it depends on) is record_promise, pointing at the fact or the
+           initiative's stage that will settle it, never a value of that fact; the whole company's revenue is revenue.
         4. Call finish with a short summary of what you recorded: what you read and did not record is not in the knowledge,
            so the summary does not name it.
 

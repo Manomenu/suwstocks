@@ -5,19 +5,32 @@ using Suwstocks.Ontology.Companies;
 
 namespace Suwstocks.Ontology.Knowledge;
 
-public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
+public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clock)
 {
-    private const string SelectSlots = """
-        SELECT s.id, s.indicator, s.subject, s.competitor, c.name AS CompetitorName, c.followed AS CompetitorFollowed, s.period
-        FROM slots s LEFT JOIN companies c ON c.ticker = s.competitor
-        WHERE s.company = @company
+    internal static readonly string Dependents = $"""
+        SELECT DISTINCT f.id AS factor, ds.company
+        FROM factors f
+        JOIN observations d ON lower(d.text) = lower(f.name)
+        JOIN slots ds ON ds.id = d.slot
+        WHERE ds.indicator = ANY(@dependsOn) AND {AsOf.Known("d.recorded_at")}
+        """;
+
+    private static readonly string DependedFactors = $"SELECT dep.factor FROM ({Dependents}) dep WHERE dep.company = @company";
+
+    private static readonly string Mine = $"(s.company = @company OR s.factor IN ({DependedFactors}))";
+
+    private static readonly string SelectSlots = $"""
+        SELECT s.id, s.indicator, coalesce(s.subject, f.name) AS subject, s.competitor, c.name AS CompetitorName,
+            c.followed AS CompetitorFollowed, s.period
+        FROM slots s LEFT JOIN companies c ON c.ticker = s.competitor LEFT JOIN factors f ON f.id = s.factor
+        WHERE {Mine}
         ORDER BY s.id
         """;
 
     private static readonly string SelectObservations = $"""
         SELECT {ObservationRow.Columns}
         FROM observations o JOIN slots s ON s.id = o.slot
-        WHERE s.company = @company AND {AsOf.Known("o.recorded_at")}
+        WHERE {Mine} AND {AsOf.Known("o.recorded_at")}
         ORDER BY o.id
         """;
 
@@ -27,7 +40,23 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         JOIN {SourceRow.Sources} ON src.id = os.source
         JOIN observations o ON o.id = os.observation
         JOIN slots s ON s.id = o.slot
-        WHERE s.company = @company AND {AsOf.Known("os.added_at")}
+        WHERE {Mine} AND {AsOf.Known("os.added_at")}
+        ORDER BY src.published_on, src.id
+        """;
+
+    private static readonly string SelectPromises = $"""
+        SELECT {PromiseRow.Columns}
+        FROM promises p LEFT JOIN factors f ON f.id = p.factor
+        WHERE (p.company = @company OR p.factor IN ({DependedFactors})) AND {AsOf.Known("p.recorded_at")}
+        ORDER BY p.deadline NULLS LAST, p.id
+        """;
+
+    private static readonly string SelectPromiseSources = $"""
+        SELECT ps.promise AS Backs, {SourceRow.Columns}
+        FROM promise_sources ps
+        JOIN {SourceRow.Sources} ON src.id = ps.source
+        JOIN promises p ON p.id = ps.promise
+        WHERE (p.company = @company OR p.factor IN ({DependedFactors})) AND {AsOf.Known("ps.added_at")}
         ORDER BY src.published_on, src.id
         """;
 
@@ -40,10 +69,21 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         ORDER BY c.ticker
         """;
 
+    internal static readonly string[] DependsOn =
+    [
+        KebabCase.Of(Indicator.RevenueEngineDependsOn),
+        KebabCase.Of(Indicator.CostLineDependsOn),
+    ];
+
     public async Task<CompanyKnowledge> KnowledgeAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var parameters = new { company = company.Value, asOf = asOf?.ToUniversalTime() };
+        var parameters = new
+        {
+            company = company.Value,
+            asOf = asOf?.ToUniversalTime(),
+            dependsOn = DependsOn,
+        };
         CommandDefinition Command(string sql)
         {
             return new(sql, parameters, cancellationToken: cancellationToken);
@@ -52,8 +92,42 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         var observations = await connection.QueryAsync<ObservationRow>(Command(SelectObservations));
         var sources = await connection.QueryAsync<SourceRow>(Command(SelectSources));
         var competitorOf = await connection.QueryAsync<Company>(Command(SelectCompetitorOf));
-        return KnowledgeShape.Of([.. slots], [.. observations], [.. sources], [.. competitorOf]);
+        var promises = (await connection.QueryAsync<PromiseRow>(Command(SelectPromises))).ToList();
+        var promiseSources = promises.Count == 0 ? [] : await connection.QueryAsync<SourceRow>(Command(SelectPromiseSources));
+        var today = DateOnly.FromDateTime((asOf ?? clock.GetUtcNow()).UtcDateTime);
+        return KnowledgeShape.Of(
+            new KnowledgeRows([.. slots], [.. observations], [.. sources], [.. promises], [.. promiseSources]),
+            [.. competitorOf],
+            today
+        );
     }
+
+    internal static Task FactorForChangeAsync(ActionScope scope, string name, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO factors (name) VALUES (@name)
+                ON CONFLICT (lower(name)) DO NOTHING
+                """,
+                new { name },
+                cancellationToken
+            )
+        );
+
+    internal static Task<long?> FactorAsync(ActionScope scope, string company, string name, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteScalarAsync<long?>(
+            scope.Command(
+                $"SELECT id FROM factors WHERE lower(name) = lower(@name) AND id IN ({DependedFactors})",
+                new
+                {
+                    company,
+                    name,
+                    asOf = (DateTimeOffset?)null,
+                    dependsOn = DependsOn,
+                },
+                cancellationToken
+            )
+        );
 
     internal static async Task<long?> AddSourceAsync(ActionScope scope, SourceInput source, CancellationToken cancellationToken)
     {
@@ -92,7 +166,8 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
     {
         var parameters = new
         {
-            company = address.Company,
+            company = address.Owner.Company,
+            factor = address.Owner.Factor,
             indicator = KebabCase.Of(address.Indicator),
             subject = address.Subject,
             competitor = address.Competitor,
@@ -101,8 +176,8 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         await scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO slots (company, indicator, subject, competitor, period)
-                VALUES (@company, @indicator, @subject, @competitor, @period)
+                INSERT INTO slots (company, factor, indicator, subject, competitor, period)
+                VALUES (@company, @factor, @indicator, @subject, @competitor, @period)
                 ON CONFLICT DO NOTHING
                 """,
                 parameters,
@@ -113,7 +188,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 SELECT id FROM slots
-                WHERE company = @company AND indicator = @indicator
+                WHERE company IS NOT DISTINCT FROM @company AND factor IS NOT DISTINCT FROM @factor AND indicator = @indicator
                     AND lower(subject) IS NOT DISTINCT FROM lower(@subject)
                     AND competitor IS NOT DISTINCT FROM @competitor
                     AND period IS NOT DISTINCT FROM @period
@@ -199,8 +274,14 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource)
         ids.Count == 0
         || await scope.Connection.ExecuteScalarAsync<int>(
             scope.Command(
-                "SELECT count(*) FROM observations o JOIN slots s ON s.id = o.slot WHERE s.company = @company AND o.id = ANY(@ids)",
-                new { company, ids = ids.Distinct().ToArray() },
+                $"SELECT count(*) FROM observations o JOIN slots s ON s.id = o.slot WHERE {Mine} AND o.id = ANY(@ids)",
+                new
+                {
+                    company,
+                    ids = ids.Distinct().ToArray(),
+                    asOf = (DateTimeOffset?)null,
+                    dependsOn = DependsOn,
+                },
                 cancellationToken
             )
         ) == ids.Distinct().Count();

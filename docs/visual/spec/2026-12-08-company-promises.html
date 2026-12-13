@@ -435,7 +435,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Widzisz, co zapowiedziano o spółce i czy się spełniło</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-10</span></div>
   <ul class="marks">
     <li class="mark">4 kryteria</li>
     <li class="mark">3 obietnice czekają na test jakości</li>
@@ -480,7 +480,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-company-promises-1</code> <b>Zapowiedź ma autora, termin i wskazuje to, czego dotyczy.</b> Każda zapowiedź podaje, kto ją wypowiedział (spółka, urząd, klient, bank albo inny), jego słowa i termin (albo „bez terminu”), wskazuje slot spółki albo czynnika (przychód za 2026, cena miedzi w 2027) albo etap inicjatywy i bez wskazania nie da się jej zapisać; ta sama zapowiedź z kilku dokumentów jest jedna, z kilkoma źródłami.</li>
     <li><code>AC-company-promises-8</code> <b>Czynnik jest zapisany raz dla wszystkich spółek.</b> „Zależy od” przy silniku albo koszcie wskazuje czynnik (cena miedzi), który istnieje raz, a jego fakty i zapowiedzi widać na stronie każdej spółki, która od niego zależy, i zmieniają się u wszystkich naraz.</li>
-    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot spółki albo czynnika dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
+    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot spółki albo czynnika dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, także jeśli później zostanie porzucona (porzucenie widać przy inicjatywie), a gdy zostanie porzucona, zanim do niego doszła, „niedowiezione”; model w tym nie bierze udziału. Zapowiedzi otwarte („oczekuje”, „termin minął”) stoją na wierzchu, a rozliczone są zwinięte pod jedną linią „Rozliczone: N” i rozwijają się kliknięciem, żeby historia nie zasłaniała tego, co jeszcze się waży.</li>
     <li><code>AC-company-promises-5</code> <b>Po terminie bez rozliczenia widać to wprost.</b> Zapowiedź, której termin minął, a wskazany fakt się nie pojawił, ma stan „termin minął” zamiast „oczekuje”.</li>
   </ul>
 </section>
@@ -495,13 +495,23 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </section>
 
+<section>
+  <h2>Czeka na zbudowanie</h2>
+  <p>Ta obietnica obowiązuje, ale nie ma jeszcze jej części aplikacji; dostanie identyfikator i test, gdy powstanie.</p>
+  <ul class="leads">
+    <li><b>Założenie tezy wskazuje zapowiedź.</b> Założenie zależne od tego, co ma się wydarzyć, wskazuje samą zapowiedź i bierze jej termin za horyzont. Dziś wskazuje fakt, który ją rozliczy. <i>Czeka na: zapowiedź jako podstawę założenia, razem z ustalaniem tezy, które po nią sięga.</i></li>
+  </ul>
+</section>
+
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, zmieniona zapowiedź zostaje w historii jak każda obserwacja, a założenie tezy wskazuje zapowiedź jak każdy inny fakt (AC-company-knowledge-29), biorąc jej termin za horyzont.</li>
+    <li><b>Zapisujemy tylko zapowiedzi, które da się sprawdzić.</b> Każda wskazuje liczbę albo etap inicjatywy, z którego kod sam ją rozliczy; obietnica bez takiego celu („zmienimy kulturę”) nie jest zapowiedzią, bo nic nie powie o tym, czy zarząd dowozi (Twoja decyzja z 12 grudnia).</li>
+    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, a założenie tezy wskazuje fakt, który zapowiedź rozliczy, jak każdy inny fakt (AC-company-knowledge-29).</li>
+    <li><b>Przychód całej spółki jest faktem wiedzy.</b> Prognoza przychodu wskazuje „przychód” w wyniku spółki, za rok albo kwartał; bez niego prognoza przychodu nie miałaby czego wskazać, bo silniki mają tylko udział w przychodach.</li>
     <li><b>Nie ma licznika „dowiezione 3 z 4”.</b> Stany przy zapowiedziach wystarczą, żeby ocenić zarząd samemu; licznik wróci, gdy go zabraknie.</li>
     <li><b>Konsensus analityków jest gdzie indziej.</b> Konsensus i jego rewizje z płatnego źródła bada wątek „Ustalić podstawy inwestycji i powody wyjścia”; pojedyncza prognoza z jawnego źródła jest tu zwykłą zapowiedzią.</li>
-    <li><b>Liczba czynnika też nie wisi luzem.</b> Czynnik istnieje w wiedzy tylko dlatego, że jakaś spółka od niego zależy; gdy ta specyfikacja zostanie zbudowana, decyzja „Liczba nie wisi luzem” w specyfikacji wiedzy mówi „należy do spółki albo do czynnika, od którego ona zależy”.</li>
+    <li><b>Liczba czynnika też nie wisi luzem.</b> Czynnik powstaje, gdy silnik albo koszt jakiejś spółki od niego zależy, i jest jeden dla wszystkich takich spółek; jego poziom za rok albo kwartał zapisuje się w jednostce, którą podaje jego nazwa („Cena miedzi (USD za funt)”). Decyzja „Liczba nie wisi luzem” w specyfikacji wiedzy mówi teraz „należy do spółki albo do czynnika, od którego ona zależy”.</li>
     <li><b>Transakcje insiderów są w specyfikacji wiedzy.</b> To fakt z przeszłości o zarządzie, nie zapowiedź, więc są zdarzeniem przy zarządzie, zbieranym kodem z SEC (Twoja decyzja z 8 grudnia).</li>
     <li><b>Stan zapowiedzi nie zmienia sam stanu założenia.</b> „Termin minął” przy założeniu czyta badacz i zmienia stan jak przy każdym zdarzeniu; tezę zmieniasz tylko Ty.</li>
     <li><b>Zbieranie mieści się w budżecie badania.</b> Nie ma osobnej kwoty, a rozliczenie z faktu liczy kod za 0 $.</li>

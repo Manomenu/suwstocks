@@ -7,6 +7,7 @@ using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Ontology.Thesis;
 using Suwstocks.Ontology.Threads;
+using Suwstocks.Server.Replay;
 using Suwstocks.Server.WorkLog;
 
 namespace Suwstocks.Server.Research;
@@ -32,6 +33,7 @@ internal sealed partial class Researcher(
     IOptions<ResearchOptions> options,
     IOptions<JsonOptions> json,
     TimeProvider clock,
+    IOptions<ReplayOptions> replay,
     WorkLogStore workLog,
     ILogger<Researcher> logger
 )
@@ -127,6 +129,7 @@ internal sealed partial class Researcher(
         tally.BackDays = judges && await theses.LooksBackAsync(ticker, cancellationToken) ? options.Value.BackDays : null;
         var known = judges ? await knowledge.KnowledgeAsync(ticker, null, cancellationToken) : null;
         var questions = known is not null ? ResearchQuestions.Of(thesis, known) : [];
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var tools = new ResearchTools(
             company,
             sec,
@@ -142,10 +145,10 @@ internal sealed partial class Researcher(
             options.Value,
             tally,
             questions,
+            new SourceDay(today, replay.Value.Enabled),
             requiresFacts: !judges
         );
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
-        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
         var collected = await insiders.CollectAsync(company, today.AddMonths(-1), today, cancellationToken);
         foreach (var trade in collected)
@@ -435,7 +438,11 @@ internal sealed partial class Researcher(
             return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
         }
         var asked = workLog.Now;
-        var reply = await web.SearchAsync(query, asOf: null, cancellationToken);
+        var reply = await web.SearchAsync(
+            query,
+            replay.Value.Enabled ? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime) : null,
+            cancellationToken
+        );
         if (reply.Match(answer => (WebSearchFound?)answer, _ => null) is not { } found)
         {
             tally.SearchUnavailable = true;

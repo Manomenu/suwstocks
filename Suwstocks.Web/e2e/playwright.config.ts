@@ -13,9 +13,15 @@ const TWIN_KEY = "e2e-twin-key";
 const MODEL = "deepseek/deepseek-v4-flash";
 const CLAUDE_MODEL = "claude-opus-5-5";
 const CLAUDE_SERVER = `http://127.0.0.1:${CLAUDE_SERVER_PORT}`;
+const REPLAY_SERVER = `http://127.0.0.1:${SERVER_PORT + 30000}`;
+const REPLAY_WEB_PORT = WEB_PORT + 30000;
+const REPLAY_DATABASE = `${DATABASE}_replay`;
+const REPLAY_CONNECTION = CONNECTION.replace(/Database=[^;]+/u, `Database=${REPLAY_DATABASE}`);
 
 process.env["E2E_TWIN_URL"] = TWIN;
 process.env["E2E_CLAUDE_SERVER_URL"] = CLAUDE_SERVER;
+process.env["E2E_REPLAY_SERVER_URL"] = REPLAY_SERVER;
+process.env["E2E_REPLAY_WEB_URL"] = `http://127.0.0.1:${REPLAY_WEB_PORT}`;
 
 const services = {
     ConnectionStrings__Default: CONNECTION,
@@ -89,6 +95,28 @@ export default defineConfig(
                     Research__Budgets__Claude__Recommended__First: "0.05",
                     MorningRun__Enabled: "false",
                 },
+                reuseExistingServer: false,
+                timeout: 60_000,
+            },
+            {
+                command: `Suwstocks.Web/node_modules/.bin/suwgate dev db psql -q -d postgres -c "DROP DATABASE IF EXISTS ${REPLAY_DATABASE} WITH (FORCE)" -c "CREATE DATABASE ${REPLAY_DATABASE}" && dotnet run --project Suwstocks.Server --no-build --no-launch-profile > .artifacts/logs/e2e-replay-server.jsonl 2>&1`,
+                cwd: "../..",
+                url: `${REPLAY_SERVER}/api/health`,
+                env: {
+                    ASPNETCORE_URLS: REPLAY_SERVER,
+                    ...services,
+                    ConnectionStrings__Default: REPLAY_CONNECTION,
+                    ConnectionStrings__WorkLog: REPLAY_CONNECTION,
+                    Replay__Enabled: "true",
+                },
+                reuseExistingServer: false,
+                timeout: 60_000,
+            },
+            {
+                command: `pnpm exec vite --host 127.0.0.1 --port ${REPLAY_WEB_PORT} --strictPort --bypass-lock`,
+                cwd: "..",
+                url: `http://127.0.0.1:${REPLAY_WEB_PORT}`,
+                env: { API_PROXY_TARGET: REPLAY_SERVER },
                 reuseExistingServer: false,
                 timeout: 60_000,
             },

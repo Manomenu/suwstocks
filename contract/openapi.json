@@ -665,6 +665,93 @@
         }
       }
     },
+    "/api/replay": {
+      "get": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay/start": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartReplay"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayState"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfReplayRefusalAndMistakeOfReplayRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay/next-day": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayState"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfReplayRefusalAndMistakeOfReplayRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -2890,11 +2977,15 @@
       },
       "DebugMode": {
         "required": [
-          "enabled"
+          "enabled",
+          "replay"
         ],
         "type": "object",
         "properties": {
           "enabled": {
+            "type": "boolean"
+          },
+          "replay": {
             "type": "boolean"
           }
         }
@@ -3477,6 +3568,31 @@
         "properties": {
           "code": {
             "$ref": "#/components/schemas/ActionRefusal"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MistakeOfReplayRefusal": {
+        "required": [
+          "code",
+          "message",
+          "fix"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReplayRefusal"
           },
           "message": {
             "type": "string"
@@ -4508,6 +4624,51 @@
           }
         }
       },
+      "RefusalOfReplayRefusalAndMistakeOfReplayRefusal": {
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "traceId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ReplayRefusal"
+          },
+          "mistakes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MistakeOfReplayRefusal"
+            }
+          }
+        }
+      },
       "Relation": {
         "required": [
           "recordedBy",
@@ -4523,6 +4684,36 @@
             "items": {
               "$ref": "#/components/schemas/Slot"
             }
+          }
+        }
+      },
+      "ReplayRefusal": {
+        "enum": [
+          "started",
+          "not-started",
+          "not-in-the-past",
+          "companies-exist",
+          "research-running",
+          "reached-today"
+        ]
+      },
+      "ReplayState": {
+        "required": [
+          "day",
+          "lastDay"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -5039,6 +5230,18 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "StartReplay": {
+        "required": [
+          "day"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
           }
         }
       },

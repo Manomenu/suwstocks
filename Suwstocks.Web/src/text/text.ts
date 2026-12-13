@@ -34,6 +34,8 @@ const pl = {
         copy: "Skopiuj",
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
+        startReplay: "Uruchom powtórkę",
+        nextDay: "Przejdź do następnego dnia",
         showDebug: "Pokaż tryb debug",
         startResearch: "Zacznij badanie",
         cancel: "Anuluj",
@@ -86,6 +88,23 @@ const pl = {
         researchAgainHint: (ticker: string) =>
             `Uruchamia badacza dla ${ticker} jeszcze raz: czyta dokumenty i zapisuje fakty; to, co już wie, zostaje`,
         researching: "Badanie tej spółki trwa",
+    },
+    replay: {
+        startDay: "Dzień, od którego zaczyna się powtórka",
+        startHint: "Aplikacja przeniesie się do tego dnia i zostanie w nim; potem dodaj spółkę jak zwykle",
+        day: (day: string) =>
+            `Powtórka stoi w dniu ${new Date(`${day}T12:00:00Z`).toLocaleDateString(pl.locale, { day: "numeric", month: "long", year: "numeric" })}`,
+        nextHint: "Uruchamia to, co aplikacja robi rano nowego dnia",
+        moving: "Przechodzę do następnego dnia",
+        refusals: {
+            started: "Powtórka już trwa: przejdź do następnego dnia albo uruchom aplikację od nowa z czystą powtórką.",
+            "not-started": "Powtórka jeszcze się nie zaczęła: wybierz dzień startu.",
+            "not-in-the-past": "Powtórka zaczyna się w dniu przed dzisiejszym.",
+            "companies-exist":
+                "W tej powtórce są już spółki: uruchom aplikację od nowa z czystą powtórką i zacznij ją przed dodaniem spółki.",
+            "research-running": "Badanie z tego dnia jeszcze trwa: przejdź dalej, gdy się skończy.",
+            "reached-today": "Powtórka doszła do dziś: następnego dnia jeszcze nie ma.",
+        } satisfies Record<Schemas["ReplayRefusal"], string>,
     },
     connection: {
         title: "Podłącz Claude Desktop",

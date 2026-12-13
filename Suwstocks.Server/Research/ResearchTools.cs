@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
@@ -24,6 +25,7 @@ internal sealed class ResearchTools(
     ResearchOptions limits,
     ResearchTally tally,
     IReadOnlyList<ResearchQuestion> questions,
+    SourceDay day,
     bool requiresFacts
 )
 {
@@ -578,7 +580,10 @@ internal sealed class ResearchTools(
         {
             return ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(known);
         }
-        var listed = await sec.ListFilingsAsync(company.Cik, cancellationToken);
+        var listed = (await sec.ListFilingsAsync(company.Cik, cancellationToken)).Match(
+            found => ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of([.. found.Where(filing => day.Knows(filing.FilingDate))]),
+            ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of
+        );
         filings = listed.Match<IReadOnlyList<SecFiling>?>(found => found, failure => failure == SecFailure.NotFound ? [] : null);
         return listed;
     }
@@ -670,6 +675,10 @@ internal sealed class ResearchTools(
         {
             return ToolOutcome.Answer("Send the fiscal quarter as YYYYQn, such as 2026Q3.");
         }
+        if (day.Replay && !await ReportedAsync(quarter, cancellationToken))
+        {
+            return ToolOutcome.Answer(Unread(TranscriptFailure.NotFound, quarter));
+        }
         if (await transcripts.TranscriptAsync(company.Ticker, quarter, cancellationToken) is not { } kept)
         {
             var fetched = await calls.TranscriptAsync(company.Ticker.Value, quarter, cancellationToken);
@@ -709,6 +718,23 @@ internal sealed class ResearchTools(
         );
     }
 
+    private async Task<bool> ReportedAsync(string quarter, CancellationToken cancellationToken)
+    {
+        var period = quarter.EndsWith("Q4", StringComparison.Ordinal) ? "FY" : quarter[^2..];
+        var year = int.Parse(quarter[..4], CultureInfo.InvariantCulture);
+        return (await sec.ReadFactsAsync(company.Cik, cancellationToken)).Match(
+            found =>
+                found.Facts.Values.Any(concepts =>
+                    concepts.Values.Any(concept =>
+                        concept.Units.Values.Any(facts =>
+                            facts.Any(fact => fact.FiscalYear == year && fact.FiscalPeriod == period && day.Knows(fact.Filed))
+                        )
+                    )
+                ),
+            _ => false
+        );
+    }
+
     private string Unread(TranscriptFailure failure, string quarter) =>
         failure switch
         {
@@ -723,7 +749,9 @@ internal sealed class ResearchTools(
     private string Facts(SecCompanyFacts found, IReadOnlyList<string> concepts)
     {
         var all = found.Facts.SelectMany(taxonomy =>
-            taxonomy.Value.Select(concept => (Name: $"{taxonomy.Key}:{concept.Key}", Short: concept.Key, concept.Value))
+            taxonomy
+                .Value.Where(concept => concept.Value.Units.Values.Any(facts => facts.Any(fact => day.Knows(fact.Filed))))
+                .Select(concept => (Name: $"{taxonomy.Key}:{concept.Key}", Short: concept.Key, concept.Value))
         );
         if (concepts.Count == 0)
         {
@@ -736,7 +764,13 @@ internal sealed class ResearchTools(
                     concept.Value.Units.Select(unit => new ListedConcept(
                         concept.Name,
                         unit.Key,
-                        [.. unit.Value.OrderByDescending(fact => fact.Filed).ThenByDescending(fact => fact.End).Take(FactsPerConcept)]
+                        [
+                            .. unit
+                                .Value.Where(fact => day.Knows(fact.Filed))
+                                .OrderByDescending(fact => fact.Filed)
+                                .ThenByDescending(fact => fact.End)
+                                .Take(FactsPerConcept),
+                        ]
                     ))
                 ),
             json

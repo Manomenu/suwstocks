@@ -5,6 +5,7 @@ using Anthropic.Exceptions;
 using Anthropic.Models.Messages;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Companies;
+using Suwstocks.Server.Replay;
 
 namespace Suwstocks.Server.Research;
 
@@ -12,6 +13,7 @@ internal sealed partial class ClaudeClient(
     HttpClient http,
     IOptions<AnthropicOptions> options,
     ModelPrices prices,
+    IOptions<ReplayOptions> replay,
     ILogger<ClaudeClient> logger
 ) : IResearchModel, IDisposable
 {
@@ -128,7 +130,7 @@ internal sealed partial class ClaudeClient(
             CacheControl = new CacheControlEphemeral(),
         };
 
-    private static IEnumerable<ToolUnion> Tools(IEnumerable<ChatTool> tools)
+    private IEnumerable<ToolUnion> Tools(IEnumerable<ChatTool> tools)
     {
         foreach (var tool in tools)
         {
@@ -136,7 +138,7 @@ internal sealed partial class ClaudeClient(
             {
                 continue;
             }
-            if (function.Name == ResearchTools.WebSearch)
+            if (function.Name == ResearchTools.WebSearch && !replay.Value.Enabled)
             {
                 yield return new ToolUnion(new WebSearchTool20260209());
                 yield return new ToolUnion(new WebFetchTool20260209());

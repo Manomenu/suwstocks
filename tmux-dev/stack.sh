@@ -39,8 +39,10 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
        and both Sec__UserAgent, Tiingo__ApiKey, Finnhub__ApiKey and AlphaVantage__ApiKey in .env; it writes the addresses of the real services into .env or
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
-       or removes it) and whether to empty the database (no by default; yes drops and recreates only the app's
-       database, so the test databases of other checkouts stay).
+       or removes it); with the debug mode, whether to run the history replay instead (no by default; yes writes
+       Replay__Enabled and the replay's own database suwstocks_replay into .env, and asks whether to start the replay
+       over on an empty replay database); without the replay, whether to empty the database (no by default; yes drops
+       and recreates only the app's database, so the test databases of other checkouts stay).
        Without a terminal it takes the defaults.
        The first run installs the web app's packages. When the server and the web app
        answer, the shell on the left prints the address to open in the browser.
@@ -153,7 +155,45 @@ choose_debug() {
     esac
 }
 
+choose_replay() {
+    local answer=n fresh=n
+    forget_setting 'Replay__Enabled|ConnectionStrings__Default'
+    replay=0
+    if ! grep -Eq '^Debug__Enabled=true' "$env_file" 2>/dev/null; then
+        return
+    fi
+    if [ -t 0 ]; then
+        read -r -p "Uruchomić powtórkę historii (osobna baza, aplikacja żyje w wybranym dniu z przeszłości)? [t/N]: " answer || answer=n
+    fi
+    case "${answer:-n}" in
+        t | T | y | Y)
+            add_setting "Replay__Enabled=true" "ConnectionStrings__Default=Host=127.0.0.1;Port=$(port database);Database=suwstocks_replay;Username=suwstocks;Password=suwstocks"
+            replay=1
+            if [ -t 0 ]; then
+                read -r -p "Zacząć powtórkę od nowa (czysta baza powtórki; twoja zwykła baza zostaje)? [t/N]: " fresh || fresh=n
+            fi
+            case "${fresh:-n}" in
+                t | T | y | Y)
+                    "$suwgate" dev db up >/dev/null
+                    "$suwgate" dev db psql -d postgres -q -c "drop database if exists suwstocks_replay with (force)" -c "drop database if exists suwstocks_replay_log with (force)" -c "create database suwstocks_replay"
+                    echo "Powtórka zacznie się od nowa: wybierz dzień startu w panelu debug."
+                    ;;
+                *)
+                    "$suwgate" dev db up >/dev/null
+                    "$suwgate" dev db psql -d postgres -q -tA -c "select 1 from pg_database where datname = 'suwstocks_replay'" | grep -q 1 \
+                        || "$suwgate" dev db psql -d postgres -q -c "create database suwstocks_replay"
+                    echo "Powtórka toczy się dalej od dnia, w którym stanęła."
+                    ;;
+            esac
+            ;;
+        *) echo "Aplikacja działa na dziś, na twojej zwykłej bazie." ;;
+    esac
+}
+
 choose_clean_database() {
+    if [ "$replay" = 1 ]; then
+        return
+    fi
     local answer=n
     if [ -t 0 ]; then
         read -r -p "Wyczyścić bazę (aplikacja zacznie pusta, bez spółek, tez i faktów)? [t/N]: " answer || answer=n
@@ -185,6 +225,7 @@ start() {
     else
         choose_researcher
         choose_debug
+        choose_replay
         echo "Starting Suwstocks: the database, the server and the web app, each in a pane of the tmux session $session."
         if [ ! -x "$suwgate" ]; then
             echo "First run: installing the web app's packages."

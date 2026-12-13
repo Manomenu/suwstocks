@@ -175,8 +175,9 @@ history (ADR 0007) needs, and Parallel cannot (its Lookback goes through sales).
   and `id`. It carries no cost and no usage, and is billed per successful request, so `PerplexityClient.FastSearchPrice`
   ($0.001 a fast search) is its cost, kept in the code for the same reason as Parallel's.
 - Limits: the Time Machine allows 50 requests in total for each API on every self-serve tier (more only through sales),
-  and only up to 365 days back; over the limit it answers 429. So the researcher sends no day today (`asOf: null`), and
-  only the replay will. Parallel refuses a search with a day without sending it (`Unavailable`), so a replay never reads
+  and only up to 365 days back; over the limit it answers 429. So the researcher sends a day only in the replay
+  (`Replay:Enabled`), the clock's day, and none in the everyday app.
+  Parallel refuses a search with a day without sending it (`Unavailable`), so a replay never reads
   today's web by mistake.
 - Billing is prepaid credits: when they run out the key is blocked and requests get 402, so with auto-refill off nothing is
   spent past what was bought. Failures map as Parallel's: `NotConfigured` (no key, 401, 403), `OutOfCredits` (402),
@@ -492,6 +493,23 @@ and starts the run in the background; it ends with `finish-research`, which name
   lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"`, `Tiingo__ApiKey=<key>`, `Finnhub__ApiKey=<key>` and `Parallel__ApiKey=<key>` (or `Perplexity__ApiKey=<key>` with `Research__Search=Perplexity`), and the start writes the real
   addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
   own and point their server at it.
+
+## The history replay
+
+The replay (spec "Powtórka historii", ADR 0007) is the whole app started on a past day: `Replay:Enabled`, taken only with
+`Debug:Enabled` (the server refuses to start otherwise), and a database of its own (`suwstocks_replay`, which
+`just tmux-dev start` writes into `.env` when you choose the replay).
+
+- The clock: `ReplayClock` replaces `TimeProvider`. Before the replay starts it is the real time; from `POST /api/replay/start`
+  (`start-replay` over MCP) it is the morning of the replay's day plus the real time spent on that day, held before
+  midnight. `replay_days` keeps every day entered, so a restart goes on where it stood.
+- A day moves only with `POST /api/replay/next-day` (`next-day` over MCP, the debug panel's button): refused while a
+  research runs and once the day would pass today; it enters the next day and starts the morning run of that day at once
+  (`MorningStart`). The morning run's own timer is off in a replay.
+- Sources answer as of the clock's day in every mode: the filings listed by filing date, the XBRL facts by their filing
+  date, the news, prices and insider trades up to the day. Only in a replay: the web search sends the day (`asOf`), Opus
+  searches through the same tool instead of its own, and a call transcript is read only once the company filed a report for
+  that fiscal quarter, because the transcript service gives no call date.
 
 ## The gate
 

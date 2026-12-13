@@ -860,6 +860,102 @@
         }
       }
     },
+    "/api/actions/record-insider-trade": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInsiderTradeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/record-promise": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPromiseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions/merge-events": {
       "post": {
         "tags": [
@@ -1847,6 +1943,8 @@
           "stop-following-company",
           "record-observation",
           "record-event",
+          "record-insider-trade",
+          "record-promise",
           "merge-events",
           "split-event",
           "add-company",
@@ -1890,6 +1988,8 @@
           "event-incomplete",
           "event-unknown",
           "cause-invalid",
+          "kind-collected-by-code",
+          "trade-invalid",
           "merge-invalid",
           "split-invalid",
           "company-already-known",
@@ -1917,7 +2017,10 @@
           "thread-closed",
           "thread-not-closed",
           "event-in-thread",
-          "entry-unknown"
+          "entry-unknown",
+          "factor-unknown",
+          "promise-incomplete",
+          "promise-target-invalid"
         ]
       },
       "Actor": {
@@ -2540,6 +2643,16 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "trade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InsiderTrade"
+              }
+            ]
           }
         }
       },
@@ -2552,7 +2665,9 @@
           "initiatives",
           "capital",
           "management",
-          "competitorOf"
+          "competitorOf",
+          "factors",
+          "promises"
         ],
         "type": "object",
         "properties": {
@@ -2602,6 +2717,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Company"
+            }
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "promises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Promise"
             }
           }
         }
@@ -2768,6 +2895,7 @@
           "competition",
           "capital",
           "price-move",
+          "insider-trade",
           "other"
         ]
       },
@@ -3034,6 +3162,7 @@
           "cost-line-share",
           "cost-line-unit-cost",
           "cost-line-depends-on",
+          "revenue",
           "operating-margin",
           "competitor-strength",
           "competitor-weakness",
@@ -3050,7 +3179,8 @@
           "leader",
           "leader-founder",
           "leader-since",
-          "management-shareholding"
+          "management-shareholding",
+          "factor-level"
         ]
       },
       "InitiativeStage": {
@@ -3062,6 +3192,59 @@
           "separate-revenue-line",
           "abandoned"
         ]
+      },
+      "InsiderRole": {
+        "enum": [
+          "director",
+          "officer",
+          "ten-percent-owner",
+          "other"
+        ]
+      },
+      "InsiderTrade": {
+        "required": [
+          "insider",
+          "role",
+          "officerTitle",
+          "direction",
+          "shares",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "insider": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InsiderRole"
+          },
+          "officerTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TradeDirection"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
       },
       "Installation": {
         "enum": [
@@ -3144,6 +3327,7 @@
         "enum": [
           "observation",
           "event",
+          "promise",
           "thesis-change",
           "assumption-state",
           "research-run",
@@ -3545,6 +3729,209 @@
           }
         }
       },
+      "Promise": {
+        "required": [
+          "id",
+          "author",
+          "words",
+          "saidOn",
+          "deadline",
+          "target",
+          "state",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "author": {
+            "$ref": "#/components/schemas/PromiseAuthor"
+          },
+          "words": {
+            "type": "string"
+          },
+          "saidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadline": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PromiseTarget"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PromiseState"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "PromiseAuthor": {
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PromiseAuthorKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PromiseAuthorKind": {
+        "enum": [
+          "company",
+          "regulator",
+          "customer",
+          "bank",
+          "other"
+        ]
+      },
+      "PromiseState": {
+        "enum": [
+          "pending",
+          "delivered",
+          "above",
+          "below",
+          "not-delivered",
+          "overdue"
+        ]
+      },
+      "PromiseTarget": {
+        "required": [
+          "indicator",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "$ref": "#/components/schemas/Indicator"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ValueKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InitiativeStage"
+              }
+            ]
+          },
+          "low": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "high": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "PromiseTargetInput": {
+        "required": [
+          "indicator"
+        ],
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Indicator"
+              }
+            ]
+          },
+          "subject": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SlotSubject"
+              }
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InitiativeStage"
+              }
+            ]
+          },
+          "low": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "high": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "ProposalDecisionInput": {
         "required": [
           "proposal"
@@ -3884,6 +4271,79 @@
           }
         }
       },
+      "RecordInsiderTradeInput": {
+        "required": [
+          "company",
+          "source",
+          "accession",
+          "insider",
+          "role",
+          "direction",
+          "shares",
+          "tradedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "accession": {
+            "type": "string"
+          },
+          "insider": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InsiderRole"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TradeDirection"
+          },
+          "shares": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tradedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "officerTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "RecordObservationInput": {
         "required": [
           "company",
@@ -3934,6 +4394,70 @@
               "null",
               "string"
             ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RecordPromiseInput": {
+        "required": [
+          "company",
+          "author",
+          "words",
+          "target",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromiseAuthor"
+              }
+            ]
+          },
+          "words": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromiseTargetInput"
+              }
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "deadline": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           },
           "reason": {
             "type": [
@@ -5020,6 +5544,12 @@
           }
         }
       },
+      "TradeDirection": {
+        "enum": [
+          "buy",
+          "sell"
+        ]
+      },
       "Transcript": {
         "required": [
           "company",
@@ -5055,7 +5585,8 @@
           "count",
           "year",
           "flag",
-          "stage"
+          "stage",
+          "number"
         ]
       },
       "Verdict": {

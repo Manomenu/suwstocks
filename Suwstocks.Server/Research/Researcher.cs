@@ -14,6 +14,7 @@ namespace Suwstocks.Server.Research;
 internal sealed partial class Researcher(
     IResearchModel model,
     SecClient sec,
+    InsiderTrades insiders,
     TiingoClient prices,
     FinnhubClient news,
     ParallelClient web,
@@ -146,6 +147,11 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
+        var collected = await insiders.CollectAsync(company, today.AddMonths(-1), today, cancellationToken);
+        foreach (var trade in collected)
+        {
+            tally.Event(trade);
+        }
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
         var newsCheck = known is not null
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
@@ -179,7 +185,7 @@ internal sealed partial class Researcher(
         {
             return end;
         }
-        if (!judges && tally.Facts + tally.Events == 0 && !await KnowsAnythingAsync(ticker, cancellationToken))
+        if (!judges && tally.Facts + tally.Events == collected.Count && !await KnowsAnythingAsync(ticker, cancellationToken))
         {
             return ResearchEnd.Failed(ResearchFailure.NothingRecorded) with { Summary = end.Summary };
         }
@@ -457,7 +463,7 @@ internal sealed partial class Researcher(
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
         Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken))
-        || (await events.EventsAsync(ticker, null, cancellationToken)).Count > 0;
+        || (await events.EventsAsync(ticker, null, cancellationToken)).Any(@event => !@event.Kind.CollectedByCode());
 
     private static bool Known(CompanyKnowledge known) =>
         known

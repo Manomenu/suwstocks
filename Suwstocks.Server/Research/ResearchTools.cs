@@ -33,6 +33,7 @@ internal sealed class ResearchTools(
     public const string ReadTranscript = "read_transcript";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
+    public const string RecordSaid = "record_promise";
     public const string Judge = "assign_verdict";
     public const string Open = "open_thread";
     public const string Extend = "extend_thread";
@@ -172,9 +173,14 @@ internal sealed class ResearchTools(
                 Schema<RecordObservationInput>(json)
             ),
             ChatTool.Of(
+                RecordSaid,
+                "Records a promise or forecast with a deadline that someone made (the company in a report, an earnings call or a presentation; a regulator, a customer or a bank about the company or a factor it depends on), in their words, with its source; it points at the fact that will settle it, never records the promised value as a fact; a refusal says what to correct.",
+                Schema<RecordPromiseInput>(json)
+            ),
+            ChatTool.Of(
                 RecordHappening,
                 "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
-                Schema<RecordEventInput>(json)
+                WithoutCodeKinds(Schema<RecordEventInput>(json), json)
             ),
         ];
 
@@ -284,6 +290,12 @@ internal sealed class ResearchTools(
                     reason is ActionRefusal.ValueInvalid or ActionRefusal.PeriodInvalid && input.Indicator is { } indicator
                         ? IndicatorShape.Of(indicator)
                         : null
+            ),
+            RecordSaid => await RecordAsync(
+                registry.Actions.OfType<RecordPromise>().Single(),
+                arguments,
+                input => tally.Fact(input.Source?.Url),
+                cancellationToken
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),
@@ -465,6 +477,23 @@ internal sealed class ResearchTools(
 
     private static string? Trimmed(string? text) =>
         text?.Trim() is { Length: > 0 } trimmed ? trimmed[..Math.Min(trimmed.Length, MaxAnswer)] : null;
+
+    private static JsonElement WithoutCodeKinds(JsonElement schema, JsonSerializerOptions json)
+    {
+        var shape = JsonNode.Parse(schema.GetRawText());
+        var collectedByCode = Enum.GetValues<EventKind>()
+            .Where(kind => kind.CollectedByCode())
+            .Select(kind => JsonSerializer.SerializeToNode(kind, json)?.GetValue<string>())
+            .ToHashSet();
+        if (shape?["properties"]?["kind"]?["enum"] is JsonArray kinds)
+        {
+            foreach (var kind in kinds.Where(kind => collectedByCode.Contains(kind?.GetValue<string>())).ToList())
+            {
+                kinds.Remove(kind);
+            }
+        }
+        return JsonSerializer.SerializeToElement(shape);
+    }
 
     private static JsonElement Schema<T>(JsonSerializerOptions json)
     {

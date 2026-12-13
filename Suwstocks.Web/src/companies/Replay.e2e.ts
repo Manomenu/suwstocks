@@ -76,6 +76,7 @@ test.describe.serial("a history replay", () => {
         });
         await ended(page);
         expect((await runOf(page))?.startedAt.startsWith(DAY)).toBe(true);
+        expect(((await (await page.request.get("/api/clock")).json()) as { now: string }).now.startsWith(DAY)).toBe(true);
     });
 
     test("AC-history-replay-7: the first research on the day reads only what was filed by that day", async ({ page }) => {
@@ -114,7 +115,7 @@ test.describe.serial("a history replay", () => {
             OWNER,
         );
         await ended(page);
-        await page.goto(`/spolki/${COMPANY}`);
+        await page.goto(`/companies/${COMPANY}`);
         await page.getByRole("button", { name: text.buttons.showDebug, exact: true }).click();
         const panel = page.getByRole("list", { name: text.debug.title, exact: true });
         await expect(panel.getByText(text.replay.day(DAY), { exact: true })).toBeVisible();

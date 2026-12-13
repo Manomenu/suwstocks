@@ -41,6 +41,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
 - `suwgate dev slow-tests [dotnet|e2e|unit] [-n N]`: the slowest tests, a report, never a check.
 - Formatting: `dotnet csharpier format .` and `pnpm exec prettier --write .` in `Suwstocks.Web/`.
 - `just record` and `just screenshot`: see AGENTS.md.
+- `just quality-researcher`: the quality test of the researcher, run by a person on a real model against the app started with `just tmux-dev start`, to compare two versions; it spends money and never runs in the gate (`--help`).
 
 ## Settings
 

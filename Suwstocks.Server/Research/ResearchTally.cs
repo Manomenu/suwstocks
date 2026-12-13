@@ -43,8 +43,6 @@ internal sealed class ResearchTally
 
     public bool Exhausted => Spent >= Budget;
 
-    public bool HalfSpent => Spent * 2 >= Budget;
-
     public BudgetOver Over() =>
         Budget is { } budget && budget > 0
             ? new BudgetOver(Math.Max(0, Spent - budget), Math.Round(Math.Max(0, Spent - budget) / budget * 100, 1))

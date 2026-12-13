@@ -169,7 +169,11 @@ internal sealed partial class Researcher(
         }
         var budget = judges ? options.Value.Daily(set.Daily) : options.Value.First(set.Research);
         var thinking = options.Value.Thinking(judges ? set.Daily : set.Research);
-        var task = ResearchPrompt.Task(company, today) + ResearchPrompt.Budget(budget) + ResearchPrompt.Searches;
+        var task =
+            ResearchPrompt.Task(company, today)
+            + ResearchPrompt.Budget(budget)
+            + ResearchPrompt.Searches
+            + (judges ? "" : ResearchPrompt.Required(await tools.MissingAsync([], cancellationToken)));
         List<ChatMessage> conversation = judges
             ?
             [
@@ -318,18 +322,15 @@ internal sealed partial class Researcher(
     {
         var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
         var phase = ResearchPhase.Working;
+        var started = workLog.Now;
+        var tokens = 0;
         tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var next = ResearchPhases.Next(phase, tally.Exhausted, tally.HalfSpent);
-            var notice =
-                next == phase ? null
-                : next == ResearchPhase.HalfSpent ? ResearchPrompt.Spent(tally.Spent, budget)
-                : next == ResearchPhase.Finishing ? ResearchPrompt.Over(tally.Spent, budget)
-                : null;
-            if (notice is not null)
+            var next = ResearchPhases.Next(phase, tally.Exhausted);
+            if (next != phase && next == ResearchPhase.Finishing)
             {
-                conversation.Add(ChatMessage.User(notice));
+                conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
             }
             phase = next;
             if (phase == ResearchPhase.Closed)
@@ -361,12 +362,18 @@ internal sealed partial class Researcher(
             }
             tally.Spent += cost;
             tally.Searches += answer.Usage.Searches;
+            tokens += answer.Usage.PromptTokens + answer.Usage.CompletionTokens;
             LogTurn(turn, answer.FinishReason, answer.Usage.PromptTokens, answer.Usage.CompletionTokens, cost, tally.Spent, budget);
             if (answer.FinishReason == FinishReason.ContentFilter)
             {
                 return ResearchEnd.Failed(ResearchFailure.ModelRefused);
             }
             conversation.Add(answer.Message);
+            if (answer.Message.ToolCalls is not [_, ..] && answer.FinishReason == FinishReason.Length)
+            {
+                conversation.Add(ChatMessage.User(ResearchPrompt.CutOff));
+                continue;
+            }
             if (answer.Message.ToolCalls is not [_, ..] && WritesCalls(answer.Message.Content))
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.CallsAsText));
@@ -402,10 +409,18 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
-            if (!onlyFinishing && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
-            {
-                conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
-            }
+            conversation.Add(
+                ChatMessage.User(
+                    ResearchPrompt.Turn(
+                        turn,
+                        answer.Usage.PromptTokens + answer.Usage.CompletionTokens,
+                        tokens,
+                        tally.Spent,
+                        budget,
+                        workLog.Now - started
+                    )
+                )
+            );
         }
         return tools.Closed();
     }

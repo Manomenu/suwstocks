@@ -6,10 +6,12 @@ namespace Suwstocks.Server.Research;
 internal sealed class ResearchOptions
 {
     [Range(1000, 200_000)]
-    public int MaxCharactersPerRead { get; init; } = 12_000;
+    public int MaxCharactersPerRead { get; init; } = 100_000;
 
     [Range(1, 365)]
     public int BackDays { get; init; } = 90;
+
+    public int ReadLength(int? asked) => Math.Clamp(asked ?? MaxCharactersPerRead, 1, MaxCharactersPerRead);
 
     public ResearchModel Model { get; init; } = ResearchModel.OpenRouter;
 

@@ -135,6 +135,10 @@ test.describe.serial("a history replay", () => {
         await expect(page.getByText(THESIS).first()).toBeVisible();
         await ended(page);
 
+        await panel.getByLabel(text.replay.laterDay, { exact: true }).fill(DAY);
+        await expect(panel.getByRole("alert")).toHaveText(text.replay.laterOutside);
+        await expect(panel.getByRole("button", { name: text.buttons.goToDay, exact: true })).toBeDisabled();
+
         await panel.getByLabel(text.replay.laterDay, { exact: true }).fill(LATER_DAY);
         await panel.getByRole("button", { name: text.buttons.goToDay, exact: true }).click();
 

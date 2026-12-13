@@ -40,7 +40,7 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
        removes them. Without a terminal it takes the twins.
        Then it asks whether to turn the debug mode on (yes by default; it writes Debug__Enabled into .env
        or removes it); with the debug mode, whether to run the history replay instead (no by default; yes writes
-       Replay__Enabled and the replay's own database suwstocks_replay into .env, and asks whether to start the replay
+       Replay__Enabled and the replay's own database suwstocks_replay into .env, below your own database line, which stays, and asks whether to start the replay
        over on an empty replay database); without the replay, whether to empty the database (no by default; yes drops
        and recreates only the app's database, so the test databases of other checkouts stay).
        Without a terminal it takes the defaults.
@@ -68,12 +68,16 @@ has_value() {
     grep -Eq "^$1=[\"']?[^\"' ]" "$env_file" 2>/dev/null
 }
 
-forget_setting() {
+forget_line() {
     if [ -f "$env_file" ]; then
         cp -p "$env_file" "$env_file.tmp"
-        grep -Ev "^($1)=" "$env_file" >"$env_file.tmp" || true
+        grep -Ev "$1" "$env_file" >"$env_file.tmp" || true
         mv "$env_file.tmp" "$env_file"
     fi
+}
+
+forget_setting() {
+    forget_line "^($1)="
 }
 
 add_setting() {
@@ -157,7 +161,8 @@ choose_debug() {
 
 choose_replay() {
     local answer=n fresh=n
-    forget_setting 'Replay__Enabled|ConnectionStrings__Default'
+    forget_setting Replay__Enabled
+    forget_line '^ConnectionStrings__Default=.*Database=suwstocks_replay;'
     replay=0
     if ! grep -Eq '^Debug__Enabled=true' "$env_file" 2>/dev/null; then
         return

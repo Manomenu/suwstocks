@@ -15,7 +15,22 @@ internal sealed class ReplaySteps(
 {
     public ReplayState State => new(days.Current?.Day, mornings.Day(TimeProvider.System.GetUtcNow()));
 
-    public async Task<ServiceReply<ReplayState, ReplayRefusal>> StartAsync(DateOnly day, CancellationToken cancellationToken)
+    public Task<ServiceReply<ReplayState, ReplayRefusal>> StartAsync(DateOnly day, CancellationToken cancellationToken) =>
+        days.OneAtATimeAsync(() => EnterFirstAsync(day, cancellationToken), cancellationToken);
+
+    public Task<ServiceReply<ReplayState, ReplayRefusal>> NextDayAsync(CancellationToken cancellationToken) =>
+        days.OneAtATimeAsync(
+            () =>
+                days.Current is { } current
+                    ? MoveAsync(current.Day.AddDays(1), cancellationToken)
+                    : Task.FromResult(Refused(ReplayRefusal.NotStarted)),
+            cancellationToken
+        );
+
+    public Task<ServiceReply<ReplayState, ReplayRefusal>> GoToAsync(DateOnly day, CancellationToken cancellationToken) =>
+        days.OneAtATimeAsync(() => MoveAsync(day, cancellationToken), cancellationToken);
+
+    private async Task<ServiceReply<ReplayState, ReplayRefusal>> EnterFirstAsync(DateOnly day, CancellationToken cancellationToken)
     {
         if (days.Current is not null)
         {
@@ -33,12 +48,7 @@ internal sealed class ReplaySteps(
         return ServiceReply<ReplayState, ReplayRefusal>.Of(State);
     }
 
-    public Task<ServiceReply<ReplayState, ReplayRefusal>> NextDayAsync(CancellationToken cancellationToken) =>
-        days.Current is { } current
-            ? GoToAsync(current.Day.AddDays(1), cancellationToken)
-            : Task.FromResult(Refused(ReplayRefusal.NotStarted));
-
-    public async Task<ServiceReply<ReplayState, ReplayRefusal>> GoToAsync(DateOnly day, CancellationToken cancellationToken)
+    private async Task<ServiceReply<ReplayState, ReplayRefusal>> MoveAsync(DateOnly day, CancellationToken cancellationToken)
     {
         if (days.Current is not { } current)
         {

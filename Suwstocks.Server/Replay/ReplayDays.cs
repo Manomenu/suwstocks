@@ -2,11 +2,25 @@ using Npgsql;
 
 namespace Suwstocks.Server.Replay;
 
-internal sealed class ReplayDays(NpgsqlDataSource dataSource)
+internal sealed class ReplayDays(NpgsqlDataSource dataSource) : IDisposable
 {
+    private readonly SemaphoreSlim moving = new(1, 1);
     private ReplayDay? current;
 
     public ReplayDay? Current => Volatile.Read(ref current);
+
+    public async Task<T> OneAtATimeAsync<T>(Func<Task<T>> move, CancellationToken cancellationToken)
+    {
+        await moving.WaitAsync(cancellationToken);
+        try
+        {
+            return await move();
+        }
+        finally
+        {
+            moving.Release();
+        }
+    }
 
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
@@ -35,4 +49,6 @@ internal sealed class ReplayDays(NpgsqlDataSource dataSource)
         Volatile.Write(ref current, entered);
         return entered;
     }
+
+    public void Dispose() => moving.Dispose();
 }

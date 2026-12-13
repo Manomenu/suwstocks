@@ -98,6 +98,7 @@ export const en = {
         nextHint: "Runs what the app does on the morning of a new day",
         moving: "Moving on",
         laterDay: "Or a later day, up to today",
+        laterOutside: "Choose a day after the one the replay is on, up to today.",
         refusals: {
             started: "The replay has already started: go to the next day, or start the app again with a fresh replay.",
             "not-started": "The replay has not started yet: choose the day it begins on.",

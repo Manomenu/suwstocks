@@ -59,6 +59,8 @@ function dayAfter(day: string): string {
 function Move({ day, lastDay }: { day: string; lastDay: string }) {
     const client = useQueryClient();
     const [later, setLater] = useState("");
+    const earliest = dayAfter(day);
+    const outside = later !== "" && (later < earliest || later > lastDay);
     const move = useMutation({
         mutationFn: (to: string | null) => (to === null ? nextDay() : goToDay(to)),
         onSettled: () => client.invalidateQueries(),
@@ -77,19 +79,24 @@ function Move({ day, lastDay }: { day: string; lastDay: string }) {
                     id="replay-later-day"
                     type="date"
                     className="w-44"
-                    min={dayAfter(day)}
+                    min={earliest}
                     max={lastDay}
                     value={later}
                     onChange={(event) => {
                         setLater(event.target.value);
                     }}
                 />
-                <Button type="button" variant="outline" disabled={later === "" || move.isPending} onClick={() => move.mutate(later)}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={later === "" || outside || move.isPending}
+                    onClick={() => move.mutate(later)}
+                >
                     {text.buttons.goToDay}
                 </Button>
             </div>
-            <span className="max-w-xs text-sm text-muted-foreground" role={move.isError ? "alert" : undefined}>
-                {move.isPending ? replay.moving : move.isError ? refusalOf(move.error) : replay.nextHint}
+            <span className="max-w-xs text-sm text-muted-foreground" role={outside || move.isError ? "alert" : undefined}>
+                {outside ? replay.laterOutside : move.isPending ? replay.moving : move.isError ? refusalOf(move.error) : replay.nextHint}
             </span>
         </li>
     );

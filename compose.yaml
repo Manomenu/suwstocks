@@ -38,7 +38,7 @@ services:
       Parallel__BaseUrl:
       Perplexity__ApiKey: ${Perplexity__ApiKey:-}
       Perplexity__BaseUrl:
-      Research__Search: ${Research__Search:-}
+      Research__Search: ${Research__Search:-Parallel}
       AlphaVantage__ApiKey: ${AlphaVantage__ApiKey:-}
       AlphaVantage__BaseUrl:
       Logos__BaseUrl:

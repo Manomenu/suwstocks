@@ -48,7 +48,6 @@ internal static class PerplexityEndpoints
         {
             return Invalid($"query validation: between 1 and {MostQueries} queries allowed");
         }
-        var generation = state.Search(body, queries);
         var results = MaxResults(body);
         if (results is < 1 or > MostResults)
         {
@@ -71,6 +70,7 @@ internal static class PerplexityEndpoints
                 return Refused(StatusCodes.Status429TooManyRequests, "request_rate_limit_exceeded", "Time Machine request limit reached");
             }
         }
+        var generation = state.Search(body, queries);
         if (queries.Any(query => query.Contains(OutOfCredits, StringComparison.Ordinal)))
         {
             return Refused(StatusCodes.Status402PaymentRequired, "insufficient_quota", "Insufficient credits");

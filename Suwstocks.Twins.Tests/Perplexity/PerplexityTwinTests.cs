@@ -19,12 +19,13 @@ public sealed class PerplexityTwinTests
         };
 
     [Fact]
-    public async Task The_twin_keeps_every_query_it_got_and_answers_one_with_out_of_credits_in_it_with_payment_required()
+    public async Task The_twin_keeps_every_query_it_accepted_and_answers_one_with_out_of_credits_in_it_with_payment_required()
     {
         await using var twin = RunningTwin.Start([$"--Perplexity:ApiKey={Key}"]);
         var target = new PerplexityTarget(twin.PerplexityBaseAddress, Key);
 
         var found = await PerplexityWire.SearchAsync(target, Key, PerplexityWire.Search("halvard customers", 10));
+        var invalid = await PerplexityWire.SearchAsync(target, Key, PerplexityWire.Search("halvard rivals", 21));
         var refused = await PerplexityWire.SearchAsync(
             target,
             Key,
@@ -37,6 +38,7 @@ public sealed class PerplexityTwinTests
         ) ?? [];
 
         Assert.Equal(10, found.Json.GetProperty("results").GetArrayLength());
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.Status);
         Assert.Equal(HttpStatusCode.PaymentRequired, refused.Status);
         Assert.Equal(["halvard customers", $"halvard {PerplexityEndpoints.OutOfCredits}"], listed);
     }

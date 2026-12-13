@@ -53,14 +53,7 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
             {
                 var body = await response.Content.ReadAsStringAsync(cancellationToken);
                 LogStatus((int)response.StatusCode, body[..Math.Min(body.Length, MaxLoggedBody)]);
-                return ServiceReply<WebSearchFound, SearchFailure>.Of(
-                    (int)response.StatusCode switch
-                    {
-                        StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden => SearchFailure.NotConfigured,
-                        StatusCodes.Status402PaymentRequired => SearchFailure.OutOfCredits,
-                        _ => SearchFailure.Unavailable,
-                    }
-                );
+                return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailures.FromStatus((int)response.StatusCode));
             }
             var answer = await response.Content.ReadFromJsonAsync<ParallelAnswer>(Wire, cancellationToken);
             return ServiceReply<WebSearchFound, SearchFailure>.Of(
@@ -79,9 +72,7 @@ internal sealed partial class ParallelClient(HttpClient http, IOptions<ParallelO
                 )
             );
         }
-        catch (Exception error)
-            when (error is HttpRequestException or JsonException or OperationCanceledException && !cancellationToken.IsCancellationRequested
-            )
+        catch (Exception error) when (SearchFailures.IsNoAnswer(error, cancellationToken))
         {
             LogNoAnswer(error.GetType().Name);
             return ServiceReply<WebSearchFound, SearchFailure>.Of(SearchFailure.Unavailable);

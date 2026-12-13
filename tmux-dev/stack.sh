@@ -105,7 +105,7 @@ choose_researcher() {
             has_value Anthropic__ApiKey || missing+=("Anthropic__ApiKey=<twój klucz z https://platform.claude.com/settings/keys>")
         else
             has_value OpenRouter__ApiKey || missing+=("OpenRouter__ApiKey=<twój klucz z https://openrouter.ai/keys>")
-            if grep -Eq '^Research__Search=["'"'"']?Perplexity' "$env_file" 2>/dev/null; then
+            if grep -Eiq '^Research__Search=["'"'"']?Perplexity' "$env_file" 2>/dev/null; then
                 search=Perplexity
                 has_value Perplexity__ApiKey || missing+=("Perplexity__ApiKey=<twój klucz z https://console.perplexity.ai>")
             else

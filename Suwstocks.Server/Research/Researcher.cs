@@ -38,7 +38,6 @@ internal sealed partial class Researcher(
 {
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
-    private const int FinishingTurns = 2;
 
     private static readonly HashSet<string> ClosingTools =
     [
@@ -318,35 +317,31 @@ internal sealed partial class Researcher(
     )
     {
         var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
-        var told = false;
-        var turnsOver = 0;
+        var phase = ResearchPhase.Working;
         tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var over = tally.Exhausted;
-            if (over)
+            var next = ResearchPhases.Next(phase, tally.Exhausted, tally.HalfSpent);
+            var notice =
+                next == phase ? null
+                : next == ResearchPhase.HalfSpent ? ResearchPrompt.Spent(tally.Spent, budget)
+                : next == ResearchPhase.Finishing ? ResearchPrompt.Over(tally.Spent, budget)
+                : null;
+            if (notice is not null)
             {
-                if (turnsOver == FinishingTurns)
-                {
-                    break;
-                }
-                turnsOver++;
-                tools.OnlyFinishing = true;
-                if (turnsOver == 1)
-                {
-                    conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
-                }
+                conversation.Add(ChatMessage.User(notice));
             }
-            else if (!told && tally.Spent * 2 >= budget)
+            phase = next;
+            if (phase == ResearchPhase.Closed)
             {
-                told = true;
-                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(tally.Spent, budget)));
+                break;
             }
+            var onlyFinishing = ResearchPhases.OnlyFinishing(phase);
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                over ? closing : definitions,
-                turnsOver == FinishingTurns ? ResearchTools.Finish : null,
+                onlyFinishing ? closing : definitions,
+                phase == ResearchPhase.LastTurn ? ResearchTools.Finish : null,
                 thinking,
                 cancellationToken
             );
@@ -407,7 +402,7 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
-            if (!over && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            if (!onlyFinishing && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }

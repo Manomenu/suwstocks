@@ -221,11 +221,12 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             verdict = KebabCase.Of(verdict),
             stateChange = stateChange?.Change,
             stateBefore = stateChange is null ? null : KebabCase.Of(stateChange.Before),
+            now = scope.Now,
         };
         await scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                UPDATE verdicts SET replaced_at = now()
+                UPDATE verdicts SET replaced_at = @now
                 WHERE event = @event AND assumption IS NOT DISTINCT FROM @assumption AND replaced_at IS NULL
                 """,
                 parameters,
@@ -235,8 +236,8 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         return await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO verdicts (event, assumption, verdict, state_change, state_before)
-                VALUES (@event, @assumption, @verdict, @stateChange, @stateBefore) RETURNING id
+                INSERT INTO verdicts (event, assumption, verdict, state_change, state_before, at)
+                VALUES (@event, @assumption, @verdict, @stateChange, @stateBefore, @now) RETURNING id
                 """,
                 parameters,
                 cancellationToken
@@ -287,10 +288,11 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO threads (company, assumption, proposal, title) VALUES (@company, @assumption, @proposal, @title) RETURNING id",
+                "INSERT INTO threads (company, assumption, proposal, title, opened_at) VALUES (@company, @assumption, @proposal, @title, @now) RETURNING id",
                 new
                 {
                     company,
+                    now = scope.Now,
                     assumption,
                     proposal,
                     title,
@@ -324,10 +326,11 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO thread_events (thread, event, summary) VALUES (@thread, @event, @summary) RETURNING id",
+                "INSERT INTO thread_events (thread, event, summary, added_at) VALUES (@thread, @event, @summary, @now) RETURNING id",
                 new
                 {
                     thread,
+                    now = scope.Now,
                     @event,
                     summary,
                 },
@@ -339,10 +342,15 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                UPDATE threads SET closed_as = @closure, closed_at = CASE WHEN @closure::text IS NULL THEN NULL ELSE now() END
+                UPDATE threads SET closed_as = @closure, closed_at = CASE WHEN @closure::text IS NULL THEN NULL ELSE @now END
                 WHERE id = @thread
                 """,
-                new { thread, closure = closure is { } known ? KebabCase.Of(known) : null },
+                new
+                {
+                    thread,
+                    closure = closure is { } known ? KebabCase.Of(known) : null,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );

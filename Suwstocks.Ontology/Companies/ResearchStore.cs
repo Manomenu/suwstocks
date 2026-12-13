@@ -77,7 +77,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 UPDATE research_runs
-                SET ended_at = now(), failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news, searches = @searches,
+                SET ended_at = @now, failure = @failure, facts = @facts, events = @events, documents = @documents, back_days = @backDays, news = @news, searches = @searches,
                     search_unavailable = @searchUnavailable
                 WHERE id = @run AND ended_at IS NULL
                 RETURNING company
@@ -85,6 +85,7 @@ public sealed class ResearchStore(NpgsqlDataSource dataSource)
                 new
                 {
                     run = input.Run,
+                    now = scope.Now,
                     failure = input.Failure is { } failure ? KebabCase.Of(failure) : null,
                     facts = input.Facts,
                     events = input.Events,

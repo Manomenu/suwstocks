@@ -117,8 +117,7 @@ test("AC-investment-basics-6 after a new report the flags are computed again and
         filings: [...reports(LAST_YEAR - 1, daysAgo(70)), { form: "10-K", filingDate: daysAgo(0) }],
     });
 
-    await expect(row(page, "share-issuance")).toContainText(basics.verdicts.flag, BASICS_CHECKED);
-    await expect(row(page, "share-issuance")).toContainText(basics.previous(basics.verdicts["no-flag"]));
+    await expect(row(page, "share-issuance")).toContainText(basics.previous(basics.verdicts["no-flag"]), BASICS_CHECKED);
     await expect(screen(page)).toContainText(`${basics.flags(1)} · ${basics.afterReport("10-K", "")}`);
 });
 

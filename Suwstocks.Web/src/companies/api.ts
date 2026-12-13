@@ -70,6 +70,22 @@ function fetchThreads(ticker: string): Promise<CompanyThreads> {
     return dataOf(api.GET("/api/companies/{ticker}/threads", { params: { path: { ticker } } }));
 }
 
+export type Transcript = Schemas["Transcript"];
+
+export function callQuery(ticker: string, quarter: string) {
+    return queryOptions({
+        queryKey: ["call", ticker, quarter],
+        queryFn: async (): Promise<Transcript | null> => {
+            try {
+                return await dataOf(api.GET("/api/companies/{ticker}/transcripts/{quarter}", { params: { path: { ticker, quarter } } }));
+            } catch (error) {
+                if (error instanceof ApiError && error.status === 404) return null;
+                throw error;
+            }
+        },
+    });
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],

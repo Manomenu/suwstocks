@@ -29,7 +29,7 @@ public sealed class TranscriptStore(NpgsqlDataSource dataSource)
                 company.Value,
                 quarter,
                 new Uri(first.Location),
-                [.. rows.Select(row => new Statement(quarter, row.Number, row.Speaker, row.Role, row.Words))]
+                [.. rows.Select(row => new Statement(company.Value, quarter, row.Number, row.Speaker, row.Role, row.Words))]
             )
             : null;
     }

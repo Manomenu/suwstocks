@@ -2,6 +2,7 @@ import { Anchor, cn } from "@maniumek/suwfrontkit";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
+import { callPath } from "../screen/screens";
 import { text } from "../text/text";
 import type { Source } from "./knowledge";
 
@@ -24,30 +25,24 @@ export function SourceLink({ source, label }: { source: Source; label: string })
     const toggle = () => setOpen(!open);
     return (
         <span className="flex basis-full flex-col">
-            {said === null ? (
-                <span className="inline-flex items-baseline gap-1">
-                    {link}
-                    <button
-                        type="button"
-                        aria-label={text.buttons.showEvidence}
-                        aria-expanded={open}
-                        className="cursor-pointer hover:text-foreground"
-                        onClick={toggle}
-                    >
-                        <Chevron open={open} />
-                    </button>
-                </span>
-            ) : (
+            <span className="inline-flex items-baseline gap-1">
+                {said === null ? (
+                    link
+                ) : (
+                    <Anchor href={callPath(said.company, said.quarter, said.number)} title={source.title}>
+                        {knowledge.cited(label, said.quarter, said.speaker, said.role)}
+                    </Anchor>
+                )}
                 <button
                     type="button"
+                    aria-label={text.buttons.showEvidence}
                     aria-expanded={open}
-                    className="inline-flex cursor-pointer items-baseline gap-1 text-left hover:text-foreground"
+                    className="cursor-pointer hover:text-foreground"
                     onClick={toggle}
                 >
-                    {knowledge.cited(label, said.quarter, said.speaker, said.role)}
                     <Chevron open={open} />
                 </button>
-            )}
+            </span>
             {open && (
                 <span className="mt-1 flex flex-col gap-1 border-l-2 border-border pl-3 text-sm text-foreground">
                     {evidence !== null &&

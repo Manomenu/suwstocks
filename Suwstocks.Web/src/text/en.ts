@@ -165,6 +165,12 @@ export const en = {
             noise: "closed as noise",
         } satisfies Record<Schemas["ThreadClosure"], string>,
     },
+    call: {
+        title: (quarter: string) => `Earnings call ${quarter}`,
+        statements: "What was said on the call",
+        unknown: "The app has no copy of this call.",
+        page: (company: string, quarter: string) => `${company} · earnings call ${quarter}`,
+    },
     companies: {
         unknown: "This company is not here yet.",
         logo: (ticker: string) => `${ticker} logo`,
@@ -480,6 +486,7 @@ export const en = {
         wholeStatement: "whole statement",
         cited: (source: string, quarter: string, speaker: string, role: string) =>
             `${source} · ${en.knowledge.statement(quarter, speaker, role)}`,
+        speaker: (speaker: string, role: string) => `${speaker}${role === "" ? "" : ` (${role})`}`,
         statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         quarter: (quarter: string, year: string) => `Q${quarter} ${year}`,
         yes: "yes",

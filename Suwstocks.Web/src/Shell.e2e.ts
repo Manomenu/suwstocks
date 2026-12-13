@@ -75,6 +75,20 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
         const { ticker, name } = await followed(page);
         return { path: `/companies/${ticker}`, readsServer: true, ready: (shown) => shown.getByRole("heading", { level: 1, name }) };
     },
+    call: async (page) => {
+        const { ticker } = await followed(page);
+        await agent(page, "keep-transcript", {
+            company: ticker,
+            quarter: "2026Q3",
+            url: `https://example.com/${freshTicker()}`,
+            statements: [{ speaker: "Ingrid Halvard", role: "CEO", words: "Calibration software grew to a third of our revenue." }],
+        });
+        return {
+            path: `/companies/${ticker}/calls/2026Q3`,
+            readsServer: true,
+            ready: (shown) => shown.getByRole("list", { name: text.call.statements, exact: true }),
+        };
+    },
 };
 
 const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
@@ -87,6 +101,7 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
         return { path: "/companies", sentence: text.followed.empty };
     },
     company: () => Promise.resolve({ path: `/companies/${freshTicker()}`, sentence: text.companies.unknown }),
+    call: () => Promise.resolve({ path: `/companies/${freshTicker()}/calls/2026Q3`, sentence: text.call.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {

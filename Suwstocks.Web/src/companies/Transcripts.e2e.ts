@@ -109,12 +109,11 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
         .getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
     await expect(said).toBeVisible();
     await expect(page.getByRole("blockquote")).toBeHidden();
-    await said.click();
     const fact = page.getByRole("region", { name: engine, exact: true });
+    await fact.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
     await expect(fact.getByRole("blockquote")).toHaveText(WORDS);
     await fact.getByText(text.knowledge.wholeStatement, { exact: true }).click();
     await expect(fact.getByText(WHOLE, { exact: false })).toBeVisible();
-    await expect(fact.getByRole("link")).toHaveCount(0);
 
     const thread = page
         .getByRole("region", { name: text.threads.title, exact: true })
@@ -122,10 +121,36 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
     const cited = thread.getByText(text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO"), { exact: false });
     await expect(cited).toBeVisible();
     await expect(thread.getByRole("blockquote")).toBeHidden();
-    await cited.click();
+    await thread.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
     await expect(thread.getByRole("blockquote")).toHaveText(WORDS);
     await thread.getByText(text.knowledge.wholeStatement, { exact: true }).click();
     await expect(thread.getByText(WHOLE, { exact: false })).toBeVisible();
+});
+
+test("AC-call-transcripts-4: the link of a source from a call opens the whole call in the app, the cited statement marked, and a call the app has no copy of says so", async ({
+    page,
+}) => {
+    const url = await statementRead(page);
+    const engine = `Kalibracja ${fresh()}`;
+    await done(page, "record-observation", offering("HLVD", engine, url));
+
+    await page.goto("/companies/HLVD?tab=knowledge");
+    await page
+        .getByRole("region", { name: engine, exact: true })
+        .getByRole("link", { name: text.knowledge.statement("2026Q3", "Ingrid Halvard", "CEO") })
+        .click();
+
+    await expect(page.getByRole("heading", { level: 1, name: text.call.title("2026Q3") })).toBeVisible();
+    const statements = page.getByRole("list", { name: text.call.statements, exact: true }).getByRole("listitem");
+    expect(await statements.count()).toBeGreaterThan(1);
+    const cited = page.locator('[aria-current="true"]');
+    await expect(cited).toHaveCount(1);
+    await expect(cited).toContainText(text.knowledge.speaker("Ingrid Halvard", "CEO"));
+    await expect(cited).toContainText(WORDS);
+    await expect(cited).toBeInViewport();
+
+    await page.goto("/companies/HLVD/calls/2019Q1");
+    await expect(page.getByText(text.call.unknown, { exact: true })).toBeVisible();
 });
 
 test("AC-call-transcripts-2: a statement the app has no copy of cannot be cited and nothing changes", async ({ page }) => {

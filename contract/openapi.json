@@ -5565,6 +5565,7 @@
       },
       "Statement": {
         "required": [
+          "company",
           "quarter",
           "number",
           "speaker",
@@ -5573,6 +5574,9 @@
         ],
         "type": "object",
         "properties": {
+          "company": {
+            "type": "string"
+          },
           "quarter": {
             "type": "string"
           },

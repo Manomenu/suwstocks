@@ -300,7 +300,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(ToolMessage(requests[1]), ToolMessage(requests[2]));
         Assert.Contains("statement-unknown", ToolMessage(requests[3]), StringComparison.Ordinal);
         Assert.Equal(SourceKind.Transcript, source.Kind);
-        Assert.Equal(new Statement("2026Q3", 2, "Ingrid Halvard", "CEO", source.Statement?.Words ?? ""), source.Statement);
+        Assert.Equal(new Statement(Halvard, "2026Q3", 2, "Ingrid Halvard", "CEO", source.Statement?.Words ?? ""), source.Statement);
         Assert.Contains("without losing a single utility customer", source.Statement?.Words, StringComparison.Ordinal);
         Assert.DoesNotContain("apikey", source.Url.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("test-alphavantage-key", source.Url.AbsoluteUri, StringComparison.Ordinal);

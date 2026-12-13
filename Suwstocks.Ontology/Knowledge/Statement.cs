@@ -1,6 +1,6 @@
 namespace Suwstocks.Ontology.Knowledge;
 
-public sealed record Statement(string Quarter, int Number, string Speaker, string Role, string Words)
+public sealed record Statement(string Company, string Quarter, int Number, string Speaker, string Role, string Words)
 {
     private const string Fragment = "statement-";
 

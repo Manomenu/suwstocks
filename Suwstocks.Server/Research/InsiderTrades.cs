@@ -28,7 +28,7 @@ internal sealed partial class InsiderTrades(
             .Select(source => source.Url)
             .ToHashSet();
         List<Uri> recorded = [];
-        foreach (var filing in listed.Match(filings => filings, _ => []))
+        foreach (var filing in listed.Match(filings => filings, failure => Unlisted(company, failure)))
         {
             if (
                 filing.Form != Form
@@ -85,6 +85,18 @@ internal sealed partial class InsiderTrades(
         }
         return recorded;
     }
+
+    private IReadOnlyList<SecFiling> Unlisted(SecCompany company, SecFailure failure)
+    {
+        LogUnlisted(company.Ticker.Value, failure);
+        return [];
+    }
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "The filings of {Company} could not be listed ({Failure}); its insider trades wait for the next research"
+    )]
+    private partial void LogUnlisted(string company, SecFailure failure);
 
     [LoggerMessage(
         Level = LogLevel.Warning,

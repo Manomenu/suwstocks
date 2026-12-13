@@ -25,6 +25,10 @@ public sealed class SplitEvent : ActionDefinition<SplitEventInput>
         {
             return Refuse(ActionRefusal.EventIncomplete);
         }
+        if (kind.CollectedByCode())
+        {
+            return Refuse(ActionRefusal.KindCollectedByCode);
+        }
         var held = await EventStore.SourcesOfAsync(scope, split.Id, cancellationToken);
         var moving = (input.Sources ?? []).Distinct().ToList();
         if (moving.Count == 0 || moving.Count >= held.Count || moving.Except(held).Any())

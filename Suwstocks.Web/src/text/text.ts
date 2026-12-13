@@ -265,7 +265,8 @@ const pl = {
         "event-unknown": "Nie ma takiego zdarzenia.",
         "cause-invalid": "Przyczynę podaje tylko nowy ruch kursu, a przyczyną jest inne zdarzenie tej samej spółki.",
         "kind-collected-by-code": "Transakcje insiderów aplikacja zbiera sama ze zgłoszeń do urzędu: zapisz to zdarzenie jako inny rodzaj.",
-        "trade-invalid": "Transakcja insidera potrzebuje zgłoszenia, osoby, roli, kierunku i dodatniej liczby akcji.",
+        "trade-invalid":
+            "Transakcja insidera potrzebuje zgłoszenia, osoby, roli, kierunku, dodatniej liczby akcji i dodatniej ceny, gdy jest znana.",
         "merge-invalid": "Scalić można dwa różne zdarzenia tej samej spółki.",
         "split-invalid": "Wydzielić można część źródeł zdarzenia, nie wszystkie.",
         "company-already-known": "Ta spółka już tu jest.",

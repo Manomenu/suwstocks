@@ -60,7 +60,7 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.EventIncomplete);
         }
-        if (kind == EventKind.InsiderTrade)
+        if (kind.CollectedByCode())
         {
             return Refuse(ActionRefusal.KindCollectedByCode);
         }

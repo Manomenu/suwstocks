@@ -481,10 +481,13 @@ internal sealed class ResearchTools(
     private static JsonElement WithoutCodeKinds(JsonElement schema, JsonSerializerOptions json)
     {
         var shape = JsonNode.Parse(schema.GetRawText());
-        var collectedByCode = JsonSerializer.SerializeToNode(EventKind.InsiderTrade, json)?.GetValue<string>();
+        var collectedByCode = Enum.GetValues<EventKind>()
+            .Where(kind => kind.CollectedByCode())
+            .Select(kind => JsonSerializer.SerializeToNode(kind, json)?.GetValue<string>())
+            .ToHashSet();
         if (shape?["properties"]?["kind"]?["enum"] is JsonArray kinds)
         {
-            foreach (var kind in kinds.Where(kind => kind?.GetValue<string>() == collectedByCode).ToList())
+            foreach (var kind in kinds.Where(kind => collectedByCode.Contains(kind?.GetValue<string>())).ToList())
             {
                 kinds.Remove(kind);
             }

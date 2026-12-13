@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { act } from "../../e2e/actions";
+import { act, done } from "../../e2e/actions";
 import { addCompany, claudeResearches, researchEnded, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
@@ -112,6 +112,36 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     });
     expect(byResearcher.status()).toBe(422);
     expect(((await byResearcher.json()) as { code: string }).code).toBe("kind-collected-by-code");
+
+    const lawsuit = await done(page, "record-event", {
+        company: TICKER,
+        kind: "legal",
+        title: "Pozew",
+        occurredOn: sold,
+        source: { url: "https://example.com/lawsuit", kind: "press", title: "Pozew", publishedOn: sold },
+    });
+    const bySplit = await act(page, "split-event", {
+        event: lawsuit.subject?.id,
+        sources: [],
+        kind: "insider-trade",
+        title: "Moss Hana",
+        occurredOn: sold,
+    });
+    expect(bySplit.status()).toBe(422);
+    expect(((await bySplit.json()) as { code: string }).code).toBe("kind-collected-by-code");
+
+    const again = await act(page, "record-insider-trade", {
+        company: TICKER,
+        source: { url: "https://example.com/form4", kind: "regulator", title: "SEC Form 4", publishedOn: daysAgo(3) },
+        accession: "0009000032-26-000001",
+        insider: "Moss Hana",
+        role: "officer",
+        direction: "sell",
+        shares: 4000,
+        tradedOn: sold,
+        price: 17.5,
+    });
+    expect(again.ok(), await again.text()).toBe(true);
 
     await claudeResearches(TICKER);
     await researchEnded(page, TICKER);

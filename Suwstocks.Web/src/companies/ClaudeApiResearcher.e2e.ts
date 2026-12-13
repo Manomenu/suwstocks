@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { EVIDENCE } from "../../e2e/actions";
 
 import { addHere, researchEnded, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
@@ -46,7 +47,7 @@ const observation = {
     indicator: "shares-outstanding",
     period: "2025",
     value: { number: 12_500_000 },
-    source: { url: "https://example.com/opuscost-shares", kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+    source: { url: "https://example.com/opuscost-shares", kind: "press", title: "Akcje", publishedOn: "2026-11-20", evidence: EVIDENCE },
 };
 
 test("AC-claude-api-researcher-2 the amount of an Opus step follows from the price list and the usage, and adds up to what the research spent", async ({

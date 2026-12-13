@@ -66,3 +66,5 @@ export async function follow(page: Page, ticker: string): Promise<void> {
         OWNER,
     );
 }
+
+export const EVIDENCE = { kind: "quote", words: "The company reported the figure in its quarterly report." } as const;

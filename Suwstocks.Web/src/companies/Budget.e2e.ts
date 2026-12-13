@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { follow } from "../../e2e/actions";
+import { EVIDENCE, follow } from "../../e2e/actions";
 import { amountOf, budgets, claudeResearches, ownerResearches, researchEnded, scriptResearch, told, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
@@ -37,7 +37,13 @@ function shares(number: number, cost: number) {
                     indicator: "shares-outstanding",
                     period: "2025",
                     value: { number },
-                    source: { url: `https://example.com/${number}`, kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+                    source: {
+                        url: `https://example.com/${number}`,
+                        kind: "press",
+                        title: "Akcje",
+                        publishedOn: "2026-11-20",
+                        evidence: EVIDENCE,
+                    },
                 }),
             },
         ],

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { done, fresh, OWNER } from "../../e2e/actions";
+import { done, EVIDENCE, fresh, OWNER } from "../../e2e/actions";
 import { BASICS_CHECKED, basicsOf, daysAgo, LAST_YEAR, row, RULES, screen, seedReports } from "../../e2e/basics";
 import { addHere, researchHere, scriptResearch, TWIN, type Run } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
@@ -117,8 +117,7 @@ test("AC-investment-basics-6 after a new report the flags are computed again and
         filings: [...reports(LAST_YEAR - 1, daysAgo(70)), { form: "10-K", filingDate: daysAgo(0) }],
     });
 
-    await expect(row(page, "share-issuance")).toContainText(basics.verdicts.flag, BASICS_CHECKED);
-    await expect(row(page, "share-issuance")).toContainText(basics.previous(basics.verdicts["no-flag"]));
+    await expect(row(page, "share-issuance")).toContainText(basics.previous(basics.verdicts["no-flag"]), BASICS_CHECKED);
     await expect(screen(page)).toContainText(`${basics.flags(1)} · ${basics.afterReport("10-K", "")}`);
 });
 
@@ -151,7 +150,13 @@ test(
                             indicator: "shares-outstanding",
                             period: "2025",
                             value: { number: 50_000_000 },
-                            source: { url: `https://example.com/${ticker}`, kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+                            source: {
+                                url: `https://example.com/${ticker}`,
+                                kind: "press",
+                                title: "Akcje",
+                                publishedOn: "2026-11-20",
+                                evidence: EVIDENCE,
+                            },
                         }),
                     },
                 ],

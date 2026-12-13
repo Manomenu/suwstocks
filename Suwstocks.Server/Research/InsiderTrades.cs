@@ -62,7 +62,10 @@ internal sealed partial class InsiderTrades(
                 Actor.Agent,
                 new RecordInsiderTradeInput(
                     company.Ticker.Value,
-                    source,
+                    source with
+                    {
+                        Evidence = parsed.ExplanationOf(trade),
+                    },
                     filing.AccessionNumber,
                     parsed.Insider,
                     parsed.Role,

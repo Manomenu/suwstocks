@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
-import { OWNER, act, done, fresh } from "../../e2e/actions";
+import { EVIDENCE, OWNER, act, done, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 
 type Schemas = components["schemas"];
@@ -12,7 +12,7 @@ const DAY = "2025-10-28";
 const SHARE = "Share of revenue · Q3 2025";
 
 function source(kind: Schemas["SourceKind"] = "filing", title = "Raport 10-Q"): Schemas["SourceInput"] {
-    return { url: `https://example.com/${fresh(12)}`, kind, title, publishedOn: DAY };
+    return { url: `https://example.com/${fresh(12)}`, kind, title, publishedOn: DAY, evidence: EVIDENCE };
 }
 
 async function company(page: Page): Promise<string> {

@@ -4,7 +4,7 @@ import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { entriesOf } from "../../e2e/history";
-import { AGENT, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
+import { AGENT, EVIDENCE, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 import { SOLO } from "../../e2e/tags";
 
@@ -54,7 +54,13 @@ async function happened(page: Page, ticker: string, title: string, kind: Schemas
         kind,
         title,
         occurredOn: "2026-11-02",
-        source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: `Komunikat: ${title}`, publishedOn: "2026-11-02" },
+        source: {
+            url: `https://example.com/${fresh(12)}`,
+            kind: "announcement",
+            title: `Komunikat: ${title}`,
+            publishedOn: "2026-11-02",
+            evidence: EVIDENCE,
+        },
     });
     return entry.subject?.id ?? 0;
 }

@@ -2100,6 +2100,8 @@
           "source-missing",
           "source-invalid",
           "statement-unknown",
+          "evidence-missing",
+          "quote-not-said",
           "transcript-invalid",
           "subject-invalid",
           "indicator-missing",
@@ -3253,6 +3255,27 @@
           "price-move",
           "insider-trade",
           "other"
+        ]
+      },
+      "Evidence": {
+        "required": [
+          "kind",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EvidenceKind"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      },
+      "EvidenceKind": {
+        "enum": [
+          "quote",
+          "explanation"
         ]
       },
       "ExtendThreadInput": {
@@ -5368,6 +5391,16 @@
                 "$ref": "#/components/schemas/Statement"
               }
             ]
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            ]
           }
         }
       },
@@ -5393,6 +5426,16 @@
           "publishedOn": {
             "type": "string",
             "format": "date"
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            ]
           }
         }
       },
@@ -5522,6 +5565,7 @@
       },
       "Statement": {
         "required": [
+          "company",
           "quarter",
           "number",
           "speaker",
@@ -5530,6 +5574,9 @@
         ],
         "type": "object",
         "properties": {
+          "company": {
+            "type": "string"
+          },
           "quarter": {
             "type": "string"
           },

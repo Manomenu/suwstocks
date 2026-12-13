@@ -149,13 +149,14 @@ internal static partial class DefaultResearch
     private static ScriptedCall Read(JsonObject filing) =>
         new("read_filing", Json(new { accessionNumber = filing["accessionNumber"]?.GetValue<string>() }));
 
-    private static object Source(JsonObject filing) =>
+    private static object Source(JsonObject filing, object evidence) =>
         new
         {
             url = filing["url"]?.GetValue<string>(),
             kind = "filing",
             title = $"{filing["form"]?.GetValue<string>()} of {filing["filingDate"]?.GetValue<string>()}",
             publishedOn = filing["filingDate"]?.GetValue<string>(),
+            evidence,
         };
 
     private static ScriptedCall Observe(string indicator, string? engine, decimal number, JsonObject filing) =>
@@ -168,7 +169,14 @@ internal static partial class DefaultResearch
                     subject = engine is null ? null : new { name = engine },
                     period = "2025",
                     value = new { number },
-                    source = Source(filing),
+                    source = Source(
+                        filing,
+                        new
+                        {
+                            kind = "explanation",
+                            words = $"The {indicator} figure for fiscal year 2025 in the annual report's segment table.",
+                        }
+                    ),
                 }
             )
         );
@@ -182,7 +190,10 @@ internal static partial class DefaultResearch
                     kind = "capital",
                     title = "Share buyback program of up to USD 40 million",
                     occurredOn = "2026-11-17",
-                    source = Source(filing),
+                    source = Source(
+                        filing,
+                        new { kind = "quote", words = "The Board authorized the repurchase of up to $40 million of common stock." }
+                    ),
                 }
             )
         );

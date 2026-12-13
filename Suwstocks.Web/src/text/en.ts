@@ -37,6 +37,7 @@ export const en = {
         startResearch: "Start research",
         researchFirst: "Research the company",
         cancel: "Cancel",
+        showEvidence: "Show what the source says",
     },
     budget: {
         research: "Research budget",
@@ -163,6 +164,16 @@ export const en = {
             resolved: "resolved",
             noise: "closed as noise",
         } satisfies Record<Schemas["ThreadClosure"], string>,
+    },
+    call: {
+        title: (quarter: string) => {
+            const [year, number] = quarter.split("Q");
+            return number === undefined ? `Earnings call ${quarter}` : `Earnings call, Q${number} ${year}`;
+        },
+        cited: "cited at the fact",
+        statements: "What was said on the call",
+        unknown: "The app has no copy of this call.",
+        page: (company: string, quarter: string) => `${company} · earnings call ${quarter}`,
     },
     companies: {
         unknown: "This company is not here yet.",
@@ -292,6 +303,8 @@ export const en = {
         "source-missing": "The source is missing.",
         "source-invalid": "A source needs an address, a title and a date.",
         "statement-unknown": "This statement is not in the kept call transcript.",
+        "evidence-missing": "A source needs the sentences that back the fact, or one sentence on where in it the fact stands.",
+        "quote-not-said": "These words are not in the statement of the call it names.",
         "transcript-invalid": "A transcript needs a quarter and statements with their speakers.",
         "subject-invalid": "This fact is about something else.",
         "period-invalid": "The period does not fit this fact.",
@@ -473,6 +486,10 @@ export const en = {
         earlier: (count: number) => `Earlier values: ${count}`,
         recorded: (date: string) => `recorded ${date}`,
         source: (kind: string, date: string) => `${kind}, ${date}`,
+        explanation: "explanation",
+        wholeStatement: "whole statement",
+        cited: (source: string, quarter: string, speaker: string, role: string) =>
+            `${source} · ${en.knowledge.statement(quarter, speaker, role)}`,
         statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         quarter: (quarter: string, year: string) => `Q${quarter} ${year}`,
         yes: "yes",

@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { journalWithoutResearch } from "../../e2e/history";
-import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
+import { AGENT, EVIDENCE, OWNER, act, done, fresh } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 
 type Schemas = components["schemas"];
@@ -31,7 +31,13 @@ async function fact(page: Page, ticker: string, engine = "Chmura dowodów"): Pro
             subject: { name: engine },
             period: "2025-Q3",
             value: { number: 31 },
-            source: { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" },
+            source: {
+                url: `https://example.com/${fresh(12)}`,
+                kind: "filing",
+                title: "Raport 10-Q",
+                publishedOn: "2025-10-28",
+                evidence: EVIDENCE,
+            },
         },
         AGENT,
     );
@@ -286,7 +292,13 @@ test("AC-living-thesis-11 AC-thesis-threads-53: every change of the thesis and o
             kind: "legal",
             title: "Sąd dopuścił pozew zbiorowy",
             occurredOn: "2025-12-05",
-            source: { url: `https://example.com/${fresh(12)}`, kind: "court", title: "Postanowienie", publishedOn: "2025-12-05" },
+            source: {
+                url: `https://example.com/${fresh(12)}`,
+                kind: "court",
+                title: "Postanowienie",
+                publishedOn: "2025-12-05",
+                evidence: EVIDENCE,
+            },
         },
         AGENT,
     );
@@ -327,7 +339,13 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and its thr
             kind: "announcement",
             title: "Kontrakt na chmurę",
             occurredOn: "2026-11-02",
-            source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: "Announcement", publishedOn: "2026-11-02" },
+            source: {
+                url: `https://example.com/${fresh(12)}`,
+                kind: "announcement",
+                title: "Announcement",
+                publishedOn: "2026-11-02",
+                evidence: EVIDENCE,
+            },
         },
         AGENT,
     );

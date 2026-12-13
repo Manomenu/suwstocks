@@ -14,6 +14,8 @@ public enum ActionRefusal
     SourceMissing,
     SourceInvalid,
     StatementUnknown,
+    EvidenceMissing,
+    QuoteNotSaid,
     TranscriptInvalid,
     SubjectInvalid,
     IndicatorMissing,

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { journalWithoutResearch } from "../../e2e/history";
-import { fresh } from "../../e2e/actions";
+import { EVIDENCE, fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
 import { text } from "../text/text";
 
@@ -48,6 +48,7 @@ function share(ticker: string, number: number) {
             kind: "filing",
             title: "Raport 10-Q",
             publishedOn: "2025-10-28",
+            evidence: EVIDENCE,
         },
     };
 }

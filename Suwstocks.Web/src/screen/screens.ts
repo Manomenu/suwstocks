@@ -4,6 +4,7 @@ export const SCREENS = {
     "reading-list": "/",
     followed: "/companies",
     company: "/companies/:ticker",
+    call: "/companies/:ticker/calls/:quarter",
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;
@@ -76,4 +77,10 @@ export function companyPath(ticker: string, tab: CompanyTab | null = null, ancho
 
 export function knowledgeHref(anchor: string): string {
     return `${tabQuery("knowledge")}#${anchor}`;
+}
+
+export const STATEMENT_ANCHOR = (number: number | string) => `statement-${String(number)}`;
+
+export function callPath(ticker: string, quarter: string, number: number | string): string {
+    return `/companies/${encodeURIComponent(ticker)}/calls/${encodeURIComponent(quarter)}#${STATEMENT_ANCHOR(number)}`;
 }

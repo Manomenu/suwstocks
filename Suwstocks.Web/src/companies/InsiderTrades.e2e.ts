@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { act, done } from "../../e2e/actions";
+import { EVIDENCE, act, done } from "../../e2e/actions";
 import { addCompany, claudeResearches, researchEnded, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
@@ -101,6 +101,8 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
     for (const trade of await trades.all()) {
         await expect(trade.getByRole("link")).toHaveText(new RegExp(`^${knowledge.sourceKinds.regulator}, `, "u"));
         await expect(trade.getByRole("link")).toHaveAttribute("href", /\/Archives\/edgar\/data\/9000032\/\d+\/xslF345X06\/form4\.xml$/u);
+        await trade.getByRole("button", { name: text.buttons.showEvidence, exact: true }).click();
+        await expect(trade).toContainText(`${knowledge.explanation}: Table of non-derivative transactions:`);
     }
 
     const byResearcher = await act(page, "record-event", {
@@ -108,7 +110,7 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
         kind: "insider-trade",
         title: "Moss Hana",
         occurredOn: sold,
-        source: { url: "https://example.com/insider", kind: "press", title: "Insider", publishedOn: sold },
+        source: { url: "https://example.com/insider", kind: "press", title: "Insider", publishedOn: sold, evidence: EVIDENCE },
     });
     expect(byResearcher.status()).toBe(422);
     expect(((await byResearcher.json()) as { code: string }).code).toBe("kind-collected-by-code");
@@ -118,7 +120,7 @@ test("AC-company-knowledge-37: a research records by itself only the insiders' o
         kind: "legal",
         title: "Pozew",
         occurredOn: sold,
-        source: { url: "https://example.com/lawsuit", kind: "press", title: "Pozew", publishedOn: sold },
+        source: { url: "https://example.com/lawsuit", kind: "press", title: "Pozew", publishedOn: sold, evidence: EVIDENCE },
     });
     const bySplit = await act(page, "split-event", {
         event: lawsuit.subject?.id,

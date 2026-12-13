@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-08-investment-basics.html">
+<html lang="pl" data-lang="pl" data-kind="plan" data-source="docs/visual/plan/2026-12-12-stale-zapisane-raz.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Podstawy inwestycji</title>
-<meta name="claude:search" content="Draft specification page for a screen on a company page, shown right after a company is added, before any paid research and before a thesis: three growth-style conditions chosen by the owner (not a microcap: market cap above the 20th percentile of NYSE companies, growing revenue, analysts expecting earnings growth) and one red flag confirmed on 2015 to 2025 data, five-year share issuance.">
+<title>Stałe zapisane raz</title>
+<meta name="claude:search" content="Plan porządkowania dokumentacji: każda stała (wymaganie, ograniczenie, fakt, decyzja) w jednym miejscu z celem i źródłem, a specyfikacje tylko do niej linkują. Tabela powtórzeń, kroki podejścia, wybory i dwa pytania do rozstrzygnięcia.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -434,90 +434,91 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <main>
 <!-- CONTENT START -->
 <header class="doc-head">
-  <span class="doc-kind">Spec</span>
-  <h1>Zanim zbudujesz tezę, widzisz, czy spółka pasuje do stylu wzrostowego i czy ma czerwone flagi</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
+  <span class="doc-kind">Plan</span>
+  <h1>Każda stała w jednym miejscu, z celem i źródłem; specy tylko linkują</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">szkic</span></span><span>2026-12-12</span></div>
   <ul class="marks">
-    <li class="mark">6 kryteriów</li>
-    <li class="mark">3 warunki stylu, 1 flaga z badań</li>
-    <li class="mark">zaakceptowany 2026-12-10</li>
+    <li class="mark waits">czeka na Twoją zgodę</li>
+    <li class="mark waits">3 pytania</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> zaraz po dodaniu spółki, zanim wydasz pieniądze na jej badanie, w pół minuty widzisz dwie rzeczy: czy spółka pasuje do Twojego stylu (przychody rosną, analitycy podnoszą prognozy, nie jest mikrospółką) i czy ma czerwoną flagę, która na danych 2015–2025 łączy się z gorszymi zwrotami. Przykład (liczby ilustracyjne): spółka za 4 mld $, z przychodami rosnącymi o 18% rocznie i prognozą zysku wyższą na przyszły rok, pasuje do stylu, ale liczba akcji urosła w 5 lat o 60%, więc ma flagę.</p>
+  <p><b>Cel:</b> każdą twardą rzecz (wymaganie, ograniczenie, fakt, decyzję) znajdujesz w jednym miejscu, razem z celem, któremu służy, i tym, skąd jest; spec mówi tylko to, co nowe.</p>
   <ul class="leads">
-    <li><b>Inwestujesz we wzrost, na 2–10 lat.</b> Warunki stylu to Twoja decyzja, nie przewidywanie zwrotów; flagi muszą mieć za sobą dane.<span class="note">Twoja decyzja 2026-12-10</span></li>
-    <li><b>Sito jest przed badaniem i nic nie kosztuje.</b> Ma oszczędzić pieniądze na badanie spółki, której i tak nie będziesz śledzić; liczby daje SEC, kurs i dostawca prognoz, bez modelu.<span class="note">Twoja decyzja 2026-12-10</span></li>
-    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane, już po publikacji, pokazujące gorsze zwroty w horyzoncie lat; inaczej zostaje poza sitem.<span class="note">Twoja decyzja 2026-12-09</span></li>
-    <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">Twoja decyzja, zasada produktu</span></li>
-    <li><b>Każdy fakt zapisany raz.</b> Podstawy to widok na fakty wiedzy, nie ich kopia.<span class="note">Twoja decyzja, zasada produktu</span></li>
+    <li><b>Każdy fakt zapisany raz, widoki go pokazują.</b> Ta sama zasada co w produkcie, teraz dla dokumentacji.<span class="note">Zasady produktu; Twoja wiadomość z 12 grudnia</span></li>
+    <li><b>Stała bez celu nie broni się.</b> Gdy cel zniknie, stałą da się usunąć tylko wtedy, gdy wiadomo, czemu służyła.<span class="note">Twoja wiadomość z 12 grudnia; krok 3 first principles</span></li>
+    <li><b>Źródłem nie jest nasza strona researchu.</b> Te strony są jednorazowe; źródło to Twoja decyzja z datą, pomiar albo zewnętrzna dokumentacja.<span class="note">AGENTS.md</span></li>
   </ul>
-  <p class="muted">Usunięte: prognozy jako flaga z badań (działają miesiącami), rentowność z gotówki i ryzyko upadłości (brak efektu w 2015–2025), finansowanie z zewnątrz (działało tylko w mikrospółkach, które odcina próg), wycena relatywna, wzrost aktywów i kurs wobec rynku.</p>
+  <p class="muted">Usunięte: nowe kategorie (osobny plik „wymagania”, „ograniczenia”, „fakty”), bo cztery istniejące miejsca je mieszczą, a piąte byłoby kolejnym miejscem do powtarzania.</p>
 </section>
 
-<section data-role="scenarios">
-  <h2>Jak to wygląda</h2>
-  <p>Sito ma dwie części. Warunki stylu mówią, czy spółka jest z Twojej półki; flaga mówi, czy w danych takie spółki wypadały gorzej. Pokazuje: AC-investment-basics-2, 4.</p>
+<section data-role="approach">
+  <h2>Podejście</h2>
+  <p>Dziś te same stałe są przepisane w 11 z 15 speców, pod czterema różnymi etykietami źródła. Dwie twarde decyzje nie mają domu poza specami, a jedna z nich właśnie się zmienia.</p>
   <table>
-    <tr><th>Pozycja</th><th>Co dokładnie liczymy</th><th>Nie pasuje albo flaga, gdy</th><th>Skąd</th><th>Źródło danych</th></tr>
-    <tr><td>Styl: nie mikrospółka</td><td>Kapitalizacja rynkowa wobec spółek z NYSE</td><td>poniżej 20. percentyla kapitalizacji spółek z NYSE</td><td>granica mikrospółek w badaniach (Fama i French 2008; Hou, Xue i Zhang 2020); Twoja decyzja, że ich nie śledzisz</td><td>granice NYSE co miesiąc z biblioteki Kennetha Frencha, za darmo; kapitalizacja z SEC i kursu</td></tr>
-    <tr><td>Styl: przychody rosną</td><td>Średni roczny wzrost przychodów z 3 lat (jak „wzrost sprzedaży 3 lata” w danych JKP)</td><td>wzrost poniżej zera</td><td>Twoja decyzja</td><td>SEC</td></tr>
-    <tr><td>Styl: prognozy są podnoszone</td><td>Konsensus zysku na akcję na następny rok obrotowy: wyższy niż na bieżący i podniesiony wobec najstarszej znanej wartości tej samej prognozy (na start 90 dni temu; aplikacja zapisuje konsensus przy każdym przeliczeniu, więc okno z czasem rośnie)</td><td>prognoza nie wyższa albo obniżana; bez analityków „brak danych”</td><td>Twoja decyzja (za Tomaszem Trelą: liczy się trend podnoszenia prognoz, nie jeden odczyt)</td><td>Alpha Vantage, darmowy plan</td></tr>
-    <tr><td>Flaga: rozwadnianie akcji</td><td>Wzrost liczby akcji przez 5 lat (Daniel i Titman 2006)</td><td>najwyższa dziesiątka, granice wg spółek z NYSE</td><td>2015–2025: 1,12% mies. gorzej (t 2,8), także w dużych spółkach</td><td>SEC</td></tr>
+    <tr><th>Stała</th><th>Dom dziś</th><th>Powtórzona w specach</th></tr>
+    <tr><td>Każdy fakt zapisany raz</td><td>zasady produktu</td><td>6</td></tr>
+    <tr><td>Praca AI ma budżet w dolarach</td><td>zasady produktu</td><td>4</td></tr>
+    <tr><td>Produkt nie doradza</td><td>zasady produktu, Twoje preferencje</td><td>3</td></tr>
+    <tr><td>Treść tezy zmieniasz tylko Ty</td><td>ADR 0001, 0004</td><td>2</td></tr>
+    <tr><td>Ontologię zmienia tylko akcja</td><td>ADR 0001, 0003</td><td>2</td></tr>
+    <tr><td>Bramka i testy nie wołają modelu</td><td>AGENTS.md</td><td>2</td></tr>
+    <tr><td>Pierwsze badanie zlecasz Ty, kolejne ruszają same</td><td><b>brak</b>; specy na master mówią jeszcze „wszystko samo”, PR 101 już „przycisk po sicie”</td><td>3</td></tr>
+    <tr><td>Jedno wydanie rano</td><td><b>brak</b></td><td>1</td></tr>
+    <tr><td>Na start tylko spółki z USA</td><td>Twoje preferencje</td><td>1</td></tr>
   </table>
-  <p>Szkic sekcji na stronie spółki (liczby przykładowe), nie wygląd. Pokazuje: AC-investment-basics-2, 6.</p>
-  <div class="wire"><span class="wf-label">Szkic</span>
-  <div class="wf-bar"><b>Sito · spółka za 4 mld $</b><span class="wf-grow"></span><span class="wf-muted">pasuje do stylu · 1 flaga · po raporcie za III kw. 2026</span></div>
-  <div class="wf-body">
-    <div class="wf-card wf-row"><span class="wf-grow">Kapitalizacja: <b>pasuje</b></span><span class="wf-muted">1,2 mld $</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Przychody: <b>rosną</b></span><span class="wf-muted">+18% rocznie przez 3 lata</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Prognozy: <b>wzrost</b></span><span class="wf-muted">2,10 $ → 2,55 $ na akcję</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Rozwadnianie: <b>flaga</b></span><span class="wf-muted">+60% akcji w 5 lat · 95 na 100 · było: bez flagi</span></div>
+  <ol class="leads">
+    <li><b>Używana raz zostaje w specu, druga użyta idzie do wspólnego miejsca.</b> Wspólne miejsca to zasady produktu (każdy użytkownik), Twoje preferencje (tylko Ty), ADR (kilka funkcji) i AGENTS.md (jak budujemy); nic nie wydzielamy na zapas.</li>
+    <li><b>Cele też są zapisane raz; stała tylko na nie wskazuje.</b> Cel produktu i kamienie są na mapie drogi, cel funkcji w jej specu; stała ma „Służy:” z linkiem do jednego lub kilku celów i źródło (Twoja decyzja z datą, pomiar, dokumentacja), bez przepisywania celu.</li>
+    <li><b>Spec pokazuje stałą tylko przez skutek.</b> W „Cel i stałe” zostaje jedno zdanie, co stała znaczy dla tej funkcji, i link; samo powtórzenie znika.</li>
+    <li><b>Dwie stałe bez domu dostają dom.</b> „Kto uruchamia badanie” i „jedno wydanie rano” trafiają tam, gdzie wybierzesz niżej, w wersji, którą potwierdzisz.</li>
+  </ol>
+  <div class="media-pair">
+    <figure class="media before"><p><b>Każdy fakt jest zapisany raz, a ekrany tylko go pokazują.</b> Wiedza zebrana dwa razy rozjeżdża się i przestaje być wiarygodna.<br><span class="muted">stała produktu</span></p><figcaption>Przed: spec „Wiedza o spółce” przepisuje zasadę własnymi słowami</figcaption></figure>
+    <figure class="media after"><p><b>Ponowne badanie dopisuje źródło, nie drugi fakt.</b> Ta sama wartość z nowego raportu to jeden wpis z dwoma źródłami.<br><span class="muted">→ zasada: każdy fakt zapisany raz</span></p><figcaption>Po: tylko skutek dla tej funkcji i link do zasady</figcaption></figure>
   </div>
-</div>
 </section>
 
-<section data-role="acceptance">
-  <h2>Co obiecujemy</h2>
-  <h3>Gdy dodajesz spółkę</h3>
-  <ul class="checks">
-    <li><code>AC-investment-basics-2</code> <b>Sito widać przed badaniem.</b> Zaraz po dodaniu spółki, zanim zlecisz jej badanie, strona spółki pokazuje każdy warunek stylu i każdą flagę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a przy spółce na liście stoi, czy pasuje do stylu i ile ma flag.</li>
-    <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej spółki przy najbliższym przeliczeniu sita.</li>
-    <li><code>AC-investment-basics-8</code> <b>Przy każdej pozycji widać, skąd jest.</b> Warunek stylu mówi „Twoja decyzja”, a flaga pokazuje pozycję spółki na skali 0–100 i nazwę badania, z którego pochodzi jej reguła.</li>
-    <li><code>AC-investment-basics-4</code> <b>Brak liczby to odpowiedź „brak danych” z powodem.</b> Odpowiedź nigdy nie powstaje z niepełnych okien ani z liczby zgadniętej przez model.</li>
-    <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania ani monitoringu.</li>
-  </ul>
-  <h3>Gdy spółka publikuje raport kwartalny</h3>
-  <ul class="checks">
-    <li><code>AC-investment-basics-6</code> <b>Po nowym raporcie sito liczy się od nowa i pokazuje zmiany.</b> Gdy w SEC pojawia się nowy raport kwartalny albo roczny, flagi liczą się z nowych liczb, a odpowiedź inna niż przed raportem pokazuje obok poprzednią, np. „było: bez flagi”.</li>
-  </ul>
-</section>
-
-<section data-role="decisions">
-  <h2>Czego nie obiecujemy i dlaczego</h2>
+<section data-role="choices">
+  <h2>Wybory</h2>
   <ul class="leads">
-    <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
-    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna pozycja sita go nie potrzebuje; gdyby kiedyś trzeba było, sito dostanie jeden stały, mały budżet, bez ustawień.<span class="note">Twoja decyzja 2026-12-10</span></li>
-    <li><b>Wycena relatywna jest pracą przy tezie, nie flagą.</b> Każdy sektor i każda firma wycenia się inaczej, a „wartość” po 2005 roku nie daje przewagi, więc jedna reguła by tu kłamała.</li>
-    <li><b>Warunki stylu to warunek trzymania spółki latami, nie prognoza kursu.</b> Biznes, który się zwija, trudno trzymać 5 czy 10 lat; za to rynek często płaci za wzrost z góry, więc to, czy cena go nie przepłaca, oceniasz przy tezie.<span class="note">Robeco 2025 (dane JKP 1963–2023); Linnainmaa, Zhang i Zhou</span></li>
-    <li><b>Próg mikrospółek liczy się sam.</b> To 20. percentyl kapitalizacji spółek z NYSE, publikowany co miesiąc w bibliotece danych Kennetha Frencha, więc rośnie z rynkiem i inflacją bez poprawiania; odcina około połowy spółek z USA, ale tylko 2–3% wartości rynku, bo na NASDAQ i OTC jest mnóstwo maleńkich firm.<span class="note">Hou, Xue i Zhang 2020: mikrospółki to średnio 61% spółek i 3% kapitalizacji</span></li>
-    <li><b>Próg chroni przed innym zachowaniem, nie przed niższym zwrotem.</b> Na tej granicy w teście 2015–2025 pękają flagi działające tylko w mikrospółkach; małe spółki dobrej jakości dawały premię, więc odcięcie to Twój wybór półki, nie przewidywanie.<span class="note">Asness i in. 2018, „Size matters, if you control your junk”</span></li>
-    <li><b>Na start wystarczy test z 10 lat.</b> Flaga jest istotna (t 2,8) i działa też w dużych spółkach; mocniejszy test (wszystkie lata od publikacji, 2006–2025, z trzymaniem przez lata) jest w „Na później”.<span class="note">Serie Open Source Asset Pricing, wydanie 2026.10</span></li>
-    <li><b>Na razie jedna reguła dla spółek w każdej fazie.</b> Osobne flagi dla spółek dojrzałych i rosnących bardzo szybko wejdą, gdy znajdzie się badanie, które pokaże, że działają inaczej; pomysł czeka w „Na później”.</li>
+    <li><b>Stała wskazuje cel, zamiast go przepisywać.</b> Jedna stała może służyć kilku celom, a jeden cel ma wiele stałych; przepisany cel rozjechałby się tak samo jak przepisana stała.<span class="note">Nie: cel słowami przy każdej stałej, bo cele powielałyby się w kilkunastu miejscach.</span></li>
+    <li><b>Pilnuje struktura, nie proza: sprawdzenie strony speca odrzuca stałą bez źródła.</b> Źródło każdej stałej w „Cel i stałe” musi być linkiem do wspólnego miejsca albo decyzją z datą; agent, który przepisze zasadę bez linku, dostaje czerwony krok i zdanie, jak to naprawić.<span class="note">Nie: test, który szuka zasad w tekście speców, bo łapałby słowa, nie sens.</span></li>
+    <li><b>Tę samą stałą w dwóch specach znajduje cotygodniowy garden i proponuje jej przeniesienie.</b> To ocena sensu, więc robi ją agent raz w tygodniu, a nie bramka przy każdej zmianie.<span class="note">Skill pisania speca dostaje jedno zdanie: najpierw przeczytaj wspólne miejsca i linkuj.</span></li>
+    <li><b>Specy poprawiam w miejscu i republikuję ich artefakty.</b> Zmiana dotyczy tylko „Cel i stałe”, kryteria i ich id zostają.<span class="note">Nie: nowe wersje speców, bo kryteria i testy się nie zmieniają.</span></li>
+    <li><b>Przy okazji: źródło „research Transkrypty” w specu transkryptów zamieniam na Twoją decyzję z 10 grudnia.</b> To jedyny spec, który cytuje naszą stronę researchu.</li>
   </ul>
-  <div class="cols">
-    <div class="rejected"><h4>Okna i progi z głowy, np. 3 lata albo 2% rocznie.</h4><p>„Czemu 3, a nie 5?” nie ma odpowiedzi; badania liczą z ostatniego roku i porównują skrajne dziesiątki.</p></div>
-    <div class="rejected"><h4>Stała kwota albo percentyl wszystkich spółek z USA.</h4><p>250 mln $ trzeba by poprawiać o inflację, a dolne 20% wszystkich spółek wyznaczają same mikrospółki, więc granica wypada za nisko.</p></div>
-    <div class="rejected"><h4>Cena docelowa analityków jako „prognoza”.</h4><p>Cena docelowa podąża za kursem, więc mówi głównie, że kurs już wzrósł; rewizje prognoz zysku mówią o firmie.</p></div>
-  </div>
 </section>
 
+<section data-role="open">
+  <h2>Do rozstrzygnięcia</h2>
+  <form class="questions">
+    <fieldset data-id="q0">
+      <legend>Która wersja obowiązuje: „pierwsze badanie zlecasz Ty przyciskiem po sicie, kolejne ruszają same”?</legend>
+      <p class="why">Tak mówi PR 101 (Twoja decyzja z 10 grudnia); specy na master mówią jeszcze, że badanie rusza samo od dodania spółki.</p>
+      <label data-recommended><input type="radio" name="q0" value="pr101"><span><b>Tak, wersja z PR 101</b><small>zapiszę ją jako stałą, stara znika ze speców</small></span></label>
+      <label><input type="radio" name="q0" value="auto"><span><b>Nie, badanie rusza samo od dodania</b><small>PR 101 trzeba wtedy poprawić</small></span></label>
+    </fieldset>
+    <fieldset data-id="q1">
+      <legend>Gdzie zapisać „kto uruchamia badanie” i „jedno wydanie rano”?</legend>
+      <p class="why">Obie dotyczą każdego użytkownika i kilku funkcji, a nie mają domu poza specami.</p>
+      <label data-recommended><input type="radio" name="q1" value="principles"><span><b>Zasady produktu, plus nowy ADR, który zastępuje to zdanie z 0003</b><small>zasada mówi cel i czego odmawia, ADR prostuje historię decyzji</small></span></label>
+      <label><input type="radio" name="q1" value="adr"><span><b>Tylko nowy ADR</b><small>mniej w zasadach, ale recenzja PR nie sprawdza zmian względem ADR-ów</small></span></label>
+    </fieldset>
+    <fieldset data-id="q2">
+      <legend>Instrukcje projektu powtarzają cztery stałe. Zamienić je na odnośnik do zasad produktu?</legend>
+      <p class="why">To piąte miejsce z tymi samymi zdaniami; zmieniasz je sam w ustawieniach projektu.</p>
+      <label data-recommended><input type="radio" name="q2" value="link"><span><b>Tak, jeden odnośnik</b><small>stałe żyją tylko w repo, wątki czytają je stamtąd</small></span></label>
+      <label><input type="radio" name="q2" value="keep"><span><b>Zostaw</b><small>każdy wątek widzi je od razu, bez czytania pliku</small></span></label>
+    </fieldset>
+  </form>
+</section>
 
-
-<p class="muted">Szczegóły na pytanie: badania za każdą regułą, dlaczego te okna, jak liczymy wartość firmy, skąd kurs i S&amp;P 500.</p>
+<p class="muted">Szczegóły na pytanie: lista speców i zdań, które znikają; źródła, które dopiszę do każdej zasady produktu.</p>
 <!-- CONTENT END -->
+
 </main>
 </div>
 

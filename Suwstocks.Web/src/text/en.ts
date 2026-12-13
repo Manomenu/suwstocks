@@ -38,7 +38,9 @@ export const en = {
         goToDay: "Go to this day",
         showDebug: "Show debug mode",
         startResearch: "Start research",
+        researchFirst: "Research the company",
         cancel: "Cancel",
+        showEvidence: "Show what the source says",
     },
     budget: {
         research: "Research budget",
@@ -186,6 +188,16 @@ export const en = {
             noise: "closed as noise",
         } satisfies Record<Schemas["ThreadClosure"], string>,
     },
+    call: {
+        title: (quarter: string) => {
+            const [year, number] = quarter.split("Q");
+            return number === undefined ? `Earnings call ${quarter}` : `Earnings call, Q${number} ${year}`;
+        },
+        cited: "cited at the fact",
+        statements: "What was said on the call",
+        unknown: "The app has no copy of this call.",
+        page: (company: string, quarter: string) => `${company} · earnings call ${quarter}`,
+    },
     companies: {
         unknown: "This company is not here yet.",
         logo: (ticker: string) => `${ticker} logo`,
@@ -193,7 +205,42 @@ export const en = {
         notFollowed: "You do not follow this company.",
         back: "Back to the list",
         tabs: "Parts of the company page",
-        tabNames: { overview: "Overview", threads: "Threads", knowledge: "Knowledge" },
+        tabNames: { overview: "Overview", threads: "Threads", knowledge: "Knowledge", flags: "Red flags" },
+    },
+    basics: {
+        title: "Red flags",
+        pending: "Counting the red flags. It takes a moment and costs nothing.",
+        rules: {
+            "share-issuance": "Share dilution",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        verdicts: {
+            flag: "flag",
+            "no-flag": "no flag",
+            "no-data": "no data",
+        } satisfies Record<Schemas["BasicsVerdict"], string>,
+        flags: (count: number) => `red flags: ${String(count)}`,
+        reportForms: {
+            "annual-report": "10-K",
+            "quarterly-report": "10-Q",
+        } satisfies Record<Schemas["ReportForm"], string>,
+        afterReport: (form: string, day: string) => `after the ${form} of ${day}`,
+        noReport: "no quarterly or annual report",
+        previous: (verdict: string) => `was: ${verdict}`,
+        studies: {
+            "share-issuance": "Daniel and Titman 2006",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        position: (position: number) => `${position} of 100`,
+        scale: (position: number, flagFrom: number, line: string) =>
+            `${position} of 100 NYSE companies; a flag from ${flagFrom}, that is from ${line}`,
+        gaps: {
+            "filings-unavailable": "the company's reports are unavailable right now; I will check them again",
+            "no-figures": "the company does not report figures in its US exchange filings",
+            "short-share-history": "the annual reports do not cover a full 5 years of share counts",
+            "breakpoints-pending": "the NYSE company bounds are still being computed",
+        } satisfies Record<Schemas["BasicsGap"], string>,
+        noData: (reason: string) => `no data: ${reason}`,
+        percent: (amount: string) => `${amount}%`,
+        issuance: (percent: string, from: string, to: string) => `${percent} shares in 5 years, ${from}–${to}`,
     },
     followed: {
         title: "Followed companies",
@@ -236,6 +283,7 @@ export const en = {
             "owner-via-claude": "You, through Claude",
             "owner-via-agent": "Automatically, after your decision",
             "morning-run": "Morning run",
+            "basics-check": "Red flags, computed by code",
             "owner-in-debug": "You, in debug mode",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
@@ -265,6 +313,7 @@ export const en = {
             "record-promise": "Recorded a promise",
             "set-daily-budget": "Changed the daily budget",
             "keep-transcript": "Kept the earnings call transcript",
+            "record-basics": "Counted the red flags",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -277,6 +326,8 @@ export const en = {
         "source-missing": "The source is missing.",
         "source-invalid": "A source needs an address, a title and a date.",
         "statement-unknown": "This statement is not in the kept call transcript.",
+        "evidence-missing": "A source needs the sentences that back the fact, or one sentence on where in it the fact stands.",
+        "quote-not-said": "These words are not in the statement of the call it names.",
         "transcript-invalid": "A transcript needs a quarter and statements with their speakers.",
         "subject-invalid": "This fact is about something else.",
         "period-invalid": "The period does not fit this fact.",
@@ -319,6 +370,7 @@ export const en = {
         "factor-unknown": "No company depends on a factor of this name.",
         "promise-incomplete": "A promise needs its author and their words.",
         "promise-target-invalid": "A promise must point at a fact with a number or at an initiative stage that will settle it.",
+        "basics-incomplete": "A red flag check must have an answer for every flag.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Thesis",
@@ -457,6 +509,10 @@ export const en = {
         earlier: (count: number) => `Earlier values: ${count}`,
         recorded: (date: string) => `recorded ${date}`,
         source: (kind: string, date: string) => `${kind}, ${date}`,
+        explanation: "explanation",
+        wholeStatement: "whole statement",
+        cited: (source: string, quarter: string, speaker: string, role: string) =>
+            `${source} · ${en.knowledge.statement(quarter, speaker, role)}`,
         statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         quarter: (quarter: string, year: string) => `Q${quarter} ${year}`,
         yes: "yes",

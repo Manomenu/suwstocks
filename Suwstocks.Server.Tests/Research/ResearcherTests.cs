@@ -49,6 +49,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             kind = "filing",
             title = "10-K za 2025",
             publishedOn = "2026-02-24",
+            evidence = new { kind = "explanation", words = "Shares outstanding on the cover page of the annual report." },
         };
 
     private static ScriptedCall Shares(object? source) =>
@@ -256,6 +257,11 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                         kind,
                         title = "Rozmowa wynikowa 2026Q3",
                         publishedOn = "2026-10-29",
+                        evidence = new
+                        {
+                            kind = "quote",
+                            words = quarter == "2026Q2" ? "Demand from utilities stayed strong" : "we raised prices by six percent",
+                        },
                     },
                 }
             )
@@ -294,7 +300,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(ToolMessage(requests[1]), ToolMessage(requests[2]));
         Assert.Contains("statement-unknown", ToolMessage(requests[3]), StringComparison.Ordinal);
         Assert.Equal(SourceKind.Transcript, source.Kind);
-        Assert.Equal(new Statement("2026Q3", 2, "Ingrid Halvard", "CEO", source.Statement?.Words ?? ""), source.Statement);
+        Assert.Equal(new Statement(Halvard, "2026Q3", 2, "Ingrid Halvard", "CEO", source.Statement?.Words ?? ""), source.Statement);
         Assert.Contains("without losing a single utility customer", source.Statement?.Words, StringComparison.Ordinal);
         Assert.DoesNotContain("apikey", source.Url.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("test-alphavantage-key", source.Url.AbsoluteUri, StringComparison.Ordinal);
@@ -437,6 +443,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     public async Task The_run_ends_finished_two_replies_after_its_budget_is_spent_and_a_read_is_cut_to_the_size_limit()
     {
         await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
+        await ResearchedAsync(limited, Halvard, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(

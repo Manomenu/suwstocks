@@ -22,7 +22,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         """;
 
     private static readonly string SelectSources = $"""
-        SELECT es.event AS Backs, {SourceRow.Columns}
+        SELECT es.event AS Backs, {SourceRow.Columns("es")}
         FROM event_sources es JOIN {SourceRow.Sources} ON src.id = es.source JOIN events e ON e.id = es.event
         WHERE e.company = @company AND {AsOf.Holds("es.added_at", "es.removed_at")}
         ORDER BY src.published_on, src.id
@@ -130,15 +130,22 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
             )
         );
 
-    internal static Task BackAsync(ActionScope scope, long @event, long source, CancellationToken cancellationToken) =>
+    internal static Task BackAsync(ActionScope scope, long @event, long source, Evidence? evidence, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO event_sources (event, source, added_at) VALUES (@event, @source, @now) ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING",
+                """
+                INSERT INTO event_sources (event, source, added_at, evidence_kind, evidence) VALUES (@event, @source, @now, @kind, @words)
+                ON CONFLICT (event, source) WHERE removed_at IS NULL DO UPDATE SET
+                    evidence_kind = COALESCE(event_sources.evidence_kind, EXCLUDED.evidence_kind),
+                    evidence = COALESCE(event_sources.evidence, EXCLUDED.evidence)
+                """,
                 new
                 {
                     @event,
                     source,
                     now = scope.Now,
+                    kind = evidence?.KindColumn,
+                    words = evidence?.WordsColumn,
                 },
                 cancellationToken
             )
@@ -219,9 +226,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO event_sources (event, source, added_at)
-                SELECT @to, source, @now FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
-                ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING;
+                INSERT INTO event_sources (event, source, added_at, evidence_kind, evidence)
+                SELECT @to, source, @now, evidence_kind, evidence FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
+                ON CONFLICT (event, source) WHERE removed_at IS NULL DO UPDATE SET
+                    evidence_kind = COALESCE(event_sources.evidence_kind, EXCLUDED.evidence_kind),
+                    evidence = COALESCE(event_sources.evidence, EXCLUDED.evidence);
                 UPDATE event_sources SET removed_at = @now WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
                 """,
                 new

@@ -2,6 +2,7 @@ import { AppTitle, ErrorBoundary, ErrorScreen, LinkProvider } from "@maniumek/su
 import type { ReactNode } from "react";
 import { type DefaultParams, Redirect, useLocation, useRouter } from "wouter";
 
+import { CallScreen } from "./companies/CallScreen";
 import { CompanyScreen } from "./companies/CompanyScreen";
 import { DebugPanel } from "./companies/DebugPanel";
 import { FollowedScreen } from "./companies/FollowedScreen";
@@ -14,6 +15,7 @@ const VIEWS: Record<ScreenName, (params: DefaultParams) => ReactNode> = {
     "reading-list": () => <ReadingListScreen />,
     followed: () => <FollowedScreen />,
     company: (params) => <CompanyScreen ticker={params["ticker"] ?? ""} />,
+    call: (params) => <CallScreen ticker={params["ticker"] ?? ""} quarter={params["quarter"] ?? ""} />,
 };
 
 export function App() {

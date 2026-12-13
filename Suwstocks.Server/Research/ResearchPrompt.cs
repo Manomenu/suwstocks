@@ -41,6 +41,11 @@ internal static class ResearchPrompt
           "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
           "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
+        - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
+          "quote" with the one to three key sentences that back the fact, word for word (translated into English when the
+          document is in another language; a call's statement word for word, parts left out joined with ...), or, only
+          when the document has no sentence to quote (a table, XBRL figures, a chart, a picture), kind "explanation" with
+          one sentence on where in the document and which item, period and value back the fact. A price move needs none.
         - No opinions, no forecasts of your own, no advice to buy or sell.
         - Write titles, names and text values in English. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).

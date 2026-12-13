@@ -17,6 +17,8 @@ const REPLAY_SERVER = `http://127.0.0.1:${SERVER_PORT + 30000}`;
 const REPLAY_WEB_PORT = WEB_PORT + 30000;
 const REPLAY_DATABASE = `${DATABASE}_replay`;
 const REPLAY_CONNECTION = CONNECTION.replace(/Database=[^;]+/u, `Database=${REPLAY_DATABASE}`);
+const SEC_REQUESTS_PER_SECOND = 10;
+const SERVERS_SHARING_THE_TWIN = 3;
 
 process.env["E2E_TWIN_URL"] = TWIN;
 process.env["E2E_CLAUDE_SERVER_URL"] = CLAUDE_SERVER;
@@ -45,6 +47,7 @@ const services = {
     Parallel__BaseUrl: `${TWIN}/parallel/`,
     Parallel__ApiKey: TWIN_KEY,
     Logos__BaseUrl: `${TWIN}/logos/`,
+    Basics__Interval: "00:00:02",
     Debug__Enabled: "true",
 };
 
@@ -61,6 +64,7 @@ export default defineConfig(
                 url: `${TWIN}/openrouter/twin/requests`,
                 env: {
                     Twin__Url: TWIN,
+                    Sec__RequestsPerSecond: String(SEC_REQUESTS_PER_SECOND * SERVERS_SHARING_THE_TWIN),
                     OpenRouter__ApiKey: TWIN_KEY,
                     OpenRouter__Models__0: MODEL,
                     Anthropic__ApiKey: TWIN_KEY,
@@ -94,6 +98,7 @@ export default defineConfig(
                     Research__Model: "Claude",
                     Research__Budgets__Claude__Recommended__First: "0.05",
                     MorningRun__Enabled: "false",
+                    Basics__Enabled: "false",
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

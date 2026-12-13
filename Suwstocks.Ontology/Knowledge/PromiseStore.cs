@@ -57,15 +57,22 @@ internal static class PromiseStore
         );
     }
 
-    public static Task BackAsync(ActionScope scope, long promise, long source, CancellationToken cancellationToken) =>
+    public static Task BackAsync(ActionScope scope, long promise, long source, Evidence? evidence, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO promise_sources (promise, source, added_at) VALUES (@promise, @source, @now) ON CONFLICT DO NOTHING",
+                """
+                INSERT INTO promise_sources (promise, source, added_at, evidence_kind, evidence) VALUES (@promise, @source, @now, @kind, @words)
+                ON CONFLICT (promise, source) DO UPDATE SET
+                    evidence_kind = COALESCE(promise_sources.evidence_kind, EXCLUDED.evidence_kind),
+                    evidence = COALESCE(promise_sources.evidence, EXCLUDED.evidence)
+                """,
                 new
                 {
                     promise,
                     source,
                     now = scope.Now,
+                    kind = evidence?.KindColumn,
+                    words = evidence?.WordsColumn,
                 },
                 cancellationToken
             )

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { text } from "../text/text";
-import { done, follow, followNothing, fresh, OWNER } from "../../e2e/actions";
+import { EVIDENCE, OWNER, done, follow, followNothing, fresh } from "../../e2e/actions";
 import { researchRead, startFollowingHere } from "../../e2e/research";
 import { SOLO } from "../../e2e/tags";
 
@@ -22,7 +22,7 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
         indicator: "competitor-strength",
         subject: { name: competitor.ticker, ticker: competitor.ticker },
         value: { text: "szersza oferta" },
-        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02" },
+        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02", evidence: EVIDENCE },
     });
     await follow(page, stopped.ticker);
     await done(page, "stop-following-company", { ticker: stopped.ticker }, OWNER);
@@ -46,7 +46,7 @@ test("AC-followed-companies-3 AC-followed-companies-4 AC-followed-companies-5 th
     await page.goto("/companies");
     const rows = page.getByRole("list", { name: text.followed.title }).getByRole("listitem").filter({ hasText: run });
 
-    await expect(rows).toHaveText([first, second, clicked].map((company) => `${company.name}${company.ticker}`));
+    await expect(rows).toHaveText([first, second, clicked].map((company) => new RegExp(`^${company.name}${company.ticker}`)));
     for (const company of [first, second]) {
         const row = rows.filter({ hasText: company.ticker });
         await expect(

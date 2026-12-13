@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
-import { act, done, fresh } from "../../e2e/actions";
+import { EVIDENCE, act, done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import { addCompany } from "../../e2e/research";
 
@@ -9,7 +9,7 @@ type Schemas = components["schemas"];
 type Target = Schemas["PromiseTargetInput"];
 
 function source(kind: Schemas["SourceKind"] = "filing", publishedOn = "2026-02-24"): Schemas["SourceInput"] {
-    return { url: `https://example.com/${fresh(12)}`, kind, title: "Komunikat wynikowy", publishedOn };
+    return { url: `https://example.com/${fresh(12)}`, kind, title: "Komunikat wynikowy", publishedOn, evidence: EVIDENCE };
 }
 
 async function company(page: Page): Promise<string> {

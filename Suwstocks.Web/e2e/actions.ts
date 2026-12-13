@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
-import { addCompany, researchRead, researchStartedBy } from "./research";
+import { addCompany, ownerResearches, researchRead, researchStartedBy } from "./research";
 
 type Schemas = components["schemas"];
 type Headers = Record<string, string>;
@@ -27,6 +27,7 @@ export async function done(
     expect(response.ok(), await response.text()).toBe(true);
     const entry = (await response.json()) as Schemas["JournalEntry"];
     const startsResearch = action === "change-thesis" || action === "accept-proposal";
+    if (action === "add-company") await ownerResearches(page, entry.company);
     if (action === "add-company" || (startsResearch && (await researchStartedBy(page, entry)))) await researchRead(page, entry.company);
     return entry;
 }
@@ -65,3 +66,5 @@ export async function follow(page: Page, ticker: string): Promise<void> {
         OWNER,
     );
 }
+
+export const EVIDENCE = { kind: "quote", words: "The company reported the figure in its quarterly report." } as const;

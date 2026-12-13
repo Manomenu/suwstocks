@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { entriesOf, journalWithoutResearch } from "../../e2e/history";
-import { done, follow, fresh, readEverything } from "../../e2e/actions";
+import { EVIDENCE, done, follow, fresh, readEverything } from "../../e2e/actions";
 import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
-import { researchRead, startFollowingHere } from "../../e2e/research";
+import { addHere, researchRead, startFollowingHere } from "../../e2e/research";
 import { RESEARCH, SOLO } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -43,13 +43,12 @@ test("AC-followed-companies-6 a name sent by Claude or with a competitor's fact 
         claude.callTool({ name: "add-company", arguments: { ownerAsked: true, input: { ticker, name: "xd" } } }),
     );
     expect(added.isError).not.toBe(true);
-    await researchRead(page, ticker);
     await done(page, "record-observation", {
         company: ticker,
         indicator: "competitor-strength",
         subject: { name: "xd", ticker: rival },
         value: { text: "szersza oferta" },
-        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02" },
+        source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02", evidence: EVIDENCE },
     });
     await page.goto(`/companies/${ticker}`);
 
@@ -90,7 +89,7 @@ test(
 test("a refused addition says why in English", async ({ page }) => {
     await page.goto("/companies/TOOLONG");
 
-    await startFollowingHere(page);
+    await addHere(page);
 
     await expect(page.getByRole("alert")).toHaveText(
         "Enter the ticker of a company listed in the US: 1 to 5 letters, such as AAPL or BRK.B.",

@@ -70,6 +70,22 @@ function fetchThreads(ticker: string): Promise<CompanyThreads> {
     return dataOf(api.GET("/api/companies/{ticker}/threads", { params: { path: { ticker } } }));
 }
 
+export type Transcript = Schemas["Transcript"];
+
+export function callQuery(ticker: string, quarter: string) {
+    return queryOptions({
+        queryKey: ["call", ticker, quarter],
+        queryFn: async (): Promise<Transcript | null> => {
+            try {
+                return await dataOf(api.GET("/api/companies/{ticker}/transcripts/{quarter}", { params: { path: { ticker, quarter } } }));
+            } catch (error) {
+                if (error instanceof ApiError && error.status === 404) return null;
+                throw error;
+            }
+        },
+    });
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],
@@ -108,8 +124,8 @@ export function pricesQuery(ticker: string) {
     });
 }
 
-export function addCompany(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, budget } }));
+export function addCompany(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker } }));
 }
 
 export const budgetOptionsQuery = queryOptions({
@@ -189,4 +205,33 @@ export function goToDay(day: string): Promise<ReplayState> {
 
 export function researchAgain(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/research-company", { body: { ticker }, params: { header: { Actor: "owner-in-debug" } } }));
+}
+
+export type CompanyBasics = Schemas["CompanyBasics"];
+export type BasicsAnswer = Schemas["BasicsAnswer"];
+export type BasicsSummary = Schemas["BasicsSummary"];
+
+async function fetchBasics(ticker: string): Promise<CompanyBasics | null> {
+    try {
+        return await dataOf(api.GET("/api/companies/{ticker}/basics", { params: { path: { ticker } } }));
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+    }
+}
+
+export function basicsQuery(ticker: string) {
+    return queryOptions({
+        queryKey: ["basics", ticker],
+        queryFn: () => fetchBasics(ticker),
+    });
+}
+
+export const basicsListQuery = queryOptions({
+    queryKey: ["basics"],
+    queryFn: () => dataOf(api.GET("/api/basics")),
+});
+
+export function researchFirst(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/research-company", { body: { ticker, budget } }));
 }

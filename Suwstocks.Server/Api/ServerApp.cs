@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Suwbackkit.Server;
 using Suwstocks.Ontology;
+using Suwstocks.Server.Basics;
 using Suwstocks.Server.Logos;
 using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Replay;
@@ -22,6 +23,7 @@ internal static class ServerApp
         .. PriceEndpoints.Reads,
         .. ConnectionEndpoints.Reads,
         .. WorkLogEndpoints.Reads,
+        .. BasicsEndpoints.Reads,
     ];
 
     public static WebApplication Build(string[] args)
@@ -56,6 +58,7 @@ internal static class ServerApp
         builder.Services.AddOptions<ReplayOptions>().BindConfiguration(ReplayOptions.Section);
         builder.Services.AddTransient<ReplaySteps>();
         builder.Services.AddResearch();
+        builder.Services.AddBasics();
         builder.Services.AddLogos();
         builder.Services.AddWorkLog(openOnStart: !ServerDefaults.WritingOpenApiDocument);
 
@@ -80,6 +83,7 @@ internal static class ServerApp
             api.MapReplay();
         }
         api.MapWorkLog();
+        api.MapBasics();
         ActionEndpoints.Map(api);
         app.MapMcpDoor();
         return app;

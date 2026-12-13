@@ -4,6 +4,7 @@ export const SCREENS = {
     "reading-list": "/",
     followed: "/companies",
     company: "/companies/:ticker",
+    call: "/companies/:ticker/calls/:quarter",
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;
@@ -25,7 +26,7 @@ export const COMPANY_ANCHORS = {
     research: "research",
 } as const;
 
-export const COMPANY_TABS = ["overview", "threads", "knowledge"] as const;
+export const COMPANY_TABS = ["overview", "threads", "knowledge", "flags"] as const;
 export type CompanyTab = (typeof COMPANY_TABS)[number];
 export const THREADS_VIEWS = ["list", "chart"] as const;
 type ThreadsView = (typeof THREADS_VIEWS)[number];
@@ -37,17 +38,23 @@ function oneOf<T extends string>(words: readonly T[], word: string | null, fallb
     return words.find((one) => one === word) ?? fallback;
 }
 
-export function tabOf(params: URLSearchParams): CompanyTab {
-    return oneOf(COMPANY_TABS, params.get(TAB_PARAM), "overview");
+export function firstFilled(filled: Record<CompanyTab, boolean>): CompanyTab {
+    return COMPANY_TABS.find((tab) => filled[tab]) ?? "overview";
+}
+
+export function tabOf(params: URLSearchParams, filled: Record<CompanyTab, boolean>, opened: CompanyTab): CompanyTab {
+    const fallback = filled[opened] ? opened : firstFilled(filled);
+    const chosen = oneOf(COMPANY_TABS, params.get(TAB_PARAM), fallback);
+    return filled[chosen] ? chosen : fallback;
 }
 
 export function viewOf(params: URLSearchParams): ThreadsView {
     return oneOf(THREADS_VIEWS, params.get(VIEW_PARAM), "list");
 }
 
-export function withTab(params: URLSearchParams, tab: CompanyTab): URLSearchParams {
+export function withTab(params: URLSearchParams, tab: CompanyTab | null): URLSearchParams {
     const next = new URLSearchParams(params);
-    if (tab === "overview") next.delete(TAB_PARAM);
+    if (tab === null) next.delete(TAB_PARAM);
     else next.set(TAB_PARAM, tab);
     return next;
 }
@@ -59,15 +66,21 @@ export function withView(params: URLSearchParams, view: ThreadsView): URLSearchP
     return next;
 }
 
-function tabQuery(tab: CompanyTab): string {
+function tabQuery(tab: CompanyTab | null): string {
     const query = withTab(new URLSearchParams(), tab).toString();
     return query === "" ? "" : `?${query}`;
 }
 
-export function companyPath(ticker: string, tab: CompanyTab = "overview", anchor: string | null = null): string {
+export function companyPath(ticker: string, tab: CompanyTab | null = null, anchor: string | null = null): string {
     return `/companies/${encodeURIComponent(ticker)}${tabQuery(tab)}${anchor === null ? "" : `#${anchor}`}`;
 }
 
 export function knowledgeHref(anchor: string): string {
     return `${tabQuery("knowledge")}#${anchor}`;
+}
+
+export const STATEMENT_ANCHOR = (number: number | string) => `statement-${String(number)}`;
+
+export function callPath(ticker: string, quarter: string, number: number | string): string {
+    return `/companies/${encodeURIComponent(ticker)}/calls/${encodeURIComponent(quarter)}#${STATEMENT_ANCHOR(number)}`;
 }

@@ -46,6 +46,7 @@ public sealed class ObservationTests(TestDatabase database, ClassServer server) 
             kind = "press",
             title = "post",
             publishedOn = "2025-10-28",
+            evidence = new { kind = "quote", words = "The figure as the document states it." },
         };
 
         var response = await Facts.ObserveAsync(client, Facts.Share(ticker, 34.5m, source));

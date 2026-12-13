@@ -18,6 +18,7 @@ internal static class Facts
             kind,
             title = name,
             publishedOn = "2025-10-28",
+            evidence = new { kind = "quote", words = "The figure as the document states it." },
         };
 
     public static Task<HttpResponseMessage> ObserveAsync(HttpClient client, object input, string? actor = "agent") =>

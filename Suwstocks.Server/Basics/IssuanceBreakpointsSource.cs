@@ -22,7 +22,6 @@ internal sealed partial class IssuanceBreakpointsSource(
 
     private readonly SemaphoreSlim computing = new(1, 1);
     private IssuanceBreakpoints? current;
-    private bool loaded;
 
     public IssuanceBreakpoints? Current => Volatile.Read(ref current);
 
@@ -42,29 +41,29 @@ internal sealed partial class IssuanceBreakpointsSource(
         );
     }
 
-    public async Task EnsureAsync(CancellationToken cancellationToken)
+    public async Task LoadAsync(CancellationToken cancellationToken) =>
+        Volatile.Write(ref current, await store.BreakpointsAsync(cancellationToken));
+
+    public async Task<bool> EnsureAsync(CancellationToken cancellationToken)
     {
         if (!await computing.WaitAsync(0, cancellationToken))
         {
-            return;
+            return false;
         }
         try
         {
             var today = Today;
-            if (!loaded)
-            {
-                Volatile.Write(ref current, await store.BreakpointsAsync(cancellationToken));
-                loaded = true;
-            }
             if (Current is { } known && today.DayNumber - known.ComputedOn.DayNumber < FreshDays)
             {
-                return;
+                return false;
             }
-            if (await ComputeAsync(today, cancellationToken) is { } computed)
+            if (await ComputeAsync(today, cancellationToken) is not { } computed)
             {
-                Volatile.Write(ref current, computed);
-                LogComputed(computed.Companies);
+                return false;
             }
+            Volatile.Write(ref current, computed);
+            LogComputed(computed.Companies);
+            return true;
         }
         finally
         {

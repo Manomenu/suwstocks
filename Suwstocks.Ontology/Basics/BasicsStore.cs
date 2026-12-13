@@ -91,12 +91,13 @@ public sealed class BasicsStore(NpgsqlDataSource dataSource)
         var check = await scope.Connection.QuerySingleAsync<long>(
             scope.Command(
                 """
-                INSERT INTO basics_checks (company, filing, form, filed_on, breakpoints)
-                VALUES (@company, @filing, @form, @filedOn, @breakpoints) RETURNING id
+                INSERT INTO basics_checks (company, checked_at, filing, form, filed_on, breakpoints)
+                VALUES (@company, @checkedAt, @filing, @form, @filedOn, @breakpoints) RETURNING id
                 """,
                 new
                 {
                     company = input.Company,
+                    checkedAt = scope.Now,
                     filing = input.Filing?.Accession,
                     form = input.Filing is { } filing ? ReportForms.SecForm(filing.Form) : null,
                     filedOn = input.Filing?.FiledOn,

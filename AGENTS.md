@@ -22,10 +22,10 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 ## The ontology map is always current
 
-The ontology map (`docs/visual/plan/2026-12-05-ontology-map.html`, artifact in `docs/notes/artifacts.md`) is the page the
-owner checks the structure against: whether it still makes sense and whether he is getting lost. Any change to the
-ontology (a spec, an ADR, the schema or the actions in code) updates the map and republishes the same artifact in the
-same change, or it is not finished. A later idea that adds to the ontology is drawn on the map's "planned" diagram, without a spec.
+The ontology map (`docs/visual/plan/2026-12-05-ontology-map.html`, artifact in `docs/notes/artifacts.md`) is where the
+owner checks the structure. Any change to the ontology (spec, ADR, schema, actions) updates it and republishes the same
+artifact in the same change; a later idea goes on its "planned" diagram, without a spec. A node is just its name, an
+edge a few words (longer ends in "…"); the rest goes as points into the `node-notes` table under the diagram.
 
 ## Where things live
 
@@ -63,8 +63,8 @@ same change, or it is not finished. A later idea that adds to the ontology is dr
   configuration. Where they must differ because of a fixed point outside this repository (Claude reaches a connector from Anthropic's
   cloud, so an app on localhost needs a bridge), the difference is the smallest one possible and the spec names it and its reason.
 - Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
-  owner reads in the interface is Polish and comes from the web app's one typed dictionary, never from a literal in a component
-  (a lint rule refuses one), so English can be added later as a second dictionary without touching the screens.
+  owner reads in the interface is English and comes from the web app's one typed dictionary, never from a literal in a component
+  (a lint rule refuses one): another language is another dictionary of its type ([ADR 0009](docs/adr/0009-english-interface-languages-by-dictionary.md)).
 - An error or a refusal says in the user's words what happened and what he can do, never a vendor, service, setting or file;
   the cause goes to the server log, and a unit test of the dictionary refuses the technical words it knows.
 

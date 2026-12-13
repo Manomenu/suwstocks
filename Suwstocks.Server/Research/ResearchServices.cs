@@ -61,6 +61,16 @@ internal static class ResearchServices
         services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
         services.AddOptions<ParallelOptions>().BindConfiguration("Parallel").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<ParallelClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddOptions<PerplexityOptions>().BindConfiguration("Perplexity").ValidateDataAnnotations().ValidateOnStart();
+        services.AddHttpClient<PerplexityClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddTransient<IWebSearch>(provider =>
+            provider.GetRequiredService<IOptions<ResearchOptions>>().Value.Search switch
+            {
+                SearchEngine.Parallel => provider.GetRequiredService<ParallelClient>(),
+                SearchEngine.Perplexity => provider.GetRequiredService<PerplexityClient>(),
+                _ => throw new UnreachableException("Research:Search names no search."),
+            }
+        );
         services.AddOptions<AlphaVantageOptions>().BindConfiguration("AlphaVantage").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<AlphaVantageClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services
@@ -80,6 +90,7 @@ internal static class ResearchServices
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<MorningClock>();
         services.AddTransient<Researcher>();
+        services.AddTransient<InsiderTrades>();
         services.AddMemoryCache();
         services.AddTransient<ListedCompanies>();
         services.AddSingleton<NameOfListed>(provider =>

@@ -4,6 +4,7 @@ import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { journalWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
+import { text } from "../text/text";
 
 function callTool(name: string, args: Record<string, unknown>) {
     return asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
@@ -58,10 +59,10 @@ test("AC-thesis-with-claude-3: a thesis Claude writes on the owner's word holds,
     await add(page, ticker);
 
     await thesisThroughClaude(ticker, true);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     await expect(page.getByText("Spółka zamienia klientów w abonament.", { exact: true })).toBeVisible();
-    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await expect(page.getByText("You follow this company.", { exact: true })).toBeVisible();
     const journal = await journalWithoutResearch(page, ticker);
     expect(journal).toHaveLength(2);
     expect(journal[0]).toMatchObject({ actor: "owner-via-claude", action: "change-thesis" });
@@ -74,10 +75,10 @@ test("AC-thesis-with-claude-3: a thesis Claude writes without the owner's word i
     await add(page, ticker);
 
     const result = await thesisThroughClaude(ticker, false);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     expect(result.isError).toBe(true);
-    await expect(page.getByText("Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.overview, exact: true })).toBeDisabled();
     expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 

@@ -89,7 +89,7 @@ async function story(page: Page): Promise<string> {
     await done(page, "close-thread", { thread: noise, as: "noise" }, OWNER);
     await threaded(page, ticker, "Regulator kamer", daysAgo(90), "pressures", cameras ?? 0);
     await done(page, "change-thesis", { company: ticker, assumptions: [{ change: "remove", assumption: cameras }] }, OWNER);
-    const move = await happened(page, ticker, "Ruch kursu", daysAgo(45), "price-move");
+    const move = await happened(page, ticker, "Price move", daysAgo(45), "price-move");
     await done(page, "assign-verdict", { event: move, verdict: "noise", reason: "Wyprzedaż całego sektora." }, AGENT);
     return ticker;
 }
@@ -107,14 +107,14 @@ function tab(page: Page, name: string): Locator {
 }
 
 function chartAddress(ticker: string): string {
-    return `/spolki/${ticker}?zakladka=watki&widok=wykres`;
+    return `/companies/${ticker}?tab=threads&view=chart`;
 }
 
 test("AC-thesis-threads-27 AC-thesis-threads-28 AC-thesis-threads-51 AC-thesis-threads-50 AC-thesis-threads-52: the threads tab shows the threads as a list or on the price chart over twelve months or two years, its tab and view stay in the address, a marker opens its thread, close markers merge, and what is irrelevant stays hidden until the switch is on", async ({
     page,
 }) => {
     const ticker = await story(page);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await expect(tab(page, text.companies.tabNames.overview)).toHaveAttribute("aria-selected", "true");
 
     await tab(page, text.companies.tabNames.threads).click();
@@ -125,7 +125,7 @@ test("AC-thesis-threads-27 AC-thesis-threads-28 AC-thesis-threads-51 AC-thesis-t
     await expect(tab(page, text.companies.tabNames.threads)).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText(text.chart.noPrices)).toHaveCount(0);
     await expect(page.locator("main svg path")).toBeVisible();
-    await expect(markers(page).filter({ hasText: "Zmiana tezy" })).toHaveCount(2);
+    await expect(markers(page).filter({ hasText: "Thesis change" })).toHaveCount(2);
     await expect(markers(page).filter({ hasText: "Pozew o rynek kamer" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Nowy kontrakt abonamentowy" })).toHaveCount(1);
     await expect(markers(page).filter({ hasText: "Spór sprzed roku" })).toHaveCount(0);
@@ -134,7 +134,7 @@ test("AC-thesis-threads-27 AC-thesis-threads-28 AC-thesis-threads-51 AC-thesis-t
     await expect(page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article")).not.toHaveCount(0);
     await page.goBack();
     await expect(tab(page, text.companies.tabNames.overview)).toHaveAttribute("aria-selected", "true");
-    await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
+    await page.goto(`/companies/${ticker}?tab=knowledge`);
     await expect(tab(page, text.companies.tabNames.knowledge)).toHaveAttribute("aria-selected", "true");
 
     await page.goto(chartAddress(ticker));
@@ -144,14 +144,14 @@ test("AC-thesis-threads-27 AC-thesis-threads-28 AC-thesis-threads-51 AC-thesis-t
     await expect(settled.getByRole("list", { name: text.threads.timeline, exact: true }).getByRole("listitem")).toHaveCount(1);
     await expect(settled).toContainText("Pozew o rynek kamer: opis.");
 
-    const hidden = ["Plotka o przejęciu", "Regulator kamer", text.chart.moveOf("Ruch kursu")];
+    const hidden = ["Plotka o przejęciu", "Regulator kamer", text.chart.moveOf("Price move")];
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(0);
     await switchTo(page, text.chart.irrelevant, text.chart.irrelevantStates.shown);
     for (const title of hidden) await expect(markers(page).filter({ hasText: title })).toHaveCount(1);
     await markers(page)
-        .filter({ hasText: text.chart.moveOf("Ruch kursu") })
+        .filter({ hasText: text.chart.moveOf("Price move") })
         .click();
-    await expect(page.getByRole("article", { name: "Ruch kursu", exact: true })).toContainText("Wyprzedaż całego sektora.");
+    await expect(page.getByRole("article", { name: "Price move", exact: true })).toContainText("Wyprzedaż całego sektora.");
     await switchTo(page, text.chart.irrelevant, text.chart.irrelevantStates.hidden);
 
     await switchTo(page, text.chart.range, text.chart.ranges[2]);

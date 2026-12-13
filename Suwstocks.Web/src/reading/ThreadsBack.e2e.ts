@@ -8,7 +8,7 @@ import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
 const TICKER = "ASHF";
-const SESSIONS = 150;
+const SESSIONS = 320;
 const CALM = 0.3;
 const DROP = -5;
 
@@ -56,9 +56,9 @@ test("AC-thesis-threads-31 AC-company-knowledge-30: accepting the first thesis s
     const entries = page.getByRole("list", { name: text.reading.entries, exact: true }).getByRole("listitem");
     const research = page.getByRole("listitem", { name: text.reading.entryLabel(TICKER, text.reading.research), exact: true });
     await expect(research).toContainText(text.reading.lookedBack(90, 2, 1));
-    await expect(entries.filter({ hasText: `Ruch kursu ${GOING_DAY}` })).toHaveCount(1);
-    await expect(entries.filter({ hasText: `Ruch kursu ${RECENT_DAY}` })).toHaveCount(1);
-    await expect(entries.filter({ hasText: `Ruch kursu ${ENDED_DAY}` })).toHaveCount(0);
+    await expect(entries.filter({ hasText: `Price move ${GOING_DAY}` })).toHaveCount(1);
+    await expect(entries.filter({ hasText: `Price move ${RECENT_DAY}` })).toHaveCount(1);
+    await expect(entries.filter({ hasText: `Price move ${ENDED_DAY}` })).toHaveCount(0);
 
     expect((await entriesOf(page, TICKER, "research-company"))[0]?.actor).toBe("owner-via-agent");
 

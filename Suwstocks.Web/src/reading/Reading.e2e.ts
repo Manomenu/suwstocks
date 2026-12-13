@@ -163,7 +163,7 @@ test(
         await expect(two).toHaveAttribute("aria-current", "true");
         await page.keyboard.press("Enter");
 
-        await expect(page).toHaveURL(`/spolki/${company.ticker}?zakladka=watki#watek-${String(threads[1])}`);
+        await expect(page).toHaveURL(`/companies/${company.ticker}?tab=threads#thread-${String(threads[1])}`);
         await expect(threadsRegion(page).getByRole("article", { name: "Drugi kontrakt", exact: true })).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(page).toHaveURL("/");
@@ -172,7 +172,7 @@ test(
 
         await one.getByRole("link", { name: "Pierwszy kontrakt", exact: true }).click();
 
-        await expect(page).toHaveURL(`/spolki/${company.ticker}?zakladka=watki#watek-${String(threads[0])}`);
+        await expect(page).toHaveURL(`/companies/${company.ticker}?tab=threads#thread-${String(threads[0])}`);
         await expect(threadsRegion(page).getByRole("article", { name: "Pierwszy kontrakt", exact: true })).toBeInViewport();
         await expect(barLink(page)).toHaveText(counted(0));
         await barLink(page).click();
@@ -220,7 +220,7 @@ test("AC-thesis-threads-43 AC-thesis-threads-45 AC-thesis-threads-47 AC-thesis-t
         proposal: draft(claim),
         reason: "Żadne założenie nie obejmuje konkurencji.",
     });
-    await page.goto(`/spolki/${told.ticker}`);
+    await page.goto(`/companies/${told.ticker}`);
     const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
     const proposal = thesis.getByRole("article", { name: text.reading.proposal, exact: true });
     await expect(proposal).toContainText(claim);
@@ -253,9 +253,9 @@ test("AC-thesis-threads-43 AC-thesis-threads-45 AC-thesis-threads-47 AC-thesis-t
     await offered.getByRole("button", { name: text.buttons.accept, exact: true }).click();
     await expect(offered).toHaveCount(0);
 
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${told.ticker}?tab=threads`);
     await expect(threadsRegion(page)).toContainText(text.threads.empty);
-    await page.goto(`/spolki/${told.ticker}`);
+    await page.goto(`/companies/${told.ticker}`);
     await expect(
         thesis.getByRole("list", { name: text.thesis.assumptions, exact: true }).getByRole("listitem", { name: claim, exact: true }),
     ).toBeVisible();
@@ -338,7 +338,7 @@ test("AC-thesis-threads-1: an event of an open thread grows that thread instead 
     await expect(shown).toHaveCount(1);
     await expect(shown).toContainText("Sąd oddalił pozew, spór się kończy.");
     await expect(shown).not.toContainText(told.summary);
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${told.ticker}?tab=threads`);
     const threads = threadsRegion(page).getByRole("article");
     await expect(threads).toHaveCount(1);
     await expect(timelineOf(threads)).toHaveCount(2);
@@ -396,7 +396,7 @@ test("AC-thesis-threads-1: every verdict has its own colour, and each timeline e
     const thesis = (await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
     for (const proposal of thesis.proposals) await done(page, "accept-proposal", { proposal: proposal.id }, OWNER);
 
-    await page.goto(`/spolki/${company.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${company.ticker}?tab=threads`);
 
     const colours = new Set<string>();
     for (const kind of kinds) {
@@ -463,7 +463,7 @@ test("AC-thesis-threads-25: a thread says what it belongs to, an assumption or a
     await judged(page, event, "pressures", first(told));
     await threaded(page, told.ticker, event, "Spadek ceny abonamentu", "Spółka obniżyła cenę.", first(told));
 
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${told.ticker}?tab=threads`);
     const pinned = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
     await expect(pinned).toContainText(text.threads.pinnedProposal(text.thesis.edits.add(told.claim)));
     await expect(threadsRegion(page).getByRole("article", { name: "Spadek ceny abonamentu", exact: true })).toContainText(
@@ -489,7 +489,7 @@ test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumpt
     await page.goto("/");
     await entry(page, accepted.ticker, accepted.title).getByRole("button", { name: text.buttons.accept, exact: true }).click();
     await expect(entry(page, accepted.ticker, accepted.title)).toHaveCount(0);
-    await page.goto(`/spolki/${accepted.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${accepted.ticker}?tab=threads`);
     await expect(threadsRegion(page).getByRole("article", { name: accepted.title, exact: true })).toContainText(
         text.threads.assumption(accepted.claim, text.thesis.states.holds),
     );
@@ -498,7 +498,7 @@ test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumpt
     await page.goto("/");
     await entry(page, rejected.ticker, rejected.title).getByRole("button", { name: text.buttons.reject, exact: true }).click();
     await expect(entry(page, rejected.ticker, rejected.title)).toHaveCount(0);
-    await page.goto(`/spolki/${rejected.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${rejected.ticker}?tab=threads`);
     const thread = threadsRegion(page).getByRole("article", { name: rejected.title, exact: true });
     await expect(thread).toHaveCount(0);
     expect((await threadsOf(page, rejected.ticker)).threads[0]?.closedAs).toBe("noise");
@@ -527,7 +527,7 @@ test("AC-thesis-threads-57: the last shown list stays on screen when the server 
     await page.goBack();
 
     await expect(shown).toBeVisible();
-    await expect(page.getByText(/^Brak połączenia, stan z \d\d:\d\d\.$/u)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/^No connection, state as of \d\d:\d\d\.$/u)).toBeVisible({ timeout: 15_000 });
     await expect(shown).toBeVisible();
 });
 
@@ -543,7 +543,7 @@ test("AC-thesis-with-claude-1: Claude reads the same threads and reading list th
     expect(listed?.thread?.changes).toEqual([told.summary]);
     await page.goto("/");
     await expect(entry(page, told.ticker, listed?.thread?.title ?? "")).toContainText(listed?.thread?.changes.join(" ") ?? "");
-    await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${told.ticker}?tab=threads`);
     const shown = threadsRegion(page).getByRole("article", { name: read?.title ?? "", exact: true });
     await expect(timelineOf(shown)).toHaveCount(read?.timeline.length ?? 0);
     await expect(shown).toContainText(read?.timeline[0]?.summary ?? "");
@@ -559,7 +559,7 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
     await judged(page, deal, "pressures", second(company), AGENT, "Kontrakt ma niską marżę.");
     await threaded(page, company.ticker, deal, "Kontrakt abonamentowy", "Klient kupił abonament na trzy lata.", first(company));
     await threaded(page, company.ticker, deal, "Marża kontraktu", "Rabat obniża marżę abonamentu.", second(company));
-    await page.goto(`/spolki/${company.ticker}?zakladka=watki`);
+    await page.goto(`/companies/${company.ticker}?tab=threads`);
     const growth = threadsRegion(page).getByRole("article", { name: "Kontrakt abonamentowy", exact: true });
     const margin = threadsRegion(page).getByRole("article", { name: "Marża kontraktu", exact: true });
 
@@ -591,7 +591,7 @@ test("AC-thesis-threads-17: your correction of a verdict takes back what the old
     const lost = await happened(page, company.ticker, "Odejście dużego klienta", "contract");
     await judged(page, slower, "pressures", first(company), AGENT, "Abonament rósł wolniej.");
     await judged(page, lost, "breaks", first(company), AGENT, "Klient odszedł do konkurenta.");
-    await page.goto(`/spolki/${company.ticker}`);
+    await page.goto(`/companies/${company.ticker}`);
     const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
     const growth = thesis
         .getByRole("list", { name: text.thesis.assumptions, exact: true })
@@ -618,7 +618,7 @@ test("AC-thesis-threads-41: the state change your breaking verdict causes is car
     const lost = await happened(page, company.ticker, "Utrata kontraktu rządowego", "contract");
 
     await judged(page, lost, "breaks", first(company), OWNER, "Rząd zerwał umowę abonamentową.");
-    await page.goto(`/spolki/${company.ticker}`);
+    await page.goto(`/companies/${company.ticker}`);
 
     const growth = page
         .getByRole("region", { name: text.thesis.title, exact: true })
@@ -655,13 +655,13 @@ test("AC-thesis-threads-30: an empty list says how many followed companies were 
     await page.goto("/");
 
     await expect(page.getByText(text.reading.empty, { exact: true })).toBeVisible();
-    await expect(page.getByText(/^1 spółka sprawdzona dziś o \d\d:\d\d\.$/u)).toBeVisible();
+    await expect(page.getByText(/^1 company checked today at \d\d:\d\d\.$/u)).toBeVisible();
     const unchecked = page.getByRole("list", { name: text.reading.unchecked, exact: true }).getByRole("listitem");
     await expect(unchecked).toHaveCount(2);
-    await expect(unchecked.filter({ hasText: "STLE" })).toContainText(/niesprawdzona od .+ o \d\d:\d\d/u);
+    await expect(unchecked.filter({ hasText: "STLE" })).toContainText(/not checked since .+ at \d\d:\d\d/u);
     await expect(unchecked.filter({ hasText: "NEVR" })).toContainText(text.reading.neverChecked);
     await unchecked.filter({ hasText: "NEVR" }).getByRole("link", { name: "Nowa", exact: true }).click();
-    await expect(page).toHaveURL("/spolki/NEVR");
+    await expect(page).toHaveURL("/companies/NEVR");
 });
 
 test("AC-thesis-threads-40: until every followed company is checked since this morning, the list says how many are, and says nothing once all are", async ({
@@ -681,7 +681,7 @@ test("AC-thesis-threads-40: until every followed company is checked since this m
 
     await page.goto("/");
 
-    await expect(page.getByText("Od rana sprawdzono 2 z 3 spółek.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Since this morning 2 of 3 companies checked.", { exact: true })).toBeVisible();
 
     checks = [check("MRNA", true), check("MRNB", true), check("MRNC", true)];
     await page.reload();

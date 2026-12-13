@@ -28,6 +28,12 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         ORDER BY src.published_on, src.id
         """;
 
+    private static readonly string SelectTrades = $"""
+        SELECT {InsiderTradeRow.Columns}
+        FROM insider_trades t JOIN events e ON e.id = t.event
+        WHERE e.company = @company AND {AsOf.Known("e.recorded_at")}
+        """;
+
     public async Task<IReadOnlyList<CompanyEvent>> EventsAsync(Ticker company, DateTimeOffset? asOf, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
@@ -38,6 +44,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         var sources = (
             await connection.QueryAsync<SourceRow>(new CommandDefinition(SelectSources, parameters, cancellationToken: cancellationToken))
         ).ToLookup(row => row.Backs, row => row.ToSource());
+        var trades = (
+            await connection.QueryAsync<InsiderTradeRow>(
+                new CommandDefinition(SelectTrades, parameters, cancellationToken: cancellationToken)
+            )
+        ).ToDictionary(row => row.Event, row => row.ToTrade());
         return
         [
             .. events.Select(row => new CompanyEvent(
@@ -47,7 +58,8 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 row.OccurredOn,
                 row.Cause,
                 [.. sources[row.Id]],
-                row.MergedAt is { } merged ? new DateTimeOffset(merged) : null
+                row.MergedAt is { } merged ? new DateTimeOffset(merged) : null,
+                trades.GetValueOrDefault(row.Id)
             )),
         ];
     }
@@ -63,10 +75,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO events (company, kind, title, occurred_on, cause) VALUES (@company, @kind, @title, @occurredOn, @cause) RETURNING id",
+                "INSERT INTO events (company, kind, title, occurred_on, cause, recorded_at) VALUES (@company, @kind, @title, @occurredOn, @cause, @now) RETURNING id",
                 new
                 {
                     company,
+                    now = scope.Now,
                     kind = KebabCase.Of(kind),
                     title,
                     occurredOn,
@@ -76,11 +89,57 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
             )
         );
 
+    internal static Task<long?> TradeRecordedAsync(
+        ActionScope scope,
+        string accession,
+        TradeDirection direction,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.QueryFirstOrDefaultAsync<long?>(
+            scope.Command(
+                "SELECT event FROM insider_trades WHERE accession = @accession AND direction = @direction",
+                new { accession, direction = KebabCase.Of(direction) },
+                cancellationToken
+            )
+        );
+
+    internal static Task AddTradeAsync(
+        ActionScope scope,
+        long @event,
+        RecordInsiderTradeInput trade,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                INSERT INTO insider_trades (event, accession, insider, role, officer_title, direction, shares, price)
+                VALUES (@event, @accession, @insider, @role, @officerTitle, @direction, @shares, @price)
+                """,
+                new
+                {
+                    @event,
+                    accession = trade.Accession.Trim(),
+                    insider = trade.Insider.Trim(),
+                    role = KebabCase.Of(trade.Role),
+                    officerTitle = trade.OfficerTitle?.Trim() is { Length: > 0 } title ? title : null,
+                    direction = KebabCase.Of(trade.Direction),
+                    shares = trade.Shares,
+                    price = trade.Price,
+                },
+                cancellationToken
+            )
+        );
+
     internal static Task BackAsync(ActionScope scope, long @event, long source, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO event_sources (event, source) VALUES (@event, @source) ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING",
-                new { @event, source },
+                "INSERT INTO event_sources (event, source, added_at) VALUES (@event, @source, @now) ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING",
+                new
+                {
+                    @event,
+                    source,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );
@@ -160,16 +219,17 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO event_sources (event, source)
-                SELECT @to, source FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
+                INSERT INTO event_sources (event, source, added_at)
+                SELECT @to, source, @now FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
                 ON CONFLICT (event, source) WHERE removed_at IS NULL DO NOTHING;
-                UPDATE event_sources SET removed_at = now() WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
+                UPDATE event_sources SET removed_at = @now WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
                 """,
                 new
                 {
                     from,
                     to,
                     sources = sources.ToArray(),
+                    now = scope.Now,
                 },
                 cancellationToken
             )
@@ -178,8 +238,13 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     internal static Task MergeAsync(ActionScope scope, long merged, long into, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "UPDATE events SET merged_into = @into, merged_at = coalesce(merged_at, now()) WHERE id = @merged OR merged_into = @merged",
-                new { merged, into },
+                "UPDATE events SET merged_into = @into, merged_at = coalesce(merged_at, @now) WHERE id = @merged OR merged_into = @merged",
+                new
+                {
+                    merged,
+                    into,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );

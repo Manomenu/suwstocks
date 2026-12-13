@@ -14,9 +14,10 @@ namespace Suwstocks.Server.Research;
 internal sealed partial class Researcher(
     IResearchModel model,
     SecClient sec,
+    InsiderTrades insiders,
     TiingoClient prices,
     FinnhubClient news,
-    ParallelClient web,
+    IWebSearch web,
     AlphaVantageClient calls,
     TranscriptStore transcripts,
     ActionPipeline pipeline,
@@ -37,7 +38,6 @@ internal sealed partial class Researcher(
 {
     private const int MaxSummary = 2000;
     private const int MaxLogged = 300;
-    private const int FinishingTurns = 2;
 
     private static readonly HashSet<string> ClosingTools =
     [
@@ -49,7 +49,7 @@ internal sealed partial class Researcher(
         ResearchTools.Extend,
         ResearchTools.Finish,
     ];
-    private const int LookBackDays = 100;
+    private const int LookBackDays = (PriceMoves.Sessions * 7 / 5) + 30;
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
     private const int MostNewsDays = 30;
@@ -146,6 +146,11 @@ internal sealed partial class Researcher(
         var definitions = ResearchTools.Definitions(serializer, judges, tally.BackDays is not null);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var since = tally.BackDays is { } days ? today.AddDays(-days) : today.AddMonths(-1);
+        var collected = await insiders.CollectAsync(company, today.AddMonths(-1), today, cancellationToken);
+        foreach (var trade in collected)
+        {
+            tally.Event(trade);
+        }
         var check = judges ? await CheckPricesAsync(ticker, today, since, cancellationToken) : PriceCheck.None;
         var newsCheck = known is not null
             ? await CheckNewsAsync(company, known, today, tally.BackDays is null ? null : since, cancellationToken)
@@ -179,7 +184,7 @@ internal sealed partial class Researcher(
         {
             return end;
         }
-        if (!judges && tally.Facts + tally.Events == 0 && !await KnowsAnythingAsync(ticker, cancellationToken))
+        if (!judges && tally.Facts + tally.Events == collected.Count && !await KnowsAnythingAsync(ticker, cancellationToken))
         {
             return ResearchEnd.Failed(ResearchFailure.NothingRecorded) with { Summary = end.Summary };
         }
@@ -312,35 +317,31 @@ internal sealed partial class Researcher(
     )
     {
         var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
-        var told = false;
-        var turnsOver = 0;
+        var phase = ResearchPhase.Working;
         tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var over = tally.Exhausted;
-            if (over)
+            var next = ResearchPhases.Next(phase, tally.Exhausted, tally.HalfSpent);
+            var notice =
+                next == phase ? null
+                : next == ResearchPhase.HalfSpent ? ResearchPrompt.Spent(tally.Spent, budget)
+                : next == ResearchPhase.Finishing ? ResearchPrompt.Over(tally.Spent, budget)
+                : null;
+            if (notice is not null)
             {
-                if (turnsOver == FinishingTurns)
-                {
-                    break;
-                }
-                turnsOver++;
-                tools.OnlyFinishing = true;
-                if (turnsOver == 1)
-                {
-                    conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
-                }
+                conversation.Add(ChatMessage.User(notice));
             }
-            else if (!told && tally.Spent * 2 >= budget)
+            phase = next;
+            if (phase == ResearchPhase.Closed)
             {
-                told = true;
-                conversation.Add(ChatMessage.User(ResearchPrompt.Spent(tally.Spent, budget)));
+                break;
             }
+            var onlyFinishing = ResearchPhases.OnlyFinishing(phase);
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                over ? closing : definitions,
-                turnsOver == FinishingTurns ? ResearchTools.Finish : null,
+                onlyFinishing ? closing : definitions,
+                phase == ResearchPhase.LastTurn ? ResearchTools.Finish : null,
                 thinking,
                 cancellationToken
             );
@@ -401,7 +402,7 @@ internal sealed partial class Researcher(
                 }
                 conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
             }
-            if (!over && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
+            if (!onlyFinishing && await tools.MissingAsync([], cancellationToken) is [_, ..] missing)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.Missing(missing)));
             }
@@ -429,7 +430,7 @@ internal sealed partial class Researcher(
             return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
         }
         var asked = workLog.Now;
-        var reply = await web.SearchAsync(query, cancellationToken);
+        var reply = await web.SearchAsync(query, asOf: null, cancellationToken);
         if (reply.Match(answer => (WebSearchFound?)answer, _ => null) is not { } found)
         {
             tally.SearchUnavailable = true;
@@ -457,7 +458,7 @@ internal sealed partial class Researcher(
 
     private async Task<bool> KnowsAnythingAsync(Ticker ticker, CancellationToken cancellationToken) =>
         Known(await knowledge.KnowledgeAsync(ticker, null, cancellationToken))
-        || (await events.EventsAsync(ticker, null, cancellationToken)).Count > 0;
+        || (await events.EventsAsync(ticker, null, cancellationToken)).Any(@event => !@event.Kind.CollectedByCode());
 
     private static bool Known(CompanyKnowledge known) =>
         known

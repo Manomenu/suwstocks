@@ -72,8 +72,8 @@ export async function researchRead(page: Page, ticker: string): Promise<void> {
     expect(read.ok(), await read.text()).toBe(true);
 }
 
-export async function ownerResearches(page: Page, ticker: string): Promise<void> {
-    const started = await page.request.post("/api/actions/research-company", { data: { ticker } });
+export async function ownerResearches(page: Page, ticker: string, budget?: string): Promise<void> {
+    const started = await page.request.post("/api/actions/research-company", { data: { ticker, budget } });
     expect(started.ok(), await started.text()).toBe(true);
 }
 
@@ -86,12 +86,16 @@ export async function addCompany(page: Page, ticker: string): Promise<void> {
 
 export async function addHere(page: Page): Promise<void> {
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: text.buttons.addCompany, exact: true }).click();
+}
+
+export async function researchHere(page: Page): Promise<void> {
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
 }
 
 export async function startFollowingHere(page: Page): Promise<void> {
     await addHere(page);
-    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
+    await researchHere(page);
 }
 
 export async function scriptResearch(page: Page, ticker: string, turns: object[]): Promise<void> {

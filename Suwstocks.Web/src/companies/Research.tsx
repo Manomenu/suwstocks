@@ -2,6 +2,7 @@ import { Alert, Anchor, Badge, Button, cn, formatTime, Tooltip } from "@maniumek
 import { useQuery } from "@tanstack/react-query";
 import { ScanSearch } from "lucide-react";
 
+import { useNow } from "../api/clock";
 import { when } from "../screen/when";
 import { text } from "../text/text";
 import { checksQuery, type CompanyCheck, type ResearchAnswer, type ResearchFailure, researchQuery, type ResearchRun } from "./api";
@@ -12,9 +13,9 @@ const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
 
 export function useResearch(ticker: string) {
-    const run = useQuery(researchQuery).data?.find((one) => one.ticker === ticker);
+    const runs = useQuery(researchQuery).data;
     const check = useQuery(checksQuery).data?.find((one) => one.ticker === ticker);
-    return { run, check };
+    return { run: runs?.find((one) => one.ticker === ticker), runsKnown: runs !== undefined, check };
 }
 
 type Research = ReturnType<typeof useResearch>;
@@ -51,11 +52,10 @@ export function ResearchRunning({ research: { run } }: { research: Research }) {
 
 function Failed({ failure, check }: { failure: ResearchFailure; check: CompanyCheck | undefined }) {
     const reason = research.failures[failure];
-    return (
-        <Alert variant="destructive">
-            {check === undefined ? research.failed(reason) : research.failedRetry(reason, when(check.nextCheckAt))}
-        </Alert>
-    );
+    const now = useNow();
+    if (check === undefined) return <Alert variant="destructive">{research.failed(reason)}</Alert>;
+    if (now === undefined) return null;
+    return <Alert variant="destructive">{research.failedRetry(reason, when(check.nextCheckAt, now))}</Alert>;
 }
 
 function Finished({ run, endedAt, known, events }: { run: ResearchRun; endedAt: string; known: CompanyKnowledge; events: CompanyEvent[] }) {

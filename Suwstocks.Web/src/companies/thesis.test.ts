@@ -17,6 +17,8 @@ const KNOWN: CompanyKnowledge = {
     capital: [{ id: null, indicator: "net-debt", kind: "money", period: null, observations: [] }],
     management: [],
     competitorOf: [],
+    factors: [],
+    promises: [],
 };
 
 describe("editText", () => {
@@ -38,7 +40,7 @@ describe("editText", () => {
                 ],
             }),
         ).toBe(
-            "tekst tezy „Axon sprzedaje chmurę”; bez zdania, czego rynek nie widzi; nowe założenie „Chmura rośnie”; bez założenia „Drony”",
+            "thesis text “Axon sprzedaje chmurę”; without the sentence on what the market does not see; new assumption “Chmura rośnie”; without the assumption “Drony”",
         );
     });
 });
@@ -46,22 +48,20 @@ describe("editText", () => {
 describe("what an assumption looks at", () => {
     it("names the fact and links to it when the knowledge shows it", () => {
         expect(watchText({ indicator: "revenue-engine-growth", subject: { name: "chmura" }, period: "2025-Q3" }, KNOWN)).toBe(
-            "Tempo wzrostu · chmura · III kw. 2025",
+            "Growth rate · chmura · Q3 2025",
         );
         expect(watchHref({ indicator: "revenue-engine-growth", subject: { name: "chmura" } }, KNOWN)).toBe(
-            "?zakladka=wiedza#fact-engine-chmura",
+            "?tab=knowledge#fact-engine-chmura",
         );
         expect(watchText({ indicator: "competitor-strength", subject: { name: "", ticker: "MSI" } }, KNOWN)).toBe(
-            "Czym wygrywa · Motorola Solutions",
+            "Where it wins · Motorola Solutions",
         );
-        expect(watchHref({ indicator: "net-debt" }, KNOWN)).toBe("?zakladka=wiedza#fact-capital");
-        expect(watchHref({ event: "legal" }, KNOWN)).toBe("?zakladka=wiedza#fact-events");
+        expect(watchHref({ indicator: "net-debt" }, KNOWN)).toBe("?tab=knowledge#fact-capital");
+        expect(watchHref({ event: "legal" }, KNOWN)).toBe("?tab=knowledge#fact-events");
         expect(watchHref({ indicator: "initiative-stage", subject: { name: "Drony" } }, KNOWN)).toBeNull();
     });
 
     it("links to the part whose fact it looks at when an engine and a cost line share a name", () => {
-        expect(watchHref({ indicator: "cost-line-unit-cost", subject: { name: "Chmura" } }, KNOWN)).toBe(
-            "?zakladka=wiedza#fact-cost-chmura",
-        );
+        expect(watchHref({ indicator: "cost-line-unit-cost", subject: { name: "Chmura" } }, KNOWN)).toBe("?tab=knowledge#fact-cost-chmura");
     });
 });

@@ -44,19 +44,29 @@ public sealed class CompanyStore(NpgsqlDataSource dataSource)
         );
 
     internal static Task AddAsync(ActionScope scope, Company company, CancellationToken cancellationToken) =>
-        AddAsync(scope, company, BudgetProfile.Recommended, cancellationToken);
-
-    internal static Task AddAsync(ActionScope scope, Company company, BudgetProfile research, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO companies (ticker, name, followed, research_budget) VALUES (@ticker, @name, @followed, @research)",
+                "INSERT INTO companies (ticker, name, followed) VALUES (@ticker, @name, @followed)",
                 new
                 {
                     ticker = company.Ticker,
                     name = company.Name,
                     followed = company.Followed,
-                    research = KebabCase.Of(research),
                 },
+                cancellationToken
+            )
+        );
+
+    internal static Task SetResearchBudgetAsync(
+        ActionScope scope,
+        Ticker ticker,
+        BudgetProfile research,
+        CancellationToken cancellationToken
+    ) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                "UPDATE companies SET research_budget = @research WHERE ticker = @ticker",
+                new { ticker = ticker.Value, research = KebabCase.Of(research) },
                 cancellationToken
             )
         );

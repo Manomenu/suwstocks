@@ -8,7 +8,7 @@ CREATE TABLE share_issuance_breakpoints (
 CREATE TABLE basics_checks (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     company text NOT NULL REFERENCES companies (ticker),
-    checked_at timestamptz NOT NULL DEFAULT now(),
+    checked_at timestamptz NOT NULL,
     filing text,
     form text,
     filed_on date,

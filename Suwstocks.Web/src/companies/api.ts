@@ -108,8 +108,8 @@ export function pricesQuery(ticker: string) {
     });
 }
 
-export function addCompany(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/add-company", { body: { ticker, budget } }));
+export function addCompany(ticker: string): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/add-company", { body: { ticker } }));
 }
 
 export const budgetOptionsQuery = queryOptions({
@@ -195,6 +195,6 @@ export const basicsListQuery = queryOptions({
     queryFn: () => dataOf(api.GET("/api/basics")),
 });
 
-export function researchFirst(ticker: string): Promise<JournalEntry> {
-    return dataOf(api.POST("/api/actions/research-company", { body: { ticker } }));
+export function researchFirst(ticker: string, budget: BudgetProfile): Promise<JournalEntry> {
+    return dataOf(api.POST("/api/actions/research-company", { body: { ticker, budget } }));
 }

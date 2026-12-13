@@ -4,11 +4,11 @@ using Npgsql;
 
 namespace Suwstocks.Ontology.Actions;
 
-public sealed class ActionPipeline(NpgsqlDataSource dataSource)
+public sealed class ActionPipeline(NpgsqlDataSource dataSource, TimeProvider clock)
 {
     private const string WriteEntry = $"""
-        INSERT INTO journal (actor, action, company, subject_kind, subject_id, reason)
-        VALUES (@actor, @action, @company, @subjectKind, @subjectId, @reason)
+        INSERT INTO journal (at, actor, action, company, subject_kind, subject_id, reason)
+        VALUES (@at, @actor, @action, @company, @subjectKind, @subjectId, @reason)
         RETURNING {JournalRow.Columns}
         """;
 
@@ -29,7 +29,7 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
         }
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var scope = new ActionScope(connection, transaction, actor);
+        var scope = new ActionScope(connection, transaction, actor, clock.GetUtcNow());
         var outcome = await action.RunAsync(input, scope, cancellationToken);
         if (outcome.IsRefused(out var effect, out var reason))
         {
@@ -63,6 +63,7 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource)
                 WriteEntry,
                 new
                 {
+                    at = scope.Now,
                     actor = KebabCase.Of(actor),
                     action = KebabCase.Of(action),
                     company = effect.Company,

@@ -444,7 +444,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> sam decydujesz, ile chcesz wydać na każdą spółkę, a badanie do tej kwoty pracuje swobodnie, a po niej już tylko zapisuje to, co znalazło, i kończy z wiedzą albo z nazwanymi brakami. Przykład: zaczynasz śledzić Samsarę (IOT) z budżetem Zalecany; badacz szuka i czyta, a gdy wyda kwotę tego profilu, ma jeszcze najwyżej dwa kroki na zapis i zakończenie.</p>
+  <p><b>Cel:</b> sam decydujesz, ile chcesz wydać na każdą spółkę, a badanie do tej kwoty pracuje swobodnie, a po niej już tylko zapisuje to, co znalazło, i kończy z wiedzą albo z nazwanymi brakami. Przykład: zlecasz badanie Samsary (IOT) z budżetem Zalecany; badacz szuka i czyta, a gdy wyda kwotę tego profilu, ma jeszcze najwyżej dwa kroki na zapis i zakończenie.</p>
   <ul class="leads">
     <li><b>Sterujesz tylko budżetem.</b> Nie ustawiasz cen dostawców ani wyszukań i nie śledzisz cennika; aplikacja bierze najtańszego dostawcę modelu, który obsługuje narzędzia, a koszt każdego kroku bierze z odpowiedzi dostawcy. Wyszukanie w sieci robi usługa wyszukiwania, którą wywołuje aplikacja; ta kosztu w odpowiedzi nie podaje, więc koszt wyszukania pochodzi z jej cennika.<span class="note">Twoje decyzje, 2026-12-09 i 2026-12-10</span></li>
     <li><b>Budżet to próg, nie sufit.</b> Koszt kroku jest znany dopiero po nim, więc badanie, które ma zawsze skończyć z zapisem, może przekroczyć kwotę o koszt kroków końcowych; przekroczenie jest zapisane, żeby było widać, czy wrócić do twardego sufitu.<span class="note">Twoja decyzja, 2026-12-09</span></li>
@@ -456,7 +456,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
   <div class="flow">
-    <div><h4>Zacznij śledzić</h4><p>Wybierasz jeden z trzech budżetów pierwszego badania (AC-research-budget-1).</p></div>
+    <div><h4>Zbadaj spółkę</h4><p>Wybierasz jeden z trzech budżetów pierwszego badania (AC-research-budget-1).</p></div>
     <div><h4>Do progu swobodnie</h4><p>Badacz czyta, szuka w sieci ile chce, zapisuje (AC-research-budget-11).</p></div>
     <div><h4>Po progu tylko zapis</h4><p>Najwyżej dwa kroki: zapis, braki, zakończenie; wyszukania odmówione.</p></div>
     <div class="alt"><h4>Ślad</h4><p>Ile ponad próg i który krok był podejrzanie drogi.</p></div>
@@ -467,7 +467,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy ustawiasz budżet</h3>
   <ul class="checks">
-    <li><code>AC-research-budget-1</code> <b>Pierwsze badanie dostaje budżet, który wybrałeś przed jego startem.</b> Zaczynając śledzić nową spółkę, wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem, a pierwsze badanie, które zlecasz przyciskiem „Zbadaj spółkę”, rusza z wybraną kwotą.</li>
+    <li><code>AC-research-budget-1</code> <b>Pierwsze badanie dostaje budżet, który wybierasz, zlecając je.</b> Zaczęcie śledzenia o budżet nie pyta. Po kliknięciu „Zbadaj spółkę” wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem, a badanie rusza z wybraną kwotą dopiero po potwierdzeniu.</li>
     <li><code>AC-research-budget-4</code> <b>Każda śledzona spółka ma swój dzienny budżet.</b> Na stronie śledzonej spółki wybierasz Light, Zalecany (domyślnie) albo Extended, z kwotą każdego widoczną przed wyborem; wybór zostaje i obowiązuje w każdym badaniu spółki z przyjętą tezą, także porannym.</li>
   </ul>
   <h3>Gdy badacz pracuje</h3>
@@ -492,11 +492,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Nie obiecujemy, że badanie nie wyda ani centa ponad budżet.</b> Przekroczenie to koszt najwyżej dwóch kroków zapisu i tego jednego kroku, w którym próg minął, bo wyszukania po progu nie ruszają; jak duże jest naprawdę, mówi ślad (AC-research-budget-18).</li>
-    <li><b>Limit kroków zastępuje budżet.</b> W AC-company-knowledge-33 i 35 „limit kroków” i „ostatnie kroki” znaczą to, co mówią kryteria tego speca; reguła trzech odczytów bez zapisu i wymagane fakty zostają bez zmian.</li>
+    <li><b>Budżet zastępuje limit kroków.</b> W AC-company-knowledge-35 „ostatnie kroki” znaczą to, co mówią kryteria tego speca; wymagane fakty zostają bez zmian. Reguła trzech odczytów bez zapisu odpadła (zasada „Swoboda w ramach celu”): ile czytać przed zapisem, wybiera badacz.</li>
     <li><b>Wgląd w sesję badacza daje ślad pracy, nie ekran.</b> Każdy krok badania z jego kosztem trafia do śladu pracy badacza, który Claude czyta na pytanie; na ekranie zostaje budżet, który ustawiasz.<span class="note">Twoja decyzja</span></li>
     <li><b>Wyszukanie robi aplikacja, nie dostawca modelu.</b> Wbudowane wyszukiwanie dostawcy samo decyduje, ile razy szuka (w prawdziwym badaniu IOT 5 razy zamiast 3), więc aplikacja nie mogłaby przestać szukać po progu. Wyszukanie wywołane przez aplikację to jedno wyszukanie, które aplikacja może odmówić.<span class="note">Pomiar: badanie IOT, 2026-12-09</span></li>
     <li><b>Wyszukuje Parallel, a cena wyszukania jest stałą w kodzie.</b> Aplikacja woła Search API Parallel w trybie fast, do 5 wyników z wycinkami stron, w miejsce wtyczki web OpenRoutera (Exa). Parallel nie podaje kosztu w odpowiedzi, tylko liczbę wyszukań, więc cena jednego wyszukania ($0,001 w trybie fast) jest jedynym wyjątkiem od zasady „żadnych cen u nas”: stałą w kodzie klienta, nie ustawieniem, bo ustawienie trzeba by śledzić ręcznie tak samo, a zmienia się razem z trybem, który wybiera kod.<span class="note">Twoja decyzja, 2026-12-10</span></li>
+    <li><b>Zamiast Parallel może wyszukiwać Perplexity, wybrany w konfiguracji.</b> Na takich samych warunkach: tryb fast, do 5 wyników, wycinek strony do 400 tokenów (mniej więcej tyle co 1500 znaków u Parallel), stała cena $0,001 za wyszukanie, bo Perplexity też nie podaje kosztu w odpowiedzi. Perplexity umie szukać w sieci takiej, jaka była danego dnia (Time Machine), czego potrzebuje powtórka historii. Dziś badanie szuka w dzisiejszej sieci, bo Time Machine daje tylko 50 zapytań na konto.<span class="note">Twoja decyzja, 2026-12-12</span></li>
     <li><b>Brak wyszukiwania nie przerywa badania.</b> Wyszukiwanie dodaje źródła, ale bez niego badanie i tak ma dokumenty spółki i newsy, więc skończone kredyty, brak klucza czy awaria usługi nie kończą badania jako nieudanego; przyczyna trafia do logu serwera, a Ty widzisz tylko, że badanie poszło bez wyszukiwania.<span class="note">Twoja decyzja, 2026-12-10</span></li>
+    <li><b>Budżet wybierasz tam, gdzie płacisz.</b> Śledzenie i czerwone flagi kosztują 0 $, więc budżet pierwszego badania wybierasz przy „Zbadaj spółkę”, nie przy „Zacznij śledzić”.<span class="note">Twoja decyzja z 13 grudnia 2026</span></li>
     <li><b>Kwot profili spec nie obiecuje.</b> Są ustawieniem aplikacji, jedynym miejscem, gdzie się je zmienia; ekran pokazuje to, co ustawione. Punkt wyjścia: na 20 spółek ok. 120 zł miesięcznie, poprawiany po pomiarach prawdziwych badań.<span class="note">Twoja decyzja, 2026-12-08</span></li>
     <li><b>Badanie zlecone przez Claude bierze budżet spółki.</b> Pierwsze badanie Zalecany, kolejne dzienny budżet spółki; Claude kwoty nie ustawia.</li>
   </ul>

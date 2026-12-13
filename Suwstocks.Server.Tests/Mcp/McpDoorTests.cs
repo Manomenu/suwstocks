@@ -53,7 +53,14 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     [Fact]
     public void Every_get_route_under_api_is_a_read_tool_and_every_read_tool_is_a_get_route()
     {
-        string[] notReadsOfTheOntology = ["/api/health", "/api/actions/", CompanyLogoEndpoints.Route, DebugEndpoints.Route];
+        string[] notReadsOfTheOntology =
+        [
+            "/api/health",
+            "/api/actions/",
+            CompanyLogoEndpoints.Route,
+            DebugEndpoints.Route,
+            ClockEndpoints.Route,
+        ];
         var getRoutes = App
             .Services.GetRequiredService<EndpointDataSource>()
             .Endpoints.OfType<RouteEndpoint>()

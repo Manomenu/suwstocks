@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { ownerResearches, researchEnded, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { addHere, researchEnded, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -21,22 +21,20 @@ function workers(page: Page, label: string) {
 }
 
 const SET_FOR_EACH_PROFILE = [
-    "Light: DeepSeek V4 Flash, myślenie domyślne",
-    "Zalecany: DeepSeek V4 Flash, myślenie średnie",
-    "Extended: DeepSeek V4 Flash, myślenie głębokie",
+    "Light: DeepSeek V4 Flash, default thinking",
+    "Recommended: DeepSeek V4 Flash, medium thinking",
+    "Extended: DeepSeek V4 Flash, deep thinking",
 ];
 
 test("AC-claude-api-researcher-4 under each budget profile you see the model and the depth of its thinking", async ({ page }) => {
     test.skip(ON_THE_STACK, "the browser tests set a different thinking for each profile; the stack keeps the settings of the app");
-    await page.goto("/spolki/OPSM");
+    await page.goto("/companies/OPSM");
 
-    await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await addHere(page);
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
 
     await expect(workers(page, text.budget.research)).toHaveText(SET_FOR_EACH_PROFILE);
-    await page.getByRole("dialog").getByRole("button", { name: text.buttons.cancel, exact: true }).click();
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker: "OPSM" } });
-    expect(added.ok(), await added.text()).toBe(true);
-    await ownerResearches(page, "OPSM");
+    await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
     await researchEnded(page, "OPSM");
     await page.reload();
     await expect(workers(page, text.budget.daily)).toHaveText(SET_FOR_EACH_PROFILE);

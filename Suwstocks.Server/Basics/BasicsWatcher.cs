@@ -142,6 +142,7 @@ internal sealed partial class BasicsWatcher : BackgroundService
         var states = (await store.StatesAsync(cancellationToken)).ToDictionary(state => state.Ticker);
         await using var scope = scopes.CreateAsyncScope();
         var checker = scope.ServiceProvider.GetRequiredService<BasicsChecker>();
+        var listed = await checker.ListedAsync(cancellationToken);
         foreach (var company in (await companies.ListAsync(cancellationToken)).Where(company => company.Followed))
         {
             if (Ticker.Parse(company.Ticker) is not { } ticker)
@@ -151,7 +152,9 @@ internal sealed partial class BasicsWatcher : BackgroundService
             var state = states.GetValueOrDefault(ticker.Value);
             if (
                 IsStale(state, breakpoints.Current?.ComputedOn, clock.GetUtcNow())
-                || ((await checker.LatestReportAsync(ticker, cancellationToken))?.Accession is { } latest && latest != state?.Filing)
+                || (
+                    (await checker.LatestReportAsync(ticker, listed, cancellationToken))?.Accession is { } latest && latest != state?.Filing
+                )
             )
             {
                 Enqueue(ticker);

@@ -21,11 +21,17 @@ internal sealed partial class BasicsChecker(
             )
             .FirstOrDefault(filing => filing is not null);
 
-    public async Task<BasicsFiling?> LatestReportAsync(Ticker ticker, CancellationToken cancellationToken) =>
-        await (await sec.FindCompanyAsync(ticker, cancellationToken)).Match(
-            async company => (await sec.ListFilingsAsync(company.Cik, cancellationToken)).Match(LatestReport, _ => null),
-            _ => Task.FromResult<BasicsFiling?>(null)
-        );
+    public async Task<IReadOnlyList<SecTickerRow>> ListedAsync(CancellationToken cancellationToken) =>
+        (await sec.ListCompaniesAsync(cancellationToken)).Match(rows => rows, _ => []);
+
+    public async Task<BasicsFiling?> LatestReportAsync(
+        Ticker ticker,
+        IReadOnlyList<SecTickerRow> listed,
+        CancellationToken cancellationToken
+    ) =>
+        listed.FirstOrDefault(row => ticker.IsListedAs(row.Ticker)) is { } row
+            ? (await sec.ListFilingsAsync(new Cik(row.Cik), cancellationToken)).Match(LatestReport, _ => null)
+            : null;
 
     public async Task CheckAsync(Ticker ticker, CancellationToken cancellationToken)
     {

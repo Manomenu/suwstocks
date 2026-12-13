@@ -8,7 +8,8 @@
         "dev": "vite",
         "build": "tsc --noEmit && vite build",
         "record": "node record/record.ts record",
-        "screenshot": "node record/record.ts screenshot"
+        "screenshot": "node record/record.ts screenshot",
+        "quality-researcher": "node quality/researcher.ts"
     },
     "dependencies": {
         "@maniumek/suwfrontkit": "0.20.0",

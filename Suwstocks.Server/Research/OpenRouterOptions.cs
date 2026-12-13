@@ -17,8 +17,8 @@ internal sealed class OpenRouterOptions
 
     public string Name => Names[Model];
 
-    [Range(256, 32_768)]
-    public int MaxReplyTokens { get; init; } = 4096;
+    [Range(256, 1_000_000)]
+    public int? MaxReplyTokens { get; init; }
 
     public string ApiKey { get; init; } = "";
 }

@@ -129,12 +129,12 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 ReadFiling,
-                "Reads the text of one filing named by its accession number from list_filings, a part at a time from offset (0 first); with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\").",
+                "Reads the text of one filing named by its accession number from list_filings, from offset (0 first) for length characters (the longest part allowed when length is left out); with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\").",
                 Schema<ReadFilingArguments>(json)
             ),
             ChatTool.Of(
                 ReadCompanyFacts,
-                "Reads the figures the company reported in XBRL: without concepts it lists the concepts it has; with concepts (such as us-gaap:Revenues or dei:EntityCommonStockSharesOutstanding) their latest values, each with the accession number of its filing.",
+                "Reads the figures the company reported in XBRL: without concepts it lists the concepts it has; with concepts (such as us-gaap:Revenues or dei:EntityCommonStockSharesOutstanding) their latest values, each with the accession number of its filing; offset and length pick a part as in read_filing.",
                 Schema<ReadFactsArguments>(json)
             ),
             ChatTool.Of(
@@ -582,7 +582,12 @@ internal sealed class ResearchTools(
                 ToolOutcome.Answer(
                     asked?.Find?.Trim() is { Length: > 0 } find
                         ? FilingText.Find(FilingText.Of(html), find, $"call {ReadFiling} with that offset")
-                        : FilingText.Slice(FilingText.Of(html), asked?.Offset ?? 0, limits.MaxCharactersPerRead, $"call {ReadFiling} again")
+                        : FilingText.Slice(
+                            FilingText.Of(html),
+                            asked?.Offset ?? 0,
+                            limits.ReadLength(asked?.Length),
+                            $"call {ReadFiling} again"
+                        )
                 ),
             failure =>
                 failure == SecFailure.NotFound
@@ -602,7 +607,7 @@ internal sealed class ResearchTools(
                     FilingText.Slice(
                         Facts(found, asked?.Concepts ?? []),
                         asked?.Offset ?? 0,
-                        limits.MaxCharactersPerRead,
+                        limits.ReadLength(asked?.Length),
                         $"call {ReadCompanyFacts} again"
                     )
                 ),

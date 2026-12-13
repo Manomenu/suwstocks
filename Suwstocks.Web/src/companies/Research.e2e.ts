@@ -427,7 +427,7 @@ test("AC-company-knowledge-34: a quiet research of a company that already has kn
     await expect(page.getByText("Research stopped")).toHaveCount(0);
 });
 
-test("AC-company-knowledge-35: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
+test("AC-company-knowledge-35: a first research cannot finish until every required fact is recorded or named as not found, its task names those facts, and after each step the researcher is told only where it stands", async ({
     page,
 }) => {
     await known(page, "CRVN");
@@ -461,9 +461,14 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
     const last = all.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
     const told = (last?.messages ?? []).map((message) => message.content ?? "");
-    const missing = told.find((content) => content.startsWith("Not recorded yet: ")) ?? "";
-    expect(missing).toContain("net-debt");
-    expect(missing).not.toContain("shares-outstanding");
+    const task = told.find((content) => content.startsWith("Research Corvane")) ?? "";
+    expect(task).toContain("named in finish's notFound: ");
+    expect(task).toContain("net-debt");
+    const afterStep = told.filter((content) => content.startsWith("Turn "));
+    expect(afterStep[0]).toMatch(
+        /^Turn 1: the conversation is \d+ tokens, \d+ tokens in all so far, \$[\d.]+ of \$[\d.]+ spent, [\d.]+ minutes\.$/u,
+    );
+    expect(told.some((content) => content.startsWith("Not recorded yet: "))).toBe(false);
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 

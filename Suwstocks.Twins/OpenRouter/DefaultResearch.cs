@@ -433,12 +433,14 @@ internal static partial class DefaultResearch
                 };
             })
             .ToList();
-        var notFound = (
-            NotRecorded().Matches(task).LastOrDefault()
-            ?? NeitherRecorded().Matches(string.Join('\n', messages.Select(Text))).LastOrDefault()
-        )
-            ?.Groups[1]
-            .Value.Split("; ") ?? [];
+        string[] notFound =
+        [
+            .. Required()
+                .Matches(task)
+                .Concat(NeitherRecorded().Matches(string.Join('\n', messages.Select(Text))))
+                .SelectMany(found => found.Groups[1].Value.Split("; "))
+                .Distinct(StringComparer.Ordinal),
+        ];
         return ModelTurn.CallsTool(
             "finish",
             Json(
@@ -454,8 +456,8 @@ internal static partial class DefaultResearch
         );
     }
 
-    [GeneratedRegex(@"Not recorded yet: (.+?)\.(?: Finish is refused|$)")]
-    private static partial Regex NotRecorded();
+    [GeneratedRegex(@"named in finish's notFound: (.+?); and, for each revenue engine")]
+    private static partial Regex Required();
 
     [GeneratedRegex(@"Not finished: the facts (.+?) are neither recorded nor listed")]
     private static partial Regex NeitherRecorded();

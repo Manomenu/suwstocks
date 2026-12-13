@@ -24,3 +24,8 @@ screenshot *args:
 # Regenerate the API contract (contract/openapi.json) and the web app's types from it, after changing a record the API sends or receives; then raise the contract's version in contract/package.json
 api-types:
     @Suwstocks.Web/node_modules/.bin/suwgate dev api-types
+
+# Run the measurement of the product's researcher (the same companies, marked as a measurement) in the app running locally, for comparing two versions; spends real money, never a test (just quality-researcher --help)
+[positional-arguments]
+quality-researcher *args:
+    @cd Suwstocks.Web && pnpm --silent quality-researcher "$@"

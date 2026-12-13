@@ -63,12 +63,12 @@ function costing<T extends object>(turns: T[], cost: number): (T & { cost: numbe
 }
 
 function knowledgeOf(page: Page): Locator {
-    return page.getByRole("region", { name: "Wiedza", exact: true });
+    return page.getByRole("region", { name: "Knowledge", exact: true });
 }
 
 function capital(page: Page, indicator: string): Locator {
     return knowledgeOf(page)
-        .getByRole("table", { name: "Kapitał", exact: true })
+        .getByRole("table", { name: "Capital", exact: true })
         .getByRole("row")
         .filter({ has: page.getByRole("rowheader", { name: indicator, exact: true }) })
         .locator("[data-fact]");
@@ -111,18 +111,18 @@ async function shownAsEnded(page: Page, ticker: string): Promise<void> {
 test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts its research with no button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
     page,
 }) => {
-    await page.goto("/spolki/HLVD");
+    await page.goto("/companies/HLVD");
 
     await startFollowingHere(page);
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
-    await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-02-24", WHILE_RESEARCHING);
-    const summary = page.getByText(/^Zbadano .+: 3 fakty i 1 zdarzenie z 2 dokumentów, \d+ (pole|pola|pól) bez danych\.$/u);
+    await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-02-24", WHILE_RESEARCHING);
+    const summary = page.getByText(/^Researched .+: 3 facts and 1 event from 2 documents, \d+ fields? without data\.$/u);
     await expect(summary).toBeVisible(WHILE_RESEARCHING);
-    const empty = knowledgeOf(page).getByText("brak danych", { exact: true });
-    await expect.poll(async () => (await summary.textContent())?.includes(`dokumentów, ${await empty.count()} `)).toBe(true);
+    const empty = knowledgeOf(page).getByText("no data", { exact: true });
+    await expect.poll(async () => (await summary.textContent())?.includes(`documents, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
     expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner-via-agent");
@@ -178,19 +178,19 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
         });
         expect(accepted.ok(), await accepted.text()).toBe(true);
     }
-    await page.goto("/spolki/HLVD?zakladka=watki");
+    await page.goto("/companies/HLVD?tab=threads");
 
     if (thesis.status.kind === "accepted") await claudeResearches("HLVD");
 
-    const thread = page.getByRole("region", { name: "Wątki", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
-    await expect(thread).toContainText("wspiera", WHILE_RESEARCHING);
-    await expect(thread).toContainText("Zarząd ogłosił skup akcji do 40 mln USD, finansowany z gotówki.");
+    const thread = page.getByRole("region", { name: "Threads", exact: true }).getByRole("article", { name: "Skup akcji", exact: true });
+    await expect(thread).toContainText("supports", WHILE_RESEARCHING);
+    await expect(thread).toContainText("Management announced a share buyback of up to USD 40 million, paid from cash.");
     await researchEnded(page, "HLVD");
     await page.goto("/");
-    const finished = page.getByRole("list", { name: "Wpisy", exact: true }).getByRole("listitem", { name: "HLVD badanie", exact: true });
+    const finished = page.getByRole("list", { name: "Entries", exact: true }).getByRole("listitem", { name: "HLVD badanie", exact: true });
     await expect(finished).toContainText(/^.*Wiedza gotowa: \d+ fakt/u);
-    await finished.getByRole("link", { name: "badanie", exact: true }).click();
-    await expect(page).toHaveURL("/spolki/HLVD#badanie");
+    await finished.getByRole("link", { name: "research", exact: true }).click();
+    await expect(page).toHaveURL("/companies/HLVD#research");
     await expect(page.getByText(/^Zbadano /u)).toBeInViewport();
 });
 
@@ -208,7 +208,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on
         .getByRole("link", { name: text.bar.researching("QRNT"), exact: true })
         .click();
 
-    await expect(page).toHaveURL("/spolki/QRNT");
+    await expect(page).toHaveURL("/companies/QRNT");
     await shownAsGoing(page, "QRNT");
     await namedOnHoverAndFocus(page, "QRNT");
     expect((await entriesOf(page, "QRNT", "research-company"))[0]?.actor).toBe("owner-via-claude");
@@ -258,14 +258,14 @@ test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on
     });
     expect(followed.ok(), await followed.text()).toBe(true);
     if (before.status.kind === "accepted") await claudeResearches("QRNT");
-    await page.goto("/spolki/QRNT?zakladka=wiedza");
+    await page.goto("/companies/QRNT?tab=knowledge");
 
     await expect(page.getByRole("alert")).toHaveText(
-        /^Badanie przerwane\. Badaczowi skończył się opłacony limit pracy: trzeba go doładować\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
+        /^Research stopped\. The researcher ran out of its paid allowance: it needs topping up\. The app will try again (today|tomorrow) at \d\d:\d\d\.$/u,
         WHILE_RESEARCHING,
     );
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
-    await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-03-02");
+    await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-03-02");
 });
 
 test("AC-company-knowledge-24: during a research the researcher reads a company's knowledge, the facts pointing at a competitor and finds facts by words, and a wrong ticker is told what to correct", async ({
@@ -339,10 +339,10 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
 
     await claudeResearches("WRNF");
     await researchEnded(page, "WRNF");
-    await page.goto("/spolki/WRNF?zakladka=wiedza");
+    await page.goto("/companies/WRNF?tab=knowledge");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+    await expect(page.getByText("Research stopped")).toHaveCount(0);
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
     const ofCompany = all.filter((body) => JSON.stringify(body).includes("Wrenfield Corp."));
     const task = ofCompany.filter((body) => body.messages.length === 2).at(-1);
@@ -367,7 +367,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     expect(found).toMatch(
         /^"operating and financial review" occurs here in the \d+ characters; .*\n- offset \d+: Operating and Financial Review/u,
     );
-    await expect(capital(page, "Liczba akcji")).toContainText("raport spółki, 2026-04-28");
+    await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-04-28");
 });
 
 test("AC-company-knowledge-34: a first research that ends without recording anything says so instead of passing for finished", async ({
@@ -377,10 +377,10 @@ test("AC-company-knowledge-34: a first research that ends without recording anyt
     await scriptResearch(page, "LRKM", [call("finish", { summary: "Gotowe.", notFound: REQUIRED_FACTS })]);
 
     await claudeResearches("LRKM");
-    await page.goto("/spolki/LRKM?zakladka=wiedza");
+    await page.goto("/companies/LRKM?tab=knowledge");
 
     await expect(page.getByRole("alert")).toHaveText(
-        /^Badanie przerwane\. Badacz skończył, nie zapisawszy żadnego faktu ani zdarzenia\. Aplikacja spróbuje znowu (dziś|jutro) o \d\d:\d\d\.$/u,
+        /^Research stopped\. The researcher finished without recording any fact or event\. The app will try again (today|tomorrow) at \d\d:\d\d\.$/u,
         WHILE_RESEARCHING,
     );
 });
@@ -406,10 +406,10 @@ test("AC-company-knowledge-34: a quiet research of a company that already has kn
 
     await claudeResearches("BRKL");
     await researchEnded(page, "BRKL");
-    await page.goto("/spolki/BRKL?zakladka=wiedza");
+    await page.goto("/companies/BRKL?tab=knowledge");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(page.getByText("Badanie przerwane")).toHaveCount(0);
+    await expect(page.getByText("Research stopped")).toHaveCount(0);
 });
 
 test("AC-company-knowledge-35: a first research cannot finish until every required fact is recorded or named as not found, and the researcher is told after each step which facts are still missing", async ({
@@ -433,10 +433,10 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
 
     await claudeResearches("CRVN");
     await researchEnded(page, "CRVN");
-    await page.goto("/spolki/CRVN?zakladka=wiedza");
+    await page.goto("/companies/CRVN?tab=knowledge");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
-    await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-20");
+    await expect(capital(page, "Shares outstanding")).toContainText("prasa, 2026-11-20");
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
     const last = all.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
     const told = (last?.messages ?? []).map((message) => message.content ?? "");
@@ -464,9 +464,9 @@ test("AC-company-knowledge-35: a first research whose budget runs out before eve
 
     await claudeResearches("PBWH");
     await researchEnded(page, "PBWH");
-    await page.goto("/spolki/PBWH?zakladka=wiedza");
+    await page.goto("/companies/PBWH?tab=knowledge");
 
     await expect(page.getByText(/^Zbadano /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
-    await expect(capital(page, "Liczba akcji")).toContainText("prasa, 2026-11-21");
+    await expect(capital(page, "Shares outstanding")).toContainText("prasa, 2026-11-21");
 });

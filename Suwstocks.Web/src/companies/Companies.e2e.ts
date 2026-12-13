@@ -11,7 +11,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await page.goto("/");
 
     await expect(page).toHaveTitle("Do przeczytania · suwstocks");
-    await expect(page.getByText("Nic nie wymaga uwagi.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Nothing needs your attention.", { exact: true })).toBeVisible();
 });
 
 test(
@@ -20,9 +20,9 @@ test(
     async ({ page }) => {
         await page.goto("/");
 
-        await page.getByLabel("Przejdź do spółki", { exact: true }).fill("ospr");
+        await page.getByLabel("Go to a company", { exact: true }).fill("ospr");
         await page.keyboard.press("Enter");
-        await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
+        await expect(page.getByText("This company is not here yet.", { exact: true })).toBeVisible();
         await expect(page.getByRole("textbox", { name: "Nazwa" })).toHaveCount(0);
         await startFollowingHere(page);
 
@@ -51,7 +51,7 @@ test("AC-followed-companies-6 a name sent by Claude or with a competitor's fact 
         value: { text: "szersza oferta" },
         source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Artykuł", publishedOn: "2026-11-02" },
     });
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
 
     await expect(page.getByRole("heading", { level: 1, name: ticker, exact: true })).toBeVisible();
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
@@ -64,13 +64,13 @@ test("AC-followed-companies-2 a US company that is not here yet is found by a pa
 }) => {
     await page.goto("/");
 
-    await page.getByLabel("Przejdź do spółki", { exact: true }).fill("velmora");
-    const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
-    await expect(offered).toHaveText(["VLMRVelmora Foods Corp.nie śledzisz"]);
+    await page.getByLabel("Go to a company", { exact: true }).fill("velmora");
+    const offered = page.getByRole("list", { name: "Matching companies" }).getByRole("link");
+    await expect(offered).toHaveText(["VLMRVelmora Foods Corp.not followed"]);
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL("/spolki/VLMR");
-    await expect(page.getByText("Tej spółki jeszcze tu nie ma.", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL("/companies/VLMR");
+    await expect(page.getByText("This company is not here yet.", { exact: true })).toBeVisible();
 });
 
 test(
@@ -80,26 +80,26 @@ test(
         await follow(page, "ELMR");
         await page.goto("/");
 
-        await page.getByLabel("Przejdź do spółki", { exact: true }).fill("lmora");
-        const offered = page.getByRole("list", { name: "Pasujące spółki" }).getByRole("link");
+        await page.getByLabel("Go to a company", { exact: true }).fill("lmora");
+        const offered = page.getByRole("list", { name: "Matching companies" }).getByRole("link");
 
-        await expect(offered).toHaveText(["ELMRElmora Systems Corp.", "VLMRVelmora Foods Corp.nie śledzisz"]);
+        await expect(offered).toHaveText(["ELMRElmora Systems Corp.", "VLMRVelmora Foods Corp.not followed"]);
     },
 );
 
 test("a refused addition says why in Polish", async ({ page }) => {
-    await page.goto("/spolki/TOOLONG");
+    await page.goto("/companies/TOOLONG");
 
     await startFollowingHere(page);
 
-    await expect(page.getByRole("alert")).toHaveText("Wpisz ticker spółki notowanej w USA: od 1 do 5 liter, np. AAPL albo BRK.B.");
+    await expect(page.getByRole("alert")).toHaveText("Enter the ticker of a company listed in the US: 1 to 5 letters, such as AAPL or BRK.B.");
 });
 
 test("stopping following shows before the server answers and is recorded last in the journal", async ({ page }) => {
     const ticker = fresh();
     await follow(page, ticker);
-    await page.goto(`/spolki/${ticker}`);
-    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
+    await page.goto(`/companies/${ticker}`);
+    await expect(page.getByText("You follow this company.", { exact: true })).toBeVisible();
     let answer: () => void = () => undefined;
     const answered = new Promise<void>((resolve) => {
         answer = resolve;
@@ -109,11 +109,11 @@ test("stopping following shows before the server answers and is recorded last in
         await route.continue();
     });
 
-    await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Stop following", exact: true }).click();
 
-    await expect(page.getByText("Nie śledzisz tej spółki.", { exact: true })).toBeVisible();
+    await expect(page.getByText("You do not follow this company.", { exact: true })).toBeVisible();
     answer();
-    await expect(page.getByRole("button", { name: "Zacznij śledzić", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start following", exact: true })).toBeVisible();
     await expect
         .poll(async () => (await journalWithoutResearch(page, ticker)).map((entry) => entry.action)[0])
         .toBe("stop-following-company");
@@ -123,14 +123,14 @@ test("stopping following shows before the server answers and is recorded last in
 test("a follow change the server never answers goes back to what it was and says why", async ({ page }) => {
     const ticker = fresh();
     await follow(page, ticker);
-    await page.goto(`/spolki/${ticker}`);
+    await page.goto(`/companies/${ticker}`);
     await page.route("**/api/actions/stop-following-company", (route) => route.abort());
 
-    await page.getByRole("button", { name: "Przestań śledzić", exact: true }).click();
+    await page.getByRole("button", { name: "Stop following", exact: true }).click();
 
-    await expect(page.getByRole("alert").filter({ hasText: "Nie udało się zapisać" })).toHaveText(
-        "Nie udało się zapisać. Spróbuj ponownie.",
+    await expect(page.getByRole("alert").filter({ hasText: "Could not save" })).toHaveText(
+        "Could not save. Try again.",
     );
-    await expect(page.getByText("Śledzisz tę spółkę.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Przestań śledzić", exact: true })).toBeVisible();
+    await expect(page.getByText("You follow this company.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop following", exact: true })).toBeVisible();
 });

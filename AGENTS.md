@@ -63,8 +63,8 @@ same change, or it is not finished. A later idea that adds to the ontology is dr
   configuration. Where they must differ because of a fixed point outside this repository (Claude reaches a connector from Anthropic's
   cloud, so an app on localhost needs a bridge), the difference is the smallest one possible and the spec names it and its reason.
 - Names: the users' language here is English, so domain words in code, the API and the database are English. Every text the
-  owner reads in the interface is Polish and comes from the web app's one typed dictionary, never from a literal in a component
-  (a lint rule refuses one), so English can be added later as a second dictionary without touching the screens.
+  owner reads in the interface is English and comes from the web app's one typed dictionary, never from a literal in a component
+  (a lint rule refuses one): another language is another dictionary of its type ([ADR 0009](docs/adr/0009-english-interface-languages-by-dictionary.md)).
 - An error or a refusal says in the user's words what happened and what he can do, never a vendor, service, setting or file;
   the cause goes to the server log, and a unit test of the dictionary refuses the technical words it knows.
 

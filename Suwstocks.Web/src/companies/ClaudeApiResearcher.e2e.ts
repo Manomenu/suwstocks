@@ -28,7 +28,7 @@ const SET_FOR_EACH_PROFILE = [
 
 test("AC-claude-api-researcher-4 under each budget profile you see the model and the depth of its thinking", async ({ page }) => {
     test.skip(ON_THE_STACK, "the browser tests set a different thinking for each profile; the stack keeps the settings of the app");
-    await page.goto("/spolki/OPSM");
+    await page.goto("/companies/OPSM");
 
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
 

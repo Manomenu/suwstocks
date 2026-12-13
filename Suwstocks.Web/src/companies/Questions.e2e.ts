@@ -60,7 +60,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     page,
 }) => {
     await followed(page);
-    await page.goto(`/spolki/${BRANNOCK}`);
+    await page.goto(`/companies/${BRANNOCK}`);
 
     await researched(page, "finished");
 
@@ -97,7 +97,7 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
         { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Bez odpowiedzi." }) }] },
         { kind: "CallsTools", calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Odpowiedziano.", answers }) }] },
     ]);
-    await page.goto(`/spolki/${BRANNOCK}`);
+    await page.goto(`/companies/${BRANNOCK}`);
 
     await researched(page, "finished");
 

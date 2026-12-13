@@ -12,7 +12,7 @@ function shown(kind: Slot["kind"], value: Slot["observations"][number]["value"])
 
 describe("periodText", () => {
     it("writes a quarter the Polish way and leaves a year as it is", () => {
-        expect(periodText("2025-Q3")).toBe("III kw. 2025");
+        expect(periodText("2025-Q3")).toBe("Q3 2025");
         expect(periodText("2024")).toBe("2024");
         expect(periodText(null)).toBeNull();
     });
@@ -20,12 +20,12 @@ describe("periodText", () => {
 
 describe("valueText", () => {
     it("writes each kind of value in Polish", () => {
-        expect(shown("money", { kind: "number", number: -420_000_000 })).toBe("-420 mln USD");
-        expect(shown("percent", { kind: "number", number: 34.5 })).toBe("34,5%");
-        expect(shown("count", { kind: "number", number: "75300000" })).toBe("75,3 mln");
+        expect(shown("money", { kind: "number", number: -420_000_000 })).toBe("-$420M");
+        expect(shown("percent", { kind: "number", number: 34.5 })).toBe("34.5%");
+        expect(shown("count", { kind: "number", number: "75300000" })).toBe("75.3M");
         expect(shown("year", { kind: "number", number: 1993 })).toBe("1993");
-        expect(shown("flag", { kind: "flag", flag: false })).toBe("nie");
-        expect(shown("stage", { kind: "stage", stage: "separate-revenue-line" })).toBe("osobna linia przychodów");
+        expect(shown("flag", { kind: "flag", flag: false })).toBe("no");
+        expect(shown("stage", { kind: "stage", stage: "separate-revenue-line" })).toBe("separate revenue line");
         expect(shown("text", { kind: "text", text: "policja" })).toBe("policja");
     });
 });

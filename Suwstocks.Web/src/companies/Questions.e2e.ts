@@ -66,7 +66,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
 
     await expect(page.getByText(`${research.news(2)} ${research.searches(0)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: research.questions(5, 1), exact: true })).toContainText(
-        `${research.questionKinds.legal()} Pozew opisany w newsie: Brannock Optics faces a patent suit over its lens coating.`,
+        `${research.questionKinds.legal()} A lawsuit described in the news: Brannock Optics faces a patent suit over its lens coating.`,
     );
 
     await act(page, "record-observation", {

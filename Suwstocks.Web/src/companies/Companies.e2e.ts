@@ -10,7 +10,7 @@ test("the reading list names itself in the tab and says that nothing needs atten
     await readEverything(page);
     await page.goto("/");
 
-    await expect(page).toHaveTitle("Do przeczytania · suwstocks");
+    await expect(page).toHaveTitle("To read · suwstocks");
     await expect(page.getByText("Nothing needs your attention.", { exact: true })).toBeVisible();
 });
 
@@ -87,7 +87,7 @@ test(
     },
 );
 
-test("a refused addition says why in Polish", async ({ page }) => {
+test("a refused addition says why in English", async ({ page }) => {
     await page.goto("/companies/TOOLONG");
 
     await startFollowingHere(page);

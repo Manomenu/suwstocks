@@ -21,7 +21,8 @@ waits in "Na później". The program stays built for several languages, with one
    before stays until the company is researched again.
 4. **The addresses of the app are English** (`/companies/AAPL?tab=threads`), since the owner reads them too.
 5. **The owner's own pages stay in his language**: specs, PR proofs and the pages of decisions are written for him, not
-   for the product's users; a text of the screen they quote is quoted as the screen shows it.
+   for the product's users (his decision, 2026-12-13). They describe the screen in his words; the screen's exact words
+   live only in the dictionary.
 
 ## Why not otherwise
 

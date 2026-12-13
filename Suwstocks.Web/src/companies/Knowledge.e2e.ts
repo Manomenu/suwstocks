@@ -125,7 +125,7 @@ test("AC-company-knowledge-15: an event from the press shows the source kind and
     const recorded = await event(page, ticker, "Pozew o rynek kamer", source("press", "Reuters"));
     await page.goto(`/companies/${ticker}?tab=knowledge`);
     const lawsuit = row(part(page, "Events"), "Pozew o rynek kamer");
-    await expect(lawsuit.getByRole("link")).toHaveText([/^prasa, /]);
+    await expect(lawsuit.getByRole("link")).toHaveText([/^press, /]);
     await showsOnlyItsKindTitleAndSources(lawsuit, "Pozew o rynek kamer");
 
     await done(page, "record-event", { company: ticker, event: recorded.subject?.id, source: source("court", "Postanowienie sądu") });

@@ -21,9 +21,9 @@ function workers(page: Page, label: string) {
 }
 
 const SET_FOR_EACH_PROFILE = [
-    "Light: DeepSeek V4 Flash, myślenie domyślne",
-    "Zalecany: DeepSeek V4 Flash, myślenie średnie",
-    "Extended: DeepSeek V4 Flash, myślenie głębokie",
+    "Light: DeepSeek V4 Flash, default thinking",
+    "Recommended: DeepSeek V4 Flash, medium thinking",
+    "Extended: DeepSeek V4 Flash, deep thinking",
 ];
 
 test("AC-claude-api-researcher-4 under each budget profile you see the model and the depth of its thinking", async ({ page }) => {

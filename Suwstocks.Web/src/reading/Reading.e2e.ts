@@ -658,7 +658,7 @@ test("AC-thesis-threads-30: an empty list says how many followed companies were 
     await expect(page.getByText(/^1 company checked today at \d\d:\d\d\.$/u)).toBeVisible();
     const unchecked = page.getByRole("list", { name: text.reading.unchecked, exact: true }).getByRole("listitem");
     await expect(unchecked).toHaveCount(2);
-    await expect(unchecked.filter({ hasText: "STLE" })).toContainText(/niesprawdzona od .+ o \d\d:\d\d/u);
+    await expect(unchecked.filter({ hasText: "STLE" })).toContainText(/not checked since .+ at \d\d:\d\d/u);
     await expect(unchecked.filter({ hasText: "NEVR" })).toContainText(text.reading.neverChecked);
     await unchecked.filter({ hasText: "NEVR" }).getByRole("link", { name: "Nowa", exact: true }).click();
     await expect(page).toHaveURL("/companies/NEVR");

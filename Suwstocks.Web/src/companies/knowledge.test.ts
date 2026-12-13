@@ -19,7 +19,7 @@ describe("periodText", () => {
 });
 
 describe("valueText", () => {
-    it("writes each kind of value in Polish", () => {
+    it("writes each kind of value in English", () => {
         expect(shown("money", { kind: "number", number: -420_000_000 })).toBe("-$420M");
         expect(shown("percent", { kind: "number", number: 34.5 })).toBe("34.5%");
         expect(shown("count", { kind: "number", number: "75300000" })).toBe("75.3M");

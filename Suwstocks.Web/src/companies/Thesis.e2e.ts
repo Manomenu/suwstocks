@@ -133,7 +133,7 @@ test("AC-living-thesis-3: every assumption shows its claim, what it looks at, it
     await open(page, ticker);
 
     const shown = assumption(page, "Policja nie ma równej alternatywy");
-    await expect(shown).toContainText(`${text.thesis.looksAt}zdarzenia: Wyniki`);
+    await expect(shown).toContainText(`${text.thesis.looksAt}events: Results`);
     await expect(shown).toContainText(`${text.thesis.breaksWhen}duże miasto przechodzi do konkurenta`);
     await expect(shown).toContainText(`${text.thesis.horizon}do końca 2027`);
 });
@@ -301,7 +301,7 @@ test("AC-living-thesis-11 AC-thesis-threads-53: every change of the thesis and o
     await expect(history).toHaveCount(2);
     await expect(history.nth(0)).toContainText("Researcher");
     await expect(history.nth(0)).toContainText(
-        "Zmieniono stan założenia: „Pakiet kamera i chmura nie zostanie zakazany”: pod presją · zdarzenie: Sąd dopuścił pozew zbiorowy",
+        "Changed the state of an assumption: “Pakiet kamera i chmura nie zostanie zakazany”: under pressure · event: Sąd dopuścił pozew zbiorowy",
     );
     await expect(history.nth(0)).toContainText(/\d\d:\d\d/u);
     await expect(history.nth(1)).toContainText("You");

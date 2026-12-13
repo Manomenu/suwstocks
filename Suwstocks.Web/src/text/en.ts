@@ -11,7 +11,7 @@ function counted(count: number, one: string, other: string): string {
 }
 
 export const en = {
-    locale: "en-US",
+    locale: "en-US-u-hc-h23",
     app: {
         name: appName,
         failed: "Something went wrong",

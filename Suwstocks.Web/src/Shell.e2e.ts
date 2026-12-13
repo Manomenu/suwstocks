@@ -123,7 +123,16 @@ function contractWords(): string[] {
     const contract = JSON.parse(readFileSync(path.join(import.meta.dirname, "../../contract/openapi.json"), "utf8")) as {
         components: { schemas: Record<string, { enum?: string[] }> };
     };
-    return Object.values(contract.components.schemas).flatMap((schema) => schema.enum ?? []);
+    const labels = new Set(labelsOf(text).flatMap((label) => label.toLowerCase().match(/[\p{L}-]+/gu) ?? []));
+    return Object.values(contract.components.schemas)
+        .flatMap((schema) => schema.enum ?? [])
+        .filter((word) => !labels.has(word));
+}
+
+function labelsOf(value: unknown): string[] {
+    if (typeof value === "string") return [value];
+    if (typeof value === "object" && value !== null) return Object.values(value).flatMap(labelsOf);
+    return [];
 }
 
 for (const screen of SCREEN_NAMES) {

@@ -13,6 +13,7 @@ const ONE_SERVER = "the stack runs one server, outside a replay; these criteria 
 const COMPANY = "HLVD";
 const DAY = "2026-11-10";
 const NEXT_DAY = "2026-11-11";
+const LATER_DAY = "2026-11-20";
 const FILED_AFTER_THE_DAY = "0009000001-26-000014";
 const THESIS = "Kalibracja i subskrypcje rosną szybciej niż sprzęt.";
 
@@ -90,7 +91,7 @@ test.describe.serial("a history replay", () => {
         expect(days.filter((day) => day > DAY)).toEqual([]);
     });
 
-    test("AC-history-replay-9 AC-history-replay-8: the day moves only with the button, and the thesis set on it works the next morning", async ({
+    test("AC-history-replay-9 AC-history-replay-8: the day moves only with the buttons, to the next day or a later one, and the thesis set on it works the next morning", async ({
         page,
     }) => {
         await done(
@@ -132,6 +133,18 @@ test.describe.serial("a history replay", () => {
             .toBe(true);
         await expect.poll(async () => (await seenByTheModel(page, NEXT_DAY)).some((body) => body.includes(THESIS))).toBe(true);
         await expect(page.getByText(THESIS).first()).toBeVisible();
+        await ended(page);
+
+        await panel.getByLabel(text.replay.laterDay, { exact: true }).fill(LATER_DAY);
+        await panel.getByRole("button", { name: text.buttons.goToDay, exact: true }).click();
+
+        await expect(panel.getByText(text.replay.day(LATER_DAY), { exact: true })).toBeVisible();
+        await expect
+            .poll(async () => {
+                const run = await runOf(page);
+                return run?.startedBy === "morning-run" && run.startedAt.startsWith(LATER_DAY);
+            }, WHILE_RESEARCHING)
+            .toBe(true);
         await ended(page);
     });
 });

@@ -33,14 +33,20 @@ internal sealed class ReplaySteps(
         return ServiceReply<ReplayState, ReplayRefusal>.Of(State);
     }
 
-    public async Task<ServiceReply<ReplayState, ReplayRefusal>> NextDayAsync(CancellationToken cancellationToken)
+    public Task<ServiceReply<ReplayState, ReplayRefusal>> NextDayAsync(CancellationToken cancellationToken) =>
+        days.Current is { } current ? GoToAsync(current.Day.AddDays(1), cancellationToken) : Task.FromResult(Refused(ReplayRefusal.NotStarted));
+
+    public async Task<ServiceReply<ReplayState, ReplayRefusal>> GoToAsync(DateOnly day, CancellationToken cancellationToken)
     {
         if (days.Current is not { } current)
         {
             return Refused(ReplayRefusal.NotStarted);
         }
-        var next = current.Day.AddDays(1);
-        if (next > State.LastDay)
+        if (day <= current.Day)
+        {
+            return Refused(ReplayRefusal.NotLater);
+        }
+        if (day > State.LastDay)
         {
             return Refused(ReplayRefusal.ReachedToday);
         }
@@ -48,8 +54,8 @@ internal sealed class ReplaySteps(
         {
             return Refused(ReplayRefusal.ResearchRunning);
         }
-        var morning = mornings.On(next);
-        await days.EnterAsync(next, morning, cancellationToken);
+        var morning = mornings.On(day);
+        await days.EnterAsync(day, morning, cancellationToken);
         await morningRun.StartDueAsync(morning, cancellationToken);
         return ServiceReply<ReplayState, ReplayRefusal>.Of(State);
     }
@@ -66,7 +72,8 @@ internal sealed class ReplaySteps(
             ReplayRefusal.CompaniesExist =>
                 "The replay database already holds companies: start the app with a fresh replay database, then start the replay before adding a company.",
             ReplayRefusal.ResearchRunning => "A research is still running on this day: wait until it ends, then go to the next day.",
-            ReplayRefusal.ReachedToday => "The replay has reached today: there is no next day yet.",
+            ReplayRefusal.NotLater => "The replay only moves forward: choose a day after the one it is on.",
+            ReplayRefusal.ReachedToday => "That day is after today: the replay reaches today at most.",
             _ => throw new UnreachableException($"The replay refusal {refusal} has no explanation: add it here."),
         };
 }

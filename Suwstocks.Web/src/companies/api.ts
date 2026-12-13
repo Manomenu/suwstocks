@@ -183,6 +183,10 @@ export function nextDay(): Promise<ReplayState> {
     return dataOf(api.POST("/api/replay/next-day"));
 }
 
+export function goToDay(day: string): Promise<ReplayState> {
+    return dataOf(api.POST("/api/replay/go-to", { body: { day } }));
+}
+
 export function researchAgain(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/research-company", { body: { ticker }, params: { header: { Actor: "owner-in-debug" } } }));
 }

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { text } from "../text/text";
-import { nextDay, replayQuery, replayRefusalOf, startReplay } from "./api";
+import { goToDay, nextDay, replayQuery, replayRefusalOf, startReplay } from "./api";
 
 const { replay } = text;
 
@@ -50,23 +50,47 @@ function Start({ lastDay }: { lastDay: string }) {
     );
 }
 
-function NextDay({ day }: { day: string }) {
+function dayAfter(day: string): string {
+    const date = new Date(`${day}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
+}
+
+function Move({ day, lastDay }: { day: string; lastDay: string }) {
     const client = useQueryClient();
+    const [later, setLater] = useState("");
     const move = useMutation({
-        mutationFn: nextDay,
+        mutationFn: (to: string | null) => (to === null ? nextDay() : goToDay(to)),
         onSettled: () => client.invalidateQueries(),
     });
     return (
         <li className="flex flex-col gap-2">
             <span className="font-medium">{replay.day(day)}</span>
             <div className="flex items-center gap-3">
-                <Button type="button" variant="outline" disabled={move.isPending} onClick={() => move.mutate()}>
+                <Button type="button" variant="outline" disabled={move.isPending} onClick={() => move.mutate(null)}>
                     {text.buttons.nextDay}
                 </Button>
-                <span className="max-w-xs text-sm text-muted-foreground" role={move.isError ? "alert" : undefined}>
-                    {move.isPending ? replay.moving : move.isError ? refusalOf(move.error) : replay.nextHint}
-                </span>
             </div>
+            <Label htmlFor="replay-later-day">{replay.laterDay}</Label>
+            <div className="flex items-center gap-3">
+                <Input
+                    id="replay-later-day"
+                    type="date"
+                    className="w-44"
+                    min={dayAfter(day)}
+                    max={lastDay}
+                    value={later}
+                    onChange={(event) => {
+                        setLater(event.target.value);
+                    }}
+                />
+                <Button type="button" variant="outline" disabled={later === "" || move.isPending} onClick={() => move.mutate(later)}>
+                    {text.buttons.goToDay}
+                </Button>
+            </div>
+            <span className="max-w-xs text-sm text-muted-foreground" role={move.isError ? "alert" : undefined}>
+                {move.isPending ? replay.moving : move.isError ? refusalOf(move.error) : replay.nextHint}
+            </span>
         </li>
     );
 }
@@ -74,5 +98,5 @@ function NextDay({ day }: { day: string }) {
 export function ReplayControls() {
     const state = useQuery(replayQuery).data;
     if (state === undefined) return null;
-    return state.day === null ? <Start lastDay={state.lastDay} /> : <NextDay day={state.day} />;
+    return state.day === null ? <Start lastDay={state.lastDay} /> : <Move day={state.day} lastDay={state.lastDay} />;
 }

@@ -31,6 +31,12 @@ internal static class ReplayEndpoints
             (ReplaySteps steps, IOptions<JsonOptions> json, CancellationToken cancellationToken) =>
                 Answer(steps.NextDayAsync(cancellationToken), json.Value.SerializerOptions)
         ),
+        new(
+            "go-to-day",
+            "Moves the history replay on to a later day, given as YYYY-MM-DD, up to today, and runs that day's morning. The days skipped are like days the owner did not open the app: the morning research reads what happened since the company was last checked, as it does after an absence.",
+            (ReplaySteps steps, IOptions<JsonOptions> json, DateOnly day, CancellationToken cancellationToken) =>
+                Answer(steps.GoToAsync(day, cancellationToken), json.Value.SerializerOptions)
+        ),
     ];
 
     public static void MapReplay(this IEndpointRouteBuilder routes)
@@ -52,6 +58,16 @@ internal static class ReplayEndpoints
                 "/next-day",
                 async Task<Results<Ok<ReplayState>, ProblemHttpResult>> (ReplaySteps steps, CancellationToken cancellationToken) =>
                     Http(await steps.NextDayAsync(cancellationToken))
+            )
+            .ProducesRefusal<ReplayRefusal>(StatusCodes.Status409Conflict);
+        replay
+            .MapPost(
+                "/go-to",
+                async Task<Results<Ok<ReplayState>, ProblemHttpResult>> (
+                    GoToDay input,
+                    ReplaySteps steps,
+                    CancellationToken cancellationToken
+                ) => Http(await steps.GoToAsync(input.Day, cancellationToken))
             )
             .ProducesRefusal<ReplayRefusal>(StatusCodes.Status409Conflict);
     }

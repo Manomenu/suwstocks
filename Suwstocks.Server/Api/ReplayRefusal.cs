@@ -11,5 +11,6 @@ internal enum ReplayRefusal
     NotInThePast,
     CompaniesExist,
     ResearchRunning,
+    NotLater,
     ReachedToday,
 }

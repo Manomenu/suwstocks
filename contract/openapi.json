@@ -752,6 +752,45 @@
         }
       }
     },
+    "/api/replay/go-to": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoToDay"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayState"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfReplayRefusalAndMistakeOfReplayRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/actions": {
       "get": {
         "tags": [
@@ -3224,6 +3263,18 @@
           }
         }
       },
+      "GoToDay": {
+        "required": [
+          "day"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
       "HealthStatus": {
         "required": [
           "status"
@@ -4694,6 +4745,7 @@
           "not-in-the-past",
           "companies-exist",
           "research-running",
+          "not-later",
           "reached-today"
         ]
       },

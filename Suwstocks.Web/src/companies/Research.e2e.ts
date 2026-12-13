@@ -477,6 +477,7 @@ test("AC-company-knowledge-38: a first research cannot finish until every revenu
                 kind: "press",
                 title: "Corvane",
                 publishedOn: "2026-11-20",
+                evidence: EVIDENCE,
             },
         });
     const others = REQUIRED_FACTS.filter((fact) => fact !== "revenue-engine-share");

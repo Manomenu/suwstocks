@@ -145,7 +145,8 @@ test("AC-call-transcripts-4: the link of a source from a call opens the whole ca
     expect(await statements.count()).toBeGreaterThan(1);
     const cited = page.locator('[aria-current="true"]');
     await expect(cited).toHaveCount(1);
-    await expect(cited).toContainText(text.knowledge.speaker("Ingrid Halvard", "CEO"));
+    await expect(cited).toContainText("Ingrid Halvard");
+    await expect(cited).toContainText(text.call.cited);
     await expect(cited).toContainText(WORDS);
     await expect(cited).toBeInViewport();
 

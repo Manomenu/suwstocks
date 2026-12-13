@@ -166,7 +166,11 @@ export const en = {
         } satisfies Record<Schemas["ThreadClosure"], string>,
     },
     call: {
-        title: (quarter: string) => `Earnings call ${quarter}`,
+        title: (quarter: string) => {
+            const [year, number] = quarter.split("Q");
+            return number === undefined ? `Earnings call ${quarter}` : `Earnings call, Q${number} ${year}`;
+        },
+        cited: "cited at the fact",
         statements: "What was said on the call",
         unknown: "The app has no copy of this call.",
         page: (company: string, quarter: string) => `${company} · earnings call ${quarter}`,
@@ -486,7 +490,6 @@ export const en = {
         wholeStatement: "whole statement",
         cited: (source: string, quarter: string, speaker: string, role: string) =>
             `${source} · ${en.knowledge.statement(quarter, speaker, role)}`,
-        speaker: (speaker: string, role: string) => `${speaker}${role === "" ? "" : ` (${role})`}`,
         statement: (quarter: string, speaker: string, role: string) => `${quarter}, ${speaker}${role === "" ? "" : ` (${role})`}`,
         quarter: (quarter: string, year: string) => `Q${quarter} ${year}`,
         yes: "yes",

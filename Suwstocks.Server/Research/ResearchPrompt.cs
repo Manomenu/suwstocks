@@ -164,12 +164,12 @@ internal static class ResearchPrompt
             ]
         );
 
-    public static string News(DateOnly since, IReadOnlyList<NewsAbout> news) =>
+    public static string News(DateOnly since, IReadOnlyList<NewsAbout> news, int most) =>
         string.Join(
             '\n',
             [
                 "",
-                string.Create(CultureInfo.InvariantCulture, $"News since {since:yyyy-MM-dd}, newest first:"),
+                string.Create(CultureInfo.InvariantCulture, $"News since {since:yyyy-MM-dd}, newest first, at most {most} about each company, each summary cut to {SummaryLength} characters (its url has the whole item):"),
                 .. news.SelectMany(about =>
                     (IEnumerable<string>)
                         [

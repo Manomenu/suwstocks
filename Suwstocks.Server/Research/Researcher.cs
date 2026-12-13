@@ -232,7 +232,7 @@ internal sealed partial class Researcher(
             }
             found.Add(new NewsAbout(ticker, name, [.. reply.Match(items => items, _ => []).Take(NewsPerCompany)]));
         }
-        return new NewsCheck(ResearchPrompt.News(since, found), found.Sum(one => one.Items.Count), null);
+        return new NewsCheck(ResearchPrompt.News(since, found, NewsPerCompany), found.Sum(one => one.Items.Count), null);
     }
 
     private async Task<DateOnly> NewsSinceAsync(SecCompany company, DateOnly today, CancellationToken cancellationToken)

@@ -7,7 +7,7 @@ public sealed class AddCompany(NameOfListed nameOf) : ActionDefinition<AddCompan
     public override ActionName Name => ActionName.AddCompany;
 
     public override string Description =>
-        "Adds a US-listed company by its ticker and follows it from that moment: it is in the owner's followed companies, its knowledge is gathered and a thesis worked out, and the morning run researches it every day. Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts its research at once, within the budget of the profile the owner picked (recommended when he picks none, and always when Claude adds it): light $0.02, recommended $0.05, extended $0.15.";
+        "Adds a US-listed company by its ticker and follows it from that moment: it is in the owner's followed companies, its knowledge is gathered and a thesis worked out, and the morning run researches it every day. Its name is always the official one from the list of companies listed in the USA (the ticker when the list has no such company), never one sent with it. Adding it starts its research at once, within the budget of the profile the owner picked (recommended when he picks none, and always when Claude adds it); research-budgets gives the amounts of each profile.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 

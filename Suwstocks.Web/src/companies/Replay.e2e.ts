@@ -74,6 +74,11 @@ test.describe.serial("a history replay", () => {
             expect(textOf(await claude.callTool({ name: "replay-day", arguments: {} }))).toContain(`"day":"${DAY}"`);
             const added = await claude.callTool({ name: "add-company", arguments: { ownerAsked: true, input: { ticker: COMPANY } } });
             expect(added.isError, textOf(added)).not.toBe(true);
+            const researched = await claude.callTool({
+                name: "research-company",
+                arguments: { ownerAsked: true, input: { ticker: COMPANY } },
+            });
+            expect(researched.isError, textOf(researched)).not.toBe(true);
         });
         await ended(page);
         expect((await runOf(page))?.startedAt.startsWith(DAY)).toBe(true);

@@ -22,10 +22,10 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 ## The ontology map is always current
 
-The ontology map (`docs/visual/plan/2026-12-05-ontology-map.html`, artifact in `docs/notes/artifacts.md`) is the page the
-owner checks the structure against: whether it still makes sense and whether he is getting lost. Any change to the
-ontology (a spec, an ADR, the schema or the actions in code) updates the map and republishes the same artifact in the
-same change, or it is not finished. A later idea that adds to the ontology is drawn on the map's "planned" diagram, without a spec.
+The ontology map (`docs/visual/plan/2026-12-05-ontology-map.html`, artifact in `docs/notes/artifacts.md`) is where the
+owner checks the structure. Any change to the ontology (spec, ADR, schema, actions) updates it and republishes the same
+artifact in the same change; a later idea goes on its "planned" diagram, without a spec. A node is just its name, an
+edge a few words (longer ends in "…"); the rest goes as points into the `node-notes` table under the diagram.
 
 ## Where things live
 

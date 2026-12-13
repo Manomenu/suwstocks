@@ -74,12 +74,21 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     summary,
                     notFound = RequiredFacts
                         .All.Select(KebabCase.Of)
-                        .Concat([$"revenue-engine-payer of {DefaultEngine}", $"revenue-engine-offering of {DefaultEngine}"]),
+                        .Concat(
+                            HalvardEngines.SelectMany(engine =>
+                                new[] { $"revenue-engine-payer of {engine}", $"revenue-engine-offering of {engine}" }
+                            )
+                        ),
                 }
             )
         );
 
-    private const string DefaultEngine = "Kalibracja i subskrypcje oprogramowania";
+    private static readonly string[] HalvardEngines =
+    [
+        "Kalibracja i subskrypcje oprogramowania",
+        "Oprogramowanie kalibracyjne",
+        "Platforma",
+    ];
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(

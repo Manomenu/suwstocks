@@ -77,8 +77,8 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 Finish,
                 judges
-                    ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
-                    : $"Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, and the payer and the offering of every revenue engine you recorded, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt, or for one engine as the missing list names it, such as revenue-engine-payer of Subscriptions) when the documents you read do not state it, or the finish is refused.",
+                    ? "Ends the research with a short summary, in English, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
+                    : $"Ends the research with a short summary, in English, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, and the payer and the offering of every revenue engine you recorded, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt, or for one engine as the missing list names it, such as revenue-engine-payer of Subscriptions) when the documents you read do not state it, or the finish is refused.",
                 Schema<FinishArguments>(json)
             ),
         ];
@@ -92,12 +92,12 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 Open,
-                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in Polish.",
+                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in English.",
                 Schema<OpenThreadInput>(json)
             ),
             ChatTool.Of(
                 Extend,
-                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in Polish on what changed.",
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed.",
                 Schema<ExtendThreadInput>(json)
             ),
         ];
@@ -115,7 +115,7 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 Close,
-                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in Polish.",
+                "Closes an open thread of this company as resolved (as: resolved), when its story ended and no longer bears on the thesis, with the reason in English.",
                 Schema<CloseThreadInput>(json)
             ),
         ];
@@ -432,7 +432,7 @@ internal sealed class ResearchTools(
             ? null
             : ToolOutcome.Answer(
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
-                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nic nie znaleziono w badanym okresie.\""
+                    + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nothing found in the researched period.\""
             );
     }
 
@@ -644,7 +644,7 @@ internal sealed class ResearchTools(
             }
         }
         return ToolOutcome.Answer(
-            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Rozmowa wynikowa {quarter}\" and the day of the call.\n\n"
+            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Earnings call {quarter}\" and the day of the call.\n\n"
                 + JsonSerializer.Serialize(
                     kept.Statements.Select(statement => new ListedStatement(
                         statement.Number,

@@ -481,10 +481,10 @@ and starts the run in the background; it ends with `finish-research`, which name
   model as the tool's answer, with the refusal's code and sentence, so it can correct the call. A reply without a tool call
   also finishes the run.
 - The prompt (`ResearchPrompt`) asks for facts only from documents read in the run, a source on each, no opinions and no
-  advice to buy or sell, titles and texts in Polish. What a model writes is checked by a quality test outside the gate.
+  advice to buy or sell, titles and texts in English. What a model writes is checked by a quality test outside the gate.
 - Limits, in `appsettings.json` under `Research` (`ResearchOptions`): `MaxTurns` (20), the requests to the model in one
   run; `MaxCharactersPerRead` (12000), the characters one read of a filing or of the facts returns.
-- Failures end the run as failed, with a value of `ResearchFailure` the screen words in Polish: each `ModelFailure` and the
+- Failures end the run as failed, with a value of `ResearchFailure` the screen words in the user's language: each `ModelFailure` and the
   model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
   answer to the model instead); each `PriceFailure`; an unusual price move left unjudged; the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
   run the last process left going.

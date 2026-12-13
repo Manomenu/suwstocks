@@ -85,7 +85,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
 
     private static readonly string[] HalvardEngines =
     [
-        "Kalibracja i subskrypcje oprogramowania",
+        "Calibration and software subscriptions",
         "Oprogramowanie kalibracyjne",
         "Platforma",
     ];

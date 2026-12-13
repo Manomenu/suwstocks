@@ -20,7 +20,7 @@ const MODES = {
         makes: "Records an interaction with the app running locally as a video, for a page the owner reads (a PR proof, a recap).",
         thing: "recording",
         example:
-            'just record add-aapl --open / --fill "Przejdź do spółki" AAPL --press Enter --click "Zacznij śledzić" --see "Śledzisz tę spółkę." --shot after',
+            'just record add-aapl --open / --fill "Go to a company" AAPL --press Enter --click "Start following" --see "You follow this company." --shot after',
         files: `  .artifacts/record/<name>.webm           the video, ${SIZE.width}x${SIZE.height}, one short beat between blocks
   .artifacts/record/<name>-<label>.png    one screenshot per --shot
   A click and a typed field get an orange ring, so the viewer sees where it happened.
@@ -28,7 +28,7 @@ const MODES = {
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
   never present that video.
   A page longer than the screen? --read <text> with its last line scrolls down at a reading pace,
-  so the viewer reads it all, such as --read "Największy klient nie odchodzi" for the end of a thesis.
+  so the viewer reads it all, such as --read "The largest customer stays" for the end of a thesis.
   A recording that ends on a long page without showing its end fails and says so.`,
         twice: "Record the same blocks twice: once on master (before), once on your branch (after), under two names.",
         other: "A still picture is enough? just screenshot takes the same blocks and saves only pictures.",

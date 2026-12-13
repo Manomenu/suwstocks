@@ -9,7 +9,7 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
     public override ActionName Name => ActionName.ExtendThread;
 
     public override string Description =>
-        "Adds a new event of the same story to an open thread, with a one-sentence summary in Polish of what changed since the last event. "
+        "Adds a new event of the same story to an open thread, with a one-sentence summary in English of what changed since the last event. "
         + "The event needs a verdict other than noise for the thread's assumption (outside-thesis for a thread outside the thesis). The "
         + "thread comes back to the owner's reading list as unread. A closed thread is not extended: a story closed as noise stays closed.";
 

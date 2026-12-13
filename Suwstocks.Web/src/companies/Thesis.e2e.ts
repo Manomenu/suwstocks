@@ -337,7 +337,13 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and its thr
             kind: "announcement",
             title: "Kontrakt na chmurę",
             occurredOn: "2026-11-02",
-            source: { url: `https://example.com/${fresh(12)}`, kind: "announcement", title: "Announcement", publishedOn: "2026-11-02", evidence: EVIDENCE },
+            source: {
+                url: `https://example.com/${fresh(12)}`,
+                kind: "announcement",
+                title: "Announcement",
+                publishedOn: "2026-11-02",
+                evidence: EVIDENCE,
+            },
         },
         AGENT,
     );

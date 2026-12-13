@@ -38,7 +38,13 @@ async function withEntry(page: Page): Promise<string> {
         kind: "contract",
         title: "Kontrakt na 12 mln USD",
         occurredOn: "2026-11-02",
-        source: { url: `https://example.com/${freshTicker()}`, kind: "announcement", title: "Announcement", publishedOn: "2026-11-02", evidence: EVIDENCE },
+        source: {
+            url: `https://example.com/${freshTicker()}`,
+            kind: "announcement",
+            title: "Announcement",
+            publishedOn: "2026-11-02",
+            evidence: EVIDENCE,
+        },
     });
     await agent(page, "assign-verdict", { event, verdict: "supports", assumption, reason: "Kontrakt jest abonamentowy." });
     await agent(page, "open-thread", { event, assumption, title: "Kontrakt na 12 mln USD", summary: "Klient kupił abonament na 3 lata." });

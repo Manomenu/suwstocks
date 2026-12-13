@@ -1,4 +1,4 @@
-import { text } from "../../src/text/text.ts";
+import { en as text } from "../../src/text/en.ts";
 import { arg, type Blocks } from "./block.ts";
 import { page } from "./page.ts";
 

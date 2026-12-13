@@ -30,5 +30,6 @@ public enum ActionName
     MarkAsRead,
     MarkAsUnread,
     SetDailyBudget,
+    RecordBasics,
     KeepTranscript,
 }

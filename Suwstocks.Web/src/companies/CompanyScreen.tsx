@@ -1,19 +1,30 @@
 import { Alert, Anchor, Badge, Button, Page, SegmentedControl, Tabs } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
-import { COMPANY_ANCHORS, COMPANY_TABS, type CompanyTab, tabOf, THREADS_VIEWS, viewOf, withTab, withView } from "../screen/screens";
+import {
+    COMPANY_ANCHORS,
+    COMPANY_TABS,
+    type CompanyTab,
+    firstFilled,
+    tabOf,
+    THREADS_VIEWS,
+    viewOf,
+    withTab,
+    withView,
+} from "../screen/screens";
 import { useShortcuts } from "../screen/useShortcuts";
 import { text } from "../text/text";
 import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";
-import { DailyBudget, StartFollowing } from "./Budget";
+import { Basics } from "./Basics";
+import { DailyBudget, ResearchFirst, StartFollowing } from "./Budget";
 import { CompanyLogo } from "./CompanyLogo";
 import { refusalText } from "./follow";
 import { Knowledge } from "./Knowledge";
-import { asOfMoment, type CompanyEvent, type CompanyKnowledge, subjectWords } from "./knowledge";
+import { asOfMoment, type CompanyEvent, type CompanyKnowledge, isEmpty, subjectWords } from "./knowledge";
 import { ResearchRunning, ResearchStatus, useResearch } from "./Research";
 import { Thesis } from "./Thesis";
 import { type CompanyThesis, type ThesisHistoryEntry, thesisWords } from "./thesis";
@@ -62,15 +73,22 @@ function CompanyView({
     onAsOf: (day: string | null) => void;
 }) {
     const [params, setParams] = useSearchParams();
-    const tab = tabOf(params);
-    const view = viewOf(params);
-    useScrollToAnchor(tab);
     const client = useQueryClient();
     const toggle = useMutation({
         mutationFn: (follow: boolean) => (follow ? startFollowing(company.ticker) : stopFollowing(company.ticker)),
         onSettled: () => client.invalidateQueries(),
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
+    const filled: Record<CompanyTab, boolean> = {
+        overview: thesis.status.kind !== "none" || thesis.proposals.length > 0 || thesisHistory.length > 0,
+        threads: threads.threads.length > 0,
+        knowledge: !isEmpty(named.known, named.events),
+        flags: followed,
+    };
+    const [opened] = useState(() => firstFilled(filled));
+    const tab = tabOf(params, filled, opened);
+    const view = viewOf(params);
+    useScrollToAnchor(tab);
     const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
     const unread = openThreads(threads).filter((thread) => thread.unread).length;
@@ -88,6 +106,7 @@ function CompanyView({
             actions={
                 <div className="flex items-center gap-2">
                     <ResearchRunning research={research} />
+                    {followed && research.runsKnown && research.run === undefined && <ResearchFirst ticker={company.ticker} />}
                     <Button
                         type="button"
                         variant={followed ? "outline" : "default"}
@@ -113,11 +132,12 @@ function CompanyView({
                 tabs={COMPANY_TABS.map((value) => ({
                     value,
                     label: text.companies.tabNames[value],
+                    disabled: !filled[value],
                     aside: value === "threads" && unread > 0 ? <Badge variant="neutral">{unread}</Badge> : undefined,
                 }))}
                 value={tab}
                 onValueChange={(next) => {
-                    if (tabOf(new URLSearchParams(window.location.search)) !== next) setParams(withTab(params, next));
+                    if (tabOf(new URLSearchParams(window.location.search), filled, opened) !== next) setParams(withTab(params, next));
                 }}
             >
                 {tab === "overview" && <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />}
@@ -141,6 +161,7 @@ function CompanyView({
                         )}
                     </>
                 )}
+                {tab === "flags" && <Basics ticker={company.ticker} />}
                 {tab === "knowledge" && <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />}
             </Tabs>
         </Page>
@@ -191,6 +212,7 @@ export function CompanyScreen({ ticker }: { ticker: string }) {
         >
             {(data) => (
                 <CompanyView
+                    key={data.company.ticker}
                     shown={data}
                     asOf={asOf}
                     onAsOf={(day) => {

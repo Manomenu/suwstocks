@@ -58,7 +58,7 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
 
     [Fact]
     [Trait("criterion", "AC-thesis-threads-29")]
-    public async Task At_the_morning_hour_every_followed_company_is_researched_by_the_morning_run_and_an_unfollowed_one_is_not()
+    public async Task At_the_morning_hour_every_followed_company_researched_before_is_researched_by_the_morning_run_and_an_unfollowed_or_never_researched_one_is_not()
     {
         database.SkipWhenUnavailable();
         await using var app = Clocked();
@@ -68,6 +68,8 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         await Calls.FollowAsync(client, followed);
         await Calls.AddAsync(client, known);
         await Calls.RunAsync(client, "stop-following-company", new { ticker = known });
+        var neverResearched = Calls.FreshTicker();
+        await Calls.RunAsync(client, "add-company", new { ticker = neverResearched });
         await UntilAsync(client, followed, run => run.State is not ResearchRunning);
         await UntilAsync(client, known, run => run.State is not ResearchRunning);
         await AllEndedAsync(client);
@@ -81,7 +83,8 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
         var list = await client.GetFromJsonAsync<ReadingEntry[]>("/api/reading-list/", Cancellation) ?? [];
         await AllEndedAsync(client);
 
-        Assert.Equal(Actor.OwnerViaAgent, other.StartedBy);
+        Assert.Equal(Actor.Owner, other.StartedBy);
+        Assert.DoesNotContain(await RunsAsync(client), run => run.Ticker == neverResearched);
         Assert.Contains(history, entry => entry is { Action: ActionName.ResearchCompany, Actor: Actor.MorningRun });
         Assert.DoesNotContain(list, entry => entry.Kind == ReadingEntryKind.Research && entry.Id == morning.Id);
         Assert.Contains(list, entry => entry.Kind == ReadingEntryKind.Research && entry.Company == known);
@@ -153,19 +156,19 @@ public sealed class MorningRunTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_screens_cannot_start_a_research_and_claude_can_on_the_owners_word()
+    public async Task The_owner_starts_a_research_from_the_screen_and_claude_can_on_the_owners_word()
     {
         database.SkipWhenUnavailable();
         using var client = server.App.CreateClient();
         var ticker = Calls.FreshTicker();
-        await Calls.AddAsync(client, ticker);
-        await UntilAsync(client, ticker, run => run.State is not ResearchRunning);
+        await Calls.RunAsync(client, "add-company", new { ticker });
 
         var byScreen = await Calls.RunAsync(client, "research-company", new { ticker });
+        var first = await UntilAsync(client, ticker, run => run.State is not ResearchRunning);
         var byClaude = await Calls.OwnerAsksClaudeAsync(server.App, ActionName.ResearchCompany, new { ticker });
-        await UntilAsync(client, ticker, run => run.State is not ResearchRunning);
+        await UntilAsync(client, ticker, run => run.Id != first.Id && run.State is not ResearchRunning);
 
-        Assert.Equal("actor-not-allowed", await Calls.RefusalOf(byScreen));
+        Assert.Equal((true, Actor.Owner), (byScreen.IsSuccessStatusCode, first.StartedBy));
         Assert.NotEqual(true, byClaude.IsError);
     }
 

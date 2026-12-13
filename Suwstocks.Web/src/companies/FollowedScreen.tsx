@@ -1,7 +1,8 @@
 import { Anchor, Page } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 
-import { type Company, companiesQuery } from "./api";
+import { basicsListQuery, type Company, companiesQuery } from "./api";
+import { BasicsMark } from "./Basics";
 import { CompanyLogo } from "./CompanyLogo";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { companyPath } from "../screen/screens";
@@ -15,6 +16,7 @@ function byName(left: Company, right: Company): number {
 
 export function FollowedScreen() {
     const companies = useQuery({ ...companiesQuery, select: (all) => all.filter((company) => company.followed).sort(byName) });
+    const basics = useQuery(basicsListQuery).data ?? [];
     return (
         <Page title={followed.title}>
             <ScreenState
@@ -31,6 +33,7 @@ export function FollowedScreen() {
                                     <CompanyLogo ticker={company.ticker} size="small" />
                                     <span className="font-medium">{company.name}</span>
                                     <span className="text-muted-foreground">{company.ticker}</span>
+                                    <BasicsMark summary={basics.find((summary) => summary.ticker === company.ticker)} />
                                 </Anchor>
                             </li>
                         ))}

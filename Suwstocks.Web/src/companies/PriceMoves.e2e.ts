@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
-import { claudeResearches, researchEnded, researchFinished } from "../../e2e/research";
+import { claudeResearches, ownerResearches, researchEnded, researchFinished } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { RESEARCH } from "../../e2e/tags";
@@ -44,6 +44,7 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
 
 async function added(page: Page, ticker: string): Promise<void> {
     await done(page, "add-company", { ticker });
+    await ownerResearches(page, ticker);
     await researchEnded(page, ticker);
 }
 
@@ -143,13 +144,11 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await added(page, "KSTL");
 
     await withThesis(page, "KSTL", "Kestrel Labs");
-    await page.goto("/companies/KSTL?tab=knowledge");
+    await page.goto("/companies/KSTL");
 
-    await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
-    await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(0);
-    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
-    await expect(page.getByRole("region", { name: text.threads.title, exact: true })).toBeVisible();
-    await expect(moveThreads(page)).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.overview, exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true })).toBeDisabled();
+    await expect(page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") })).toBeDisabled();
 });
 
 test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company's beta, a move of more than three typical swings is unusual, one of less is not, and a fall twice the market's in a company that moves twice as much is not", async ({

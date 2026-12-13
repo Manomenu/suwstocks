@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { AGENT, OWNER, act, done, fresh } from "../../e2e/actions";
-import { claudeResearches, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
+import { claudeResearches, noResearchRunning, REQUIRED_FACTS, researchEnded, scriptResearch, TWIN } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
@@ -20,7 +20,7 @@ function call(name: string, args: object): { kind: string; calls: { name: string
 async function statementRead(page: Page): Promise<string> {
     const response = await page.request.post("/api/actions/add-company", { data: { ticker: "HLVD" } });
     expect(response.ok() || response.status() === 422).toBe(true);
-    await researchEnded(page, "HLVD");
+    await noResearchRunning(page, "HLVD");
     await scriptResearch(page, "HLVD", [
         call("read_transcript", { quarter: "2026Q3" }),
         call("finish", { summary: "Przeczytano rozmowę.", notFound: REQUIRED_FACTS }),

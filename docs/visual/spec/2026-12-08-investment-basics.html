@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-08-investment-basics.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/visual/spec/2026-12-08-investment-basics.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Podstawy inwestycji</title>
-<meta name="claude:search" content="Draft specification page for a screen on a company page, shown right after a company is added, before any paid research and before a thesis: three growth-style conditions chosen by the owner (not a microcap: market cap above the 20th percentile of NYSE companies, growing revenue, analysts expecting earnings growth) and one red flag confirmed on 2015 to 2025 data, five-year share issuance.">
+<title>Czerwone flagi</title>
+<meta name="claude:search" content="Specification page for the red flags on a company page, shown right after a company is added, before any paid research and before a thesis: one red flag confirmed on 2015 to 2025 data, five-year share issuance against NYSE breakpoints, computed by code for $0; the growth style was removed on 2026-12-12 because the product serves many investors.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -435,88 +435,78 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Zanim zbudujesz tezę, widzisz, czy spółka pasuje do stylu wzrostowego i czy ma czerwone flagi</h1>
+  <h1>Zanim zapłacisz za badanie spółki, widzisz jej czerwone flagi</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
   <ul class="marks">
     <li class="mark">6 kryteriów</li>
-    <li class="mark">3 warunki stylu, 1 flaga z badań</li>
-    <li class="mark">zaakceptowany 2026-12-10</li>
+    <li class="mark">1 flaga z badań</li>
+    <li class="mark">styl wzrostowy usunięty 2026-12-12</li>
   </ul>
 </header>
-
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> zaraz po dodaniu spółki, zanim wydasz pieniądze na jej badanie, w pół minuty widzisz dwie rzeczy: czy spółka pasuje do Twojego stylu (przychody rosną, analitycy podnoszą prognozy, nie jest mikrospółką) i czy ma czerwoną flagę, która na danych 2015–2025 łączy się z gorszymi zwrotami. Przykład (liczby ilustracyjne): spółka za 4 mld $, z przychodami rosnącymi o 18% rocznie i prognozą zysku wyższą na przyszły rok, pasuje do stylu, ale liczba akcji urosła w 5 lat o 60%, więc ma flagę.</p>
+  <p><b>Cel:</b> zaraz po dodaniu spółki, zanim wydasz pieniądze na jej badanie, w kilka sekund widzisz, czy ma czerwoną flagę, czyli cechę, po której w danych takie spółki przez lata wypadały gorzej.</p>
   <ul class="leads">
-    <li><b>Inwestujesz we wzrost, na 2–10 lat.</b> Warunki stylu to Twoja decyzja, nie przewidywanie zwrotów; flagi muszą mieć za sobą dane.<span class="note">Twoja decyzja 2026-12-10</span></li>
-    <li><b>Sito jest przed badaniem i nic nie kosztuje.</b> Ma oszczędzić pieniądze na badanie spółki, której i tak nie będziesz śledzić; liczby daje SEC, kurs i dostawca prognoz, bez modelu.<span class="note">Twoja decyzja 2026-12-10</span></li>
-    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane, już po publikacji, pokazujące gorsze zwroty w horyzoncie lat; inaczej zostaje poza sitem.<span class="note">Twoja decyzja 2026-12-09</span></li>
-    <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">Twoja decyzja, zasada produktu</span></li>
-    <li><b>Każdy fakt zapisany raz.</b> Podstawy to widok na fakty wiedzy, nie ich kopia.<span class="note">Twoja decyzja, zasada produktu</span></li>
+    <li><b>Produkt służy wielu inwestorom.</b> Flagi są tylko takie, które dotyczą każdego inwestora długoterminowego; styl inwestowania (np. wzrost, bez mikrospółek) nie jest częścią produktu, dopóki każdy użytkownik nie może ustawić swojego.<span class="note">Twoja decyzja 2026-12-12</span></li>
+    <li><b>Flagi są przed badaniem i nic nie kosztują.</b> Mają oszczędzić pieniądze na badanie spółki, której i tak nie będziesz śledzić; liczby daje SEC, bez modelu.<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Dodanie spółki nie zleca badania.</b> Dodanie liczy tylko flagi; pierwsze, płatne badanie zlecasz przyciskiem „Zbadaj spółkę” na stronie spółki (AC-company-knowledge-30).<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Nowa flaga wchodzi tylko z badaniem.</b> Kandydat musi mieć świeże dane, już po publikacji, pokazujące gorsze zwroty w horyzoncie lat; inaczej zostaje poza flagami.<span class="note">Twoja decyzja 2026-12-09</span></li>
+    <li><b>Produkt nie doradza.</b> Flaga to fakt i reguła, nigdy „kup”, „unikaj” ani „atrakcyjna”; czy budujesz tezę, decydujesz Ty.<span class="note">zasada produktu, <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">product-principles.md</a></span></li>
+    <li><b>Każdy fakt zapisany raz.</b> Przed badaniem wiedza spółki jest jeszcze pusta, więc flagi czytają liczby wprost z SEC i zapisują tylko swoje odpowiedzi z liczbami, z których wyszły, nie fakty wiedzy.<span class="note">zasada produktu, <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">product-principles.md</a></span></li>
   </ul>
-  <p class="muted">Usunięte: prognozy jako flaga z badań (działają miesiącami), rentowność z gotówki i ryzyko upadłości (brak efektu w 2015–2025), finansowanie z zewnątrz (działało tylko w mikrospółkach, które odcina próg), wycena relatywna, wzrost aktywów i kurs wobec rynku.</p>
+  <p class="muted">Usunięte: warunki stylu wzrostowego (nie mikrospółka, rosnące przychody, podnoszone prognozy), bo to styl jednego inwestora, nie fakt dla każdego; prognozy jako flaga z badań (działają miesiącami), rentowność z gotówki i ryzyko upadłości (brak efektu w 2015–2025), finansowanie z zewnątrz (działało tylko w mikrospółkach), wycena relatywna, wzrost aktywów i kurs wobec rynku.</p>
 </section>
-
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Sito ma dwie części. Warunki stylu mówią, czy spółka jest z Twojej półki; flaga mówi, czy w danych takie spółki wypadały gorzej. Pokazuje: AC-investment-basics-2, 4.</p>
+  <p>Każda flaga pokazuje liczbę, okres, miejsce spółki na skali spółek z NYSE i badanie, z którego pochodzi. Pokazuje: AC-investment-basics-2, 4, 8.</p>
   <table>
-    <tr><th>Pozycja</th><th>Co dokładnie liczymy</th><th>Nie pasuje albo flaga, gdy</th><th>Skąd</th><th>Źródło danych</th></tr>
-    <tr><td>Styl: nie mikrospółka</td><td>Kapitalizacja rynkowa wobec spółek z NYSE</td><td>poniżej 20. percentyla kapitalizacji spółek z NYSE</td><td>granica mikrospółek w badaniach (Fama i French 2008; Hou, Xue i Zhang 2020); Twoja decyzja, że ich nie śledzisz</td><td>granice NYSE co miesiąc z biblioteki Kennetha Frencha, za darmo; kapitalizacja z SEC i kursu</td></tr>
-    <tr><td>Styl: przychody rosną</td><td>Średni roczny wzrost przychodów z 3 lat (jak „wzrost sprzedaży 3 lata” w danych JKP)</td><td>wzrost poniżej zera</td><td>Twoja decyzja</td><td>SEC</td></tr>
-    <tr><td>Styl: prognozy są podnoszone</td><td>Konsensus zysku na akcję na następny rok obrotowy: wyższy niż na bieżący i podniesiony wobec najstarszej znanej wartości tej samej prognozy (na start 90 dni temu; aplikacja zapisuje konsensus przy każdym przeliczeniu, więc okno z czasem rośnie)</td><td>prognoza nie wyższa albo obniżana; bez analityków „brak danych”</td><td>Twoja decyzja (za Tomaszem Trelą: liczy się trend podnoszenia prognoz, nie jeden odczyt)</td><td>Alpha Vantage, darmowy plan</td></tr>
-    <tr><td>Flaga: rozwadnianie akcji</td><td>Wzrost liczby akcji przez 5 lat (Daniel i Titman 2006)</td><td>najwyższa dziesiątka, granice wg spółek z NYSE</td><td>2015–2025: 1,12% mies. gorzej (t 2,8), także w dużych spółkach</td><td>SEC</td></tr>
+    <tr><th>Flaga</th><th>Co dokładnie liczymy</th><th>Flaga, gdy</th><th>Skąd</th><th>Źródło danych</th></tr>
+    <tr><td>Rozwadnianie akcji</td><td>Wzrost średniej ważonej liczby akcji rozwodnionych z raportów rocznych (10-K) przez 5 lat (Daniel i Titman 2006), złożony z porównań wewnątrz każdego raportu rocznego, który podaje oba lata po tym samym splicie, więc split nie udaje emisji</td><td>wzrost powyżej 90. percentyla spółek z NYSE liczonego tą samą miarą; pozycja na skali 0–100 to percentyl tych granic</td><td>2015–2025: 1,12% mies. gorzej (t 2,8), także w dużych spółkach</td><td>SEC: raporty roczne spółki; granice raz w roku z pełnej paczki danych SEC dla wszystkich spółek z NYSE, jak roczne sortowanie w badaniu</td></tr>
   </table>
   <p>Szkic sekcji na stronie spółki (liczby przykładowe), nie wygląd. Pokazuje: AC-investment-basics-2, 6.</p>
   <div class="wire"><span class="wf-label">Szkic</span>
-  <div class="wf-bar"><b>Sito · spółka za 4 mld $</b><span class="wf-grow"></span><span class="wf-muted">pasuje do stylu · 1 flaga · po raporcie za III kw. 2026</span></div>
+  <div class="wf-bar"><b>Czerwone flagi</b><span class="wf-grow"></span><span class="wf-muted">czerwone flagi: 1 · po raporcie 10-K z 20 lut 2026</span></div>
   <div class="wf-body">
-    <div class="wf-card wf-row"><span class="wf-grow">Kapitalizacja: <b>pasuje</b></span><span class="wf-muted">1,2 mld $</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Przychody: <b>rosną</b></span><span class="wf-muted">+18% rocznie przez 3 lata</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Prognozy: <b>wzrost</b></span><span class="wf-muted">2,10 $ → 2,55 $ na akcję</span></div>
-    <div class="wf-card wf-row"><span class="wf-grow">Rozwadnianie: <b>flaga</b></span><span class="wf-muted">+60% akcji w 5 lat · 95 na 100 · było: bez flagi</span></div>
+    <div class="wf-card wf-row"><span class="wf-grow">Rozwadnianie akcji: <b>flaga</b></span><span class="wf-muted">+60% akcji w 5 lat · skala 0–100 z kropką na 95 · Daniel i Titman 2006 · było: bez flagi</span></div>
   </div>
 </div>
 </section>
-
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
   <h3>Gdy dodajesz spółkę</h3>
   <ul class="checks">
-    <li><code>AC-investment-basics-2</code> <b>Sito widać przed badaniem.</b> Zaraz po dodaniu spółki, zanim zlecisz jej badanie, strona spółki pokazuje każdy warunek stylu i każdą flagę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a przy spółce na liście stoi, czy pasuje do stylu i ile ma flag.</li>
-    <li><code>AC-investment-basics-7</code> <b>Nowa reguła pojawia się przy każdej spółce.</b> Dopisana reguła ma odpowiedź u każdej spółki przy najbliższym przeliczeniu sita.</li>
-    <li><code>AC-investment-basics-8</code> <b>Przy każdej pozycji widać, skąd jest.</b> Warunek stylu mówi „Twoja decyzja”, a flaga pokazuje pozycję spółki na skali 0–100 i nazwę badania, z którego pochodzi jej reguła.</li>
+    <li><code>AC-investment-basics-2</code> <b>Flagi widać przed badaniem.</b> Zaraz po dodaniu spółki, zanim zlecisz jej badanie, strona spółki pokazuje każdą flagę z odpowiedzią, liczbami i okresem, także gdy tezy jeszcze nie ma, a przy spółce na liście stoi, ile ma flag.</li>
+    <li><code>AC-investment-basics-7</code> <b>Nowa flaga pojawia się przy każdej spółce.</b> Dopisana flaga ma odpowiedź u każdej spółki przy najbliższym przeliczeniu.</li>
+    <li><code>AC-investment-basics-8</code> <b>Przy każdej fladze widać, skąd jest.</b> Flaga pokazuje miejsce spółki na skali 0–100 spółek z NYSE, z zaznaczonym progiem flagi, i nazwę badania, z którego pochodzi jej reguła.</li>
     <li><code>AC-investment-basics-4</code> <b>Brak liczby to odpowiedź „brak danych” z powodem.</b> Odpowiedź nigdy nie powstaje z niepełnych okien ani z liczby zgadniętej przez model.</li>
-    <li><code>AC-investment-basics-5</code> <b>Sito liczy kod, za 0 $.</b> Wypełnienie sita nie zmniejsza budżetu badania ani monitoringu.</li>
+    <li><code>AC-investment-basics-5</code> <b>Flagi liczy kod, za 0 $.</b> Policzenie flag nie zmniejsza budżetu badania ani monitoringu.</li>
   </ul>
   <h3>Gdy spółka publikuje raport kwartalny</h3>
   <ul class="checks">
-    <li><code>AC-investment-basics-6</code> <b>Po nowym raporcie sito liczy się od nowa i pokazuje zmiany.</b> Gdy w SEC pojawia się nowy raport kwartalny albo roczny, flagi liczą się z nowych liczb, a odpowiedź inna niż przed raportem pokazuje obok poprzednią, np. „było: bez flagi”.</li>
+    <li><code>AC-investment-basics-6</code> <b>Po nowym raporcie flagi liczą się od nowa i pokazują zmiany.</b> Gdy w SEC pojawia się nowy raport kwartalny albo roczny, flagi liczą się z nowych liczb, a odpowiedź inna niż przed raportem pokazuje obok poprzednią, np. „było: bez flagi”.</li>
   </ul>
 </section>
-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Flagi nie blokują tezy ani śledzenia.</b> Sito mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
-    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna pozycja sita go nie potrzebuje; gdyby kiedyś trzeba było, sito dostanie jeden stały, mały budżet, bez ustawień.<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Flagi nie blokują tezy ani śledzenia.</b> Flaga mówi, że grasz z ogniem; czy w to wchodzisz, decydujesz Ty.</li>
+    <li><b>Model tylko tam, gdzie kod nie wystarczy.</b> Żadna flaga go nie potrzebuje; gdyby kiedyś trzeba było, flagi dostaną jeden stały, mały budżet, bez ustawień.<span class="note">Twoja decyzja 2026-12-10</span></li>
     <li><b>Wycena relatywna jest pracą przy tezie, nie flagą.</b> Każdy sektor i każda firma wycenia się inaczej, a „wartość” po 2005 roku nie daje przewagi, więc jedna reguła by tu kłamała.</li>
-    <li><b>Warunki stylu to warunek trzymania spółki latami, nie prognoza kursu.</b> Biznes, który się zwija, trudno trzymać 5 czy 10 lat; za to rynek często płaci za wzrost z góry, więc to, czy cena go nie przepłaca, oceniasz przy tezie.<span class="note">Robeco 2025 (dane JKP 1963–2023); Linnainmaa, Zhang i Zhou</span></li>
-    <li><b>Próg mikrospółek liczy się sam.</b> To 20. percentyl kapitalizacji spółek z NYSE, publikowany co miesiąc w bibliotece danych Kennetha Frencha, więc rośnie z rynkiem i inflacją bez poprawiania; odcina około połowy spółek z USA, ale tylko 2–3% wartości rynku, bo na NASDAQ i OTC jest mnóstwo maleńkich firm.<span class="note">Hou, Xue i Zhang 2020: mikrospółki to średnio 61% spółek i 3% kapitalizacji</span></li>
-    <li><b>Próg chroni przed innym zachowaniem, nie przed niższym zwrotem.</b> Na tej granicy w teście 2015–2025 pękają flagi działające tylko w mikrospółkach; małe spółki dobrej jakości dawały premię, więc odcięcie to Twój wybór półki, nie przewidywanie.<span class="note">Asness i in. 2018, „Size matters, if you control your junk”</span></li>
     <li><b>Na start wystarczy test z 10 lat.</b> Flaga jest istotna (t 2,8) i działa też w dużych spółkach; mocniejszy test (wszystkie lata od publikacji, 2006–2025, z trzymaniem przez lata) jest w „Na później”.<span class="note">Serie Open Source Asset Pricing, wydanie 2026.10</span></li>
+    <li><b>Nowy raport widać we flagach w ciągu 6 godzin.</b> Co 6 godzin aplikacja pyta SEC, czy śledzona spółka ma raport nowszy niż ten, z którego liczono flagi, i wtedy liczy je od nowa; raporty przychodzą co kwartał, a czytasz rano, więc częściej nie ma po co, a jedno pytanie na spółkę co 6 godzin nie odbiera badaniu tempa, na jakie SEC pozwala. „Brak danych”, bo SEC chwilowo nie odpowiedział albo granice NYSE jeszcze się liczą, liczy się ponownie po dobie. Sprawdzenie, w którym SEC nie odpowiedział, nie jest „poprzednim raportem”, więc nie daje „było:”. Granice NYSE liczą się raz w roku, bo tak sortuje badanie, z którego pochodzi flaga.<span class="note">Daniel i Titman 2006: portfele tworzone raz w roku</span></li>
+    <li><b>Splity nie mogą udawać emisji.</b> Prosty sposób, który łączy liczby akcji z różnych raportów, pokazał w pomiarze z 2026-12-10 „wzrost” akcji Chipotle 47 razy i Arista 16 razy, choć to były splity; porównanie dwóch lat zawsze wewnątrz jednego raportu rocznego daje ten sam split po obu stronach.<span class="note">Twoja decyzja 2026-12-10</span></li>
+    <li><b>Okna lat liczą się od końca roku obrotowego, z luzem 40 dni.</b> Rok obrotowy z 52 albo 53 tygodni przesuwa swój koniec o tydzień, a spółka, która zmienia koniec roku obrotowego, o miesiąc lub więcej; 40 dni łapie oba przypadki, a nie pozwala porównać roku z okresem o kwartał krótszym ani dłuższym. Gdy w tym luzie nie ma liczby, odpowiedź to „brak danych”.<span class="note">Wybór przy budowie 2026-12-10, do Twojej oceny</span></li>
+    <li><b>Liczba akcji za rok to liczba z raportu rocznego za okres od 350 do 380 dni.</b> Rok z 52 albo 53 tygodni ma 364 lub 371 dni, więc się mieści; krótszy rok przejściowy po zmianie końca roku obrotowego nie jest pełnym rokiem i nie wchodzi do okna, a gdy przez to brakuje lat, odpowiedź to „brak danych”.<span class="note">Wybór przy budowie 2026-12-12, do Twojej oceny</span></li>
+    <li><b>Granice NYSE liczą tylko spółki, które złożyły raport roczny w ostatnich 2 latach, i co najmniej 100 takich spółek.</b> 2 lata wyrzucają spółki, które zniknęły z giełdy, a zostawiają te, których raport się spóźnił; przy mniej niż 100 spółkach jedna spółka to więcej niż jeden stopień skali 0–100, więc percentyl przestaje nim być i flaga daje „brak danych”.<span class="note">Wybór przy budowie 2026-12-10, do Twojej oceny</span></li>
     <li><b>Na razie jedna reguła dla spółek w każdej fazie.</b> Osobne flagi dla spółek dojrzałych i rosnących bardzo szybko wejdą, gdy znajdzie się badanie, które pokaże, że działają inaczej; pomysł czeka w „Na później”.</li>
+    <li><b>Styl inwestowania wróci jako ustawienie każdego użytkownika.</b> Warunki typu „wzrost, bez mikrospółek” pokażą się dopiero, gdy każdy użytkownik ustawi własne; pomysł czeka w „Na później”.<span class="note">Twoja decyzja 2026-12-12</span></li>
   </ul>
   <div class="cols">
     <div class="rejected"><h4>Okna i progi z głowy, np. 3 lata albo 2% rocznie.</h4><p>„Czemu 3, a nie 5?” nie ma odpowiedzi; badania liczą z ostatniego roku i porównują skrajne dziesiątki.</p></div>
-    <div class="rejected"><h4>Stała kwota albo percentyl wszystkich spółek z USA.</h4><p>250 mln $ trzeba by poprawiać o inflację, a dolne 20% wszystkich spółek wyznaczają same mikrospółki, więc granica wypada za nisko.</p></div>
-    <div class="rejected"><h4>Cena docelowa analityków jako „prognoza”.</h4><p>Cena docelowa podąża za kursem, więc mówi głównie, że kurs już wzrósł; rewizje prognoz zysku mówią o firmie.</p></div>
+    <div class="rejected"><h4>Warunki stylu wzrostowego wbudowane w produkt.</h4><p>To filozofia jednego inwestora; dla kogoś, kto kupuje spółki dywidendowe, byłyby szumem albo ukrytą radą.</p></div>
   </div>
 </section>
-
-
-
-<p class="muted">Szczegóły na pytanie: badania za każdą regułą, dlaczego te okna, jak liczymy wartość firmy, skąd kurs i S&amp;P 500.</p>
+<p class="muted">Szczegóły na pytanie: badanie za flagą, dlaczego to okno, jak liczymy granice NYSE.</p>
 <!-- CONTENT END -->
 </main>
 </div>

@@ -13,9 +13,9 @@ const { research } = text;
 const ENDED = new Intl.DateTimeFormat(text.locale, { dateStyle: "medium", timeStyle: "short" });
 
 export function useResearch(ticker: string) {
-    const run = useQuery(researchQuery).data?.find((one) => one.ticker === ticker);
+    const runs = useQuery(researchQuery).data;
     const check = useQuery(checksQuery).data?.find((one) => one.ticker === ticker);
-    return { run, check };
+    return { run: runs?.find((one) => one.ticker === ticker), runsKnown: runs !== undefined, check };
 }
 
 type Research = ReturnType<typeof useResearch>;

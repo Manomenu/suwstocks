@@ -52,6 +52,7 @@ public enum ActionRefusal
     ThreadNotClosed,
     EventInThread,
     EntryUnknown,
+    BasicsIncomplete,
     FactorUnknown,
     PromiseIncomplete,
     PromiseTargetInvalid,

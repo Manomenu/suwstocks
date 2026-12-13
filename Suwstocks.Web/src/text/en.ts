@@ -35,6 +35,7 @@ export const en = {
         researchAgain: "Generate the knowledge again",
         showDebug: "Show debug mode",
         startResearch: "Start research",
+        researchFirst: "Research the company",
         cancel: "Cancel",
     },
     budget: {
@@ -170,7 +171,42 @@ export const en = {
         notFollowed: "You do not follow this company.",
         back: "Back to the list",
         tabs: "Parts of the company page",
-        tabNames: { overview: "Overview", threads: "Threads", knowledge: "Knowledge" },
+        tabNames: { overview: "Overview", threads: "Threads", knowledge: "Knowledge", flags: "Red flags" },
+    },
+    basics: {
+        title: "Red flags",
+        pending: "Counting the red flags. It takes a moment and costs nothing.",
+        rules: {
+            "share-issuance": "Share dilution",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        verdicts: {
+            flag: "flag",
+            "no-flag": "no flag",
+            "no-data": "no data",
+        } satisfies Record<Schemas["BasicsVerdict"], string>,
+        flags: (count: number) => `red flags: ${String(count)}`,
+        reportForms: {
+            "annual-report": "10-K",
+            "quarterly-report": "10-Q",
+        } satisfies Record<Schemas["ReportForm"], string>,
+        afterReport: (form: string, day: string) => `after the ${form} of ${day}`,
+        noReport: "no quarterly or annual report",
+        previous: (verdict: string) => `was: ${verdict}`,
+        studies: {
+            "share-issuance": "Daniel and Titman 2006",
+        } satisfies Record<Schemas["BasicsRule"], string>,
+        position: (position: number) => `${position} of 100`,
+        scale: (position: number, flagFrom: number, line: string) =>
+            `${position} of 100 NYSE companies; a flag from ${flagFrom}, that is from ${line}`,
+        gaps: {
+            "filings-unavailable": "the company's reports are unavailable right now; I will check them again",
+            "no-figures": "the company does not report figures in its US exchange filings",
+            "short-share-history": "the annual reports do not cover a full 5 years of share counts",
+            "breakpoints-pending": "the NYSE company bounds are still being computed",
+        } satisfies Record<Schemas["BasicsGap"], string>,
+        noData: (reason: string) => `no data: ${reason}`,
+        percent: (amount: string) => `${amount}%`,
+        issuance: (percent: string, from: string, to: string) => `${percent} shares in 5 years, ${from}–${to}`,
     },
     followed: {
         title: "Followed companies",
@@ -213,6 +249,7 @@ export const en = {
             "owner-via-claude": "You, through Claude",
             "owner-via-agent": "Automatically, after your decision",
             "morning-run": "Morning run",
+            "basics-check": "Red flags, computed by code",
             "owner-in-debug": "You, in debug mode",
         } satisfies Record<Schemas["Actor"], string>,
         actions: {
@@ -242,6 +279,7 @@ export const en = {
             "record-promise": "Recorded a promise",
             "set-daily-budget": "Changed the daily budget",
             "keep-transcript": "Kept the earnings call transcript",
+            "record-basics": "Counted the red flags",
         } satisfies Record<Schemas["ActionName"], string>,
     },
     refusals: {
@@ -296,6 +334,7 @@ export const en = {
         "factor-unknown": "No company depends on a factor of this name.",
         "promise-incomplete": "A promise needs its author and their words.",
         "promise-target-invalid": "A promise must point at a fact with a number or at an initiative stage that will settle it.",
+        "basics-incomplete": "A red flag check must have an answer for every flag.",
     } satisfies Record<Schemas["ActionRefusal"], string>,
     thesis: {
         title: "Thesis",

@@ -28,7 +28,7 @@ const MODES = {
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
   never present that video.
   A page longer than the screen? --read <text> with its last line scrolls down at a reading pace,
-  so the viewer reads it all, such as --read "Największy klient nie odchodzi" for the end of a thesis.
+  so the viewer reads it all, such as --read "The largest customer stays" for the end of a thesis.
   A recording that ends on a long page without showing its end fails and says so.`,
         twice: "Record the same blocks twice: once on master (before), once on your branch (after), under two names.",
         other: "A still picture is enough? just screenshot takes the same blocks and saves only pictures.",

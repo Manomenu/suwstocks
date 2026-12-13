@@ -11,7 +11,7 @@ function shown(kind: Slot["kind"], value: Slot["observations"][number]["value"])
 }
 
 describe("periodText", () => {
-    it("writes a quarter the Polish way and leaves a year as it is", () => {
+    it("writes a quarter as Q and year and leaves a year as it is", () => {
         expect(periodText("2025-Q3")).toBe("Q3 2025");
         expect(periodText("2024")).toBe("2024");
         expect(periodText(null)).toBeNull();

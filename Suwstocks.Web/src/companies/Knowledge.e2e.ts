@@ -173,7 +173,7 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     const probe = await event(page, ticker, "Dochodzenie urzędu", source("regulator", "Pismo urzędu"), "regulatory");
     await done(page, "merge-events", { event: kept.subject?.id, merged: probe.subject?.id });
 
-    await page.goto(`/companies/${ticker}?tab=knowledge&na=${encodeURIComponent(first.at)}`);
+    await page.goto(`/companies/${ticker}?tab=knowledge&asOf=${encodeURIComponent(first.at)}`);
     const fact = facts(row(part(page, "Revenue engines"), SHARE));
     await expect(fact).toHaveCount(1);
     await expect(fact).toContainText("34.5%");
@@ -181,7 +181,7 @@ test("AC-company-knowledge-11: the page shows the facts and the events as they w
     await expect(listed).toHaveCount(1);
     await expect(listed.getByRole("link")).toHaveAttribute("href", lawsuit.url);
 
-    await page.goto(`/companies/${ticker}?tab=knowledge&na=${encodeURIComponent(probe.at)}`);
+    await page.goto(`/companies/${ticker}?tab=knowledge&asOf=${encodeURIComponent(probe.at)}`);
     await expect(listed).toHaveCount(2);
     await expect(row(part(page, "Events"), "Pozew o rynek kamer").getByRole("link")).toHaveCount(2);
 

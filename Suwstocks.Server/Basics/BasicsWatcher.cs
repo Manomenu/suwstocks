@@ -50,10 +50,15 @@ internal sealed partial class BasicsWatcher : BackgroundService
         base.Dispose();
     }
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        !options.Value.Enabled
-            ? Task.CompletedTask
-            : Task.WhenAll(CheckDueAsync(stoppingToken), WatchAsync(stoppingToken), EnsureBreakpointsAsync(stoppingToken));
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (!options.Value.Enabled)
+        {
+            return;
+        }
+        await GuardedAsync(() => breakpoints.LoadAsync(stoppingToken), "the saved NYSE breakpoints");
+        await Task.WhenAll(CheckDueAsync(stoppingToken), WatchAsync(stoppingToken), EnsureBreakpointsAsync(stoppingToken));
+    }
 
     private void OnRan(object? sender, ActionRanEventArgs ran)
     {
@@ -103,7 +108,16 @@ internal sealed partial class BasicsWatcher : BackgroundService
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                await GuardedAsync(() => breakpoints.EnsureAsync(stoppingToken), "the NYSE breakpoints");
+                await GuardedAsync(
+                    async () =>
+                    {
+                        if (await breakpoints.EnsureAsync(stoppingToken))
+                        {
+                            await FindDueAsync(stoppingToken);
+                        }
+                    },
+                    "the NYSE breakpoints"
+                );
                 await Task.Delay(options.Value.Interval, clock, stoppingToken);
             }
         }
@@ -126,7 +140,6 @@ internal sealed partial class BasicsWatcher : BackgroundService
     private async Task FindDueAsync(CancellationToken cancellationToken)
     {
         var states = (await store.StatesAsync(cancellationToken)).ToDictionary(state => state.Ticker);
-        var rules = Enum.GetValues<BasicsRule>();
         await using var scope = scopes.CreateAsyncScope();
         var checker = scope.ServiceProvider.GetRequiredService<BasicsChecker>();
         foreach (var company in (await companies.ListAsync(cancellationToken)).Where(company => company.Followed))
@@ -135,18 +148,22 @@ internal sealed partial class BasicsWatcher : BackgroundService
             {
                 continue;
             }
+            var state = states.GetValueOrDefault(ticker.Value);
             if (
-                !states.TryGetValue(ticker.Value, out var state)
-                || !rules.All(state.Answered.Contains)
-                || state.BreakpointsOn != breakpoints.Current?.ComputedOn
-                || (state.Interrupted && clock.GetUtcNow() - state.CheckedAt >= RetryAfterInterruption)
-                || ((await checker.LatestReportAsync(ticker, cancellationToken))?.Accession is { } latest && latest != state.Filing)
+                IsStale(state, breakpoints.Current?.ComputedOn, clock.GetUtcNow())
+                || ((await checker.LatestReportAsync(ticker, cancellationToken))?.Accession is { } latest && latest != state?.Filing)
             )
             {
                 Enqueue(ticker);
             }
         }
     }
+
+    internal static bool IsStale(BasicsState? state, DateOnly? breakpointsOn, DateTimeOffset now) =>
+        state is null
+        || !Enum.GetValues<BasicsRule>().All(state.Answered.Contains)
+        || state.BreakpointsOn != breakpointsOn
+        || (state.Interrupted && now - state.CheckedAt >= RetryAfterInterruption);
 
     private async Task GuardedAsync(Func<Task> work, string what)
     {

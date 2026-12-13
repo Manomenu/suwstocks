@@ -122,7 +122,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await researchHere(page);
 
     await shownAsGoing(page, "HLVD");
-    await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-02-24", WHILE_RESEARCHING);
     const summary = page.getByText(/^Researched .+: 3 facts and 1 event from 2 documents, \d+ fields? without data\.$/u);
@@ -130,7 +130,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     const empty = knowledgeOf(page).getByText("no data", { exact: true });
     await expect.poll(async () => (await summary.textContent())?.includes(`documents, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
-    await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner");
 
     const correction = await asClaude(MCP_DOOR, (claude) =>
@@ -270,7 +270,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on
         /^Research stopped\. The researcher ran out of its paid allowance: it needs topping up\. The app will try again (today|tomorrow) at \d\d:\d\d\.$/u,
         WHILE_RESEARCHING,
     );
-    await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-03-02");
 });
 

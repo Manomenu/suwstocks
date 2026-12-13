@@ -70,7 +70,7 @@ function CompanyView({
     });
     const followed = toggle.isPending ? toggle.variables : company.followed;
     const filled: Record<CompanyTab, boolean> = {
-        overview: thesis.status.kind !== "none" || thesis.proposals.length > 0,
+        overview: thesis.status.kind !== "none" || thesis.proposals.length > 0 || thesisHistory.length > 0,
         threads: threads.threads.length > 0,
         knowledge: !isEmpty(named.known, named.events),
         flags: followed,
@@ -96,7 +96,7 @@ function CompanyView({
             actions={
                 <div className="flex items-center gap-2">
                     <ResearchRunning research={research} />
-                    {followed && research.run === undefined && <ResearchFirst ticker={company.ticker} />}
+                    {followed && research.runsKnown && research.run === undefined && <ResearchFirst ticker={company.ticker} />}
                     <Button
                         type="button"
                         variant={followed ? "outline" : "default"}
@@ -202,6 +202,7 @@ export function CompanyScreen({ ticker }: { ticker: string }) {
         >
             {(data) => (
                 <CompanyView
+                    key={data.company.ticker}
                     shown={data}
                     asOf={asOf}
                     onAsOf={(day) => {

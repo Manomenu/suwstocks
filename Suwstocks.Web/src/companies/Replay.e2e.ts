@@ -8,6 +8,8 @@ import { text } from "../text/text";
 const REPLAY_SERVER = process.env["E2E_REPLAY_SERVER_URL"] ?? "";
 const REPLAY_WEB = process.env["E2E_REPLAY_WEB_URL"] ?? "";
 const REPLAY_DOOR = `${REPLAY_SERVER}/mcp`;
+const ON_THE_STACK = (process.env["SUWGATE_STACK_URL"] ?? "") !== "";
+const ONE_SERVER = "the stack runs one server, outside a replay; these criteria run in the gate, beside a replay server of their own";
 const COMPANY = "HLVD";
 const DAY = "2026-11-10";
 const NEXT_DAY = "2026-11-11";
@@ -41,6 +43,7 @@ async function ended(page: Page): Promise<void> {
 test("AC-history-replay-5: only a replay of the debug mode has the replay, and nothing of it reaches the app you use every day", async ({
     page,
 }) => {
+    test.skip(ON_THE_STACK, ONE_SERVER);
     expect(((await (await page.request.get("/api/debug")).json()) as { replay: boolean }).replay).toBe(false);
     expect((await page.request.post("/api/replay/start", { data: { day: DAY } })).status()).toBe(404);
     const tools = await asClaude(MCP_DOOR, async (claude) => (await claude.listTools()).tools.map((tool) => tool.name));
@@ -60,6 +63,7 @@ test("AC-history-replay-5: only a replay of the debug mode has the replay, and n
 
 test.describe.serial("a history replay", () => {
     test.use({ baseURL: REPLAY_WEB });
+    test.skip(ON_THE_STACK, ONE_SERVER);
 
     test("AC-history-replay-10: Claude starts the replay on a past day, sees its day and researches a company on it", async ({ page }) => {
         await asClaude(REPLAY_DOOR, async (claude) => {

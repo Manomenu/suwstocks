@@ -180,7 +180,7 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 RecordHappening,
                 "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
-                Schema<RecordEventInput>(json)
+                WithoutCodeKinds(Schema<RecordEventInput>(json), json)
             ),
         ];
 
@@ -477,6 +477,20 @@ internal sealed class ResearchTools(
 
     private static string? Trimmed(string? text) =>
         text?.Trim() is { Length: > 0 } trimmed ? trimmed[..Math.Min(trimmed.Length, MaxAnswer)] : null;
+
+    private static JsonElement WithoutCodeKinds(JsonElement schema, JsonSerializerOptions json)
+    {
+        var shape = JsonNode.Parse(schema.GetRawText());
+        var collectedByCode = JsonSerializer.SerializeToNode(EventKind.InsiderTrade, json)?.GetValue<string>();
+        if (shape?["properties"]?["kind"]?["enum"] is JsonArray kinds)
+        {
+            foreach (var kind in kinds.Where(kind => kind?.GetValue<string>() == collectedByCode).ToList())
+            {
+                kinds.Remove(kind);
+            }
+        }
+        return JsonSerializer.SerializeToElement(shape);
+    }
 
     private static JsonElement Schema<T>(JsonSerializerOptions json)
     {

@@ -492,7 +492,7 @@ internal sealed class ResearchTools(
 
     private static JsonElement Schema<T>(JsonSerializerOptions json)
     {
-        var schema = json.GetJsonSchemaAsNode(typeof(T));
+        var schema = json.GetJsonSchemaAsNode(typeof(T), new JsonSchemaExporterOptions { TreatNullObliviousAsNonNullable = true });
         if (schema is JsonObject shape)
         {
             if (shape["properties"] is JsonObject properties)

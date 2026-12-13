@@ -7,6 +7,7 @@ namespace Suwstocks.Twins.Tests.Anthropic;
 public abstract class AnthropicConformance
 {
     private const int ReplyTokens = 2048;
+    private static readonly string[] NullableObject = ["object", "null"];
 
     internal abstract AnthropicTarget Target { get; }
 
@@ -110,6 +111,33 @@ public abstract class AnthropicConformance
                 max_tokens = ReplyTokens,
                 tools = new[] { AnthropicWire.Tool("find_ticker") },
                 tool_choice = new { type = "tool", name = "find_ticker" },
+                messages = new[] { new { role = "user", content = "hi" } },
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal("invalid_request_error", body.GetProperty("error").GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task A_tool_whose_input_may_be_null_is_400()
+    {
+        var (status, body) = await AnthropicWire.CreateAsync(
+            Target,
+            Target.Key,
+            new
+            {
+                model = Target.Model,
+                max_tokens = ReplyTokens,
+                tools = new[]
+                {
+                    new
+                    {
+                        name = "find_ticker",
+                        description = "Finds the ticker of a company by its name",
+                        input_schema = new { type = NullableObject, properties = new { } },
+                    },
+                },
                 messages = new[] { new { role = "user", content = "hi" } },
             }
         );

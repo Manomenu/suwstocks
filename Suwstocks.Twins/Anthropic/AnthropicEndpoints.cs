@@ -97,6 +97,25 @@ internal static class AnthropicEndpoints
         {
             return "temperature and disabled thinking are not supported on this model";
         }
+        if (body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var tool in tools.EnumerateArray())
+            {
+                if (
+                    tool.TryGetProperty("input_schema", out var schema)
+                    && !(
+                        schema.TryGetProperty("type", out var kind)
+                        && kind.ValueKind == JsonValueKind.String
+                        && kind.GetString() == "object"
+                    )
+                )
+                {
+                    return $"tools.{index}.custom.input_schema.type: Input should be 'object'";
+                }
+                index++;
+            }
+        }
         var called = new HashSet<string>(StringComparer.Ordinal);
         foreach (var message in messages.EnumerateArray())
         {

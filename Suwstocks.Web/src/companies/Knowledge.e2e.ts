@@ -58,8 +58,8 @@ function row(scope: Locator, label: string): Locator {
 }
 
 async function showsOnlyItsKindTitleAndSources(event: Locator, title: string): Promise<void> {
-    const sources = (await event.getByRole("link").allTextContents()).join("");
-    await expect(event).toHaveText(`2025-10-01${text.knowledge.eventKinds.legal}${title}${sources}`);
+    const sources = (await event.getByRole("link").allTextContents()).map((label) => `${label}${text.knowledge.evidence}${EVIDENCE.words}`);
+    await expect(event).toHaveText(`2025-10-01${text.knowledge.eventKinds.legal}${title}${sources.join("")}`);
 }
 
 function facts(scope: Locator): Locator {
@@ -103,7 +103,7 @@ test("AC-company-knowledge-2: a fact or an event without a source is refused, an
     const shown = facts(knowledgeOf(page));
     await expect(shown).toHaveCount(1);
     for (const one of await shown.all()) {
-        await expect(one.getByRole("link")).toHaveText([/\d{4}-\d{2}-\d{2}$/]);
+        await expect(one.getByRole("link")).toHaveText([/\d{4}-\d{2}-\d{2}/]);
     }
 });
 
@@ -140,14 +140,14 @@ test("AC-company-knowledge-10: two sources that disagree are shown side by side 
     await share(page, ticker, 34.5, source("filing"));
     const shares = row(part(page, "Silniki przychodu"), SHARE);
     await page.goto(`/spolki/${ticker}?zakladka=wiedza`);
-    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/]);
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}/]);
     await expect(shares).not.toContainText("Źródła się różnią");
 
     await share(page, ticker, 40, source("press"));
     await page.reload();
 
     await expect(shares).toContainText("Źródła się różnią");
-    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}/]);
 });
 
 test("AC-company-knowledge-10: the press value read before the company's report still stands beside it", async ({ page }) => {
@@ -160,7 +160,7 @@ test("AC-company-knowledge-10: the press value read before the company's report 
     const shares = row(part(page, "Silniki przychodu"), SHARE);
     await expect(shares).toContainText("Źródła się różnią");
     await expect(shares).not.toContainText("Wcześniejsze wartości");
-    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}$/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}$/]);
+    await expect(facts(shares)).toHaveText([/^34,5%\s*raport spółki, \d{4}-\d{2}-\d{2}/, /^40%\s*prasa, \d{4}-\d{2}-\d{2}/]);
 });
 
 test("AC-company-knowledge-11: the page shows the facts and the events as they were known at a chosen time", async ({ page }) => {

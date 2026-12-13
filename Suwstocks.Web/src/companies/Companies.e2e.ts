@@ -92,7 +92,9 @@ test("a refused addition says why in English", async ({ page }) => {
 
     await startFollowingHere(page);
 
-    await expect(page.getByRole("alert")).toHaveText("Enter the ticker of a company listed in the US: 1 to 5 letters, such as AAPL or BRK.B.");
+    await expect(page.getByRole("alert")).toHaveText(
+        "Enter the ticker of a company listed in the US: 1 to 5 letters, such as AAPL or BRK.B.",
+    );
 });
 
 test("stopping following shows before the server answers and is recorded last in the journal", async ({ page }) => {
@@ -128,9 +130,7 @@ test("a follow change the server never answers goes back to what it was and says
 
     await page.getByRole("button", { name: "Stop following", exact: true }).click();
 
-    await expect(page.getByRole("alert").filter({ hasText: "Could not save" })).toHaveText(
-        "Could not save. Try again.",
-    );
+    await expect(page.getByRole("alert").filter({ hasText: "Could not save" })).toHaveText("Could not save. Try again.");
     await expect(page.getByText("You follow this company.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Stop following", exact: true })).toBeVisible();
 });

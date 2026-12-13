@@ -77,7 +77,9 @@ test("AC-thesis-with-claude-3: a thesis Claude writes without the owner's word i
     await page.goto(`/companies/${ticker}`);
 
     expect(result.isError).toBe(true);
-    await expect(page.getByText("This company has no thesis yet. You will work it out with Claude in a chat.", { exact: true })).toBeVisible();
+    await expect(
+        page.getByText("This company has no thesis yet. You will work it out with Claude in a chat.", { exact: true }),
+    ).toBeVisible();
     expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 

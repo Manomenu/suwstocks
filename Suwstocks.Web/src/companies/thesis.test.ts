@@ -62,8 +62,6 @@ describe("what an assumption looks at", () => {
     });
 
     it("links to the part whose fact it looks at when an engine and a cost line share a name", () => {
-        expect(watchHref({ indicator: "cost-line-unit-cost", subject: { name: "Chmura" } }, KNOWN)).toBe(
-            "?tab=knowledge#fact-cost-chmura",
-        );
+        expect(watchHref({ indicator: "cost-line-unit-cost", subject: { name: "Chmura" } }, KNOWN)).toBe("?tab=knowledge#fact-cost-chmura");
     });
 });

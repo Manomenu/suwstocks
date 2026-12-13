@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { done, fresh, OWNER } from "../../e2e/actions";
+import { done, EVIDENCE, fresh, OWNER } from "../../e2e/actions";
 import { BASICS_CHECKED, basicsOf, daysAgo, LAST_YEAR, row, RULES, screen, seedReports } from "../../e2e/basics";
 import { addHere, researchHere, scriptResearch, TWIN, type Run } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
@@ -151,7 +151,13 @@ test(
                             indicator: "shares-outstanding",
                             period: "2025",
                             value: { number: 50_000_000 },
-                            source: { url: `https://example.com/${ticker}`, kind: "press", title: "Akcje", publishedOn: "2026-11-20" },
+                            source: {
+                                url: `https://example.com/${ticker}`,
+                                kind: "press",
+                                title: "Akcje",
+                                publishedOn: "2026-11-20",
+                                evidence: EVIDENCE,
+                            },
                         }),
                     },
                 ],

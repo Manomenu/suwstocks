@@ -19,7 +19,7 @@ run it, it spends real money on a real model, and only a person asks for it.
   <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added, one already
                  followed is researched again (a first research while it has no accepted thesis, a daily one after)
   --url          the server, ${DEFAULT_URL} when left out
-  --yes          start the runs; without it the command only says what they may spend at most and starts nothing
+  --yes          start the runs; without it the command only says what their budgets add up to and starts nothing
 
 For each company it prints and saves: how the run ended, dollars spent, turns (requests to the model), minutes, facts and
 documents recorded, the facts named not found, and the tool calls refused. The numbers of a run go to
@@ -191,7 +191,9 @@ async function main(): Promise<void> {
     }
     const budgets = await call<Budget[]>(options, "/api/research/budgets");
     const most = Math.max(...budgets.map((budget) => Math.max(budget.first, budget.daily)));
-    console.log(`${options.tickers.join(", ")} on ${options.url}: at most $${(most * options.tickers.length).toFixed(2)} in all.`);
+    console.log(
+        `${options.tickers.join(", ")} on ${options.url}: budgets of up to $${(most * options.tickers.length).toFixed(2)} in all; each run may go over its budget by its last two replies.`,
+    );
     if (!options.yes) {
         console.log("Nothing started: add --yes to run them.");
         return;

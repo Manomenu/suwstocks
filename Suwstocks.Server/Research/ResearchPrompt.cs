@@ -224,7 +224,7 @@ internal static class ResearchPrompt
     public static string Listed(IReadOnlyList<string> facts) => string.Join("; ", facts);
 
     public static string Required(IReadOnlyList<string> facts) =>
-        $"\nThis research is complete when each of these facts is recorded from a source or named in finish's notFound: {Listed(facts)}; and, for each revenue engine recorded, revenue-engine-payer of <engine> and revenue-engine-offering of <engine>, with the engine's name.";
+        $"\nThis research is complete when {(facts.Count == 0 ? "" : $"each of these facts is recorded from a source or named in finish's notFound: {Listed(facts)}; and, ")}for each revenue engine recorded, revenue-engine-payer of <engine> and revenue-engine-offering of <engine>, with the engine's name.";
 
     public static string Turn(int turn, int context, int tokens, decimal spent, decimal budget, TimeSpan elapsed) =>
         string.Create(

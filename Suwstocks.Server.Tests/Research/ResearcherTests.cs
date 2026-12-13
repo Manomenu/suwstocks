@@ -437,6 +437,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     public async Task The_run_ends_finished_two_replies_after_its_budget_is_spent_and_a_read_is_cut_to_the_size_limit()
     {
         await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
+        await ResearchedAsync(limited, Halvard, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
         var before = App.Twin.OpenRouter.Received.Count;
 
         var run = await ResearchedAsync(

@@ -4,6 +4,7 @@ import { asClaude, MCP_DOOR } from "../../e2e/claude-desktop";
 import { journalWithoutResearch } from "../../e2e/history";
 import { fresh } from "../../e2e/actions";
 import { addCompany } from "../../e2e/research";
+import { text } from "../text/text";
 
 function callTool(name: string, args: Record<string, unknown>) {
     return asClaude(MCP_DOOR, (claude) => claude.callTool({ name, arguments: args }));
@@ -77,7 +78,7 @@ test("AC-thesis-with-claude-3: a thesis Claude writes without the owner's word i
     await page.goto(`/spolki/${ticker}`);
 
     expect(result.isError).toBe(true);
-    await expect(page.getByText("Ta spółka nie ma jeszcze tezy. Wypracujesz ją z Claude'em w rozmowie.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.overview, exact: true })).toBeDisabled();
     expect(await journalWithoutResearch(page, ticker)).toHaveLength(1);
 });
 

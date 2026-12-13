@@ -106,9 +106,9 @@ test.describe(() => {
     test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
         page,
     }) => {
-        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED, budget: "extended" } });
+        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
         expect(added.ok(), await added.text()).toBe(true);
-        await ownerResearches(page, RESEARCHED);
+        await ownerResearches(page, RESEARCHED, "extended");
         await researchEnded(page, RESEARCHED);
         const cost = Number(((await amountOf(page, "extended", "first")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [

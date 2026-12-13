@@ -427,10 +427,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Strona spółki dzieli się na trzy zakładki, a wykres jest drugim widokiem zakładki „Wątki”. Z paska jednym kliknięciem przechodzisz między listą do przeczytania a listą śledzonych spółek. Pokazuje: AC-thesis-threads-42.</p>
+  <p>Trzy ekrany i stały pasek nad nimi; nie ma pulpitu, menu bocznego ani ekranu ustawień. Strona spółki dzieli się na cztery zakładki, a wykres jest drugim widokiem zakładki „Wątki”. Z paska jednym kliknięciem przechodzisz między listą do przeczytania a listą śledzonych spółek. Pokazuje: AC-thesis-threads-42.</p>
   <div class="flow">
     <div><span class="tag accent">start</span><h4>Do przeczytania</h4><p class="when">tylko to, co wymaga uwagi</p><ul><li>wpis → spółka, na tym wątku</li></ul></div>
-    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">zakładki: Przegląd, Wątki, Wiedza</p><ul><li>Wątki: lista albo wykres</li><li>znacznik → wątek pod wykresem</li></ul></div>
+    <div><span class="tag accent">ekran 2</span><h4>Spółka</h4><p class="when">zakładki: Przegląd, Wątki, Wiedza, Czerwone flagi</p><ul><li>Wątki: lista albo wykres</li><li>znacznik → wątek pod wykresem</li></ul></div>
     <div><span class="tag accent">z paska</span><h4>Śledzone</h4><p class="when">wszystkie śledzone spółki, po nazwie</p><ul><li>spółka → jej strona</li></ul></div>
   </div>
 
@@ -475,7 +475,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-muted">Ostatnie 90 dni: 2 wątki wciąż otwarte, 3 zamknięte (widać na wykresie).</div>
     </div>
   </div>
-  <p>Szkic strony spółki: nad zakładkami zawsze nazwa, stan śledzenia i wynik badania; pusta część mówi jednym zdaniem, czego brakuje. Układ wybrany z trzech wersji pokazanych w aplikacji. Pokazuje: AC-thesis-threads-50.</p>
+  <p>Szkic strony spółki: nad zakładkami zawsze nazwa, stan śledzenia i wynik badania; zakładka bez treści jest wyszarzona i stoi na swoim miejscu. Układ wybrany z trzech wersji pokazanych w aplikacji. Pokazuje: AC-thesis-threads-50.</p>
   <div class="wire after"><span class="wf-label">Szkic: strona spółki, zakładka Przegląd</span>
     <div class="wf-bar"><b>Axon Enterprise · AXON</b><span class="wf-muted">śledzisz</span></div>
     <div class="wf-body">
@@ -547,6 +547,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy oglądasz spółkę</h3>
   <ul class="checks">
     <li><code>AC-thesis-threads-50</code> <b>Zakładka zostaje, gdy wracasz.</b> Wybrana zakładka i widok wątków są w adresie, więc przeładowanie, „Wstecz” i odnośnik do strony prowadzą do tej samej zakładki i tego samego widoku.</li>
+    <li><code>AC-thesis-threads-58</code> <b>Widać tylko to, co jest, i nic nie skacze.</b> Strona spółki ma zawsze cztery zakładki w tej samej kolejności: Przegląd, Wątki, Wiedza, Czerwone flagi. Zakładka bez treści jest wyszarzona i nie da się jej wybrać, a strona otwiera się na pierwszej zakładce z treścią, więc zaraz po dodaniu spółki na „Czerwonych flagach”. Gdy treść pojawi się w trakcie czytania, otwarta zakładka się nie zmienia, a wyszarzona tylko staje się aktywna.</li>
     <li><code>AC-thesis-threads-51</code> <b>Znacznik otwiera swój wątek pod wykresem.</b> Kliknięcie znacznika pokazuje pod wykresem wątek z jego osią czasu, także wątek już zamknięty.</li>
     <li><code>AC-thesis-threads-52</code> <b>Bliskie znaczniki łączą się w jeden z liczbą.</b> Znaczniki, które na wykresie stałyby prawie w tym samym miejscu, są jednym kółkiem z ich liczbą; kliknięcie pokazuje pod wykresem listę ich zdarzeń, a wybrane zdarzenie otwiera swój wątek.</li>
     <li><code>AC-thesis-threads-53</code> <b>Ekran nie pokazuje surowych nazw z ontologii.</b> Na żadnym ekranie nie widać wartości wyliczeń z kontraktu API, takich jak nazwa akcji, wykonawcy albo powodu odmowy, a wpis historii tezy po Twojej akcji mówi „Ty” i zdanie po polsku.</li>
@@ -600,6 +601,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Gdy kursu nie da się sprawdzić, badanie mówi to wprost.</b> Brak klucza dostawcy albo jego awaria kończy badanie błędem z powodem, a to, co badanie zapisało z dokumentów, zostaje.</li>
     <li><b>Kto i jak zmienia wątki, mówi spec „Teza z Claude'em”.</b> Werdykt, zamknięcie wątku i oznaczenie przeczytania to akcje z jej listy.</li>
     <li><b>Wszystko jedno pod drugim i „najpierw zmiana” odpadły.</b> Z trzech wersji pokazanych w aplikacji wybrałeś zakładki: to, co ruszyło tezę, jest o jeden klik dalej, ale każda zakładka mieści się na ekranie.</li>
+    <li><b>Pusta zakładka jest wyszarzona, a nie ukryta.</b> Ukryta zakładka pojawiałaby się po badaniu i przesuwała pozostałe; wyszarzona stoi na swoim miejscu, a strona nie pokazuje zdań o tym, czego brakuje (AC-thesis-threads-58).<span class="note">Twoja decyzja z 13 grudnia 2026</span></li>
     <li><b>Wykres jest tylko widokiem.</b> Pokazuje kurs od dostawcy notowań i to, co już jest w ontologii: zmiany tezy, wątki i zdarzenia. Niczego nie zapisuje i niczego nie ocenia.</li>
     <li><b>Nie ma ekranu ustawień.</b> Godzina porannego przebiegu i liczba dni wstecz to ustawienia aplikacji z wartościami domyślnymi (6:00, 90 dni). Zmieniasz je rzadko, więc nie dostają ekranu.</li>
     <li><b>Cyfry równej szerokości nie są kryterium.</b> Ustawia je raz styl całej aplikacji, więc każda liczba na każdym ekranie je dziedziczy, a żaden ekran nie ustawia ich sam. Test w przeglądarce kosztowałby przy każdym przebiegu, a chroniłby tylko przed tym, że ktoś celowo wyłączy je w jednym miejscu.</li>

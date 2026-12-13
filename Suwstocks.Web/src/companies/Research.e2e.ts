@@ -10,6 +10,7 @@ import {
     researchEnded,
     scriptResearch,
     addHere,
+    researchHere,
     ownerResearches,
     told,
     TWIN,
@@ -118,7 +119,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await addHere(page);
     await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
     expect(await entriesOf(page, "HLVD", "research-company")).toHaveLength(0);
-    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
+    await researchHere(page);
 
     await shownAsGoing(page, "HLVD");
     await expect(page.getByRole("button", { name: /^Zbadaj/u })).toHaveCount(0);

@@ -35,17 +35,15 @@ const pl = {
         close: "Zamknij",
         researchAgain: "Wygeneruj wiedzę ponownie",
         showDebug: "Pokaż tryb debug",
-        addCompany: "Dodaj spółkę",
+        startResearch: "Zacznij badanie",
         researchFirst: "Zbadaj spółkę",
         cancel: "Anuluj",
     },
     budget: {
         research: "Budżet rozpoznania",
         researchHint: (ticker: string) =>
-            `Najpierw zobaczysz czerwone flagi ${ticker}, za darmo. Pierwsze badanie zlecisz przyciskiem: do tej kwoty pracuje swobodnie, potem już tylko zapisuje i kończy.`,
+            `Do tej kwoty badanie ${ticker} pracuje swobodnie, potem już tylko zapisuje i kończy.`,
         daily: "Budżet dzienny",
-        firstAmount: (amount: number | string) =>
-            `Budżet badania $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
         profiles: { light: "Light", recommended: "Zalecany", extended: "Extended" } satisfies Record<Schemas["BudgetProfile"], string>,
         option: (profile: Schemas["BudgetProfile"], amount: number | string) =>
             `${pl.budget.profiles[profile]} $${Number(amount).toLocaleString(pl.locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`,
@@ -176,7 +174,7 @@ const pl = {
         notFollowed: "Nie śledzisz tej spółki.",
         back: "Wróć do listy",
         tabs: "Części strony spółki",
-        tabNames: { overview: "Przegląd", threads: "Wątki", knowledge: "Wiedza" },
+        tabNames: { overview: "Przegląd", threads: "Wątki", knowledge: "Wiedza", flags: "Czerwone flagi" },
     },
     followed: {
         title: "Śledzone spółki",

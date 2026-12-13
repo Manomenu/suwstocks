@@ -78,7 +78,6 @@ export function Basics({ ticker }: { ticker: string }) {
     if (shown === undefined) return null;
     return (
         <section aria-label={basics.title} className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">{basics.title}</h2>
             {shown === null ? <p className="text-muted-foreground">{basics.pending}</p> : <Checked ticker={ticker} shown={shown} />}
         </section>
     );

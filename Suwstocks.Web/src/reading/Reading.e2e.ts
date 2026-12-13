@@ -254,7 +254,7 @@ test("AC-thesis-threads-43 AC-thesis-threads-45 AC-thesis-threads-47 AC-thesis-t
     await expect(offered).toHaveCount(0);
 
     await page.goto(`/spolki/${told.ticker}?zakladka=watki`);
-    await expect(threadsRegion(page)).toContainText(text.threads.empty);
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.threads, exact: true })).toBeDisabled();
     await page.goto(`/spolki/${told.ticker}`);
     await expect(
         thesis.getByRole("list", { name: text.thesis.assumptions, exact: true }).getByRole("listitem", { name: claim, exact: true }),

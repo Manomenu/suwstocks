@@ -50,29 +50,37 @@ function list(cost: number) {
     return { kind: "CallsTools", cost, calls: [{ name: "list_filings", arguments: "{}" }] };
 }
 
-async function addedOnLight(page: Page, ticker: string, budget = "light"): Promise<void> {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker, budget } });
-    expect(added.ok(), await added.text()).toBe(true);
-    await ownerResearches(page, ticker);
+async function researchesOf(page: Page, ticker: string): Promise<number> {
+    const runs = (await (await page.request.get("/api/research")).json()) as { ticker: string }[];
+    return runs.filter((run) => run.ticker === ticker).length;
 }
 
-test("AC-research-budget-1 you pick the budget of the first research before it starts", async ({ page }) => {
+async function addedOnLight(page: Page, ticker: string, budget = "light"): Promise<void> {
+    const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
+    expect(added.ok(), await added.text()).toBe(true);
+    await ownerResearches(page, ticker, budget);
+}
+
+test("AC-research-budget-1 you pick the budget of the first research when you start it, not when you follow the company", async ({
+    page,
+}) => {
     const options = await budgets(page);
     await scriptResearch(page, "TLLY", [SPENT_AT_ONCE]);
     await page.goto("/spolki/TLLY");
 
     await page.getByRole("button", { name: text.buttons.follow, exact: true }).click();
+    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(choice(page, text.budget.research)).toHaveCount(0);
 
-    const dialog = page.getByRole("dialog", { name: "Budżet rozpoznania" });
-    const profiles = choice(page, "Budżet rozpoznania").getByRole("radio");
+    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: text.budget.research });
+    const profiles = choice(page, text.budget.research).getByRole("radio");
     await expect(profiles).toHaveText(options.map((option) => text.budget.option(option.profile, option.first)));
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
-    expect((await page.request.get("/api/companies/TLLY")).status()).toBe(404);
+    expect(await researchesOf(page, "TLLY")).toBe(0);
     await profiles.nth(2).click();
-    await dialog.getByRole("button", { name: text.buttons.addCompany, exact: true }).click();
-    await expect(page.getByText(text.companies.followed, { exact: true })).toBeVisible();
-    await expect(page.getByText(text.budget.firstAmount(options[2]?.first ?? 0), { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
+    await dialog.getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
     await researchEnded(page, "TLLY");
     expect(taskOf((await requestsOf(page, "Tallyford Corp.")).at(0))).toContain(told(options[2]?.first ?? 0));
 });

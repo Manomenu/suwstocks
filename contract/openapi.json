@@ -2043,16 +2043,6 @@
           "ticker": {
             "type": "string"
           },
-          "budget": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/BudgetProfile"
-              }
-            ]
-          },
           "reason": {
             "type": [
               "null",
@@ -4475,6 +4465,16 @@
         "properties": {
           "ticker": {
             "type": "string"
+          },
+          "budget": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BudgetProfile"
+              }
+            ]
           },
           "reason": {
             "type": [

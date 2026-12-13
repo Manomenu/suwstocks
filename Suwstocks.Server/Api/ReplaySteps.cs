@@ -34,7 +34,9 @@ internal sealed class ReplaySteps(
     }
 
     public Task<ServiceReply<ReplayState, ReplayRefusal>> NextDayAsync(CancellationToken cancellationToken) =>
-        days.Current is { } current ? GoToAsync(current.Day.AddDays(1), cancellationToken) : Task.FromResult(Refused(ReplayRefusal.NotStarted));
+        days.Current is { } current
+            ? GoToAsync(current.Day.AddDays(1), cancellationToken)
+            : Task.FromResult(Refused(ReplayRefusal.NotStarted));
 
     public async Task<ServiceReply<ReplayState, ReplayRefusal>> GoToAsync(DateOnly day, CancellationToken cancellationToken)
     {

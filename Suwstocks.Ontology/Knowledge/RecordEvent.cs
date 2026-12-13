@@ -60,6 +60,10 @@ public sealed class RecordEvent : ActionDefinition<RecordEventInput>
         {
             return Refuse(ActionRefusal.EventIncomplete);
         }
+        if (kind.CollectedByCode())
+        {
+            return Refuse(ActionRefusal.KindCollectedByCode);
+        }
         if (input.Cause is { } cause && (kind != EventKind.PriceMove || !await CausesAsync(scope, cause, company, cancellationToken)))
         {
             return Refuse(ActionRefusal.CauseInvalid);

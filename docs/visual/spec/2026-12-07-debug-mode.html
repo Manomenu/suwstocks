@@ -446,9 +446,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cel i stałe</h2>
   <p><b>Cel:</b> testując poprawki badacza, uruchamiasz badanie wybranej spółki od razu, z jej strony, bez proszenia Claude'a. Przykład: na stronie Samsary (IOT) klikasz pływającą ikonkę i „Wygeneruj wiedzę ponownie”.</p>
   <ul class="leads">
-    <li><b>W produkcie nie ma przycisku badania.</b> Badanie rusza samo; przycisk istnieje tylko w trybie debug, którego wdrożona aplikacja nie ma.<span class="note">Twoja decyzja z 6 grudnia, potwierdzona dwa razy</span></li>
-    <li><b>Każdy fakt zapisany raz.</b> Ponowne badanie dopisuje źródło do faktu o tej samej wartości, a nową wartością zastępuje starą; nic się nie dubluje.<span class="note">Stała suwstocks; tak już działa zapis faktu</span></li>
-    <li><b>Pisze tylko akcja.</b> Przycisk uruchamia tę samą akcję badania co poranny przebieg, a dziennik pokazuje, kto ją uruchomił.<span class="note">ADR 0003, rejestr akcji</span></li>
+    <li><b>Ponowne badanie uruchamia tylko tryb debug.</b> W produkcie przycisk zleca jedynie pierwsze badanie, a kolejne ruszają same; wdrożona aplikacja trybu debug nie ma.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: pierwsze badanie zlecasz Ty, reszta rusza sama</a></span></li>
+    <li><b>Każdy fakt zapisany raz.</b> Ponowne badanie dopisuje źródło do faktu o tej samej wartości, a nową wartością zastępuje starą; nic się nie dubluje.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: każdy fakt zapisany raz</a></span></li>
+    <li><b>Pisze tylko akcja.</b> Przycisk uruchamia tę samą akcję badania co poranny przebieg, a dziennik pokazuje, kto ją uruchomił.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0003-first-version-shape.md">ADR 0003</a></span></li>
   </ul>
   <p class="muted">Usunięte: osobny ekran debug, ustawienie w pliku do ręcznej edycji i przycisk czyszczenia w panelu, bo wybory przy starcie wystarczają.</p>
 </section>

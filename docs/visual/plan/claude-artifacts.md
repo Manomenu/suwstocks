@@ -16,3 +16,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Szybsze testy e2e | [2026-12-06-szybkie-testy-e2e.html](2026-12-06-szybkie-testy-e2e.html) | <https://claude.ai/artifact/Cttxm28tyRa8PPMXKTi5TG> | 2026-12-06 |
 | Czerwone flagi w badaniach | [2026-12-09-red-flags-research.html](2026-12-09-red-flags-research.html) | <https://claude.ai/artifact/4GKnJtfoxnkeBmeAc9sR8g> | 2026-12-09 |
 | Wpływ i wypuszczenie | [2026-12-12-impact-and-release.html](2026-12-12-impact-and-release.html) | <https://claude.ai/artifact/Es6BTdefiQ3WZzraNwtHkg> | 2026-12-12 |
+| Stałe zapisane raz | [2026-12-12-stale-zapisane-raz.html](2026-12-12-stale-zapisane-raz.html) | <https://claude.ai/artifact/1V3PkkP7h47fXMeH4yjDb4> | 2026-12-12 |

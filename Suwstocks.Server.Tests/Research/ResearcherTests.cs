@@ -75,7 +75,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                     notFound = RequiredFacts
                         .All.Select(KebabCase.Of)
                         .Concat(
-                            new[] { DefaultEngine, TranscriptEngine }.SelectMany(engine =>
+                            HalvardEngines.SelectMany(engine =>
                                 new[] { $"revenue-engine-payer of {engine}", $"revenue-engine-offering of {engine}" }
                             )
                         ),
@@ -83,9 +83,12 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             )
         );
 
-    private const string DefaultEngine = "Kalibracja i subskrypcje oprogramowania";
-
-    private const string TranscriptEngine = "Oprogramowanie kalibracyjne";
+    private static readonly string[] HalvardEngines =
+    [
+        "Kalibracja i subskrypcje oprogramowania",
+        "Oprogramowanie kalibracyjne",
+        "Platforma",
+    ];
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(
@@ -212,6 +215,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "web_search",
                 "search_knowledge",
                 "record_observation",
+                "record_promise",
                 "record_event",
                 "note_not_found",
                 "finish",
@@ -244,7 +248,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 new
                 {
                     indicator = "revenue-engine-offering",
-                    subject = new { name = TranscriptEngine },
+                    subject = new { name = "Oprogramowanie kalibracyjne" },
                     value = new { text },
                     source = new
                     {

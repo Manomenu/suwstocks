@@ -207,7 +207,9 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     await open(page, ticker);
 
     await expect(proposals(page)).toContainText(`${text.thesis.followsFrom}: Growth rate · Q3 2025, Chmura dowodów: 31%`);
+    const rejected = page.waitForResponse((response) => response.url().endsWith("/api/actions/reject-proposal"));
     await proposals(page).getByRole("button", { name: "Reject", exact: true }).click();
+    expect((await rejected).ok()).toBe(true);
     await expect(proposals(page)).toHaveCount(0);
     await owns(page, ticker, [added("Moje założenie")], "Moje własne zdanie.");
     await nextRefresh(page);

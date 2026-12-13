@@ -23,20 +23,28 @@ public sealed class CompanyActionsTests(TestDatabase database, ClassServer serve
     }
 
     [Fact]
-    public async Task The_owner_picks_the_budget_of_a_first_research_and_sets_the_daily_one_and_claude_sets_neither()
+    public async Task The_owner_picks_the_budget_of_a_first_research_when_starting_it_and_sets_the_daily_one_and_claude_sets_neither()
     {
         database.SkipWhenUnavailable();
         using var client = App.CreateClient();
         var picked = Calls.FreshTicker();
         var byClaude = Calls.FreshTicker();
 
-        await Calls.RunAsync(client, "add-company", new { ticker = picked, budget = "light" });
+        await Calls.RunAsync(client, "add-company", new { ticker = picked });
+        var added = await BudgetAsync(client, picked);
+        await Calls.RunAsync(client, "research-company", new { ticker = picked, budget = "light" });
         await Calls.RunAsync(client, "set-daily-budget", new { ticker = picked, budget = "extended" });
-        var claudeAdds = await Calls.OwnerAsksClaudeAsync(App, ActionName.AddCompany, new { ticker = byClaude, budget = "extended" });
+        await Calls.RunAsync(client, "add-company", new { ticker = byClaude });
+        var claudeResearches = await Calls.OwnerAsksClaudeAsync(
+            App,
+            ActionName.ResearchCompany,
+            new { ticker = byClaude, budget = "extended" }
+        );
         var claudeSets = await Calls.OwnerAsksClaudeAsync(App, ActionName.SetDailyBudget, new { ticker = byClaude, budget = "light" });
 
+        Assert.Equal(new CompanyBudget(BudgetProfile.Recommended, BudgetProfile.Recommended), added);
         Assert.Equal(new CompanyBudget(BudgetProfile.Light, BudgetProfile.Extended), await BudgetAsync(client, picked));
-        Assert.NotEqual(true, claudeAdds.IsError);
+        Assert.NotEqual(true, claudeResearches.IsError);
         Assert.True(claudeSets.IsError);
         Assert.Equal(new CompanyBudget(BudgetProfile.Recommended, BudgetProfile.Recommended), await BudgetAsync(client, byClaude));
     }

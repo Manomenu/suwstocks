@@ -80,9 +80,14 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             period
         );
 
-        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        if (
+            (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: true, cancellationToken)).IsRefused(
+                out var source,
+                out var refusal
+            )
+        )
         {
-            return Refuse(ActionRefusal.StatementUnknown);
+            return Refuse(refusal);
         }
         var slot = await KnowledgeStore.SlotForChangeAsync(scope, address, cancellationToken);
         var claims = await KnowledgeStore.ClaimsAsync(scope, slot, cancellationToken);
@@ -96,7 +101,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             .Select(claim => (long?)claim.Row.Id)
             .FirstOrDefault();
         var observation = same ?? await KnowledgeStore.AddObservationAsync(scope, slot, value, cancellationToken);
-        await KnowledgeStore.BackObservationAsync(scope, observation, source, cancellationToken);
+        await KnowledgeStore.BackObservationAsync(scope, observation, source, sourceInput.Evidence, cancellationToken);
         if (KnowledgeStore.DependsOn.Contains(KebabCase.Of(indicator)) && value is TextValue { Text: var depended })
         {
             await KnowledgeStore.FactorForChangeAsync(scope, depended, cancellationToken);
@@ -116,7 +121,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
                 : await EventStore.LeaderChangeAsync(scope, company.Value, leader, cancellationToken);
             if (change is { } changeEvent)
             {
-                await EventStore.BackAsync(scope, changeEvent, source, cancellationToken);
+                await EventStore.BackAsync(scope, changeEvent, source, sourceInput.Evidence, cancellationToken);
             }
         }
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Observation, observation));

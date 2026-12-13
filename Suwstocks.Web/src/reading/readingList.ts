@@ -24,10 +24,10 @@ export function goneKey(gone: Gone): string {
     return `gone:${entryKey(gone.entry)}`;
 }
 
-const PLACES: Record<ReadingEntry["kind"], (id: ReadingEntry["id"]) => { tab: CompanyTab; anchor: string }> = {
+const PLACES: Record<ReadingEntry["kind"], (id: ReadingEntry["id"]) => { tab: CompanyTab | null; anchor: string }> = {
     thread: (id) => ({ tab: "threads", anchor: COMPANY_ANCHORS.thread(id) }),
     proposal: (id) => ({ tab: "overview", anchor: COMPANY_ANCHORS.proposal(id) }),
-    research: () => ({ tab: "overview", anchor: COMPANY_ANCHORS.research }),
+    research: () => ({ tab: null, anchor: COMPANY_ANCHORS.research }),
 };
 
 export function addressOf(entry: ReadingEntry): string {

@@ -17,11 +17,14 @@ internal static class AllowedActors
 
     public static readonly IReadOnlySet<Actor> ResearchStarters = new HashSet<Actor>
     {
+        Actor.Owner,
         Actor.OwnerViaClaude,
         Actor.OwnerViaAgent,
         Actor.MorningRun,
         Actor.OwnerInDebug,
     };
+
+    public static readonly IReadOnlySet<Actor> BasicsCheck = new HashSet<Actor> { Actor.BasicsCheck };
 
     public static readonly IReadOnlySet<Actor> Researcher = new HashSet<Actor> { Actor.Agent };
 

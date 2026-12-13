@@ -26,6 +26,10 @@ public static class RefusalDetail
                 "A promise points at what will settle it: a fact of the company or of a factor it depends on that takes a number, with its subject and period and the promised value as low and high (equal for one number, low not above high); or an initiative's stage (any but abandoned), with the initiative's name and no period nor value.",
             ActionRefusal.StatementUnknown =>
                 "A transcript source must be the url of one statement of a transcript you read with read_transcript, as it gives it.",
+            ActionRefusal.EvidenceMissing =>
+                "Every source carries its evidence in English: kind quote with the key sentences that back the fact, word for word (translated when the source is in another language), or kind explanation with one sentence on where in the source and which item, period and value back it when the source has no sentence to quote (a table, a chart, a picture).",
+            ActionRefusal.QuoteNotSaid =>
+                "A transcript source's evidence is a quote of the key sentences of the statement it names, word for word as read_transcript gives them; join parts left out with ...",
             ActionRefusal.TranscriptInvalid =>
                 "Send the transcript's quarter (such as 2026Q3), its url and at least one statement, each with its speaker and words.",
             ActionRefusal.SubjectInvalid =>
@@ -69,6 +73,8 @@ public static class RefusalDetail
             ActionRefusal.ReasonMissing => "Say why: this action needs a reason.",
             ActionRefusal.ResearchRunning =>
                 "The company is being researched right now: wait until the run ends (list-research shows it), then ask again.",
+            ActionRefusal.BasicsIncomplete =>
+                "A basics check needs exactly one answer for every rule, a gap only when there is no data, and a position from 0 to 100.",
             ActionRefusal.ResearchNotRunning => "No research run with this id is going: there is nothing to finish.",
             ActionRefusal.VerdictInvalid =>
                 "A verdict toward an assumption (supports, pressures, breaks) names the assumption; outside-thesis and noise name none, and outside-thesis also sends the proposed assumption (proposal) the event calls for.",

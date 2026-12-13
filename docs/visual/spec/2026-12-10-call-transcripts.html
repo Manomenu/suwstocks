@@ -437,7 +437,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Badacz zna słowa zarządu z rozmów wynikowych, a fakt pokazuje, kto co powiedział</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-10</span></div>
   <ul class="marks">
-    <li class="mark">3 kryteria</li>
+    <li class="mark">4 kryteria</li>
     <li class="mark">decyzje podjęte 10 grudnia</li>
   </ul>
 </header>
@@ -446,9 +446,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cel i stałe</h2>
   <p><b>Cel: badacz wie, co zarząd powiedział na konferencji wynikowej, a Ty widzisz przy fakcie, kto to powiedział i jakimi słowami.</b> Przykład: przy „Silnik przychodu: implanty” stoi „transkrypt 2026Q3 · R. Jeffrey Bailly (CEO)”, a po rozwinięciu jego wypowiedź.</p>
   <ul class="leads">
-    <li><b>Jedno źródło: Alpha Vantage na Twoim darmowym kluczu.</b> 25 zapytań dziennie, wspólne z prognozami analityków, tylko do użytku osobistego.<span class="note">Research „Transkrypty conference calls”, Twoje decyzje 1 i 2</span></li>
-    <li><b>Badacza ogranicza tylko budżet w dolarach.</b> Może przeczytać cały transkrypt; za mały budżet się podnosi.<span class="note">Twoja decyzja z 10 grudnia, zasada „Swoboda w granicach celu”</span></li>
-    <li><b>Klucz nie trafia do bazy ani do repozytorium.</b> Adres zapytania zawiera klucz, więc źródło wskazuje wypowiedź w kopii transkryptu w aplikacji.<span class="note">AGENTS.md, Twoja decyzja 3</span></li>
+    <li><b>Jedno źródło: Alpha Vantage na Twoim darmowym kluczu.</b> 25 zapytań dziennie, tylko do użytku osobistego.<span class="note">Twoja decyzja z 10 grudnia</span></li>
+    <li><b>Badacza ogranicza tylko budżet w dolarach.</b> Może przeczytać cały transkrypt; za mały budżet się podnosi.<span class="note">Twoja decyzja z 10 grudnia; <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">zasada: swoboda w granicach celu</a></span></li>
+    <li><b>Klucz nie trafia do bazy ani do repozytorium.</b> Adres zapytania zawiera klucz, więc źródło wskazuje wypowiedź w kopii transkryptu w aplikacji.<span class="note">Twoja decyzja z 10 grudnia; <a href="https://github.com/Manomenu/suwstocks/blob/master/AGENTS.shared.md">sekrety poza repozytorium</a></span></li>
   </ul>
   <p class="muted">Usunięte: załączniki 8-K, osobne pole cytatu, „ustalenie” przy spółce, własna transkrypcja i płatne API, bo nic dziś ich nie potrzebuje.</p>
 </section>
@@ -458,7 +458,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="flow">
     <div><span class="tag accent">badacz</span><h4>Czyta rozmowę</h4><p class="when">pierwsze badanie: 4 kwartały wstecz</p><ul><li>raz pobrana zostaje w aplikacji</li></ul></div>
     <div><span class="tag accent">badacz</span><h4>Zapisuje fakt</h4><p class="when">źródło: wypowiedź z rozmowy</p><ul><li>wypowiedzi spoza kopii nie przyjmie (AC-call-transcripts-2)</li></ul></div>
-    <div class="alt"><span class="tag note">Ty</span><h4>Widzisz, kto to powiedział</h4><p class="when">strona spółki</p><ul><li>przy fakcie i na osi wątku: mówca, rola, słowa (AC-call-transcripts-1)</li></ul></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Widzisz, kto to powiedział</h4><p class="when">strona spółki</p><ul><li>przy fakcie i na osi wątku: mówca, rola, kluczowe zdania, cała wypowiedź (AC-call-transcripts-1)</li></ul></div>
   </div>
 </section>
 
@@ -466,7 +466,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Co obiecujemy</h2>
   <h3>Gdy czytasz wiedzę o spółce</h3>
   <ul class="checks">
-    <li><code>AC-call-transcripts-1</code> <b>Źródło z rozmowy pokazuje mówcę, jego rolę i słowa.</b> Przy fakcie w wiedzy i przy zdarzeniu na osi wątku stoi kwartał rozmowy, mówca i rola, a po rozwinięciu cała jego wypowiedź.</li>
+    <li><code>AC-call-transcripts-1</code> <b>Źródło z rozmowy pokazuje mówcę, jego rolę i słowa.</b> Przy fakcie w wiedzy i przy zdarzeniu na osi wątku stoi kwartał rozmowy, mówca i rola, po rozwinięciu kluczowe zdania, a jeszcze jedno kliknięcie dalej cała jego wypowiedź.</li>
+    <li><code>AC-call-transcripts-4</code> <b>Link źródła z rozmowy otwiera całą rozmowę w aplikacji.</b> Strona rozmowy pokazuje spółkę, kwartał i każdą wypowiedź z mówcą i rolą, ze wskazaną wypowiedzią wyróżnioną i przewiniętą na widok; rozmowy, której aplikacja nie ma, strona mówi, że jej nie ma.</li>
   </ul>
   <h3>Gdy agent zapisuje fakt</h3>
   <ul class="checks">

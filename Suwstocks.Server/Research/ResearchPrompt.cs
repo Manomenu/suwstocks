@@ -31,9 +31,14 @@ internal static class ResearchPrompt
         - Every fact and event names its source: the filing's url from list_filings, kind "filing", a title such as
           "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
-          "transcript", a title such as "Rozmowa wynikowa 2026Q3" and the day of the call.
+          "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
+        - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
+          "quote" with the one to three key sentences that back the fact, word for word (translated into English when the
+          document is in another language; a call's statement word for word, parts left out joined with ...), or, only
+          when the document has no sentence to quote (a table, XBRL figures, a chart, a picture), kind "explanation" with
+          one sentence on where in the document and which item, period and value back the fact. A price move needs none.
         - No opinions, no forecasts of your own, no advice to buy or sell.
-        - Write titles, names and text values in Polish. Money is a plain number in US dollars (63800000), a percentage a
+        - Write titles, names and text values in English. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
         - A tool that refuses says why and what it takes.
         - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
@@ -55,15 +60,15 @@ internal static class ResearchPrompt
           assumption it bears on (its id), outside-thesis when no assumption covers it but it changes the company's
           fundamentals or undermines the thesis (with the proposal: the draft of the assumption it calls for), or noise.
         - Every verdict other than noise is in a thread: the open thread of the same story (extend_thread) or a new one
-          (open_thread), with a short title of the story and one sentence on what happened, in Polish.
-        - Every unusual price move the task lists is an event of kind price-move (a Polish title with the move, such as
-          "Kurs -12,1% w jeden dzień", its day, the source the move names and cause: the id of the event that explains it,
+          (open_thread), with a short title of the story and one sentence on what happened, in English.
+        - Every unusual price move the task lists is an event of kind price-move (an English title with the move, such as
+          "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
           is noise, a thread whose sentence names the cause or says that none was found.
         - A news item of the task that matters for the thesis is an event (source kind press, the item's url, its headline
           as the title and the day it was published) with a verdict and a thread; the rest leaves no trace.
         - finish answers every question of the task by its number: found is true when this run found something new about
-          it, and the answer is one sentence in Polish on what was found or that nothing was. Questions you asked yourself
+          it, and the answer is one sentence in English on what was found or that nothing was. Questions you asked yourself
           go in ownQuestions with what you found. Nothing found is an answer too.
         """;
 
@@ -216,7 +221,7 @@ internal static class ResearchPrompt
     public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in Polish, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
+            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in English, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
         );
 
     public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";

@@ -3,7 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { text } from "../text/text";
-import { addCompany, type BudgetOption, budgetOptionsQuery, type BudgetProfile, companyBudgetQuery, setDailyBudget } from "./api";
+import {
+    addCompany,
+    type BudgetOption,
+    budgetOptionsQuery,
+    type BudgetProfile,
+    companyBudgetQuery,
+    researchFirst,
+    setDailyBudget,
+} from "./api";
 import { refusalText } from "./follow";
 
 const RECOMMENDED: BudgetProfile = "recommended";
@@ -45,70 +53,27 @@ function BudgetChoice({
 }
 
 export function StartFollowing({ ticker }: { ticker: string }) {
-    const [open, setOpen] = useState(false);
-    const [budget, setBudget] = useState(RECOMMENDED);
-    const options = useQuery(budgetOptionsQuery);
     const client = useQueryClient();
     const add = useMutation({
-        mutationFn: () => addCompany(ticker, budget),
+        mutationFn: () => addCompany(ticker),
         onSuccess: () => client.invalidateQueries(),
     });
 
     return (
-        <>
+        <div className="flex flex-col gap-2">
             <div>
                 <Button
                     type="button"
+                    disabled={add.isPending}
                     onClick={() => {
-                        setBudget(RECOMMENDED);
-                        setOpen(true);
+                        add.mutate();
                     }}
                 >
                     {text.buttons.follow}
                 </Button>
             </div>
-            <Dialog
-                open={open}
-                onOpenChange={setOpen}
-                title={text.budget.research}
-                description={text.budget.researchHint(ticker)}
-                actions={
-                    <>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                                setOpen(false);
-                            }}
-                        >
-                            {text.buttons.cancel}
-                        </Button>
-                        <Button
-                            type="button"
-                            disabled={add.isPending || options.data === undefined}
-                            onClick={() => {
-                                add.mutate();
-                            }}
-                        >
-                            {text.buttons.startResearch}
-                        </Button>
-                    </>
-                }
-            >
-                {options.data !== undefined && (
-                    <div className="flex flex-wrap items-center gap-3">
-                        <BudgetChoice
-                            label={text.budget.research}
-                            options={options.data}
-                            amount={(option) => option.first}
-                            value={budget}
-                            onValueChange={setBudget}
-                        />
-                    </div>
-                )}
-                {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}
-            </Dialog>
-        </>
+            {add.isError && <Alert variant="destructive">{refusalText(add.error)}</Alert>}
+        </div>
     );
 }
 
@@ -140,5 +105,75 @@ export function DailyBudget({ ticker }: { ticker: string }) {
             </div>
             {change.isError && <Alert variant="destructive">{refusalText(change.error)}</Alert>}
         </div>
+    );
+}
+
+export function ResearchFirst({ ticker }: { ticker: string }) {
+    const [open, setOpen] = useState(false);
+    const [budget, setBudget] = useState(RECOMMENDED);
+    const options = useQuery(budgetOptionsQuery);
+    const client = useQueryClient();
+    const start = useMutation({
+        mutationFn: () => researchFirst(ticker, budget),
+        onSuccess: () => {
+            setOpen(false);
+        },
+        onSettled: () => client.invalidateQueries(),
+    });
+
+    return (
+        <>
+            <Button
+                type="button"
+                onClick={() => {
+                    setBudget(RECOMMENDED);
+                    start.reset();
+                    setOpen(true);
+                }}
+            >
+                {text.buttons.researchFirst}
+            </Button>
+            <Dialog
+                open={open}
+                onOpenChange={setOpen}
+                title={text.budget.research}
+                description={text.budget.researchHint(ticker)}
+                actions={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                setOpen(false);
+                            }}
+                        >
+                            {text.buttons.cancel}
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={start.isPending || options.data === undefined}
+                            onClick={() => {
+                                start.mutate();
+                            }}
+                        >
+                            {text.buttons.startResearch}
+                        </Button>
+                    </>
+                }
+            >
+                {options.data !== undefined && (
+                    <div className="flex flex-wrap items-center gap-3">
+                        <BudgetChoice
+                            label={text.budget.research}
+                            options={options.data}
+                            amount={(option) => option.first}
+                            value={budget}
+                            onValueChange={setBudget}
+                        />
+                    </div>
+                )}
+                {start.isError && <Alert variant="destructive">{refusalText(start.error)}</Alert>}
+            </Dialog>
+        </>
     );
 }

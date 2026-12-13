@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { fresh } from "../e2e/actions";
+import { EVIDENCE, fresh } from "../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../e2e/claude-desktop";
-import { addCompany, amountOf, claudeResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
+import { addCompany, amountOf, claudeResearches, ownerResearches, researchEnded, scriptResearch, type Run } from "../e2e/research";
 import { RESEARCH } from "../e2e/tags";
 
 interface WorkLine {
@@ -45,7 +45,15 @@ function share(ticker: string, withSource: boolean) {
         period: "2025-Q3",
         value: { number: 34.5 },
         ...(withSource
-            ? { source: { url: `https://example.com/${fresh(12)}`, kind: "filing", title: "Raport 10-Q", publishedOn: "2025-10-28" } }
+            ? {
+                  source: {
+                      url: `https://example.com/${fresh(12)}`,
+                      kind: "filing",
+                      title: "Raport 10-Q",
+                      publishedOn: "2025-10-28",
+                      evidence: EVIDENCE,
+                  },
+              }
             : {}),
     };
 }
@@ -59,6 +67,7 @@ const observation = {
         kind: "filing",
         title: "10-K",
         publishedOn: "2026-03-02",
+        evidence: EVIDENCE,
     },
 };
 
@@ -106,8 +115,9 @@ test.describe(() => {
     test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
         page,
     }) => {
-        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED, budget: "extended" } });
+        const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
         expect(added.ok(), await added.text()).toBe(true);
+        await ownerResearches(page, RESEARCHED, "extended");
         await researchEnded(page, RESEARCHED);
         const cost = Number(((await amountOf(page, "extended", "first")) / 10).toFixed(6));
         await scriptResearch(page, RESEARCHED, [

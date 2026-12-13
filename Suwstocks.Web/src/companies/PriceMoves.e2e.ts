@@ -1,7 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { EVIDENCE } from "../../e2e/actions";
 
 import { clearPrices, seedPrices, weekdays } from "../../e2e/prices";
-import { claudeResearches, researchEnded, researchFinished } from "../../e2e/research";
+import { claudeResearches, ownerResearches, researchEnded, researchFinished } from "../../e2e/research";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { RESEARCH } from "../../e2e/tags";
@@ -44,6 +45,7 @@ async function done(page: Page, action: Schemas["ActionName"], data: object, age
 
 async function added(page: Page, ticker: string): Promise<void> {
     await done(page, "add-company", { ticker });
+    await ownerResearches(page, ticker);
     await researchEnded(page, ticker);
 }
 
@@ -77,7 +79,7 @@ function events(page: Page): Locator {
 }
 
 function moveThreads(page: Page): Locator {
-    return page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article", { name: /^Ruch kursu /u });
+    return page.getByRole("region", { name: text.threads.title, exact: true }).getByRole("article", { name: /^Price move /u });
 }
 
 test.afterAll(async ({ request }) => {
@@ -107,24 +109,25 @@ test("AC-thesis-threads-22 AC-thesis-threads-23 AC-thesis-threads-24: research o
                 kind: "announcement",
                 title: "Komunikat Hartwell",
                 publishedOn: DROP_DAY,
+                evidence: EVIDENCE,
             },
         },
         true,
     );
 
     await withThesis(page, "MRRW", "Merrow Tools");
-    await page.goto("/spolki/MRRW?zakladka=watki");
+    await page.goto("/companies/MRRW?tab=threads");
 
     await expect(moveThreads(page)).toHaveCount(2);
     for (const day of [DROP_DAY, RISE_DAY]) {
         await expect(moveThreads(page).filter({ hasText: day }).first()).toBeVisible();
     }
-    await expect(page.getByRole("article", { name: `Ruch kursu ${DROP_DAY}`, exact: true })).toContainText(text.threads.verdicts.pressures);
-    await expect(page.getByRole("article", { name: `Ruch kursu ${RISE_DAY}`, exact: true })).toContainText(text.threads.verdicts.supports);
+    await expect(page.getByRole("article", { name: `Price move ${DROP_DAY}`, exact: true })).toContainText(text.threads.verdicts.pressures);
+    await expect(page.getByRole("article", { name: `Price move ${RISE_DAY}`, exact: true })).toContainText(text.threads.verdicts.supports);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
-    const drop = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs -4,0%" });
+    const drop = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Price -4.0%" });
     await expect(drop).toContainText(text.knowledge.cause("Sieć Hartwell rezygnuje z narzędzi Merrow"));
-    const rise = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Kurs +5,0%" });
+    const rise = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] }).filter({ hasText: "Price +5.0%" });
     await expect(rise).toContainText(text.knowledge.noCause);
 
     await researched(page, "MRRW");
@@ -143,13 +146,11 @@ test("AC-thesis-threads-24: a drop larger than any of the calm company's but ord
     await added(page, "KSTL");
 
     await withThesis(page, "KSTL", "Kestrel Labs");
-    await page.goto("/spolki/KSTL?zakladka=wiedza");
+    await page.goto("/companies/KSTL");
 
-    await expect(page.getByRole("region", { name: text.knowledge.title, exact: true })).toBeVisible();
-    await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(0);
-    await page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") }).click();
-    await expect(page.getByRole("region", { name: text.threads.title, exact: true })).toBeVisible();
-    await expect(moveThreads(page)).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.overview, exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true })).toBeDisabled();
+    await expect(page.getByRole("tab", { name: new RegExp(`^${text.companies.tabNames.threads}`, "u") })).toBeDisabled();
 });
 
 test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company's beta, a move of more than three typical swings is unusual, one of less is not, and a fall twice the market's in a company that moves twice as much is not", async ({
@@ -168,9 +169,9 @@ test("AC-thesis-threads-24: beyond what the S&P 500 explains through the company
     await added(page, "TRNW");
 
     await withThesis(page, "TRNW", "Tern Works");
-    await page.goto("/spolki/TRNW?zakladka=watki");
+    await page.goto("/companies/TRNW?tab=threads");
 
-    await expect(page.getByRole("article", { name: `Ruch kursu ${ABOVE_DAY}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("article", { name: `Price move ${ABOVE_DAY}`, exact: true })).toBeVisible();
     await expect(moveThreads(page)).toHaveCount(1);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] })).toHaveCount(1);
@@ -186,9 +187,9 @@ test("AC-thesis-threads-24: a jumpy last quarter of a calm year does not make a 
     await added(page, "YRLN");
 
     await withThesis(page, "YRLN", "Yearling Labs");
-    await page.goto("/spolki/YRLN?zakladka=wiedza");
+    await page.goto("/companies/YRLN?tab=knowledge");
 
     const moves = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] });
     await expect(moves).toHaveCount(1);
-    await expect(moves).toContainText("Kurs -6,0%");
+    await expect(moves).toContainText("Price -6.0%");
 });

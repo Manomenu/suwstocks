@@ -70,7 +70,7 @@ function clickable(page: Page, name: string): Locator {
 export const page = {
     open: {
         args: ["path"],
-        does: "go to a path of the app, such as / or /spolki/AAPL",
+        does: "go to a path of the app, such as / or /companies/AAPL",
         run: async (stage, args) => {
             await stage.page.goto(arg(args, 0));
         },

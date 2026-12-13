@@ -58,6 +58,18 @@ internal sealed record InsiderFiling(
                     .Select(group => InsiderTransactionSum.Of(group.Key, [.. group])),
             ];
 
+    public Evidence ExplanationOf(InsiderTransactionSum trade)
+    {
+        var who = OfficerTitle is { } title ? $"{Insider} ({title})" : Insider;
+        var did = trade.Direction == TradeDirection.Buy ? "bought" : "sold";
+        var shares = trade.Shares.ToString("#,0.####", CultureInfo.InvariantCulture);
+        var price = trade.Price is { } each ? $" at an average of ${each.ToString("0.00##", CultureInfo.InvariantCulture)} a share" : "";
+        return new Evidence(
+            EvidenceKind.Explanation,
+            $"Table of non-derivative transactions: {who} {did} {shares} shares on {trade.TradedOn:yyyy-MM-dd}{price}."
+        );
+    }
+
     private static InsiderRole RoleOf(XElement? relationship) =>
         IsSet(relationship?.Element("isOfficer")) ? InsiderRole.Officer
         : IsSet(relationship?.Element("isDirector")) ? InsiderRole.Director

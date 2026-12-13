@@ -10,13 +10,13 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const HELP = `Usage: just quality-researcher [--url <server>] [--yes] [<ticker> ...]
 
 Runs the measurement of the product's researcher: the same companies researched one after another in the server running
-locally (just tmux-dev start, with the model to measure and the debug mode on, which researching a followed company again needs), so two versions of the prompt, the loop or the model are compared
+locally (just tmux-dev start, with the model to measure), so two versions of the prompt, the loop or the model are compared
 on the same set. Each research is an ordinary one, kept in the work log like any other, and its reason in the journal says it
 is a measurement and names the commit it ran on; the app's own pages show the results. It is not a test: the gate and CI never
 run it, it spends real money on a real model, and only a person asks for it.
 
-  <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added, one already
-                 followed is researched again (a first research while it has no accepted thesis, a daily one after)
+  <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added first, then each
+                 is researched (a first research while it has no accepted thesis, a daily one after)
   --url          the server, ${DEFAULT_URL} when left out
   --yes          start the runs; without it the command only says what their budgets add up to and starts nothing`;
 
@@ -65,8 +65,8 @@ function parse(argv: readonly string[]): Options | undefined {
     return { url, yes, tickers: tickers.length > 0 ? tickers : DEFAULT_TICKERS };
 }
 
-async function call<T>(options: Options, route: string, body?: unknown, actor?: string): Promise<T> {
-    const headers: Record<string, string> = { "Content-Type": "application/json", ...(actor === undefined ? {} : { Actor: actor }) };
+async function call<T>(options: Options, route: string, body?: unknown): Promise<T> {
+    const headers = { "Content-Type": "application/json" };
     const response = await fetch(
         `${options.url}${route}`,
         body === undefined ? {} : { method: "POST", headers, body: JSON.stringify(body) },
@@ -88,11 +88,10 @@ async function followed(options: Options, ticker: string): Promise<boolean> {
 
 async function research(options: Options, ticker: string, reason: string): Promise<Run> {
     const since = new Date(Date.now() - 1000).toISOString();
-    if (await followed(options, ticker)) {
-        await call(options, "/api/actions/research-company", { ticker, reason }, "owner-in-debug");
-    } else {
+    if (!(await followed(options, ticker))) {
         await call(options, "/api/actions/add-company", { ticker, reason });
     }
+    await call(options, "/api/actions/research-company", { ticker, reason });
     const deadline = Date.now() + LONGEST_RUN_MS;
     while (Date.now() < deadline) {
         const runs = await call<Run[]>(options, "/api/research/");

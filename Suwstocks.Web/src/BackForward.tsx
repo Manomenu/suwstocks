@@ -17,6 +17,7 @@ const PAGE_NAMES: Record<ScreenName, (params: DefaultParams, companies: Company[
     "reading-list": () => text.bar.readingList,
     followed: () => text.bar.followed,
     company: companyName,
+    call: (params, companies) => text.call.page(companyName(params, companies), params["quarter"] ?? ""),
 };
 
 function usePageName(needed: boolean): (path: string) => string {

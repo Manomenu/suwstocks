@@ -3,20 +3,20 @@ import { describe, expect, it } from "vitest";
 import { text } from "./text";
 
 const VERBS = new Set([
-    "Zacznij",
-    "Przestań",
-    "Spróbuj",
-    "Zamknij",
-    "Pokaż",
-    "Dodaj",
-    "Przyjmij",
-    "Odrzuć",
-    "Zbadaj",
-    "Cofnij",
-    "Podłącz",
-    "Skopiuj",
-    "Wygeneruj",
-    "Anuluj",
+    "Start",
+    "Stop",
+    "Try",
+    "Close",
+    "Show",
+    "Add",
+    "Accept",
+    "Reject",
+    "Research",
+    "Undo",
+    "Connect",
+    "Copy",
+    "Generate",
+    "Cancel",
 ]);
 
 describe("the labels of the buttons", () => {

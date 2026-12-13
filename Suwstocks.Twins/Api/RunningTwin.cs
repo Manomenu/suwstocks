@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Suwstocks.Twins.AlphaVantage;
 using Suwstocks.Twins.Anthropic;
 using Suwstocks.Twins.Finnhub;
 using Suwstocks.Twins.OpenRouter;
+using Suwstocks.Twins.Parallel;
 using Suwstocks.Twins.Sec;
 using Suwstocks.Twins.Tiingo;
 
@@ -22,6 +24,8 @@ internal sealed class RunningTwin : IAsyncDisposable
         TiingoBaseAddress = new Uri(address, "tiingo/");
         LogoBaseAddress = new Uri(address, "logos/");
         FinnhubBaseAddress = new Uri(address, "finnhub/api/v1/");
+        ParallelBaseAddress = new Uri(address, "parallel/");
+        AlphaVantageBaseAddress = new Uri(address, "alphavantage/");
     }
 
     public Uri AnthropicBaseAddress { get; }
@@ -34,7 +38,15 @@ internal sealed class RunningTwin : IAsyncDisposable
 
     public Uri FinnhubBaseAddress { get; }
 
+    public Uri AlphaVantageBaseAddress { get; }
+
+    public AlphaVantageState AlphaVantage => app.Services.GetRequiredService<AlphaVantageState>();
+
     public FinnhubState Finnhub => app.Services.GetRequiredService<FinnhubState>();
+
+    public Uri ParallelBaseAddress { get; }
+
+    public ParallelState Parallel => app.Services.GetRequiredService<ParallelState>();
 
     public TiingoState Tiingo => app.Services.GetRequiredService<TiingoState>();
 

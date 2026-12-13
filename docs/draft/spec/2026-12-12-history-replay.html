@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-08-company-promises.html">
+<html lang="pl" data-lang="pl" data-kind="spec" data-source="docs/draft/spec/2026-12-12-history-replay.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zapowiedzi spółki</title>
+<title>Powtórka historii</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -434,88 +434,67 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Widzisz, co zapowiedziano o spółce i czy się spełniło</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-08</span></div>
+  <h1>Przechodzisz dzień po dniu przez minione półrocze spółki, sam albo z Claude'em</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-12</span></div>
   <ul class="marks">
-    <li class="mark">4 kryteria</li>
-    <li class="mark">3 obietnice czekają na test jakości</li>
-    <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
+    <li class="mark">5 kryteriów</li>
+    <li class="mark waits">czeka na Twoją zgodę</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> gdy teza zależy od tego, co ma się wydarzyć, widzisz, co zapowiedziano o spółce albo o czynniku, od którego zależy, kto i kiedy to powiedział, do kiedy, i czy się spełniło. Przykład (ilustracja, niesprawdzona w źródłach): Dino na konferencji za II kwartał 2026 zapowiada kasy samoobsługowe w całej sieci do końca 2027, a bank prognozuje miedź po 4,50 $ za funt w 2027; obie zapowiedzi rozliczą się same, gdy pojawią się fakty.</p>
+  <p><b>Cel: sprawdzasz system bez czekania tygodniami. Wybierasz spółkę i dzień z przeszłości, a potem dzień po dniu żyjesz z nią tak, jak żyłbyś naprawdę: czytasz poranek, poprawiasz tezę i przechodzisz do następnego dnia.</b> Przykład: AXON od 12 czerwca 2026. Pierwsze badanie, teza z Claude'em, a 7 sierpnia rano widzisz, że ruszyło się założenie o subskrypcjach, i dopisujesz do tezy próg. To samo umie zrobić Claude, gdy każesz mu przetestować system.</p>
   <ul class="leads">
-    <li><b>Produkt nie doradza i nie ocenia.</b> Zapowiedź i jej rozliczenie to fakty ze źródłem; wiarygodność zarządu czy banku widać z nich, bez noty.<span class="note">Zasada produktu</span></li>
-    <li><b>Każda informacja jest w ontologii raz.</b> Zapowiedź wskazuje slot albo inicjatywę i nie kopiuje wartości, a prognoza miedzi jest jedna dla wszystkich spółek, które od miedzi zależą.<span class="note">Twoje decyzje z 5 i 8 grudnia</span></li>
-    <li><b>Zapowiedzi to opcja, nie wymóg tezy.</b> Teza na lata o solidnych fundamentach i optionality, jak Axon, jest pełna bez żadnej zapowiedzi.<span class="note">Twoja decyzja z 8 grudnia</span></li>
+    <li><b>Powtórka zachowuje się jak produkt, a źródła jak w swoim dniu.</b> Te same procesy, polecenia, narzędzia i budżet w dolarach; pamięć samego modelu przyjmujesz świadomie.<span class="note">Twoja stała z 10 grudnia, ADR 0007</span></li>
+    <li><b>Powtórka jest narzędziem trybu debug.</b> Wdrożona aplikacja jej nie ma, a spółka z powtórki jest osobna od tej, którą widzisz na co dzień.<span class="note">Twoja decyzja z 12 grudnia, spec „Tryb debug”</span></li>
   </ul>
-  <p class="muted">Usunięte: ograniczenie do słów samej spółki, bo to, kto zapowiada (urząd, klient, bank), nie zmienia, jak zapowiedź się rozlicza; ocena zarządu, bo wystarczą fakty.</p>
+  <p class="muted">Usunięte: ręczny test poranka (sprawdza go powtórka), samoczynny bieg do dziś (dzień zmienia się, gdy Ty albo Claude skończycie z bieżącym), osobny limit i koszt z góry (budżet dzienny już to robi).</p>
 </section>
 
 <section data-role="scenarios">
   <h2>Jak to wygląda</h2>
-  <p>Każda zapowiedź wskazuje fakt, który ją potem rozliczy. Przykłady ilustracyjne, liczby niesprawdzone. Pokazuje: AC-company-promises-1, 8, 4.</p>
-  <table>
-    <tr><th>Co spółka powiedziała</th><th>Gdzie i kiedy</th><th>Do kiedy</th><th>Wskazuje</th><th>Co ją rozlicza</th></tr>
-    <tr><td>Axon: przychód 2,6–2,7 mld $</td><td>komunikat wynikowy, luty 2026</td><td>koniec 2026</td><td>slot: przychód, 2026</td><td>raport roczny 2,75 mld $: „powyżej”</td></tr>
-        <tr><td>Dino: kasy samoobsługowe w całej sieci</td><td>transkrypt konferencji za II kw. 2026</td><td>koniec 2027</td><td>inicjatywa: kasy, etap „wdrożona”</td><td>zapisany etap: „dowiezione” albo „termin minął”</td></tr>
-    <tr><td>Bank: miedź średnio 4,50 $ za funt</td><td>raport banku, październik 2026</td><td>rok 2027</td><td>czynnik: cena miedzi, 2027; widać u Freeporta i każdej spółki zależnej od miedzi</td><td>średnia ceny za 2027 zapisana przy czynniku: „dowiezione”, „poniżej” albo „powyżej”</td></tr>
-    <tr><td>Freeport: koszt funta miedzi 1,50 $</td><td>prezentacja dla inwestorów, 2026</td><td>rok 2027</td><td>slot: koszt funta, 2027</td><td>raport za 2027: „dowiezione”, „poniżej” albo „powyżej”</td></tr>
-  </table>
-  <p>Na stronie spółki zapowiedzi stoją obok inicjatyw i kapitału. Szkic, nie wygląd. Pokazuje: AC-company-promises-4, 5.</p>
-  <div class="wire after"><span class="wf-label">Szkic</span>
-    <div class="wf-bar"><b>Zapowiedzi · DINO</b><span class="wf-grow"></span></div>
-    <div class="wf-body">
-      <div class="wf-card wf-row"><span class="wf-grow">Kasy samoobsługowe w całej sieci</span><span class="wf-muted">powiedziane 07.2026 · do 12.2027</span><span class="wf-btn">oczekuje</span></div>
-      <div class="wf-card wf-row"><span class="wf-grow">300 nowych sklepów w 2026</span><span class="wf-muted">powiedziane 03.2026 · do 12.2026</span><span class="wf-btn">termin minął</span></div>
-      <div class="wf-card wf-row"><span class="wf-grow">Marża EBITDA ok. 8% w 2025</span><span class="wf-muted">powiedziane 03.2025 · do 12.2025</span><span class="wf-btn">dowiezione</span></div>
-    </div>
+  <div class="flow">
+    <div><span class="tag note">Ty albo Claude</span><h4>Start: spółka i dzień D</h4><p class="when">panel debug</p><ul><li>pierwsze badanie jak po dodaniu spółki</li></ul></div>
+    <div class="alt"><span class="tag note">Ty albo Claude</span><h4>Teza, poranek, reakcja</h4><p class="when">ten sam dzień</p><ul><li>wszystko jak na co dzień, na spółce z powtórki</li></ul></div>
+    <div><span class="tag accent">system</span><h4>Następny dzień</h4><p class="when">przycisk w panelu debug</p><ul><li>dzieje się to, co przynosi nowy dzień: poranek, a gdy powstaną, badania wyników i przegląd wiedzy</li></ul></div>
   </div>
+  <p class="muted">Pętla: teza, poranek, reakcja, następny dzień, aż do dziś.</p>
 </section>
 
 <section data-role="acceptance">
   <h2>Co obiecujemy</h2>
+  <h3>Gdy uruchamiasz powtórkę</h3>
   <ul class="checks">
-    <li><code>AC-company-promises-1</code> <b>Zapowiedź ma autora, termin i wskazuje to, czego dotyczy.</b> Każda zapowiedź podaje, kto ją wypowiedział (spółka, urząd, klient, bank albo inny), jego słowa i termin (albo „bez terminu”), wskazuje slot spółki albo czynnika (przychód za 2026, cena miedzi w 2027) albo etap inicjatywy i bez wskazania nie da się jej zapisać; ta sama zapowiedź z kilku dokumentów jest jedna, z kilkoma źródłami.</li>
-    <li><code>AC-company-promises-8</code> <b>Czynnik jest zapisany raz dla wszystkich spółek.</b> „Zależy od” przy silniku albo koszcie wskazuje czynnik (cena miedzi), który istnieje raz, a jego fakty i zapowiedzi widać na stronie każdej spółki, która od niego zależy, i zmieniają się u wszystkich naraz.</li>
-    <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot spółki albo czynnika dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, a gdy zostanie porzucona, „niedowiezione”; model w tym nie bierze udziału.</li>
-    <li><code>AC-company-promises-5</code> <b>Po terminie bez rozliczenia widać to wprost.</b> Zapowiedź, której termin minął, a wskazany fakt się nie pojawił, ma stan „termin minął” zamiast „oczekuje”.</li>
+    <li><code>AC-history-replay-5</code> <b>Powtórka jest tylko w trybie debug i nie dotyka prawdziwych spółek.</b> Bez trybu debug nie da się jej uruchomić; spółka, teza i wiedza z powtórki żyją osobno, a Twoja lista do przeczytania i śledzone spółki są po niej takie same jak przed nią.</li>
   </ul>
-</section>
-
-<section data-role="waiting">
-  <h2>Czeka na test jakości</h2>
-  <p>To obietnice o tym, czego szuka i co proponuje model, więc żaden test w przeglądarce ich nie utrzyma; dostaną identyfikatory, gdy powstanie ocena na prawdziwym modelu.</p>
-  <ul class="leads">
-    <li><b>Pierwsze badanie szuka zapowiedzi.</b> Z raportów, komunikatów i transkryptów konferencji z ostatnich 4 kwartałów badacz zapisuje prognozy spółki i programy zarządu z terminem, a z jawnych źródeł zapowiedzi urzędów i klientów oraz prognozy czynników, od których spółka zależy; wszystko w budżecie badania. <i>Czeka na: test jakości.</i></li>
-    <li><b>Kolejne badanie sprawdza zapowiedzi z mijającym terminem.</b> Badacz szuka, co stało się z każdą zapowiedzią, której termin minął albo minie przed następnym badaniem. <i>Czeka na: test jakości.</i></li>
-    <li><b>Ustalanie tezy sięga po zapowiedzi, gdy teza ich potrzebuje.</b> Claude, budując z Tobą tezę zależną od tego, co ma się wydarzyć, proponuje założenie wskazujące zapowiedź, a tezy o trwałych fundamentach w tę stronę nie pcha. <i>Czeka na: test jakości.</i></li>
+  <h3>Gdy przechodzisz przez dni</h3>
+  <ul class="checks">
+    <li><code>AC-history-replay-9</code> <b>Dzień zmienia się tylko przyciskiem „Następny dzień”.</b> Po pierwszym badaniu powtórka stoi w dniu D; przycisk w panelu debug przesuwa ją o jeden dzień i uruchamia to, co produkt robi rano nowego dnia, a bez kliknięcia nic się nie dzieje.</li>
+    <li><code>AC-history-replay-8</code> <b>Na spółce z powtórki robisz wszystko jak na co dzień.</b> Widzisz poranek tego dnia w zwykłym widoku, a teza ustalona albo zmieniona z Claude'em działa w kolejnych dniach jak w produkcie.</li>
+    <li><code>AC-history-replay-7</code> <b>Żaden dzień nie widzi niczego nowszego niż on sam.</b> Każde źródło przy fakcie, zdarzeniu czy wątku danego dnia (raport, news, kurs, rozmowa, strona z sieci) ma datę z tego dnia albo wcześniejszą.</li>
+  </ul>
+  <h3>Gdy testuje Claude</h3>
+  <ul class="checks">
+    <li><code>AC-history-replay-10</code> <b>Claude przechodzi powtórkę tak samo jak Ty.</b> W trybie debug Claude podłączony przez MCP uruchamia powtórkę, widzi jej dzień i przechodzi do następnego, a resztę robi tymi samymi narzędziami co zwykle.</li>
   </ul>
 </section>
 
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, zmieniona zapowiedź zostaje w historii jak każda obserwacja, a założenie tezy wskazuje zapowiedź jak każdy inny fakt (AC-company-knowledge-29), biorąc jej termin za horyzont.</li>
-    <li><b>Nie ma licznika „dowiezione 3 z 4”.</b> Stany przy zapowiedziach wystarczą, żeby ocenić zarząd samemu; licznik wróci, gdy go zabraknie.</li>
-    <li><b>Konsensus analityków jest gdzie indziej.</b> Konsensus i jego rewizje z płatnego źródła bada wątek „Ustalić podstawy inwestycji i powody wyjścia”; pojedyncza prognoza z jawnego źródła jest tu zwykłą zapowiedzią.</li>
-    <li><b>Liczba czynnika też nie wisi luzem.</b> Czynnik istnieje w wiedzy tylko dlatego, że jakaś spółka od niego zależy; gdy ta specyfikacja zostanie zbudowana, decyzja „Liczba nie wisi luzem” w specyfikacji wiedzy mówi „należy do spółki albo do czynnika, od którego ona zależy”.</li>
-    <li><b>Transakcje insiderów są w specyfikacji wiedzy.</b> To fakt z przeszłości o zarządzie, nie zapowiedź, więc są zdarzeniem przy zarządzie, zbieranym kodem z SEC (Twoja decyzja z 8 grudnia).</li>
-    <li><b>Stan zapowiedzi nie zmienia sam stanu założenia.</b> „Termin minął” przy założeniu czyta badacz i zmienia stan jak przy każdym zdarzeniu; tezę zmieniasz tylko Ty.</li>
-    <li><b>Zbieranie mieści się w budżecie badania.</b> Nie ma osobnej kwoty, a rozliczenie z faktu liczy kod za 0 $.</li>
-    
-    
+    <li><b>Że model zapomni, co wie.</b> Polecenie mówi mu, że dziś jest dzień D i ma korzystać tylko z tego, co było wtedy wiadomo; to samo zdanie stoi w zwykłym działaniu.</li>
+    <li><b>Prawdziwych usług w testach poprawności.</b> Testy e2e idą na cyfrowych bliźniakach i ustawiają tezę oraz dni tymi samymi akcjami, które wywołuje Claude. Jakość sprawdzasz Ty albo Claude, przechodząc powtórkę na prawdziwych usługach.</li>
+    <li><b>Ocenę „czy system miał rację”.</b> Najpierw przechodzisz dni sam; porównanie z tym, co się potem stało, przyjdzie, gdy będzie wiadomo, czego w nim szukać.</li>
   </ul>
   <div class="cols">
-    <div class="chosen"><h4>Zapowiedź wskazuje fakt</h4><p>Raport roczny Axona zapisuje przychód i ta sama chwila rozlicza prognozę z lutego, bez modelu.</p></div>
-    <div class="rejected"><h4>Notatka z konferencji</h4><p>„Zarząd mówił o kasach” nie ma terminu ani celu, więc nie da się sprawdzić, czy ją dowieziono.</p></div>
-    <div class="rejected"><h4>Prognoza jako wartość slotu</h4><p>W marcu strona pokazuje 2,7 mld $ przychodu za 2026, którego jeszcze nie było.</p></div>
+    <div class="chosen"><h4>Wyszukiwarka z kopiami stron, wymienna w konfiguracji</h4><p>Badacz szuka w sieci jednym narzędziem, które zawsze dostaje dzień z zegara; w produkcie to dziś, więc produkt i powtórka szukają tak samo. Za nim stoi Perplexity Time Machine albo Parallel Lookback, wybrane w konfiguracji; który lepszy, ocenimy, gdy Parallel da dostęp.</p></div>
+    <div class="rejected"><h4>Filtr dat na zwykłej wyszukiwarce</h4><p>Strona o wynikach z maja, poprawiona w sierpniu, przechodzi przez filtr z treścią z sierpnia; w badaniu ACL 2026 tak wyciekała odpowiedź w 41–55% pytań.</p></div>
+    <div class="rejected"><h4>Bieg sam do dziś</h4><p>Teza stałaby od dnia D, a w życiu poprawiasz ją po każdym sygnale; powtórka sprawdzałaby inny produkt niż ten, którego używasz.</p></div>
   </div>
 </section>
 
-<p class="muted">Szczegóły na pytanie: jak badacz rozpozna, że dwie wypowiedzi to ta sama zapowiedź, a dwa opisy to ten sam czynnik; co z zapowiedzią z przedziałem dat; skąd transkrypty i ceny czynników za darmo.</p>
+<p class="muted">Szczegóły na pytanie: jak każde źródło odcina dzień, gdzie żyją dane powtórki, jak dołączą wyniki kwartalne.</p>
 <!-- CONTENT END -->
 </main>
 </div>

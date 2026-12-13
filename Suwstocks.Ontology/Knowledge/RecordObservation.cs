@@ -8,7 +8,7 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
     public override ActionName Name => ActionName.RecordObservation;
 
     public override string Description =>
-        "Records a value of one fact about a followed company (an indicator, with its subject and period where the indicator has them), backed by a source document; a value equal to the one that holds adds its source to it instead. Refused without a source.";
+        "Records a value of one fact about a followed company (an indicator, with its subject and period where the indicator has them), backed by a source document; a value equal to the one that holds adds its source to it instead. What a revenue engine or a cost line depends on names an outside factor, which exists once for every company; factor-level records that factor's value for a period (the subject is the factor's name), shared by every company that depends on it. Refused without a source.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.OwnerAndAgents;
 
@@ -60,24 +60,47 @@ public sealed class RecordObservation(NameOfListed nameOf) : ActionDefinition<Re
             }
             await CompanyStore.AddAsync(scope, new Company(competitor.Value, competitorName, Followed: false), cancellationToken);
         }
+        long? factor = null;
+        if (rule.Part == FundamentalPart.Factor)
+        {
+            factor = await KnowledgeStore.FactorAsync(scope, company.Value, input.Subject?.Name.Trim() ?? "", cancellationToken);
+            if (factor is null)
+            {
+                return Refuse(ActionRefusal.FactorUnknown);
+            }
+        }
         var named = rule.Part is FundamentalPart.RevenueEngine or FundamentalPart.CostLine or FundamentalPart.Initiative
             ? input.Subject?.Name.Trim()
             : null;
-        var address = new SlotAddress(company.Value, indicator, named, rival?.Value, period);
+        var address = new SlotAddress(
+            factor is { } owned ? FactOwner.OfFactor(owned) : FactOwner.OfCompany(company.Value),
+            indicator,
+            named,
+            rival?.Value,
+            period
+        );
 
-        var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
+        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        {
+            return Refuse(ActionRefusal.StatementUnknown);
+        }
         var slot = await KnowledgeStore.SlotForChangeAsync(scope, address, cancellationToken);
         var claims = await KnowledgeStore.ClaimsAsync(scope, slot, cancellationToken);
-        var current = CurrentObservation.Of(claims.Select(claim => (claim.Row.Id, claim.Primary)));
+        var backing = claims.Select(claim => (claim.Row.Id, claim.Primary)).ToList();
+        var current = CurrentObservation.Of(backing);
         var same = claims
             .Where(claim =>
                 claim.Row.Value == value
-                && (rule.Accumulates || CurrentObservation.StatusOf(claim.Row.Id, current ?? 0) != ObservationStatus.Superseded)
+                && (rule.Accumulates || CurrentObservation.StatusOf((claim.Row.Id, claim.Primary), backing) != ObservationStatus.Superseded)
             )
             .Select(claim => (long?)claim.Row.Id)
             .FirstOrDefault();
         var observation = same ?? await KnowledgeStore.AddObservationAsync(scope, slot, value, cancellationToken);
         await KnowledgeStore.BackObservationAsync(scope, observation, source, cancellationToken);
+        if (KnowledgeStore.DependsOn.Contains(KebabCase.Of(indicator)) && value is TextValue { Text: var depended })
+        {
+            await KnowledgeStore.FactorForChangeAsync(scope, depended, cancellationToken);
+        }
         if (indicator == Indicator.Leader && current is not null && value is TextValue { Text: var leader })
         {
             var change = same is null

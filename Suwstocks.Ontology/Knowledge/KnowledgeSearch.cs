@@ -10,21 +10,23 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
 
     private const double SimilarEnough = 0.6;
 
-    private const string SelectSlots = """
+    private static readonly string SelectSlots = $"""
         SELECT id, ticker, name, followed
         FROM (
             SELECT s.id, c.ticker, c.name, c.followed, max(greatest(
                 word_similarity(@text, coalesce(o.text, '')),
-                word_similarity(@text, coalesce(s.subject, rival.name, ''))
+                word_similarity(@text, coalesce(s.subject, f.name, rival.name, ''))
             )) AS similarity
             FROM slots s
-            JOIN companies c ON c.ticker = s.company
+            LEFT JOIN factors f ON f.id = s.factor
+            LEFT JOIN ({KnowledgeStore.Dependents}) dep ON dep.factor = s.factor
+            JOIN companies c ON c.ticker = coalesce(s.company, dep.company)
             LEFT JOIN companies rival ON rival.ticker = s.competitor
             JOIN observations o ON o.slot = s.id
             GROUP BY s.id, c.ticker
         ) hits
         WHERE similarity >= @similarEnough
-        ORDER BY similarity DESC, id DESC
+        ORDER BY similarity DESC, id DESC, ticker
         LIMIT @mostHits
         """;
 
@@ -63,6 +65,8 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
             text = text.Trim(),
             similarEnough = SimilarEnough,
             mostHits = MostHits,
+            dependsOn = KnowledgeStore.DependsOn,
+            asOf = (DateTimeOffset?)null,
         };
         IReadOnlyList<HitRow> slotHits;
         IReadOnlyList<HitRow> eventHits;
@@ -86,7 +90,7 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
 
     private async Task<IReadOnlyList<FoundFact>> FactsAsync(IReadOnlyList<HitRow> hits, CancellationToken cancellationToken)
     {
-        var facts = new Dictionary<long, FoundFact>();
+        var facts = new Dictionary<(long, string), FoundFact>();
         foreach (var company in hits.Select(CompanyOf).Distinct())
         {
             var known = await knowledge.KnowledgeAsync(Stored(company.Ticker), asOf: null, cancellationToken);
@@ -94,11 +98,11 @@ public sealed class KnowledgeSearch(NpgsqlDataSource dataSource, KnowledgeStore 
             {
                 if (fact.Slot.Id is { } id)
                 {
-                    facts[id] = fact;
+                    facts[(id, company.Ticker)] = fact;
                 }
             }
         }
-        return [.. hits.Select(hit => facts[hit.Id])];
+        return [.. hits.Select(hit => facts[(hit.Id, hit.Ticker)])];
     }
 
     private async Task<IReadOnlyList<FoundEvent>> EventsAsync(IReadOnlyList<HitRow> hits, CancellationToken cancellationToken)

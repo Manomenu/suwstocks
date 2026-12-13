@@ -48,7 +48,10 @@ public sealed class RecordInsiderTrade : ActionDefinition<RecordInsiderTradeInpu
         {
             return Done(company.Value, new JournalSubject(JournalSubjectKind.Event, same));
         }
-        var source = await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken);
+        if (await KnowledgeStore.AddSourceAsync(scope, sourceInput, cancellationToken) is not { } source)
+        {
+            return Refuse(ActionRefusal.StatementUnknown);
+        }
         var added = await EventStore.AddAsync(
             scope,
             company.Value,

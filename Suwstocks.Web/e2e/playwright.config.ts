@@ -34,6 +34,10 @@ const services = {
     Tiingo__ApiKey: TWIN_KEY,
     Finnhub__BaseUrl: `${TWIN}/finnhub/api/v1/`,
     Finnhub__ApiKey: TWIN_KEY,
+    AlphaVantage__BaseUrl: `${TWIN}/alphavantage/`,
+    AlphaVantage__ApiKey: TWIN_KEY,
+    Parallel__BaseUrl: `${TWIN}/parallel/`,
+    Parallel__ApiKey: TWIN_KEY,
     Logos__BaseUrl: `${TWIN}/logos/`,
     Debug__Enabled: "true",
 };
@@ -55,6 +59,7 @@ export default defineConfig(
                     OpenRouter__Models__0: MODEL,
                     Anthropic__ApiKey: TWIN_KEY,
                     Anthropic__Models__0: CLAUDE_MODEL,
+                    Parallel__ApiKey: TWIN_KEY,
                 },
                 reuseExistingServer: false,
                 timeout: 60_000,

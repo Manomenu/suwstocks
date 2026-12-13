@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="pl" data-lang="pl" data-kind="plan" data-source="docs/visual/plan/2026-12-06-roadmap.html">
+<html lang="pl" data-lang="pl" data-kind="roadmap" data-source="docs/visual/plan/2026-12-06-roadmap.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa drogi suwstocks</title>
+<meta name="claude:search" content="Roadmap of goals for an investment-thesis tool: where it is heading, what is fixed, and the goals in order from reached to later ideas, including releases to friends and paying users. A calm vertical road of milestones.">
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -314,7 +315,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 [data-kind="board"] main > section { padding-bottom: 22px; }
 /* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -338,15 +339,37 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
 /* the comment button of a spec or a plan sits quietly at the right of its heading */
-:is([data-kind="spec"], [data-kind="plan"]) main > section > h2:first-child { padding-right: 120px; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
 /* a prototype's variant (shared/blocks/variant.md): its idea above, read first, then the real screen at the column's width */
 .variant { margin: 0 0 32px; }
 [data-kind] .variant figcaption { color: var(--ink); font-size: 1rem; margin: 0 0 .6em; }
 .variant figcaption .note { display: block; color: var(--muted); font-size: .9rem; margin-top: .15em; }
 .variant img, .variant video { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+/* roadmap (shared/blocks/road.md): the goals in a fixed order, reached ones green, the current one ringed */
+.road { list-style: none; padding: 0; margin: 0; }
+.road > li { position: relative; padding: 0 0 26px 44px; }
+.road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
+.road > li.done::before { border-left-color: var(--ok); }
+.road > li.next::before { border-left-style: dashed; }
+.road > li:last-child::before { display: none; }
+.road .dot { position: absolute; left: 2px; top: 2px; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
+.road .done .dot { background: var(--ok); border-color: var(--ok); }
+.road .now .dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.road .later .dot { border-style: dashed; }
+.road .state { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.road .done .state { color: var(--ok); } .road .now .state { color: var(--accent); }
+.road h3 { font-size: 1.2rem; margin: .15em 0 .4em; text-wrap: balance; }
+.road p { margin: .3em 0; }
+.road .lbl { color: var(--muted); }
+.road .refs { font-size: .88rem; margin-top: .5em; }
+.road .refs a { margin-right: 1em; white-space: nowrap; }
+.road ul.ideas { list-style: none; padding: 0; margin: .4em 0 0; }
+.road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
+.road ul.ideas li:first-child { border-top: 0; }
+.road ul.ideas small { display: block; color: var(--muted); }
 /* recap blocks (shared/blocks/): lead lists, numbered actions, a who-does-what sequence, link rows;
    their text is page-text size, and on a phone they stack instead of shrinking */
 .leads { list-style: none; margin: 0; padding: 0; }
@@ -405,29 +428,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 @media (max-width: 760px) { .feedback-bar .inner { padding: 8px 16px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "verdict copy clear theme" "text text text text"; } .feedback-bar .copy { justify-self: end; } }
 @media print { .feedback-bar, .sec-comment-btn, .ac-explain { display: none !important; } main > section { break-inside: avoid-page; box-shadow: none; } }
 </style>
-<style>
-.road { list-style: none; padding: 0; margin: 0; }
-.road > li { position: relative; padding: 0 0 26px 44px; }
-.road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
-.road > li.done::before { border-left-color: var(--ok); }
-.road > li.next::before, .road > li:last-child::before { border-left-style: dashed; }
-.road > li:last-child::before { display: none; }
-.road .dot { position: absolute; left: 2px; top: 2px; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
-.road .done .dot { background: var(--ok); border-color: var(--ok); }
-.road .now .dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
-.road .later .dot { border-style: dashed; }
-.road .state { font-size: .82rem; font-weight: 600; color: var(--muted); }
-.road .done .state { color: var(--ok); } .road .now .state { color: var(--accent); }
-.road h3 { font-size: 1.2rem; margin: .15em 0 .4em; text-wrap: balance; }
-.road p { margin: .3em 0; }
-.road .lbl { color: var(--muted); }
-.road .refs { font-size: .88rem; margin-top: .5em; }
-.road .refs a { margin-right: 1em; white-space: nowrap; }
-.road ul.ideas { list-style: none; padding: 0; margin: .4em 0 0; }
-.road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
-.road ul.ideas li:first-child { border-top: 0; }
-.road ul.ideas small { display: block; color: var(--muted); }
-</style>
 </head>
 <body>
 <div class="layout">
@@ -435,52 +435,84 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 
 <header class="doc-head">
-  <span class="doc-kind">Plan</span>
-  <h1>Pierwsza wersja działa, teraz codzienny monitoring</h1>
-  <div class="doc-meta"><span><b>Stan na:</b> 2026-12-06</span><span><a href="https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e">Mapa ontologii</a></span><span><a href="https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX">Na później</a></span></div>
+  <span class="doc-kind">Mapa drogi</span>
+  <h1>Poranek zbudowany, sprawdzisz go w powtórce historii; potem wyniki kwartalne i ludzie</h1>
+  <div class="doc-meta"><span><b>Stan na:</b> 2026-12-12</span><span><a href="https://claude.ai/artifact/4LLY7g8i3pvGWnXaDFgX1e">Mapa ontologii</a></span><span><a href="https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX">Na później</a></span><span><a href="https://claude.ai/artifact/Es6BTdefiQ3WZzraNwtHkg">Wpływ i wypuszczenie</a></span></div>
   <ul class="marks">
     <li class="mark holds">1 cel osiągnięty</li>
-    <li class="mark">1 w toku</li>
-    <li class="mark">nic nie czeka na Ciebie</li>
+    <li class="mark">następny: powtórka historii</li>
   </ul>
 </header>
 
+<section data-role="goal">
+  <h2>Dokąd i co stałe</h2>
+  <p><b>Dokąd:</b> ludzie, którzy używają suwstocks, mają tezy, znają swój proces i wiedzą, kiedy wyjść, a wiedza o spółkach rośnie z każdym z nich, więc kopia kodu jej nie ma.</p>
+  <ul class="leads">
+    <li><b>Wpływ to zmiana u inwestora, nie ruch.</b> Mierzymy rozmową przed i po o ostatniej decyzji, tezą z sygnałem wyjścia i powrotem bez przypominania; na lata patrzymy na zwroty tych, którzy się nimi podzielą.<span class="note">Skąd: Twoja decyzja, 12.12</span></li>
+    <li><b>Mierzymy oszczędzoną uwagę.</b> Kilka minut dziennie na 20 spółek; produkt nie doradza i nie pokazuje, co robią inni.<span class="note">Skąd: zasady produktu</span></li>
+    <li><b>Wiedza o spółce wspólna, teza prywatna.</b> Fosa rośnie z faktów, nigdy z cudzych opinii.<span class="note">Skąd: Twoja decyzja, 12.12</span></li>
+  </ul>
+</section>
+
 <section data-role="road">
   <h2>Cele po kolei</h2>
-  <p>Każdy punkt to wynik, który dostajesz, nie lista zadań. Zadania idą równolegle, ile się da, a ich stan jest w wątkach projektu.</p>
-
+  <p>Każdy punkt to wynik, który dostajesz Ty albo Twoi użytkownicy, nie lista zadań. Wypuszczenie do ludzi to kamienie na tej samej drodze, a funkcja wchodzi przed kamień tylko wtedy, gdy bez niej kamień nie przejdzie.</p>
 
   <ol class="road">
     <li class="done"><span class="dot"></span>
       <span class="state">Osiągnięty · grudzień 2026</span>
       <h3>Prowadzę tezę jednej spółki od początku do końca.</h3>
-      <p>Dodajesz dowolną spółkę z USA, badacz zbiera o niej wiedzę ze sprawozdań, z Claude'em układasz krótką tezę z założeniami, a wątki i nietypowy ruch kursu pokazują, co się z nią dzieje.</p>
       <p class="refs"><a href="https://claude.ai/artifact/EJJCL8JtvUXPVyM4A9RbqN">Wiedza o spółce</a><a href="https://claude.ai/artifact/BXoUU3kWezVX5FFuA7cD17">Żywa teza</a><a href="https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX">Śledzone spółki</a><a href="https://claude.ai/artifact/9MEWUrHFUVoJnoNbb5bpda">Teza z Claude'em</a></p>
     </li>
     <li class="now"><span class="dot"></span>
       <span class="state">W toku</span>
       <h3>Każdego ranka w kilka minut wiem, które założenia się ruszyły i dlaczego, także w dniu dodania spółki.</h3>
       <p><span class="lbl">Po czym poznasz:</span> 5 minut dziennie na 20 spółek, plus 4 minuty na każdy wątek, który wpływa na tezę.</p>
-      <p><span class="lbl">Jak daleko:</span> każdy wątek jest już przypięty do założenia albo do propozycji zmiany tezy; w budowie są przebieg co rano bez przycisku i wykres kursu z wątkami, a po nich wątki z 90 dni wstecz i newsy.</p>
+      <p><span class="lbl">Jak daleko:</span> zbudowany w całości. Nie testujesz go ręcznie: uznamy go za sprawdzony, gdy przejdzie powtórkę historii (następny cel).</p>
       <p class="refs"><a href="https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP">Wątki tezy</a><a href="https://claude.ai/artifact/HHLcWtxY3QWLk2hm4eb1wq">Newsy</a></p>
     </li>
     <li class="next"><span class="dot"></span>
-      <span class="state">Następny</span>
+      <span class="state">Następny · nim sprawdzisz poranek</span>
+      <h3>Sprawdzam cały system na minionym półroczu w kilka godzin, zamiast czekać tygodniami.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> wybierasz spółkę i dzień sprzed pół roku (potem roku), a system przeżywa każdy dzień od tamtej pory tak jak naprawdę: pierwsze badanie, poranki, a gdy powstaną, badania przed i po wynikach oraz miesięczny przegląd wspólnej wiedzy. Nic nie widzi spoza swojego dnia. Bez tego nie przetestujesz systemu wcale, więc idzie przed wynikami kwartalnymi, a one od początku działają „na dzień D”.</p>
+      <p class="refs"><span>ADR 0007: każdy proces działa na dany dzień</span></p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
       <h3>Przed wynikami kwartalnymi wiem, na co czekam, a po nich, czy to dostałem.</h3>
-      <p><span class="lbl">Po czym poznasz:</span> tydzień przed wynikami lista tego, co ma paść; po wynikach odpowiedź punkt po punkcie, a temat pominięty wraca jako sygnał.</p>
-      <p><span class="lbl">Razem z tym:</span> kalendarz wyników, 4 kwartały wstecz przy dodaniu spółki i porządek w wiedzy około 9 dni przed wynikami, żeby analiza nie czytała tego samego dwa razy.</p>
+      <p><span class="lbl">Po czym poznasz:</span> tydzień przed wynikami lista tego, co ma paść; po wynikach odpowiedź punkt po punkcie, a temat pominięty wraca jako sygnał. Bez tego strona w ogóle nie działa, więc idzie przed używaniem na co dzień.</p>
       <p class="refs"><a href="https://claude.ai/artifact/9wedyhVZmgoUgckS61VKmX">Na później: monitoring kwartalny</a></p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
+      <h3>Przez 14 poranków z rzędu trzymam swoje tezy tylko w suwstocks.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> nie sięgasz po notatnik, Excel ani X, a produkt działa co rano także przy wyłączonym laptopie. W tym czasie powstają konta i wspólna wiedza na przyjście znajomych.</p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
+      <h3>Rzut oka na poranek mówi mi, co się ruszyło i czy teza stoi, zanim cokolwiek przeczytam.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> mniej słów do przeczytania rano na 20 spółek i krótszy czas; tekst dopiero na kliknięcie. Przez zwizualizowanie produktu.</p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
+      <h3>Pięciu znajomych ma tezy, zna swój proces i wie, kiedy wyjść.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> 3 z 5 po miesiącu ma tezę z sygnałem wyjścia, wraca bez przypominania i w rozmowie po umie powiedzieć, czemu trzyma spółkę. Wcześniej pięć rozmów o tym, jak dziś trzymają tezy, a potem termin, który im obiecujesz i dotrzymujesz.</p>
+    </li>
+    <li class="next"><span class="dot"></span>
+      <span class="state">Potem</span>
+      <h3>Obcy inwestor płaci i wraca po miesiącu.</h3>
+      <p><span class="lbl">Po czym poznasz:</span> przedpłata od kogoś spoza znajomych i powrót po miesiącu.</p>
+      <p class="refs"><a href="https://claude.ai/artifact/8hLereNamXpSD2kg4bSjZq">Model zarabiania</a></p>
     </li>
     <li class="later"><span class="dot"></span>
       <span class="state">Później, bez kolejności</span>
       <h3>Pomysły, które czekają, aż do nich wrócisz.</h3>
       <ul class="ideas">
-        <li>Produkt działa co rano, także gdy mój laptop jest wyłączony.<small>Wdrożenie na serwer.</small></li>
+        <li>Wiedza o spółce, którą śledzi ktoś jeszcze, jest pewniejsza niż moje samotne badanie.<small>Badanie na ślepo dokleja fakty do jednej wiedzy jako potwierdzenia (ADR 0006); miesięczny przegląd faktów z jednego źródła. Wartość rośnie, gdy spółki użytkowników zaczną się pokrywać.</small></li>
+        <li>Wiem, czy moi użytkownicy na lata wychodzą na swoje.<small>Zwroty tych, którzy się podzielą; obserwacja, nie cel.</small></li>
         <li>O zmianie tezy dowiaduję się bez otwierania aplikacji.<small>E-mail, gdy założenie zmienia stan albo jest propozycja zmiany tezy.</small></li>
         <li>Śledzę też spółki z GPW.<small>Dziś tylko spółki z USA.</small></li>
-        <li>Wiem, jak dobrze produkt ocenia, bo sprawdziłem go na minionym roku.<small>Historia wstecz, dzień po dniu, bez zaglądania w przyszłość.</small></li>
         <li>Wiem, co pisze prawdziwy model, i nie wydaję na to więcej, niż pozwolę.<small>Testy jakości z limitem wydatków.</small></li>
-        <li>Badanie spółki jest pełne, zanim zacznę tezę.<small>Schemat badania ustalony od first principles.</small></li>
         <li>Widzę, gdzie rynek rozjeżdża się z moją tezą.<small>Fakty, bez zaleceń.</small></li>
         <li>Widzę swoje pozycje z XTB obok stanu tez.<small>Trzeba sprawdzić, czy XTB pozwala je odczytać.</small></li>
       </ul>
@@ -488,16 +520,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ol>
 </section>
 
-<section data-role="open">
-  <h2>Do rozstrzygnięcia</h2>
-  <ul class="leads">
-    <li><b>Kiedy produkt ma działać bez Twojego laptopa?</b> Przebieg co rano zadziała tylko wtedy, gdy aplikacja jest włączona; jeśli ma iść także przy wyłączonym laptopie, wdrożenie przechodzi przed wyniki kwartalne.</li>
-  </ul>
-</section>
-
-<p class="muted">Szczegóły na pytanie: co dokładnie weszło w pierwszą wersję, które zadania codziennego monitoringu są w budowie, co trzeba ustalić przed specyfikacją monitoringu kwartalnego.</p>
+<p class="muted">Szczegóły na pytanie: co dokładnie weszło w pierwszą wersję, czego potrzeba do kont, jak liczyć miary wpływu.</p>
 <!-- CONTENT END -->
-
 </main>
 </div>
 
@@ -739,7 +763,7 @@ document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.paren
 
 const board = root.dataset.kind === "board";
 /* the owner comments section by section on what he approves: a spec and a plan */
-const commentable = ["spec", "plan"].includes(root.dataset.kind);
+const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];

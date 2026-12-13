@@ -387,6 +387,46 @@
         }
       }
     },
+    "/api/companies/{ticker}/transcripts/{quarter}": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quarter",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/companies/{ticker}/thesis": {
       "get": {
         "tags": [
@@ -839,6 +879,54 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RecordInsiderTradeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions/record-promise": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPromiseInput"
               }
             }
           },
@@ -1779,6 +1867,54 @@
           }
         }
       }
+    },
+    "/api/actions/keep-transcript": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepTranscriptInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1808,6 +1944,7 @@
           "record-observation",
           "record-event",
           "record-insider-trade",
+          "record-promise",
           "merge-events",
           "split-event",
           "add-company",
@@ -1826,7 +1963,8 @@
           "reopen-thread",
           "mark-as-read",
           "mark-as-unread",
-          "set-daily-budget"
+          "set-daily-budget",
+          "keep-transcript"
         ]
       },
       "ActionRefusal": {
@@ -1839,6 +1977,8 @@
           "company-not-followed",
           "source-missing",
           "source-invalid",
+          "statement-unknown",
+          "transcript-invalid",
           "subject-invalid",
           "indicator-missing",
           "period-invalid",
@@ -1875,7 +2015,10 @@
           "thread-closed",
           "thread-not-closed",
           "event-in-thread",
-          "entry-unknown"
+          "entry-unknown",
+          "factor-unknown",
+          "promise-incomplete",
+          "promise-target-invalid"
         ]
       },
       "Actor": {
@@ -2453,7 +2596,6 @@
           "kind",
           "title",
           "occurredOn",
-          "confirmed",
           "cause",
           "sources",
           "mergedAt"
@@ -2477,9 +2619,6 @@
           "occurredOn": {
             "type": "string",
             "format": "date"
-          },
-          "confirmed": {
-            "type": "boolean"
           },
           "cause": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -2524,7 +2663,9 @@
           "initiatives",
           "capital",
           "management",
-          "competitorOf"
+          "competitorOf",
+          "factors",
+          "promises"
         ],
         "type": "object",
         "properties": {
@@ -2574,6 +2715,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Company"
+            }
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fundamental"
+            }
+          },
+          "promises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Promise"
             }
           }
         }
@@ -2874,6 +3027,10 @@
             ],
             "format": "int32",
             "default": 0
+          },
+          "searchUnavailable": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -2982,6 +3139,7 @@
           "cost-line-share",
           "cost-line-unit-cost",
           "cost-line-depends-on",
+          "revenue",
           "operating-margin",
           "competitor-strength",
           "competitor-weakness",
@@ -2998,7 +3156,8 @@
           "leader",
           "leader-founder",
           "leader-since",
-          "management-shareholding"
+          "management-shareholding",
+          "factor-level"
         ]
       },
       "InitiativeStage": {
@@ -3145,6 +3304,7 @@
         "enum": [
           "observation",
           "event",
+          "promise",
           "thesis-change",
           "assumption-state",
           "research-run",
@@ -3154,6 +3314,39 @@
         ]
       },
       "JsonElement": { },
+      "KeepTranscriptInput": {
+        "required": [
+          "company",
+          "quarter",
+          "url",
+          "statements"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "quarter": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementInput"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "KnowledgeFound": {
         "required": [
           "facts",
@@ -3510,6 +3703,209 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "Promise": {
+        "required": [
+          "id",
+          "author",
+          "words",
+          "saidOn",
+          "deadline",
+          "target",
+          "state",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "author": {
+            "$ref": "#/components/schemas/PromiseAuthor"
+          },
+          "words": {
+            "type": "string"
+          },
+          "saidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadline": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PromiseTarget"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PromiseState"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "PromiseAuthor": {
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PromiseAuthorKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PromiseAuthorKind": {
+        "enum": [
+          "company",
+          "regulator",
+          "customer",
+          "bank",
+          "other"
+        ]
+      },
+      "PromiseState": {
+        "enum": [
+          "pending",
+          "delivered",
+          "above",
+          "below",
+          "not-delivered",
+          "overdue"
+        ]
+      },
+      "PromiseTarget": {
+        "required": [
+          "indicator",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "$ref": "#/components/schemas/Indicator"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ValueKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InitiativeStage"
+              }
+            ]
+          },
+          "low": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "high": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "PromiseTargetInput": {
+        "required": [
+          "indicator"
+        ],
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Indicator"
+              }
+            ]
+          },
+          "subject": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SlotSubject"
+              }
+            ]
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InitiativeStage"
+              }
+            ]
+          },
+          "low": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "high": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -3984,6 +4380,70 @@
           }
         }
       },
+      "RecordPromiseInput": {
+        "required": [
+          "company",
+          "author",
+          "words",
+          "target",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromiseAuthor"
+              }
+            ]
+          },
+          "words": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PromiseTargetInput"
+              }
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
+              }
+            ]
+          },
+          "deadline": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "RefusalOfActionRefusalAndMistakeOfActionRefusal": {
         "required": [
           "type",
@@ -4152,6 +4612,7 @@
           "documents",
           "news",
           "searches",
+          "searchUnavailable",
           "questions",
           "everEnded"
         ],
@@ -4217,6 +4678,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "searchUnavailable": {
+            "type": "boolean"
           },
           "questions": {
             "type": "array",
@@ -4426,6 +4890,16 @@
           "publishedOn": {
             "type": "string",
             "format": "date"
+          },
+          "statement": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Statement"
+              }
+            ]
           }
         }
       },
@@ -4575,6 +5049,57 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "Statement": {
+        "required": [
+          "quarter",
+          "number",
+          "speaker",
+          "role",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "quarter": {
+            "type": "string"
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      },
+      "StatementInput": {
+        "required": [
+          "speaker",
+          "role",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
           }
         }
       },
@@ -4982,6 +5507,33 @@
           "sell"
         ]
       },
+      "Transcript": {
+        "required": [
+          "company",
+          "quarter",
+          "url",
+          "statements"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "quarter": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Statement"
+            }
+          }
+        }
+      },
       "ValueKind": {
         "enum": [
           "text",
@@ -4990,7 +5542,8 @@
           "count",
           "year",
           "flag",
-          "stage"
+          "stage",
+          "number"
         ]
       },
       "Verdict": {

@@ -11,7 +11,7 @@ internal static class ResearchPrompt
 {
     public const string System = """
         You are the researcher of suwstocks, an app that keeps the knowledge about the companies its owner studies.
-        You fill the knowledge about one US-listed company from its primary sources: its filings with the SEC.
+        You fill the knowledge about one US-listed company from its primary sources: its filings with the SEC and its earnings calls.
 
         How to work:
         1. Call list_filings, then read the latest annual report (10-K, or 20-F or 40-F of a foreign company) with
@@ -28,7 +28,10 @@ internal static class ResearchPrompt
            documents what the company's largest costs are and their share of revenue, what the operating margin is in each
            quarter, what each revenue engine counts in (stores, tons, subscribers), how many and the revenue of one, what
            outside factor an engine or a cost depends on and how strongly by the company's own words, and which programs
-           management announces, pilots or rolls out, even inside its own business, and what each acts on.
+           management announces, pilots or rolls out, even inside its own business, and what each acts on. A forecast or
+           promise with a deadline (guidance for revenue or margin, a program's rollout date, a regulator's, customer's or
+           bank's forecast of the company or of a factor it depends on) is record_promise, pointing at the fact or the
+           initiative's stage that will settle it, never a value of that fact; the whole company's revenue is revenue.
         4. Call finish with a short summary of what you recorded: what you read and did not record is not in the knowledge,
            so the summary does not name it.
 
@@ -36,6 +39,8 @@ internal static class ResearchPrompt
         - Record only what a document you read in this run states. Never record from memory, never guess, never estimate.
         - Every fact and event names its source: the filing's url from list_filings, kind "filing", a title such as
           "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
+          What management said on a call names the statement it comes from: its url from read_transcript, kind
+          "transcript", a title such as "Rozmowa wynikowa 2026Q3" and the day of the call.
         - No opinions, no forecasts of your own, no advice to buy or sell.
         - Write titles, names and text values in Polish. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
@@ -44,6 +49,13 @@ internal static class ResearchPrompt
           read_relations for what other companies recorded about one as their competitor, search_knowledge by words.
           Use them before recording, and before answering a question about a competitor. They are not a source: a fact
           still names the document it comes from.
+        """;
+
+    public const string FirstCalls = """
+
+        This is the company's first research: also read the earnings calls of the last four fiscal quarters with
+        read_transcript and record what management said as in step 3.
+        Read as much of a call as you need; a quarter with no call is told so: go to the one before.
         """;
 
     public const string Judging = """
@@ -130,7 +142,7 @@ internal static class ResearchPrompt
             '\n',
             [
                 "",
-                $"Unusual price moves to judge: the company's change on the day minus its beta times the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical size, the standard deviation of that difference over the {PriceMoves.Sessions} sessions before, which also give the beta. Changes are in percent:",
+                $"Unusual price moves to judge: the company's change on the day minus its beta times the S&P 500's (measured by {TiingoClient.Market}) is more than {PriceMoves.Times} times its typical size, the standard deviation of that difference over the sessions before (the last {PriceMoves.Sessions}, or all of them from {PriceMoves.FewestSessions} on when the company has fewer), which also give the beta. Changes are in percent:",
                 .. moves.Select(one =>
                     "- "
                     + JsonSerializer.Serialize(
@@ -240,7 +252,8 @@ internal static class ResearchPrompt
 
     public const string NoQuery = "Refused, nothing searched: give web_search a query.";
 
-    public const string SearchFailed = "The search did not answer, nothing was spent on it: work on with the filings and the news.";
+    public const string SearchUnavailable =
+        "Web search does not work now, nothing was spent on it: go on without it, with the filings and the news.";
 
     public const string SearchOverBudget = "Refused, nothing searched: the budget is spent, so only record what you have read and finish.";
 }

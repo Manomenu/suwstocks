@@ -59,6 +59,10 @@ internal static class ResearchServices
         services.AddSingleton<NewsPace>();
         services.AddTransient<NewsPaceHandler>();
         services.AddHttpClient<FinnhubClient>(client => client.Timeout = TimeSpan.FromSeconds(30)).AddHttpMessageHandler<NewsPaceHandler>();
+        services.AddOptions<ParallelOptions>().BindConfiguration("Parallel").ValidateDataAnnotations().ValidateOnStart();
+        services.AddHttpClient<ParallelClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddOptions<AlphaVantageOptions>().BindConfiguration("AlphaVantage").ValidateDataAnnotations().ValidateOnStart();
+        services.AddHttpClient<AlphaVantageClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services
             .AddOptions<ResearchOptions>()
             .BindConfiguration("Research")

@@ -23,7 +23,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
 
     private static readonly string SelectSources = $"""
         SELECT es.event AS Backs, {SourceRow.Columns}
-        FROM event_sources es JOIN sources src ON src.id = es.source JOIN events e ON e.id = es.event
+        FROM event_sources es JOIN {SourceRow.Sources} ON src.id = es.source JOIN events e ON e.id = es.event
         WHERE e.company = @company AND {AsOf.Holds("es.added_at", "es.removed_at")}
         ORDER BY src.published_on, src.id
         """;
@@ -56,7 +56,6 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 KebabCase.Parse<EventKind>(row.Kind),
                 row.Title,
                 row.OccurredOn,
-                Confirmed: sources[row.Id].Any(source => source.Primary),
                 row.Cause,
                 [.. sources[row.Id]],
                 row.MergedAt is { } merged ? new DateTimeOffset(merged) : null,

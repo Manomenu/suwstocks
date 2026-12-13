@@ -10,6 +10,7 @@ public enum ActionName
     RecordObservation,
     RecordEvent,
     RecordInsiderTrade,
+    RecordPromise,
     MergeEvents,
     SplitEvent,
     AddCompany,
@@ -29,4 +30,5 @@ public enum ActionName
     MarkAsRead,
     MarkAsUnread,
     SetDailyBudget,
+    KeepTranscript,
 }

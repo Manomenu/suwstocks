@@ -10,7 +10,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `Suwstocks.Ontology/Database/Migrations/up/` — numbered SQL migrations, copied beside the server and applied at its start by `Suwbackkit.Postgres` (grate), never edited afterwards.
 - `Suwstocks.Server/` — what stands on the ontology (NuGet `Suwbackkit.Server`): `Api/`, the screens' HTTP door with the actions and reads; `Mcp/`, Claude's door at `/mcp`; `Research/`, the researcher and its clients; `WorkLog/`, the log of Claude's calls and the researcher's steps.
 - `Suwstocks.Server.Tests/` — xUnit v3 tests at the HTTP API against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`); folders by part.
-- `Suwstocks.Twins/` — the twins of the outside services (OpenRouter, the SEC, Tiingo, Finnhub): one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
+- `Suwstocks.Twins/` — the twins of the outside services: one ASP.NET process that never ships, a folder per service, run by the tests, by `just twin` and as the compose profile `twins`; the SEC's sample filings are embedded resources under `Sec/Samples/`.
 - `Suwstocks.Twins.Tests/` — xUnit v3 tests of the twins and one conformance suite per service, run on the twin in the gate and on the real service when its variables are set.
 - `Suwstocks.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`); `suwgate check --quick` runs it.
 - `Suwstocks.Web/` — the web app (React 19, Tailwind 4, Vite, strict TypeScript, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/`; `src/api/` the HTTP client and types, `src/text/` the dictionary of the screen texts. Its packages include the gate, `@maniumek/suwgate`.
@@ -142,6 +142,48 @@ need JavaScript): free with an account, for personal use.
   stop the clock). The body of its 429 is reconstructed: the docs name only the status. `GET /finnhub/twin/requests` lists the
   tickers it was asked about.
 
+### Parallel: the researcher's web search
+
+What the researcher uses of Parallel's Search API (docs.parallel.ai, read 2026-12-10):
+
+- `POST {Parallel:BaseUrl}v1/search` (`https://api.parallel.ai/`), the key in the header `x-api-key` (`Parallel:ApiKey`, no
+  Bearer). The body: `search_queries` (one query), `mode: "fast"`, `max_chars_total` (7500, the excerpts of all results
+  together, which the model then reads as tokens) and `advanced_settings.max_results` (5; beside the queries it is a 422).
+- The answer: `results` of `url`, `title`, `publish_date` and `excerpts` (markdown), and `usage` (`sku_search` with its count).
+  It carries no cost, so `ParallelClient.FastSearchPrice` ($0.001 a fast search, up to 10 results) times the `sku_search` count
+  is the cost: the one price kept in the code. It is a constant, not configuration, because it belongs to the mode the code
+  sends; a change of the price list or of the mode changes it in the same place.
+- Failures: 401 `{"code":16,"message":"Invalid API key (C.1)"}`, 422 `{"type":"error","error":{"ref_id","message":"Request
+  validation error"}}`; 402 and 429 are not documented. `ParallelClient` maps them to `SearchFailure`: `NotConfigured` (no
+  key, 401, 403), `OutOfCredits` (402), `Unavailable` (the rest, no answer). Without a key it sends nothing. The cause goes
+  to the server log; the owner sees only that the research went without web search.
+- The twin (`Suwstocks.Twins/Parallel/`) checks the key (`Parallel:ApiKey`), answers 422 without queries or with
+  `max_results` beside them, otherwise up to five made-up pages that quote the query and one `sku_search`; a query with
+  `out-of-credits` in it gets 402 (its body is reconstructed). It keeps every query it got: `GET /parallel/twin/searches`.
+### Alpha Vantage: what management said on the earnings calls
+
+What the researcher uses of Alpha Vantage (alphavantage.co/documentation, "Earnings Call Transcript"; read for this on
+2026-12-10): free with a key, 25 requests a day for every function of one key together, for personal use only.
+
+- `GET {AlphaVantage:BaseUrl}query?function=EARNINGS_CALL_TRANSCRIPT&symbol={TICKER}&quarter=YYYYQn&apikey={AlphaVantage:ApiKey}`
+  (`https://www.alphavantage.co/`); the quarter is the company's fiscal one, from 2010Q1. The answer is `{symbol, quarter,
+  transcript: [{speaker, title, content, sentiment}]}`, one entry a statement in the order of the call; `title` is the
+  speaker's role (CEO, CFO, Analyst, Operator).
+- Every answer is HTTP 200. A refusal is a body without `transcript`: `Error Message` (a missing or wrong key, a wrong call),
+  `Information` or `Note` (the daily limit, whose text repeats the key, and the demo key). The docs name none of them; the
+  twin's texts are reconstructed. A quarter without a call has an empty `transcript`.
+- `AlphaVantageClient` maps them to `TranscriptFailure`: `NotConfigured` (no key, a message about the key), `RateLimited`
+  (a message about the limit), `NotFound` (no statements), `Unavailable` (the rest). Without a key it sends nothing; a message
+  goes to the log with the key masked.
+- The address with the key is used only for the request. The researcher's tool `read_transcript` reads a quarter from the
+  app's copy, or fetches it once and keeps it with the action `keep-transcript`, under the address without the key; each
+  statement's address is that address with `#statement-{n}`. A source of kind `transcript` must be such an address of a
+  statement the app keeps (`statement-unknown` otherwise), and the source then shows the statement: the quarter, the speaker,
+  the role and the words. A failure of Alpha Vantage is an answer to the model, never a failed research.
+- The twin (`Suwstocks.Twins/AlphaVantage/`) serves two calls of Halvard (`HLVD`, 2026Q3 and 2026Q2), an empty transcript
+  for any other quarter, `Error Message` without a key, and `Information` to the 26th request of a key in a UTC day
+  (`AlphaVantage:RequestsPerDay`, 0 turns it off for tests). `GET /alphavantage/twin/requests` lists what it was asked.
+
 ### The researcher's questions and the news it reads
 
 With an accepted thesis, a research run asks a minimum list of questions built from the company's ontology as it is that
@@ -159,16 +201,13 @@ company by its ticker), `read_relations` (the facts other companies recorded abo
 `search_knowledge` (by words). They give context, never a source: a fact still names the document it comes from.
 
 The model may also search the web with its own tool `web_search`, one query a call, as often as it likes, which the
-server runs itself, not the provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
-Completions (a real research searched 5 times where 3 were offered), and its documented examples are for /responses. The
-server sends each query as its own request with OpenRouter's `web` plugin on the Exa engine (one search a request; without
-a named engine a model with a search of its own would search natively, as often as it likes), gives the pages back as the
-tool's result, adds the cost the response reports to what the research spent and writes the search's own model-call line.
-A search asked for once the budget is spent is refused, also within the reply of earlier searches. A search that fails is
-answered to the model as a refusal and the research goes on; only missing credits or key end it. OpenRouter recommends its
-server tool over the `web` plugin (checked 2026-12-09), so the search lives in one method of the OpenRouter client, the one
-place to change when the search provider changes. The OpenRouter twin answers a request with the `web` plugin on Exa as one
-search of made-up pages and keeps the queries it got.
+server runs itself, not the model's provider: OpenRouter's server tool `openrouter:web_search` did not hold `max_uses` on Chat
+Completions (a real research searched 5 times where 3 were offered). The server sends each query as one search to Parallel
+(below), gives the pages back as the tool's result, adds the search's price to what the research spent and writes the
+search's own model-call line (its cost and `searches` 1). A search asked for once the budget is spent is refused, also within
+the reply of earlier searches. A search that fails, for any reason, is answered to the model as "web search does not work
+now", every later `web_search` of the run gets the same answer without a request, the research goes on and ends as it would
+have, and the run keeps `search_unavailable`, which the company page words instead of the number of searches.
 
 Every request asks OpenRouter for the cheapest provider first (`provider.sort: "price"`) among those that support every
 parameter sent, tools included (`require_parameters`), so no price is kept in configuration. A research's budget is a
@@ -214,9 +253,9 @@ the logos of about 6,500 US tickers; a logo is a trademark of its company and is
 
 ### The unusual price move
 
-With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes since a month and 100 days
-ago (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
-times the standard deviation of that difference over the 60 sessions before, which also give the beta (1 when `SPY` stood
+With an accepted thesis, a research run first reads the company's and `SPY`'s adjusted closes from a year of sessions before the
+first day it judges (`PriceMoves`): a day is unusual when the company's change minus its beta times `SPY`'s is larger, either way, than three
+times the standard deviation of that difference over the 250 sessions (a year) before, or all of them from 60 on when the company has fewer,, which also give the beta (1 when `SPY` stood
 still in all of them, which only a twin's series does); only the last month is judged. The moves no
 `price-move` event with a verdict covers yet go into the model's task, each with the source to cite and the company's
 known events around them; the model records each as an event of kind `price-move` whose `cause` is the event that
@@ -313,13 +352,14 @@ The facts about a company, stored once (ADR 0001, decisions 4, 5 and 8), in six 
 `Indicator` is the closed list of what a slot can hold, and `IndicatorRule` gives each its part of the fundamentals (revenue engine,
 competitor, initiative, capital, management), the kind of its value and its period (none, a year or a quarter, a year): one table,
 so a new indicator is one line there, its words in the dictionary (a missing one fails `tsc`) and nothing else. Status is never
-stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; an older one is
-superseded, a newer one that lost to a primary source is disputed. A value equal to the one that holds (or a disputed one) adds its
+stored: the observation that holds is the newest one backed by a primary source, or the newest one when none is; one without a primary source
+that differs from a primary one that holds is disputed, whether it was recorded before or after it, because the order of recording
+is ours and not the world's; any other older one is superseded. A value equal to the one that holds (or a disputed one) adds its
 source to it instead of a second observation. A new leader recorded over a known one is also a `management-change` event.
 
 Reads, the same for the screen and for MCP: `KnowledgeStore.KnowledgeAsync(ticker, asOf)` (the fundamentals grouped by part,
 every expected slot present and an empty one with no observations, as known at `asOf` when given) and `EventStore.EventsAsync(ticker, asOf)`
-(the events, newest first, each confirmed once a primary source backs it, as known at `asOf` when given).
+(the events, newest first, each with its sources, as known at `asOf` when given; no mark of certainty: the reader judges the source kind).
 
 What Thesis points at: an assumption names a slot by its address (company, `Indicator`, subject, and a period or none for every period), which is stable, and
 reads the slot's observations through `KnowledgeStore`; or it names an `EventKind`. A verdict names an event by its id; an event
@@ -422,8 +462,8 @@ and starts the run in the background; it ends with `finish-research`, which name
   model's refusal; the SEC not configured, not knowing the ticker, refusing or not answering (a missing document is an
   answer to the model instead); each `PriceFailure`; an unusual price move left unjudged; the turn limit; an unexpected error; and `interrupted`, given at the server's start to a
   run the last process left going.
-- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need three
-  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"` and `Tiingo__ApiKey=<key>`, and the start writes the real
+- A real run: `just tmux-dev start` asks whether the researcher uses the twins or the real services; the real ones need five
+  lines in `.env`, `OpenRouter__ApiKey=<key>`, `Sec__UserAgent="<name> <contact e-mail>"`, `Tiingo__ApiKey=<key>`, `Finnhub__ApiKey=<key>` and `Parallel__ApiKey=<key>`, and the start writes the real
   addresses there. The model is `OpenRouter:Model` (`OpenRouter__Model` in `.env`). The browser tests start a twin of their
   own and point their server at it.
 

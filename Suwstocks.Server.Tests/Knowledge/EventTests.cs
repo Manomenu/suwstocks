@@ -57,14 +57,14 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
     }
 
     [Fact]
-    public async Task A_second_report_of_an_event_joins_it_and_a_primary_one_confirms_it()
+    public async Task A_second_report_of_an_event_joins_it_and_a_primary_one_adds_its_source()
     {
         var (client, ticker) = await CompanyAsync();
         var press = Facts.Press();
 
         var first = await RecordAsync(client, ticker, press);
         var again = await RecordAsync(client, ticker, press);
-        var unconfirmed = Assert.Single(await Facts.EventsAsync(client, ticker));
+        var pressOnly = Assert.Single(await Facts.EventsAsync(client, ticker));
         await Calls.RunAsync(
             client,
             "record-event",
@@ -76,12 +76,11 @@ public sealed class EventTests(TestDatabase database, ClassServer server) : ICla
             },
             "agent"
         );
-        var confirmed = Assert.Single(await Facts.EventsAsync(client, ticker));
+        var joined = Assert.Single(await Facts.EventsAsync(client, ticker));
 
         Assert.Equal(first, again);
-        Assert.False(unconfirmed.Confirmed);
-        Assert.True(confirmed.Confirmed);
-        Assert.Equal(2, confirmed.Sources.Count);
+        Assert.Equal([SourceKind.Press], pressOnly.Sources.Select(source => source.Kind));
+        Assert.Equal([SourceKind.Press, SourceKind.Court], joined.Sources.Select(source => source.Kind));
     }
 
     [Fact]

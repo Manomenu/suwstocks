@@ -34,6 +34,12 @@ internal static class KnowledgeEndpoints
             "Searches the facts and events of every company by their words, a word's other forms included (chmura finds chmury): the best matches first, at most 20 facts and 20 events, each fact with its company, what it is about, its observations and sources, each event with its company and sources.",
             SearchReadAsync
         ),
+        new(
+            "company-transcript",
+            "/api/companies/{ticker}/transcripts/{quarter}",
+            "Reads the app's own copy of a company's earnings call of one fiscal quarter (such as 2026Q3), every statement in the order of the call with its number, speaker, role and words; a source of kind transcript points at one of them by its number (#statement-n). Null when the app has no copy of that call or the ticker is not a US ticker.",
+            TranscriptReadAsync
+        ),
     ];
 
     public static void MapKnowledge(this IEndpointRouteBuilder routes)
@@ -42,8 +48,26 @@ internal static class KnowledgeEndpoints
         company.MapGet("/knowledge", Knowledge);
         company.MapGet("/events", Events);
         company.MapGet("/relations", Relations);
+        company.MapGet("/transcripts/{quarter}", TranscriptOf);
         routes.MapGet("/knowledge/search", Search);
     }
+
+    private static async Task<Results<Ok<Transcript>, NotFound>> TranscriptOf(
+        string ticker,
+        string quarter,
+        TranscriptStore store,
+        CancellationToken cancellationToken
+    ) =>
+        await TranscriptReadAsync(ticker, quarter, store, cancellationToken) is { } transcript
+            ? TypedResults.Ok(transcript)
+            : TypedResults.NotFound();
+
+    private static async Task<Transcript?> TranscriptReadAsync(
+        string ticker,
+        string quarter,
+        TranscriptStore store,
+        CancellationToken cancellationToken
+    ) => Ticker.Parse(ticker) is { } known ? await store.TranscriptAsync(known, quarter, cancellationToken) : null;
 
     private static async Task<Results<Ok<IReadOnlyList<Relation>>, NotFound>> Relations(
         string ticker,

@@ -17,6 +17,8 @@ internal sealed class ResearchTally
 
     public int Searches { get; set; }
 
+    public bool SearchUnavailable { get; set; }
+
     private const int SpikeTimesTypical = 5;
     private const int StepsBeforeSpike = 3;
 

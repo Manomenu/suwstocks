@@ -14,6 +14,7 @@ public sealed record ResearchRunRow(
     int Documents,
     int News,
     int Searches,
+    bool SearchUnavailable,
     bool EverEnded,
     int? BackDays,
     int OpenThreads,
@@ -43,6 +44,7 @@ public sealed record ResearchRunRow(
             Documents,
             News,
             Searches,
+            SearchUnavailable,
             questions,
             EverEnded
         );

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Suwbackkit.Postgres;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Basics;
@@ -25,6 +26,7 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, ResearchCompany>();
         services.AddSingleton<RegisteredAction, SetDailyBudget>();
         services.AddSingleton<RegisteredAction, FinishResearch>();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<KnowledgeStore>();
         services.AddSingleton<EventStore>();
         services.AddSingleton<KnowledgeSearch>();
@@ -32,6 +34,8 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, KeepTranscript>();
         services.AddSingleton<RegisteredAction, RecordObservation>();
         services.AddSingleton<RegisteredAction, RecordEvent>();
+        services.AddSingleton<RegisteredAction, RecordInsiderTrade>();
+        services.AddSingleton<RegisteredAction, RecordPromise>();
         services.AddSingleton<RegisteredAction, MergeEvents>();
         services.AddSingleton<RegisteredAction, SplitEvent>();
         services.AddSingleton<ThesisStore>();

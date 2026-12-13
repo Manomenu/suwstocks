@@ -10,7 +10,9 @@ public sealed record CompanyKnowledge(
     IReadOnlyList<Fundamental> Initiatives,
     IReadOnlyList<Slot> Capital,
     IReadOnlyList<Slot> Management,
-    IReadOnlyList<Company> CompetitorOf
+    IReadOnlyList<Company> CompetitorOf,
+    IReadOnlyList<Fundamental> Factors,
+    IReadOnlyList<Promise> Promises
 )
 {
     internal IEnumerable<FoundFact> FactsOf(Company company) =>
@@ -19,6 +21,7 @@ public sealed record CompanyKnowledge(
                 .Concat(CostLines)
                 .Concat(Competitors)
                 .Concat(Initiatives)
+                .Concat(Factors)
                 .SelectMany(fundamental =>
                     fundamental.Slots.Select(slot => new FoundFact(company, fundamental.Name, fundamental.Competitor, slot))
                 ),

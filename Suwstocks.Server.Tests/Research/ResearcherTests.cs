@@ -193,6 +193,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "web_search",
                 "search_knowledge",
                 "record_observation",
+                "record_promise",
                 "record_event",
                 "note_not_found",
                 "finish",

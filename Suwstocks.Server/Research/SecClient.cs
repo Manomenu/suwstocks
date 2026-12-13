@@ -47,6 +47,13 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
     public Task<ServiceReply<string, SecFailure>> ReadDocumentAsync(SecFiling filing, CancellationToken cancellationToken) =>
         GetAsync(DocumentAddress(filing), (content, cancel) => content.ReadAsStringAsync(cancel), cancellationToken);
 
+    public Task<ServiceReply<string, SecFailure>> ReadOwnershipAsync(SecFiling filing, CancellationToken cancellationToken) =>
+        GetAsync(
+            DocumentAddress(filing with { PrimaryDocument = filing.PrimaryDocument[(filing.PrimaryDocument.LastIndexOf('/') + 1)..] }),
+            (content, cancel) => content.ReadAsStringAsync(cancel),
+            cancellationToken
+        );
+
     public Task<ServiceReply<SecCompanyFacts, SecFailure>> ReadFactsAsync(Cik cik, CancellationToken cancellationToken) =>
         GetJsonAsync<SecCompanyFacts>(
             new Uri(new Uri(options.Value.DataUrl), $"api/xbrl/companyfacts/CIK{cik.Padded}.json"),

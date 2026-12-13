@@ -22,6 +22,8 @@ public enum ActionRefusal
     EventIncomplete,
     EventUnknown,
     CauseInvalid,
+    KindCollectedByCode,
+    TradeInvalid,
     MergeInvalid,
     SplitInvalid,
     CompanyAlreadyKnown,
@@ -51,4 +53,7 @@ public enum ActionRefusal
     EventInThread,
     EntryUnknown,
     BasicsIncomplete,
+    FactorUnknown,
+    PromiseIncomplete,
+    PromiseTargetInvalid,
 }

@@ -17,5 +17,6 @@ public enum EventKind
     Competition,
     Capital,
     PriceMove,
+    InsiderTrade,
     Other,
 }

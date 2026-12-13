@@ -53,6 +53,7 @@ internal static class ServerApp
         api.MapThreads();
         api.MapPrices();
         api.MapConnection();
+        api.MapClock();
         api.MapDebug();
         api.MapWorkLog();
         ActionEndpoints.Map(api);

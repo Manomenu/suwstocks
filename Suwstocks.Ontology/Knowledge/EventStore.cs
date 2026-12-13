@@ -75,10 +75,11 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     ) =>
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
-                "INSERT INTO events (company, kind, title, occurred_on, cause) VALUES (@company, @kind, @title, @occurredOn, @cause) RETURNING id",
+                "INSERT INTO events (company, kind, title, occurred_on, cause, recorded_at) VALUES (@company, @kind, @title, @occurredOn, @cause, @now) RETURNING id",
                 new
                 {
                     company,
+                    now = scope.Now,
                     kind = KebabCase.Of(kind),
                     title,
                     occurredOn,
@@ -133,7 +134,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO event_sources (event, source, evidence_kind, evidence) VALUES (@event, @source, @kind, @words)
+                INSERT INTO event_sources (event, source, added_at, evidence_kind, evidence) VALUES (@event, @source, @now, @kind, @words)
                 ON CONFLICT (event, source) WHERE removed_at IS NULL DO UPDATE SET
                     evidence_kind = COALESCE(event_sources.evidence_kind, EXCLUDED.evidence_kind),
                     evidence = COALESCE(event_sources.evidence, EXCLUDED.evidence)
@@ -142,6 +143,7 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
                 {
                     @event,
                     source,
+                    now = scope.Now,
                     kind = evidence?.KindColumn,
                     words = evidence?.WordsColumn,
                 },
@@ -224,18 +226,19 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO event_sources (event, source, evidence_kind, evidence)
-                SELECT @to, source, evidence_kind, evidence FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
+                INSERT INTO event_sources (event, source, added_at, evidence_kind, evidence)
+                SELECT @to, source, @now, evidence_kind, evidence FROM event_sources WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources)
                 ON CONFLICT (event, source) WHERE removed_at IS NULL DO UPDATE SET
                     evidence_kind = COALESCE(event_sources.evidence_kind, EXCLUDED.evidence_kind),
                     evidence = COALESCE(event_sources.evidence, EXCLUDED.evidence);
-                UPDATE event_sources SET removed_at = now() WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
+                UPDATE event_sources SET removed_at = @now WHERE event = @from AND removed_at IS NULL AND source = ANY(@sources);
                 """,
                 new
                 {
                     from,
                     to,
                     sources = sources.ToArray(),
+                    now = scope.Now,
                 },
                 cancellationToken
             )
@@ -244,8 +247,13 @@ public sealed class EventStore(NpgsqlDataSource dataSource)
     internal static Task MergeAsync(ActionScope scope, long merged, long into, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "UPDATE events SET merged_into = @into, merged_at = coalesce(merged_at, now()) WHERE id = @merged OR merged_into = @merged",
-                new { merged, into },
+                "UPDATE events SET merged_into = @into, merged_at = coalesce(merged_at, @now) WHERE id = @merged OR merged_into = @merged",
+                new
+                {
+                    merged,
+                    into,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );

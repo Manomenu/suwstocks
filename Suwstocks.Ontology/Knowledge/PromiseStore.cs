@@ -28,12 +28,13 @@ internal static class PromiseStore
             author = author.Name,
             words,
             deadline,
+            now = scope.Now,
         };
         await scope.Connection.ExecuteAsync(
             scope.Command(
                 """
-                INSERT INTO promises (company, factor, indicator, subject, period, stage, low, high, author_kind, author, words, deadline)
-                VALUES (@company, @factor, @indicator, @subject, @period, @stage, @low, @high, @authorKind, @author, @words, @deadline)
+                INSERT INTO promises (company, factor, indicator, subject, period, stage, low, high, author_kind, author, words, deadline, recorded_at)
+                VALUES (@company, @factor, @indicator, @subject, @period, @stage, @low, @high, @authorKind, @author, @words, @deadline, @now)
                 ON CONFLICT DO NOTHING
                 """,
                 parameters,
@@ -59,8 +60,13 @@ internal static class PromiseStore
     public static Task BackAsync(ActionScope scope, long promise, long source, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(
-                "INSERT INTO promise_sources (promise, source) VALUES (@promise, @source) ON CONFLICT DO NOTHING",
-                new { promise, source },
+                "INSERT INTO promise_sources (promise, source, added_at) VALUES (@promise, @source, @now) ON CONFLICT DO NOTHING",
+                new
+                {
+                    promise,
+                    source,
+                    now = scope.Now,
+                },
                 cancellationToken
             )
         );

@@ -67,7 +67,29 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         );
 
     private static ScriptedCall Finish(string summary = "Zapisano liczbę akcji.") =>
-        new("finish", Arguments(new { summary, notFound = RequiredFacts.All.Select(KebabCase.Of) }));
+        new(
+            "finish",
+            Arguments(
+                new
+                {
+                    summary,
+                    notFound = RequiredFacts
+                        .All.Select(KebabCase.Of)
+                        .Concat(
+                            HalvardEngines.SelectMany(engine =>
+                                new[] { $"revenue-engine-payer of {engine}", $"revenue-engine-offering of {engine}" }
+                            )
+                        ),
+                }
+            )
+        );
+
+    private static readonly string[] HalvardEngines =
+    [
+        "Kalibracja i subskrypcje oprogramowania",
+        "Oprogramowanie kalibracyjne",
+        "Platforma",
+    ];
 
     private static ScriptedCall FinishAnswering(string summary, int found = 0, string foundAnswer = "Znaleziono pozew.") =>
         new(
@@ -701,6 +723,26 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             await Task.Delay(TimeSpan.FromMilliseconds(50), Cancellation);
         }
         throw new TimeoutException("The run the stopped server left going did not make its last request within 10 seconds.");
+    }
+
+    [Fact]
+    public async Task With_perplexity_chosen_the_web_search_call_goes_to_perplexity_and_not_to_parallel()
+    {
+        await using var perplexity = With(App, new() { ["Research:Search"] = "Perplexity" });
+        var parallel = App.Twin.Parallel.Searches.Count;
+        var searched = App.Twin.Perplexity.Searches.Count;
+
+        var run = await ResearchedAsync(
+            perplexity,
+            Halvard,
+            ModelTurn.CallsTools(WebSearch("halvard calibration market")),
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(Finish())
+        );
+
+        Assert.Equal(["halvard calibration market"], App.Twin.Perplexity.Searches.Skip(searched));
+        Assert.Equal(parallel, App.Twin.Parallel.Searches.Count);
+        Assert.Equal((true, 1), (run.Finished(), run.Searches));
     }
 
     [Fact]

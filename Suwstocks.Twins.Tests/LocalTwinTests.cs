@@ -3,6 +3,7 @@ using System.Text.Json;
 using Suwstocks.Twins.Api;
 using Suwstocks.Twins.Tests.OpenRouter;
 using Suwstocks.Twins.Tests.Parallel;
+using Suwstocks.Twins.Tests.Perplexity;
 using Suwstocks.Twins.Tests.Sec;
 
 namespace Suwstocks.Twins.Tests;
@@ -23,6 +24,7 @@ public sealed class LocalTwinTests
     [InlineData("Sec", "BaseUrl", "/sec/www/")]
     [InlineData("Sec", "DataUrl", "/sec/data/")]
     [InlineData("Parallel", "BaseUrl", "/parallel/")]
+    [InlineData("Perplexity", "BaseUrl", "/perplexity/")]
     [InlineData("AlphaVantage", "BaseUrl", "/alphavantage/")]
     [Trait("criterion", "AC-service-twin-8")]
     public void The_development_configuration_points_every_service_at_the_address_the_twin_listens_on(
@@ -60,10 +62,17 @@ public sealed class LocalTwinTests
             parallelKey,
             ParallelWire.Search("from local development", 5)
         );
+        var perplexityKey = Development("Perplexity").GetProperty("ApiKey").GetString() ?? "";
+        var perplexity = await PerplexityWire.SearchAsync(
+            new PerplexityTarget(twin.PerplexityBaseAddress, perplexityKey),
+            perplexityKey,
+            PerplexityWire.Search("from local development", 5)
+        );
 
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         Assert.Equal(HttpStatusCode.OK, tickers.Status);
         Assert.Equal(HttpStatusCode.OK, searched.Status);
+        Assert.Equal(HttpStatusCode.OK, perplexity.Status);
     }
 
     [Fact]

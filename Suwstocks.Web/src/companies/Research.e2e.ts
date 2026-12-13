@@ -461,6 +461,49 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     expect(told.find((content) => content.startsWith("Not finished: the facts "))).toContain("are neither recorded nor listed in notFound");
 });
 
+test("AC-company-knowledge-38: a first research cannot finish until every revenue engine it recorded has its payer and its offering, recorded or named as not found for that engine", async ({
+    page,
+}) => {
+    await known(page, "CRVN");
+    const marker = fresh(10);
+    const engine = (indicator: string, name: string, value: object, period?: string) =>
+        call("record_observation", {
+            indicator,
+            subject: { name },
+            ...(period === undefined ? {} : { period }),
+            value,
+            source: {
+                url: `https://example.com/${marker}-${indicator}-${name}`,
+                kind: "press",
+                title: "Corvane",
+                publishedOn: "2026-11-20",
+            },
+        });
+    const others = REQUIRED_FACTS.filter((fact) => fact !== "revenue-engine-share");
+    await scriptResearch(page, "CRVN", [
+        engine("revenue-engine-payer", "Subskrypcje", { text: "floty ciężarówek" }),
+        engine("revenue-engine-offering", "Subskrypcje", { text: "śledzenie pojazdów" }),
+        engine("revenue-engine-share", "Sprzęt", { number: 20 }, "2025"),
+        call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: others }),
+        call("list_filings", {}),
+        call("note_not_found", { indicators: ["revenue-engine-offering of Sprzęt"] }),
+        call("finish", { summary: `Zapisano silniki ${marker}.`, notFound: [...others, "revenue-engine-payer of Sprzęt"] }),
+    ]);
+
+    await claudeResearches("CRVN");
+    await researchEnded(page, "CRVN");
+    await page.goto("/spolki/CRVN?zakladka=wiedza");
+
+    await expect(page.getByText(/^Zbadano /u)).toBeVisible();
+    const { replies } = await researchSeen(page, marker);
+    const refused = replies.find(([name, content]) => name === "finish" && content.startsWith("Not finished: the facts "))?.[1] ?? "";
+    expect(refused).toContain("revenue-engine-payer of Sprzęt");
+    expect(refused).toContain("revenue-engine-offering of Sprzęt");
+    expect(refused).not.toContain("of Subskrypcje");
+    expect(replies.find(([name]) => name === "note_not_found")?.[1]).toContain("Noted as not found: revenue-engine-offering of Sprzęt");
+    expect(replies.filter(([name]) => name === "finish")).toHaveLength(1);
+});
+
 test("AC-company-knowledge-35: a first research whose budget runs out before every required fact is recorded or named as not found ends finished and keeps what it recorded", async ({
     page,
 }) => {

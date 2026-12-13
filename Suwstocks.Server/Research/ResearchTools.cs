@@ -83,7 +83,7 @@ internal sealed class ResearchTools(
                 Finish,
                 judges
                     ? "Ends the research with a short summary, in Polish, of what was recorded, an answer to every question of the task by its number, and the questions you asked yourself; a finish without an answer to every question is refused, and nothing found is an answer."
-                    : $"Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt) when the documents you read do not state it, or the finish is refused.",
+                    : $"Ends the research with a short summary, in Polish, of what was recorded; every fact of the revenue engines, the capital and the management must be recorded first, and the payer and the offering of every revenue engine you recorded, or named with {NoteNotFound} or listed in notFound (by indicator, such as net-debt, or for one engine as the missing list names it, such as revenue-engine-payer of Subscriptions) when the documents you read do not state it, or the finish is refused.",
                 Schema<FinishArguments>(json)
             ),
         ];
@@ -111,7 +111,7 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 NoteNotFound,
-                $"Names the facts (by indicator, such as net-debt) that the documents you read do not state, so finish counts them as not found. After {ReadsBeforeRecord} reads of a document part or of figures without recording, reading is refused until you record what they state or name here what they do not.",
+                $"Names the facts (by indicator, such as net-debt, or for one revenue engine as the missing list names it, such as revenue-engine-payer of Subscriptions) that the documents you read do not state, so finish counts them as not found. After {ReadsBeforeRecord} reads of a document part or of figures without recording, reading is refused until you record what they state or name here what they do not.",
                 Schema<NotFoundArguments>(json)
             ),
         ];
@@ -222,7 +222,7 @@ internal sealed class ResearchTools(
         var missing = await MissingAsync([], cancellationToken);
         return missing.Count == 0
             ? null
-            : $"Refused, nothing read: you read {readsSinceRecord} parts since your last record. Record now what they state with {RecordFact}, and name with {NoteNotFound} the facts they do not state; then read on. Not recorded yet: {string.Join(", ", missing)}.";
+            : $"Refused, nothing read: you read {readsSinceRecord} parts since your last record. Record now what they state with {RecordFact}, and name with {NoteNotFound} the facts they do not state; then read on. Not recorded yet: {ResearchPrompt.Listed(missing)}.";
     }
 
     private static bool Empty(string read) => read.Split("\n\n", 2) is not [_, var text] || text.Trim().Length < EmptyRead;
@@ -240,13 +240,21 @@ internal sealed class ResearchTools(
 
     private async Task<ToolOutcome> NoteAsync(NotFoundArguments? arguments, CancellationToken cancellationToken)
     {
-        var required = RequiredFacts.All.Select(KebabCase.Of).ToList();
+        var engines = Engines(await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken));
+        var required = RequiredFacts
+            .All.Where(indicator => engines.Count == 0 || !PerEngineFacts.Contains(indicator))
+            .Select(KebabCase.Of)
+            .ToList();
         var named = (arguments?.Indicators ?? []).Select(indicator => indicator.Trim()).ToList();
-        var unknown = named.Where(indicator => !required.Contains(indicator, StringComparer.OrdinalIgnoreCase)).ToList();
+        var unknown = named.Where(indicator => !Known(indicator, required, engines)).ToList();
         if (named.Count == 0 || unknown.Count > 0)
         {
+            var perEngine =
+                engines.Count == 0
+                    ? "no revenue engine is recorded yet"
+                    : $"each recorded revenue engine's payer and offering go by the engine, such as {PerEngine(KebabCase.Of(Indicator.RevenueEnginePayer), engines[0].Name)}; the recorded engines are {ResearchPrompt.Listed([.. engines.Select(engine => engine.Name)])}";
             return ToolOutcome.Answer(
-                $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}."
+                $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}; {perEngine}."
             );
         }
         if (Unread(named) is { Count: > 0 } unread)
@@ -340,6 +348,7 @@ internal sealed class ResearchTools(
             return [];
         }
         var known = await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken);
+        var engines = Engines(known);
         var recorded = known
             .RevenueEngines.SelectMany(engine => engine.Slots)
             .Concat(known.Capital)
@@ -347,17 +356,52 @@ internal sealed class ResearchTools(
             .Where(slot => slot.Observations.Count > 0)
             .Select(slot => KebabCase.Of(slot.Indicator))
             .ToHashSet();
+        bool Named(string fact)
+        {
+            return notedNotFound.Contains(fact) || notFound.Contains(fact, StringComparer.OrdinalIgnoreCase);
+        }
         return
         [
             .. RequiredFacts
-                .All.Select(KebabCase.Of)
-                .Where(indicator =>
-                    !recorded.Contains(indicator)
-                    && !notedNotFound.Contains(indicator)
-                    && !notFound.Contains(indicator, StringComparer.OrdinalIgnoreCase)
-                ),
+                .All.Where(indicator => engines.Count == 0 || !PerEngineFacts.Contains(indicator))
+                .Select(KebabCase.Of)
+                .Where(indicator => !recorded.Contains(indicator) && !Named(indicator)),
+            .. engines.SelectMany(engine =>
+                PerEngineFacts
+                    .Where(indicator => !engine.Slots.Any(slot => slot.Indicator == indicator && slot.Observations.Count > 0))
+                    .Select(indicator => PerEngine(KebabCase.Of(indicator), engine.Name))
+                    .Where(fact => !Named(fact))
+            ),
         ];
     }
+
+    private static readonly Indicator[] PerEngineFacts = [Indicator.RevenueEnginePayer, Indicator.RevenueEngineOffering];
+
+    private const string OfEngine = " of ";
+
+    private static string PerEngine(string indicator, string engine) => indicator + OfEngine + engine;
+
+    private sealed record Engine(string Name, IReadOnlyList<Slot> Slots);
+
+    private static List<Engine> Engines(CompanyKnowledge known) =>
+        [
+            .. known
+                .RevenueEngines.Where(engine => engine.Slots.Any(slot => slot.Observations.Count > 0))
+                .SelectMany(engine => engine.Name is { } name ? [new Engine(name, engine.Slots)] : Array.Empty<Engine>()),
+        ];
+
+    private static (string Indicator, string? Engine) Parsed(string named) =>
+        named.IndexOf(OfEngine, StringComparison.OrdinalIgnoreCase) is var at and > 0
+            ? (named[..at], named[(at + OfEngine.Length)..])
+            : (named, null);
+
+    private static bool Known(string named, List<string> required, List<Engine> engines) =>
+        Parsed(named) switch
+        {
+            (var indicator, null) => required.Contains(indicator, StringComparer.OrdinalIgnoreCase),
+            (var indicator, var engine) => PerEngineFacts.Select(KebabCase.Of).Contains(indicator, StringComparer.OrdinalIgnoreCase)
+                && engines.Any(recorded => string.Equals(recorded.Name, engine, StringComparison.OrdinalIgnoreCase)),
+        };
 
     public bool OnlyFinishing { get; set; }
 
@@ -372,7 +416,7 @@ internal sealed class ResearchTools(
         if (missing.Count > 0)
         {
             return ToolOutcome.Answer(
-                $"Not finished: the facts {string.Join(", ", missing)} are neither recorded nor listed in notFound. "
+                $"Not finished: the facts {ResearchPrompt.Listed(missing)} are neither recorded nor listed in notFound. "
                     + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
             );
         }
@@ -389,7 +433,7 @@ internal sealed class ResearchTools(
 
     private List<string> Unread(IReadOnlyList<string> indicators)
     {
-        var named = indicators.Select(indicator => indicator.Trim()).ToList();
+        var named = indicators.Select(indicator => Parsed(indicator.Trim()).Indicator).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (named.Count == 0)
         {
             return [];

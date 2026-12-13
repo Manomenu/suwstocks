@@ -34,6 +34,7 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, KeepTranscript>();
         services.AddSingleton<RegisteredAction, RecordObservation>();
         services.AddSingleton<RegisteredAction, RecordEvent>();
+        services.AddSingleton<RegisteredAction, RecordInsiderTrade>();
         services.AddSingleton<RegisteredAction, RecordPromise>();
         services.AddSingleton<RegisteredAction, MergeEvents>();
         services.AddSingleton<RegisteredAction, SplitEvent>();

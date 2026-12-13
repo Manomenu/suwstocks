@@ -32,15 +32,10 @@ export function SourceLink({ source, label }: { source: Source; label: string })
                             </p>
                         ))}
                     {said !== null && (
-                        <>
-                            <details>
-                                <summary className="cursor-pointer text-muted-foreground">{knowledge.wholeStatement}</summary>
-                                <p className="mt-1 whitespace-pre-line">{said.words}</p>
-                            </details>
-                            <Anchor href={source.url} target="_blank" rel="noreferrer" title={source.title}>
-                                {knowledge.sourceLink}
-                            </Anchor>
-                        </>
+                        <details>
+                            <summary className="cursor-pointer text-muted-foreground">{knowledge.wholeStatement}</summary>
+                            <p className="mt-1 whitespace-pre-line">{said.words}</p>
+                        </details>
                     )}
                 </div>
             </details>

@@ -114,7 +114,7 @@ test("AC-call-transcripts-1: a source from a call, at a fact and at an event of 
     await expect(fact.getByRole("blockquote")).toHaveText(WORDS);
     await fact.getByText(text.knowledge.wholeStatement, { exact: true }).click();
     await expect(fact.getByText(WHOLE, { exact: false })).toBeVisible();
-    await expect(fact.getByRole("link", { name: text.knowledge.sourceLink, exact: true })).toHaveAttribute("href", url);
+    await expect(fact.getByRole("link")).toHaveCount(0);
 
     const thread = page
         .getByRole("region", { name: text.threads.title, exact: true })

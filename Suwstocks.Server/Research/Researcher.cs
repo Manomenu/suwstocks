@@ -17,7 +17,7 @@ internal sealed partial class Researcher(
     InsiderTrades insiders,
     TiingoClient prices,
     FinnhubClient news,
-    ParallelClient web,
+    IWebSearch web,
     AlphaVantageClient calls,
     TranscriptStore transcripts,
     ActionPipeline pipeline,
@@ -435,7 +435,7 @@ internal sealed partial class Researcher(
             return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
         }
         var asked = workLog.Now;
-        var reply = await web.SearchAsync(query, cancellationToken);
+        var reply = await web.SearchAsync(query, asOf: null, cancellationToken);
         if (reply.Match(answer => (WebSearchFound?)answer, _ => null) is not { } found)
         {
             tally.SearchUnavailable = true;

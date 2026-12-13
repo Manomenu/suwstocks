@@ -13,6 +13,8 @@ internal sealed class ResearchOptions
 
     public ResearchModel Model { get; init; } = ResearchModel.OpenRouter;
 
+    public SearchEngine Search { get; init; } = SearchEngine.Parallel;
+
     public Dictionary<ResearchModel, Dictionary<BudgetProfile, BudgetAmounts>> Budgets { get; init; } = [];
 
     public IReadOnlyList<BudgetOption> BudgetOptions(string model) =>

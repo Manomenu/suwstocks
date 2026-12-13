@@ -56,7 +56,10 @@ internal static class ServerApp
             .ValidateOnStart();
         builder.Services.AddOptions<DebugOptions>().BindConfiguration(DebugOptions.Section);
         builder.Services.AddOptions<ReplayOptions>().BindConfiguration(ReplayOptions.Section);
-        builder.Services.AddTransient<ReplaySteps>();
+        if (replay || ServerDefaults.WritingOpenApiDocument)
+        {
+            builder.Services.AddTransient<ReplaySteps>();
+        }
         builder.Services.AddResearch();
         builder.Services.AddBasics();
         builder.Services.AddLogos();

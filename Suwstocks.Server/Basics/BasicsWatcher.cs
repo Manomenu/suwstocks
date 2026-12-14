@@ -176,10 +176,10 @@ internal sealed partial class BasicsWatcher : BackgroundService
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            LogFailed(what, error.Message);
+            LogFailed(error, what);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The basics check of {What} failed: {Error}")]
-    private partial void LogFailed(string what, string error);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The basics check of {What} failed")]
+    private partial void LogFailed(Exception error, string what);
 }

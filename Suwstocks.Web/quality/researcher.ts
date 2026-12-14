@@ -12,7 +12,9 @@ const HELP = `Usage: just quality-researcher [--url <server>] [--yes] [<ticker> 
 Runs the measurement of the product's researcher: the same companies researched one after another in the server running
 locally (just tmux-dev start, with the model to measure), so two versions of the prompt, the loop or the model are compared
 on the same set. Each research is an ordinary one, kept in the work log like any other, and its reason in the journal says it
-is a measurement and names the commit it ran on; the app's own pages show the results. It is not a test: the gate and CI never
+is a measurement and names the commit it ran on. Each finished run prints one row, and the end prints the table of all of
+them: the cost in dollars, the model's turns, the minutes, the facts recorded, the questions left without an answer, the
+refusals of the app and the web searches, read from the run and the work log. It is not a test: the gate and CI never
 run it, it spends real money on a real model, and only a person asks for it.
 
   <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added first, then each
@@ -29,9 +31,22 @@ interface Options {
 interface Run {
     id: number;
     ticker: string;
-    state: { kind: "running" | "finished" | "failed"; failure?: string };
+    state: { kind: "running" | "finished" | "failed"; failure?: string; endedAt?: string };
     startedAt: string;
+    facts: number;
+    searches: number;
+    questions: readonly { found: boolean }[];
 }
+
+interface Logged {
+    cost: number | null;
+    turns: number;
+    refusals: number;
+}
+
+const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", "gaps", "refusals", "searches"] as const;
+const LONGEST_END = "failed: prices-unknown-company".length;
+const NARROWEST = COLUMNS.map((name) => (name === "end" ? LONGEST_END : Math.max(name.length, 6)));
 
 interface Budget {
     first: number;
@@ -104,6 +119,43 @@ async function research(options: Options, ticker: string, reason: string): Promi
     throw new Mistake(`The research of ${ticker} did not end within ${LONGEST_RUN_MS / 60_000} minutes.`);
 }
 
+async function logged(options: Options, run: Run): Promise<Logged> {
+    const sql = `select sum(cost_usd)::float8 as cost, count(*) filter (where step = 'model-call')::int as turns, count(refusal)::int as refusals from work_log where run = ${run.id}`;
+    const [row] = await call<Logged[]>(options, `/api/work-log?sql=${encodeURIComponent(sql)}`);
+    return row ?? { cost: null, turns: 0, refusals: 0 };
+}
+
+async function row(options: Options, run: Run): Promise<string[]> {
+    const log = await logged(options, run);
+    const minutes =
+        run.state.endedAt === undefined ? "?" : ((Date.parse(run.state.endedAt) - Date.parse(run.startedAt)) / 60_000).toFixed(1);
+    return [
+        run.ticker,
+        String(run.id),
+        run.state.kind === "failed" ? `failed: ${run.state.failure ?? "?"}` : run.state.kind,
+        log.cost === null ? "?" : log.cost.toFixed(2),
+        String(log.turns),
+        minutes,
+        String(run.facts),
+        String(run.questions.filter((question) => !question.found).length),
+        String(log.refusals),
+        String(run.searches),
+    ];
+}
+
+function table(rows: readonly (readonly string[])[]): string {
+    const all = [COLUMNS, ...rows];
+    const widths = NARROWEST.map((narrowest, column) => Math.max(narrowest, ...all.map((cells) => (cells[column] ?? "").length)));
+    return all
+        .map((cells) =>
+            cells
+                .map((cell, column) => cell.padEnd(widths[column] ?? 0))
+                .join("  ")
+                .trimEnd(),
+        )
+        .join("\n");
+}
+
 async function main(): Promise<void> {
     const options = parse(process.argv.slice(2));
     if (options === undefined) {
@@ -121,12 +173,14 @@ async function main(): Promise<void> {
     }
     const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
     const reason = `Pomiar jakości badacza na wersji ${commit}`;
+    const rows: string[][] = [];
+    console.log(table([]));
     for (const ticker of options.tickers) {
-        const run = await research(options, ticker, reason);
-        console.log(
-            `${ticker}: research ${run.id} ${run.state.kind === "failed" ? `failed (${run.state.failure ?? "?"})` : run.state.kind}`,
-        );
+        const done = await row(options, await research(options, ticker, reason));
+        console.log(table([done]).split("\n")[1]);
+        rows.push(done);
     }
+    console.log(`\n${reason}:\n${table(rows)}`);
 }
 
 main().catch((error: unknown) => {

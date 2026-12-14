@@ -6,7 +6,7 @@ import { chromium, type Page } from "@playwright/test";
 import { BLOCKS, GROUPS } from "./blocks/index.ts";
 import { Mistake, parse, type Plan, usage } from "./parse.ts";
 
-const DEFAULT_URL = "http://127.0.0.1:3370";
+const DEFAULT_URL = "http://localhost:3370";
 const SIZE = { width: 960, height: 600 };
 const BEAT_MS = 700;
 const STEP_TIMEOUT_MS = 5000;

@@ -55,7 +55,6 @@ internal sealed partial class Researcher(
     private const int KnownEventDays = 7;
     private const int FirstNewsDays = 7;
     private const int MostNewsDays = 30;
-    private const int NewsPerCompany = 20;
 
     public async Task RunAsync(Ticker ticker, long run, CancellationToken cancellationToken)
     {
@@ -232,9 +231,9 @@ internal sealed partial class Researcher(
             {
                 return new NewsCheck("", found.Sum(one => one.Items.Count), failure);
             }
-            found.Add(new NewsAbout(ticker, name, [.. reply.Match(items => items, _ => []).Take(NewsPerCompany)]));
+            found.Add(new NewsAbout(ticker, name, reply.Match(items => items, _ => [])));
         }
-        return new NewsCheck(ResearchPrompt.News(since, found, NewsPerCompany), found.Sum(one => one.Items.Count), null);
+        return new NewsCheck(ResearchPrompt.News(since, found), found.Sum(one => one.Items.Count), null);
     }
 
     private async Task<DateOnly> NewsSinceAsync(SecCompany company, DateOnly today, CancellationToken cancellationToken)

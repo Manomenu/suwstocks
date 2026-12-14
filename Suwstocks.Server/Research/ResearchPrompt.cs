@@ -161,8 +161,6 @@ internal static class ResearchPrompt
             ]
         );
 
-    private const int SummaryLength = 300;
-
     public static string Questions(IReadOnlyList<ResearchQuestion> questions) =>
         string.Join(
             '\n',
@@ -173,14 +171,14 @@ internal static class ResearchPrompt
             ]
         );
 
-    public static string News(DateOnly since, IReadOnlyList<NewsAbout> news, int most) =>
+    public static string News(DateOnly since, IReadOnlyList<NewsAbout> news) =>
         string.Join(
             '\n',
             [
                 "",
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"News since {since:yyyy-MM-dd}, newest first, at most {most} about each company, each summary cut to {SummaryLength} characters (its url has the whole item):"
+                    $"News since {since:yyyy-MM-dd}, newest first, each with its summary (its url has the whole item):"
                 ),
                 .. news.SelectMany(about =>
                     (IEnumerable<string>)
@@ -195,7 +193,7 @@ internal static class ResearchPrompt
                                         {
                                             publishedOn = DateOnly.FromDateTime(item.PublishedAt.UtcDateTime),
                                             headline = item.Headline,
-                                            summary = item.Summary.Length > SummaryLength ? item.Summary[..SummaryLength] : item.Summary,
+                                            summary = item.Summary,
                                             publisher = item.Source,
                                             url = item.Url,
                                         },

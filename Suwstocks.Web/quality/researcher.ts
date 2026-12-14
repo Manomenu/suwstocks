@@ -45,6 +45,8 @@ interface Logged {
 }
 
 const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", "gaps", "refusals", "searches"] as const;
+const LONGEST_END = "failed: prices-unknown-company".length;
+const NARROWEST = COLUMNS.map((name) => (name === "end" ? LONGEST_END : Math.max(name.length, 6)));
 
 interface Budget {
     first: number;
@@ -143,7 +145,7 @@ async function row(options: Options, run: Run): Promise<string[]> {
 
 function table(rows: readonly (readonly string[])[]): string {
     const all = [COLUMNS, ...rows];
-    const widths = COLUMNS.map((_, column) => Math.max(...all.map((cells) => (cells[column] ?? "").length)));
+    const widths = NARROWEST.map((narrowest, column) => Math.max(narrowest, ...all.map((cells) => (cells[column] ?? "").length)));
     return all
         .map((cells) =>
             cells
@@ -172,6 +174,7 @@ async function main(): Promise<void> {
     const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
     const reason = `Pomiar jakości badacza na wersji ${commit}`;
     const rows: string[][] = [];
+    console.log(table([]));
     for (const ticker of options.tickers) {
         const done = await row(options, await research(options, ticker, reason));
         console.log(table([done]).split("\n")[1]);

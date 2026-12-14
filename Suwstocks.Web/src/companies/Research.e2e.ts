@@ -126,10 +126,6 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-02-24", WHILE_RESEARCHING);
     await expect(page.getByText(/^Last research .+ added 3 facts and 1 event from 2 documents\.$/u)).toBeVisible(WHILE_RESEARCHING);
-    const summary = page.getByText(/^Knowledge: 3 facts and 1 event, \d+ fields? without data\.$/u);
-    await expect(summary).toBeVisible();
-    const empty = knowledgeOf(page).getByText("no data", { exact: true });
-    await expect.poll(async () => (await summary.textContent())?.includes(`event, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner");
@@ -395,7 +391,7 @@ test("AC-company-knowledge-34: a first research that ends without recording anyt
     );
 });
 
-test("AC-company-knowledge-34 AC-company-knowledge-31: a quiet research of a company that already has knowledge still ends finished, and the page tells what the knowledge holds apart from what the last research added", async ({
+test("AC-company-knowledge-34 AC-company-knowledge-31: a quiet research of a company that already has knowledge still ends finished, and the page says the last research found nothing new", async ({
     page,
 }) => {
     await known(page, "BRKL");
@@ -427,7 +423,6 @@ test("AC-company-knowledge-34 AC-company-knowledge-31: a quiet research of a com
     await page.goto("/companies/BRKL?tab=knowledge");
 
     await expect(page.getByText(/^Last research .+ found nothing new\.$/u)).toBeVisible();
-    await expect(page.getByText(/^Knowledge: [1-9]\d* facts?/u)).toBeVisible();
     await expect(page.getByText("Research stopped")).toHaveCount(0);
 });
 

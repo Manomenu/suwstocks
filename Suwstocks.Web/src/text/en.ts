@@ -413,12 +413,6 @@ export const en = {
     },
     research: {
         running: (time: string) => `Research running since ${time}`,
-        known: (facts: number, events: number, empty: number) =>
-            [
-                `Knowledge: ${counted(facts, "fact", "facts")}`,
-                events > 0 ? ` and ${counted(events, "event", "events")}` : "",
-                empty > 0 ? `, ${counted(empty, "field", "fields")} without data.` : ".",
-            ].join(""),
         lastRun: (when: string, facts: number, events: number, documents: number) =>
             facts + events === 0
                 ? `Last research ${when} found nothing new.`

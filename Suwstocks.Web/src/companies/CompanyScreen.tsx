@@ -125,7 +125,7 @@ function CompanyView({
             {toggle.isError && <Alert variant="destructive">{refusalText(toggle.error)}</Alert>}
             {followed && <DailyBudget ticker={company.ticker} />}
             <div id={COMPANY_ANCHORS.research} className="scroll-mt-4">
-                <ResearchStatus research={research} known={known} events={events} />
+                <ResearchStatus research={research} />
             </div>
             <Tabs
                 label={text.companies.tabs}

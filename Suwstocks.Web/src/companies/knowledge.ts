@@ -143,15 +143,6 @@ function allSlots(known: CompanyKnowledge): { slot: Slot; of: string | null }[] 
     return [...named, ...unnamed(known).map((slot) => ({ slot, of: null }))];
 }
 
-export function emptyFields(known: CompanyKnowledge, events: CompanyEvent[]): number {
-    if (isEmpty(known, events)) return 0;
-    return allSlots(known).filter(({ slot }) => slot.observations.length === 0).length;
-}
-
-export function factCount(known: CompanyKnowledge): number {
-    return allSlots(known).reduce((sum, { slot }) => sum + slot.observations.length, 0) + known.promises.length;
-}
-
 export function subjectWords(known: CompanyKnowledge, events: CompanyEvent[]): Map<string, string> {
     const words = new Map<string, string>();
     for (const { slot, of } of allSlots(known)) {

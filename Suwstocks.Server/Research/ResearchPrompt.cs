@@ -69,8 +69,6 @@ internal static class ResearchPrompt
           "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
           is noise, a thread whose sentence names the cause or says that none was found.
-        - The news the task lists are what one feed caught, cut short; what happened may be told more fully or only
-          elsewhere on the web.
         - A news item of the task that matters for the thesis is an event (source kind press, the item's url, its headline
           as the title and the day it was published) with a verdict and a thread; the rest leaves no trace.
         - finish answers every question of the task by its number: found is true when this run found something new about

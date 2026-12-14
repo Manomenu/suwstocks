@@ -2335,16 +2335,6 @@
             ],
             "format": "int64"
           },
-          "proposal": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssumptionDraft"
-              }
-            ]
-          },
           "reason": {
             "type": [
               "null",
@@ -3438,6 +3428,16 @@
               "string"
             ]
           },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
           "reason": {
             "type": [
               "null",
@@ -4283,6 +4283,16 @@
             ],
             "format": "int64"
           },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
           "reason": {
             "type": [
               "null",
@@ -4712,22 +4722,22 @@
       "ReadingThread": {
         "required": [
           "title",
-          "changes",
+          "fresh",
           "earlier",
+          "opening",
           "readBefore",
           "verdict",
-          "pin",
-          "sources"
+          "pin"
         ],
         "type": "object",
         "properties": {
           "title": {
             "type": "string"
           },
-          "changes": {
+          "fresh": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ThreadEntry"
             }
           },
           "earlier": {
@@ -4737,6 +4747,16 @@
               "string"
             ],
             "format": "int32"
+          },
+          "opening": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ThreadEntry"
+              }
+            ]
           },
           "readBefore": {
             "type": "boolean"
@@ -4753,14 +4773,6 @@
           },
           "pin": {
             "$ref": "#/components/schemas/ReadingPin"
-          },
-          "sources": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
           }
         }
       },

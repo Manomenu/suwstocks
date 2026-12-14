@@ -23,7 +23,7 @@ import {
     tradeText,
 } from "./knowledge";
 import { companyPath } from "../screen/screens";
-import { SourceLink } from "./SourceLink";
+import { SourceLink } from "../screen/SourceLink";
 
 const { knowledge } = text;
 

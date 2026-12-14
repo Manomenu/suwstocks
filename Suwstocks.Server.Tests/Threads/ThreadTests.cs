@@ -45,7 +45,6 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         long @event,
         string verdict,
         long? assumption = null,
-        object? proposal = null,
         string? actor = Agent
     ) =>
         Calls.RunAsync(
@@ -56,7 +55,6 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
                 @event,
                 verdict,
                 assumption,
-                proposal,
                 reason = "the filing says so",
             },
             actor
@@ -68,7 +66,13 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         return (await ThreadsAsync(client, ticker)).Threads[0].Id;
     }
 
-    private static Task<HttpResponseMessage> OpenAsync(HttpClient client, long @event, long? assumption, string title = "Pozew") =>
+    private static Task<HttpResponseMessage> OpenAsync(
+        HttpClient client,
+        long @event,
+        long? assumption,
+        string title = "Pozew",
+        object? proposal = null
+    ) =>
         Calls.RunAsync(
             client,
             "open-thread",
@@ -76,13 +80,20 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
             {
                 @event,
                 assumption,
+                proposal,
                 title,
                 summary = "Sąd przyjął pozew.",
             },
             Agent
         );
 
-    private static Task<HttpResponseMessage> ExtendAsync(HttpClient client, long thread, long @event, string summary) =>
+    private static Task<HttpResponseMessage> ExtendAsync(
+        HttpClient client,
+        long thread,
+        long @event,
+        string summary,
+        object? proposal = null
+    ) =>
         Calls.RunAsync(
             client,
             "extend-thread",
@@ -91,6 +102,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
                 thread,
                 @event,
                 summary,
+                proposal,
             },
             Agent
         );
@@ -175,7 +187,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
-    public async Task A_verdict_needs_an_accepted_thesis_and_an_important_event_outside_it_becomes_a_proposal_that_follows_from_it()
+    public async Task A_verdict_needs_an_accepted_thesis_and_a_thread_outside_it_opens_with_a_proposal_that_follows_from_its_event()
     {
         var (client, ticker, _) = await FollowedAsync();
         var known = Calls.FreshTicker();
@@ -184,13 +196,9 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         var @event = await EventAsync(client, ticker, "Konkurent wchodzi w chmurę");
 
         Assert.Equal("thesis-missing", await Calls.RefusalOf(await VerdictAsync(client, unjudged, "noise")));
-        Assert.Equal("verdict-invalid", await Calls.RefusalOf(await VerdictAsync(client, @event, "outside-thesis")));
-        var response = await VerdictAsync(
-            client,
-            @event,
-            "outside-thesis",
-            proposal: Calls.Assumption("Policja nie odchodzi do konkurenta")
-        );
+        Assert.True((await VerdictAsync(client, @event, "outside-thesis")).IsSuccessStatusCode);
+        Assert.Equal("thread-incomplete", await Calls.RefusalOf(await OpenAsync(client, @event, null, "Konkurent")));
+        var response = await OpenAsync(client, @event, null, "Konkurent", Calls.Assumption("Policja nie odchodzi do konkurenta"));
 
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Cancellation));
         var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
@@ -297,8 +305,8 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         await VerdictAsync(client, pressured, "pressures", assumption);
         await OpenAsync(client, pressured, assumption, "Pozew");
         var outside = await EventAsync(client, ticker, "Konkurent");
-        await VerdictAsync(client, outside, "outside-thesis", proposal: Calls.Assumption("Policja zostaje"));
-        await OpenAsync(client, outside, null, "Konkurent");
+        await VerdictAsync(client, outside, "outside-thesis");
+        await OpenAsync(client, outside, null, "Konkurent", Calls.Assumption("Policja zostaje"));
         var supporting = await EventAsync(client, ticker, "Kontrakt");
         await VerdictAsync(client, supporting, "supports", assumption);
         await OpenAsync(client, supporting, assumption, "Kontrakt");
@@ -311,21 +319,44 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
-    public async Task Two_proposals_from_one_thread_keep_the_reading_list_readable_and_both_are_shown()
+    public async Task A_thread_outside_the_thesis_keeps_one_proposal_which_a_later_event_rewords()
     {
         var (client, ticker, _) = await FollowedAsync();
         var first = await EventAsync(client, ticker, "Konkurent");
-        await VerdictAsync(client, first, "outside-thesis", proposal: Calls.Assumption("Policja zostaje"));
-        var thread = await ThreadOf(await OpenAsync(client, first, null, "Konkurent"), client, ticker);
+        await VerdictAsync(client, first, "outside-thesis");
+        var thread = await ThreadOf(await OpenAsync(client, first, null, "Konkurent", Calls.Assumption("Policja zostaje")), client, ticker);
         var second = await EventAsync(client, ticker, "Konkurent obniża ceny");
-        await VerdictAsync(client, second, "outside-thesis", proposal: Calls.Assumption("Marża się utrzymuje"));
-        await ExtendAsync(client, thread, second, "Konkurent obniżył ceny.");
+        await VerdictAsync(client, second, "outside-thesis");
+        var extended = await ExtendAsync(client, thread, second, "Konkurent obniżył ceny.", Calls.Assumption("Marża się utrzymuje"));
 
-        var entries = await ListOf(client, ticker);
+        Assert.True(extended.IsSuccessStatusCode, await extended.Content.ReadAsStringAsync(Cancellation));
+        var entry = Assert.Single(await ListOf(client, ticker));
+        var proposed = Assert.Single(entry.Proposal?.Edit.Assumptions ?? []);
+        Assert.Equal("Marża się utrzymuje", proposed.Claim);
+        Assert.Equal([first, second], proposed.Events.Order());
+        Assert.Equal([second, first], [.. entry.Thread?.Fresh.Select(one => one.Event) ?? []]);
+        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
+        Assert.Single(thesis?.Proposals ?? []);
+    }
 
-        Assert.Equal(
-            [(ReadingEntryKind.Thread, "Policja zostaje"), (ReadingEntryKind.Proposal, "Marża się utrzymuje")],
-            [.. entries.Select(entry => (entry.Kind, Assert.Single(entry.Proposal?.Edit.Assumptions ?? []).Claim))]
-        );
+    [Fact]
+    public async Task A_read_thread_shows_only_what_is_new_and_folds_the_rest_behind_its_first_event()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var first = await EventAsync(client, ticker, "Pozew");
+        await VerdictAsync(client, first, "pressures", assumption);
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption), client, ticker);
+        var second = await EventAsync(client, ticker, "Rozprawa");
+        await VerdictAsync(client, second, "pressures", assumption);
+        await ExtendAsync(client, thread, second, "Ruszyła rozprawa.");
+        await MarkAsync(client, "mark-as-read", "thread", thread);
+        var third = await EventAsync(client, ticker, "Ugoda");
+        await VerdictAsync(client, third, "supports", assumption);
+        await ExtendAsync(client, thread, third, "Strony zawarły ugodę.");
+
+        var shown = Assert.Single(await ListOf(client, ticker)).Thread;
+
+        Assert.Equal([third], [.. shown?.Fresh.Select(one => one.Event) ?? []]);
+        Assert.Equal((2, first), (shown?.Earlier, shown?.Opening?.Event));
     }
 }

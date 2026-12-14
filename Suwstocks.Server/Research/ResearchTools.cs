@@ -89,17 +89,17 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 Judge,
-                "Gives one event you recorded its verdict for the thesis, with the reason: supports, pressures or breaks one assumption (its id), outside-thesis (important but no assumption covers it; send the proposal: the assumption it calls for) or noise; a refusal says what to correct.",
+                "Gives one event you recorded its verdict for the thesis, with the reason: supports, pressures or breaks one assumption (its id), outside-thesis (important but no assumption covers it) or noise; a refusal says what to correct.",
                 Schema<AssignVerdictInput>(json)
             ),
             ChatTool.Of(
                 Open,
-                "Opens a thread for an event with a verdict other than noise: its assumption's id (none for outside-thesis), a short title of the story and one sentence on what happened, in English.",
+                "Opens a thread for an event with a verdict other than noise: its assumption's id, or for outside-thesis the proposal (the assumption the story calls for), a short title of the story and one sentence on what happened, in English.",
                 Schema<OpenThreadInput>(json)
             ),
             ChatTool.Of(
                 Extend,
-                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed.",
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed; for a thread outside the thesis, send the proposal reworded only when this event changes what it should say.",
                 Schema<ExtendThreadInput>(json)
             ),
         ];

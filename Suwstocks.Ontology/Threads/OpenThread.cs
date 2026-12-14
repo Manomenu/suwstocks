@@ -10,9 +10,11 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
 
     public override string Description =>
         "Opens a thread: one story of a company followed over time, which belongs to one assumption (its id) or, without an assumption, "
-        + "to the waiting thesis proposal its outside-thesis verdict made (refused when that proposal is no longer waiting). It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
+        + "to the one thesis proposal the story calls for (proposal: the draft of the assumption to add, which waits for the owner). "
+        + "It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
         + "without one), a short title of the story and a one-sentence summary of what happened, both in English; the thread then reaches the "
-        + "owner's reading list. An event of a story that already has a thread extends that thread instead (extend-thread).";
+        + "owner's reading list. An event of a story that already has a thread extends that thread instead (extend-thread), "
+        + "and a story outside the thesis never gets a second proposal: extend-thread refines the one it has.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
 
@@ -34,10 +36,27 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
         {
             return Refuse(refusal);
         }
-        var proposal = input.Assumption is null ? await ThreadStore.WaitingProposalOfAsync(scope, @event.Id, cancellationToken) : null;
-        if (input.Assumption is null && proposal is null)
+        if (input.Assumption.HasValue == (input.Proposal is not null))
         {
-            return Refuse(ActionRefusal.ProposalUnknown);
+            return Refuse(ActionRefusal.ThreadIncomplete);
+        }
+        long? proposal = null;
+        if (input.Proposal is { } draft)
+        {
+            var proposed = await scope.RunAlongAsync(
+                new ProposeThesisChange(),
+                new ThesisChangeInput(
+                    @event.Company,
+                    Assumptions: [new AssumptionChange(AssumptionChangeKind.Add, Draft: draft, Events: [@event.Id])],
+                    Reason: input.Reason
+                ),
+                cancellationToken
+            );
+            if (proposed.IsRefused(out var effect, out var refused))
+            {
+                return Refuse(refused);
+            }
+            proposal = effect.Subject?.Id;
         }
         var thread = await ThreadStore.OpenAsync(scope, @event.Company, input.Assumption, proposal, title, cancellationToken);
         var entry = await ThreadStore.AddEventAsync(scope, thread, @event.Id, summary, cancellationToken);

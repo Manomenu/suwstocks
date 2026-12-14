@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, Button, cn, Page } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, cn, formatDate, Page } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useLocation } from "wouter";
@@ -9,6 +9,7 @@ import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
+import { Now, TimelineEntry } from "../screen/Timeline";
 import { useShortcuts } from "../screen/useShortcuts";
 import { when } from "../screen/when";
 import { editText, text } from "../text/text";
@@ -37,24 +38,45 @@ function EntryTitle({ entry, children }: { entry: ReadingEntry; children: ReactN
     );
 }
 
-function ThreadLines({ entry }: { entry: ReadingEntry }) {
+function pinText(entry: ReadingEntry): string | null {
     const thread = entry.thread;
     if (thread === null) return null;
-    const assumption =
-        thread.pin.kind === "assumption" ? threads.assumption(thread.pin.claim, text.thesis.states[thread.pin.state]) : threads.proposal;
+    return thread.pin.kind === "assumption" ? threads.assumption(thread.pin.claim, text.thesis.states[thread.pin.state]) : threads.proposal;
+}
+
+function ThreadLines({ entry, onOpen }: { entry: ReadingEntry; onOpen: () => void }) {
+    const thread = entry.thread;
+    if (thread === null) return null;
+    const opening = thread.opening;
     return (
-        <>
-            <p className="text-sm text-muted-foreground">{assumption}</p>
-            <p>{[thread.readBefore ? reading.sinceRead : null, ...thread.changes].filter((part) => part !== null).join(" ")}</p>
-            {Number(thread.earlier) === 0 ? null : (
-                <p className="text-sm text-muted-foreground">{reading.earlierChanges(Number(thread.earlier))}</p>
+        <div className="flex flex-col">
+            <Now />
+            <ol aria-label={threads.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
+                {thread.fresh.map((one, index) => (
+                    <TimelineEntry key={one.id} entry={one} first={index === 0} />
+                ))}
+            </ol>
+            {opening !== null && (
+                <>
+                    <p className="ml-[5px] border-l-2 border-dashed border-muted-foreground/40 py-3 pl-5 text-sm text-muted-foreground">
+                        {reading.earlier(Number(thread.earlier), formatDate(opening.occurredOn))} ·{" "}
+                        <a
+                            href={addressOf(entry)}
+                            className="underline"
+                            onClick={(event) => {
+                                event.preventDefault();
+                                onOpen();
+                            }}
+                        >
+                            {reading.wholeThread}
+                        </a>
+                    </p>
+                    <ol aria-label={reading.opening} className="ml-[5px] flex flex-col">
+                        <TimelineEntry entry={opening} first={false} faded />
+                    </ol>
+                </>
             )}
-            <p className="text-sm text-muted-foreground">
-                {[thread.verdict === null ? null : threads.verdicts[thread.verdict], threads.sources(Number(thread.sources))]
-                    .filter((part) => part !== null)
-                    .join(" · ")}
-            </p>
-        </>
+        </div>
     );
 }
 
@@ -99,13 +121,14 @@ function EntryItem({
     onDecide: (accept: boolean) => void;
     onNoise: () => void;
 }) {
+    const pin = pinText(entry);
     return (
         <li
             aria-label={reading.entryLabel(entry.company, titleOf(entry))}
             aria-current={selected ? "true" : undefined}
             className={cn("flex flex-col gap-2 rounded-md border p-3", selected ? "border-primary" : "border-border")}
         >
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
                 <Badge variant="neutral">{entry.company}</Badge>
                 <EntryTitle entry={entry}>
                     <a
@@ -119,26 +142,34 @@ function EntryItem({
                         {titleOf(entry)}
                     </a>
                 </EntryTitle>
-                {selected && (
-                    <span className="ml-auto flex gap-1">
-                        <KeyCap of="previous-entry" />
-                        <KeyCap of="next-entry" />
-                        <KeyCap of="open-entry" />
-                    </span>
-                )}
+                <span className="ml-auto flex items-center gap-1">
+                    {selected && (
+                        <>
+                            <KeyCap of="previous-entry" />
+                            <KeyCap of="next-entry" />
+                            <KeyCap of="open-entry" />
+                        </>
+                    )}
+                    {entry.kind === "thread" && (
+                        <Button type="button" variant="ghost" size="sm" onClick={onNoise}>
+                            <ActionLabel action="closeAsNoise" />
+                        </Button>
+                    )}
+                </span>
             </div>
-            <ThreadLines entry={entry} />
+            {pin !== null && <p className="-mt-2 text-sm text-muted-foreground">{pin}</p>}
+            <ThreadLines entry={entry} onOpen={onOpen} />
             <ResearchLine entry={entry} />
             {entry.proposal !== null && (
-                <p>
-                    {entry.thread !== null && <span className="text-muted-foreground">{reading.proposal}: </span>}
-                    {editText(entry.proposal.edit)}
-                </p>
+                <div className={cn("flex flex-col gap-1", entry.thread !== null && "border-t border-border pt-3")}>
+                    {entry.thread !== null && <p className="text-sm text-muted-foreground">{reading.waitingChange}</p>}
+                    <p>{editText(entry.proposal.edit)}</p>
+                </div>
             )}
             {failure !== null && <Alert variant="destructive">{failure}</Alert>}
-            {(entry.proposal !== null || entry.kind === "thread") && (
+            {entry.proposal !== null && (
                 <div className="flex gap-2">
-                    {entry.proposal !== null && (
+                    {
                         <>
                             <Button
                                 type="button"
@@ -158,12 +189,7 @@ function EntryItem({
                                 <ActionLabel action="reject" />
                             </Button>
                         </>
-                    )}
-                    {entry.kind === "thread" && (
-                        <Button type="button" variant="ghost" onClick={onNoise}>
-                            <ActionLabel action="closeAsNoise" />
-                        </Button>
-                    )}
+                    }
                 </div>
             )}
         </li>

@@ -1,36 +1,18 @@
-import { Alert, Button, cn, formatDate, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Button, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
 import { ThreadTitle } from "../screen/ThreadTitle";
+import { ThreadTimeline } from "../screen/Timeline";
 import { editText, text } from "../text/text";
 import { closeAsNoise, reopenThread } from "./api";
 import { refusalText } from "./follow";
-import { SourceLink } from "./SourceLink";
 import type { Assumption, ThesisProposal } from "./thesis";
 import { type CompanyThread, type CompanyThreads, openThreads } from "./threads";
 
 const { threads: words } = text;
-
-type Entry = CompanyThread["timeline"][number];
-
-export const VERDICT_DOT = {
-    supports: "bg-success",
-    pressures: "bg-warning",
-    breaks: "bg-destructive",
-    "outside-thesis": "bg-info",
-    noise: "bg-muted-foreground",
-} as const;
-
-const VERDICT_TEXT = {
-    supports: "text-success",
-    pressures: "text-warning",
-    breaks: "text-destructive",
-    "outside-thesis": "text-info",
-    noise: "text-muted-foreground",
-} as const;
 
 function pinText(thread: CompanyThread, assumptions: Assumption[], proposals: ThesisProposal[]): string {
     const { pin } = thread;
@@ -40,55 +22,6 @@ function pinText(thread: CompanyThread, assumptions: Assumption[], proposals: Th
     }
     const proposal = proposals.find((one) => String(one.id) === String(pin.proposal));
     return proposal === undefined ? words.proposal : words.pinnedProposal(editText(proposal.edit));
-}
-
-function Now() {
-    return (
-        <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <span aria-hidden className="ml-px h-0 w-0 border-x-[6px] border-b-[9px] border-x-transparent border-b-muted-foreground" />
-            {words.now}
-        </span>
-    );
-}
-
-function TimelineEntry({ entry, first }: { entry: Entry; first: boolean }) {
-    const verdict = entry.verdict ?? "noise";
-    return (
-        <li className="relative flex flex-col gap-0.5 pt-4 pl-5 first:pt-1 last:pb-1">
-            <span
-                aria-hidden
-                className={cn(
-                    "absolute -left-[7px] size-3 rounded-full ring-4 ring-card",
-                    VERDICT_DOT[verdict],
-                    first ? "top-[11px]" : "top-[23px]",
-                )}
-            />
-            <span className="flex flex-wrap items-baseline gap-x-2">
-                <time className="text-sm text-muted-foreground">{formatDate(entry.occurredOn)}</time>
-                <span className="font-medium">{entry.title}</span>
-                {entry.verdict !== null && <span className={cn("text-sm", VERDICT_TEXT[verdict])}>{words.verdicts[entry.verdict]}</span>}
-            </span>
-            <span className="text-sm">{entry.summary}</span>
-            <span className="flex flex-wrap gap-x-3 text-sm">
-                {entry.sources.map((source) => (
-                    <SourceLink key={source.id} source={source} label={source.title} />
-                ))}
-            </span>
-        </li>
-    );
-}
-
-export function ThreadTimeline({ thread }: { thread: CompanyThread }) {
-    return (
-        <div className="flex flex-col">
-            <Now />
-            <ol aria-label={words.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
-                {thread.timeline.map((entry, index) => (
-                    <TimelineEntry key={entry.id} entry={entry} first={index === 0} />
-                ))}
-            </ol>
-        </div>
-    );
 }
 
 function ThreadItem({

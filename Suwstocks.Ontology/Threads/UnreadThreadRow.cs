@@ -14,15 +14,12 @@ public sealed record UnreadThreadRow(
     long? Proposal,
     string? Claim,
     string? State,
-    string Changes,
+    string Fresh,
     DateTime At,
     bool ReadBefore,
-    string? Verdict,
-    int Sources
+    string? Verdict
 )
 {
-    private const int ShownChanges = 3;
-
     private ReadingPin Pin =>
         (Assumption, Proposal, Claim) switch
         {
@@ -35,17 +32,18 @@ public sealed record UnreadThreadRow(
             _ => throw new UnreachableException($"The thread {Id} is pinned to not exactly one of an assumption and a proposal."),
         };
 
-    internal ReadingThread ToThread()
+    internal ReadingThread ToThread(IReadOnlyList<ThreadEntry> timeline)
     {
-        var changes = JsonSerializer.Deserialize<string[]>(Changes) ?? [];
+        var fresh = (JsonSerializer.Deserialize<long[]>(Fresh) ?? []).ToHashSet();
+        var earlier = timeline.Where(entry => !fresh.Contains(entry.Id)).ToList();
         return new(
             Title,
-            [.. changes.TakeLast(ShownChanges)],
-            Math.Max(changes.Length - ShownChanges, 0),
+            [.. timeline.Where(entry => fresh.Contains(entry.Id))],
+            earlier.Count,
+            earlier.LastOrDefault(),
             ReadBefore,
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
-            Pin,
-            Sources
+            Pin
         );
     }
 }

@@ -58,9 +58,12 @@ internal static class ResearchPrompt
         research: what happened since the last research, judged against the thesis.
         - Every event recorded in this run has a verdict (assign_verdict) with a reason: supports, pressures or breaks the
           assumption it bears on (its id), outside-thesis when no assumption covers it but it changes the company's
-          fundamentals or undermines the thesis (with the proposal: the draft of the assumption it calls for), or noise.
+          fundamentals or undermines the thesis, or noise.
         - Every verdict other than noise is in a thread: the open thread of the same story (extend_thread) or a new one
           (open_thread), with a short title of the story and one sentence on what happened, in English.
+        - A story outside the thesis has one thesis proposal, the assumption it calls for: open_thread sends it with the
+          thread, and extend_thread sends it again, reworded, only when the new event changes what it should say. A
+          second proposal for the same story is never made.
         - Every unusual price move the task lists is an event of kind price-move (an English title with the move, such as
           "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
@@ -117,13 +120,19 @@ internal static class ResearchPrompt
                 .. threads
                     .Where(thread => thread is { ClosedAs: null, Pin: not AssumptionPin { Removed: true } })
                     .Select(thread =>
-                        string.Create(
-                            CultureInfo.InvariantCulture,
-                            $"- thread {thread.Id} ({(thread.Pin is AssumptionPin { Assumption: var id } ? $"assumption {id}" : "outside the thesis")}): {thread.Title}"
-                        )
+                        string.Create(CultureInfo.InvariantCulture, $"- thread {thread.Id} ({Pinned(thread, thesis)}): {thread.Title}")
                     ),
             ]
         );
+
+    private static string Pinned(CompanyThread thread, CompanyThesis thesis) =>
+        thread.Pin switch
+        {
+            AssumptionPin { Assumption: var id } => $"assumption {id}",
+            ProposalPin { Proposal: var id } when thesis.Proposals.FirstOrDefault(one => one.Id == id) is { } waiting =>
+                $"outside the thesis, its waiting proposal: {string.Join("; ", waiting.Edit.Assumptions.Select(one => one.Claim))}",
+            _ => "outside the thesis, its proposal decided",
+        };
 
     public static string Moves(IReadOnlyList<MoveToJudge> moves, IReadOnlyList<CompanyEvent> known) =>
         string.Join(

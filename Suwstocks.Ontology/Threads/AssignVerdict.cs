@@ -12,8 +12,8 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
 
     public override string Description =>
         "Judges one event of a company that has a thesis, with the reason why: toward one assumption (verdict supports, pressures or breaks, "
-        + "with the assumption's id), important but outside the thesis (outside-thesis, no assumption, with the proposal: the draft of the "
-        + "assumption the event calls for, which becomes a thesis proposal waiting for the owner), or noise for the thesis (noise, no assumption: "
+        + "with the assumption's id), important but outside the thesis (outside-thesis, no assumption: its thread carries the thesis proposal "
+        + "the story calls for, see open-thread and extend-thread), or noise for the thesis (noise, no assumption: "
         + "it stays reachable but never reaches the reading list). An event has one current verdict per assumption and one outside the "
         + "assumptions; a new verdict replaces it and the old one stays in the history. Pressures sets the assumption under pressure and "
         + "breaks sets it broken, with this event as the cause. Then open or extend a thread with the event (open-thread, extend-thread).";
@@ -38,8 +38,7 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         {
             return Refuse(ActionRefusal.ThesisMissing);
         }
-        var proposes = verdict == VerdictKind.OutsideThesis;
-        if (TowardAssumption.Contains(verdict) != input.Assumption.HasValue || proposes != (input.Proposal is not null))
+        if (TowardAssumption.Contains(verdict) != input.Assumption.HasValue)
         {
             return Refuse(ActionRefusal.VerdictInvalid);
         }
@@ -85,22 +84,6 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
             }
         }
         var verdictId = await ThreadStore.ReplaceVerdictAsync(scope, @event.Id, input.Assumption, verdict, stateChange, cancellationToken);
-        if (proposes)
-        {
-            var proposed = await scope.RunAlongAsync(
-                new ProposeThesisChange(),
-                new ThesisChangeInput(
-                    @event.Company,
-                    Assumptions: [new AssumptionChange(AssumptionChangeKind.Add, Draft: input.Proposal, Events: [@event.Id])],
-                    Reason: reason
-                ),
-                cancellationToken
-            );
-            if (proposed.IsRefused(out _, out var refused))
-            {
-                return Refuse(refused);
-            }
-        }
         return Done(@event.Company, new JournalSubject(JournalSubjectKind.Verdict, verdictId));
     }
 

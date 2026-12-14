@@ -146,8 +146,10 @@ export const en = {
         entries: "Entries",
         entryLabel: (company: string, title: string) => `${company} ${title}`,
         proposal: "Proposal",
-        sinceRead: "Since you last read:",
-        earlierChanges: (count: number) => `and ${counted(count, "earlier change", "earlier changes")} in the thread`,
+        earlier: (count: number, since: string) => `${counted(count, "earlier event", "earlier events")} since ${since}`,
+        wholeThread: "whole thread",
+        opening: "How the thread began",
+        waitingChange: "Thesis change waiting for you",
         knowledgeReady: (facts: number, documents: number) =>
             `Knowledge ready: ${counted(facts, "fact", "facts")} from ${counted(documents, "document", "documents")}`,
         researchFailed: "Research stopped",

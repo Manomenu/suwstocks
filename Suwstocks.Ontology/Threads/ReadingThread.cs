@@ -2,10 +2,10 @@ namespace Suwstocks.Ontology.Threads;
 
 public sealed record ReadingThread(
     string Title,
-    IReadOnlyList<string> Changes,
+    IReadOnlyList<ThreadEntry> Fresh,
     int Earlier,
+    ThreadEntry? Opening,
     bool ReadBefore,
     VerdictKind? Verdict,
-    ReadingPin Pin,
-    int Sources
+    ReadingPin Pin
 );

@@ -145,4 +145,55 @@ public abstract class AnthropicConformance
         Assert.Equal(HttpStatusCode.BadRequest, status);
         Assert.Equal("invalid_request_error", body.GetProperty("error").GetProperty("type").GetString());
     }
+
+    [Fact]
+    public async Task A_reply_passed_back_with_fewer_tools_than_it_was_made_with_is_400()
+    {
+        Target.Prepare(ModelTurn.CallsTool("find_ticker", "{\"ticker\":\"HLVD\"}"));
+        var user = new
+        {
+            role = "user",
+            content = "Call the find_ticker tool for Halvard Instruments, ticker HLVD, before you answer anything.",
+        };
+        object[] both = [AnthropicWire.Tool("find_ticker"), AnthropicWire.Tool("find_name")];
+        var (_, call) = await AnthropicWire.CreateAsync(Target, Target.Key, WithTools(both, user));
+        var content = call.GetProperty("content");
+        var use = content.EnumerateArray().First(block => block.GetProperty("type").GetString() == "tool_use");
+
+        var (status, body) = await AnthropicWire.CreateAsync(
+            Target,
+            Target.Key,
+            WithTools(
+                [AnthropicWire.Tool("find_ticker")],
+                user,
+                new { role = "assistant", content },
+                new
+                {
+                    role = "user",
+                    content = new[]
+                    {
+                        new
+                        {
+                            type = "tool_result",
+                            tool_use_id = use.GetProperty("id").GetString(),
+                            content = "HLVD",
+                        },
+                    },
+                }
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal("invalid_request_error", body.GetProperty("error").GetProperty("type").GetString());
+    }
+
+    private object WithTools(object[] tools, params object[] messages) =>
+        new
+        {
+            model = Target.Model,
+            max_tokens = ReplyTokens,
+            output_config = new { effort = "low" },
+            tools,
+            messages,
+        };
 }

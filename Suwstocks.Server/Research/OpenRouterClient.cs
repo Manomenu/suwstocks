@@ -23,11 +23,13 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
     public async Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
+        IReadOnlySet<string>? offered,
         string? forcedTool,
         ModelThinking thinking,
         CancellationToken cancellationToken
     )
     {
+        tools = offered is null ? tools : [.. tools.Where(tool => tool.Function?.Name is { } name && offered.Contains(name))];
         var reply = await SendAsync(
             new ChatRequest(
                 options.Value.Model,

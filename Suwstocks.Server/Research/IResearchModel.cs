@@ -9,6 +9,7 @@ internal interface IResearchModel
     Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
+        IReadOnlySet<string>? offered,
         string? forcedTool,
         ModelThinking thinking,
         CancellationToken cancellationToken

@@ -26,7 +26,7 @@ public sealed class OpenRouterClientTests(TestDatabase database, ClassServer ser
     ) =>
         app
             .Services.GetRequiredService<OpenRouterClient>()
-            .CompleteAsync(messages, tools, null, ModelThinking.Default, TestContext.Current.CancellationToken);
+            .CompleteAsync(messages, tools, null, null, ModelThinking.Default, TestContext.Current.CancellationToken);
 
     private static ModelReply Answered(ServiceReply<ModelReply, ModelRefusal> reply) =>
         reply.Match(answer => answer, failure => throw new InvalidOperationException($"expected an answer, got {failure}"));

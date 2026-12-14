@@ -104,12 +104,12 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
     }
 
     [Fact]
-    public async Task After_the_budget_Opus_is_offered_no_web_tools_and_a_forced_finish_is_the_only_tool_it_gets()
+    public async Task After_the_budget_Opus_keeps_the_tools_it_started_with_so_the_API_takes_its_last_steps()
     {
         await using var claude = Claude(new() { ["Research:Budgets:Claude:Recommended:First"] = "0.000001" });
         var before = App.Twin.Anthropic.Received.Count;
 
-        await ResearchedAsync(
+        var run = await ResearchedAsync(
             claude,
             ModelTurn.CallsTool("list_filings", "{}"),
             ModelTurn.CallsTool("list_filings", "{}"),
@@ -117,8 +117,9 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
         );
 
         var requests = App.Twin.Anthropic.Received.Skip(before).ToList();
-        Assert.DoesNotContain("web_search", Offered(requests[1]));
-        Assert.Equal(["finish"], Offered(requests[^1]));
+        Assert.Equal(3, requests.Count);
+        Assert.NotEqual(ResearchFailure.ModelRejected, run.Failure());
+        Assert.All(requests, request => Assert.Equal(Offered(requests[0]), Offered(request)));
         Assert.All(requests, request => Assert.False(request.TryGetProperty("tool_choice", out _)));
     }
 

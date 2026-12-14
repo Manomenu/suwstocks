@@ -25,7 +25,7 @@ const MODES = {
         files: `  .artifacts/record/<name>.webm           the video, ${SIZE.width}x${SIZE.height}, one short beat between blocks
   .artifacts/record/<name>-<label>.png    one screenshot per --shot
   A click and a typed field get an orange ring, so the viewer sees where it happened.
-  A wait for the app (such as a research in --next-replay-day) is sped up to two seconds of the video.
+  A wait for the app (such as a research in --next-replay-day) is sped up to two seconds of the video (with ffmpeg).
   A block that fails (a text that never shows, a button that is not there) stops the recording
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
   never present that video.

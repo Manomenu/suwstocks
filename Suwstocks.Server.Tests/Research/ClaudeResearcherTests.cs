@@ -118,7 +118,7 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
 
         var requests = App.Twin.Anthropic.Received.Skip(before).ToList();
         Assert.Equal(3, requests.Count);
-        Assert.NotEqual(ResearchFailure.ModelRejected, run.Failure());
+        Assert.Equal(ResearchFailure.NothingRecorded, run.Failure());
         Assert.All(requests, request => Assert.Equal(Offered(requests[0]), Offered(request)));
         Assert.All(requests, request => Assert.False(request.TryGetProperty("tool_choice", out _)));
     }

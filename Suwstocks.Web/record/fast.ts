@@ -22,6 +22,7 @@ export function segments(spans: readonly Span[], length: number): { from: number
 }
 
 export async function speedUpWaits(file: string, spans: readonly Span[]): Promise<void> {
+    if (spans.length === 0) return;
     const length = Number(
         execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).trim(),
     );

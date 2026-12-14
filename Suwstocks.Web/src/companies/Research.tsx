@@ -80,8 +80,12 @@ function searched(run: ResearchRun): string {
 }
 
 function Read({ run }: { run: ResearchRun }) {
-    const news = Number(run.news);
-    return <p>{news > 0 ? `${research.news(news)} ${searched(run)}` : searched(run)}</p>;
+    if (run.questions.length === 0) return <p>{searched(run)}</p>;
+    return (
+        <p>
+            {research.news(Number(run.news))} {searched(run)}
+        </p>
+    );
 }
 
 export function ResearchStatus({

@@ -172,7 +172,7 @@ choose_replay() {
     fi
     case "${answer:-n}" in
         t | T | y | Y)
-            add_setting "Replay__Enabled=true" "ConnectionStrings__Default=Host=127.0.0.1;Port=$(port database);Database=suwstocks_replay;Username=suwstocks;Password=suwstocks"
+            add_setting "Replay__Enabled=true" "ConnectionStrings__Default='Host=127.0.0.1;Port=$(port database);Database=suwstocks_replay;Username=suwstocks;Password=suwstocks'"
             replay=1
             if [ -t 0 ]; then
                 read -r -p "Zacząć powtórkę od nowa (czysta baza powtórki; twoja zwykła baza zostaje)? [t/N]: " fresh || fresh=n

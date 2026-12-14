@@ -40,7 +40,7 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
         const id = flag.slice(2);
         if (id === "url") {
             const [address] = args;
-            if (address === undefined || args.length !== 1) throw new Mistake("--url takes one address: --url http://127.0.0.1:3370");
+            if (address === undefined || args.length !== 1) throw new Mistake("--url takes one address: --url http://localhost:3370");
             url = address;
             continue;
         }

@@ -9,6 +9,8 @@ internal static class NyseUniverse
 
     public const int FirstCik = 9_500_001;
 
+    public const int WithoutFactsCik = FirstCik + Companies;
+
     private const int Years = 5;
 
     private const decimal StartShares = 100_000_000m;
@@ -16,7 +18,7 @@ internal static class NyseUniverse
     public static decimal GrowthPercent(int index) => index - 20;
 
     public static IEnumerable<(int Cik, string Ticker, string Name)> Members() =>
-        Enumerable.Range(0, Companies).Select(index => (FirstCik + index, $"NY{index:D3}", $"Twin NYSE Company {index}"));
+        Enumerable.Range(0, Companies + 1).Select(index => (FirstCik + index, $"NY{index:D3}", $"Twin NYSE Company {index}"));
 
     public static byte[] Archive(DateOnly today)
     {
@@ -27,6 +29,11 @@ internal static class NyseUniverse
             {
                 var entry = archive.CreateEntry($"CIK{cik:D10}.json", CompressionLevel.Fastest);
                 using var file = entry.Open();
+                if (cik == WithoutFactsCik)
+                {
+                    file.Write("{}"u8);
+                    continue;
+                }
                 JsonSerializer.Serialize(file, Facts(cik, name, cik - FirstCik, today.Year - 1));
             }
         }

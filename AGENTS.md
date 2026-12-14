@@ -90,8 +90,8 @@ How a change reaches `master` here:
    recording.
 2. A pull request that has a PR proof waits for the owner: the agent posts the link to the proof and merges only after
    the owner said he agrees with it. The owner never has to click the merge himself. Nothing is merged unseen.
-3. A change that has nothing to show (the ship flow's kinds without a proof: a refactor, documentation, configuration,
-   "behaviour unchanged") the agent merges itself once CI is green, and says so in one line.
+3. Fixes merge without a PR proof. A change with nothing to show (a refactor, docs, configuration, a fix of the dev
+   tools, a bug fix that restores what a spec says) the agent merges itself once CI is green, and says so in one line.
 4. A change that stands on an unmerged one is built on that change's branch, so work does not wait for the owner's
    reading; its pull request follows in order.
 5. What the owner settles in conversation about the specs, the map and the notes goes in directly, without a proof.

@@ -5,7 +5,6 @@ public sealed record ReadingThread(
     IReadOnlyList<ThreadEntry> Fresh,
     int Earlier,
     ThreadEntry? Opening,
-    bool ReadBefore,
     VerdictKind? Verdict,
     ReadingPin Pin
 );

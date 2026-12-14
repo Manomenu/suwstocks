@@ -16,7 +16,7 @@ public sealed record UnreadThreadRow(
     string? State,
     string Fresh,
     DateTime At,
-    bool ReadBefore,
+    long? UpTo,
     string? Verdict
 )
 {
@@ -35,13 +35,12 @@ public sealed record UnreadThreadRow(
     internal ReadingThread ToThread(IReadOnlyList<ThreadEntry> timeline)
     {
         var fresh = (JsonSerializer.Deserialize<long[]>(Fresh) ?? []).ToHashSet();
-        var earlier = timeline.Where(entry => !fresh.Contains(entry.Id)).ToList();
+        var earlier = UpTo is { } upTo ? timeline.Where(entry => entry.Id <= upTo && entry.Verdict != VerdictKind.Noise).ToList() : [];
         return new(
             Title,
             [.. timeline.Where(entry => fresh.Contains(entry.Id))],
             earlier.Count,
-            earlier.LastOrDefault(),
-            ReadBefore,
+            earlier.MinBy(entry => entry.Id),
             Verdict is null ? null : KebabCase.Parse<VerdictKind>(Verdict),
             Pin
         );

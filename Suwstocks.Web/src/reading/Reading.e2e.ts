@@ -271,6 +271,18 @@ test("AC-thesis-threads-43 AC-thesis-threads-45 AC-thesis-threads-47 AC-thesis-t
     await expect(proposal).toHaveCount(0);
 });
 
+test("AC-thesis-threads-19: a proposal whose thread was closed still waits on the list", async ({ page }) => {
+    const company = await covered(page);
+    const event = await happened(page, company.ticker, "Konkurent zamknął fabrykę", "competition");
+    await done(page, "assign-verdict", { event, verdict: "outside-thesis", reason: "Żadne założenie nie obejmuje konkurencji." });
+    const claim = "Konkurent traci moce produkcyjne";
+    const thread = await threaded(page, company.ticker, event, "Fabryka konkurenta", "Konkurent zamknął fabrykę.", null, claim);
+    await done(page, "close-thread", { thread, as: "resolved", reason: "Historia się skończyła." });
+
+    await page.goto("/");
+    await expect(entry(page, company.ticker, text.reading.proposal)).toContainText(claim);
+});
+
 test("AC-thesis-threads-37: an entry shows every event since you last read it on the thread's timeline, folds the earlier ones behind the event the thread began with, and noise brings no thread back", async ({
     page,
 }) => {
@@ -296,8 +308,11 @@ test("AC-thesis-threads-37: an entry shows every event since you last read it on
     const shown = entry(page, told.ticker, told.title);
     for (const change of changes) await expect(shown).toContainText(change);
     await expect(shown).not.toContainText(told.summary);
-    await expect(shown).toContainText(text.reading.earlier(1, ""));
-    await expect(shown.getByRole("list", { name: text.reading.opening, exact: true })).toContainText(told.title);
+    await expect(shown.getByRole("link", { name: `Komunikat: ${changes[0] ?? ""}`, exact: true })).toBeVisible();
+    const opening = shown.getByRole("list", { name: text.reading.opening, exact: true });
+    await expect(opening).toContainText(told.title);
+    await expect(shown).toContainText(text.reading.earlier(1, (await opening.locator("time").textContent()) ?? ""));
+    await expect(shown.getByRole("link", { name: text.reading.wholeThread, exact: true })).toBeVisible();
     await expect(entry(page, told.ticker, "Konkurent")).toHaveCount(0);
 
     const price = await happened(page, told.ticker, "Konkurent obniżył ceny");
@@ -312,6 +327,10 @@ test("AC-thesis-threads-37: an entry shows every event since you last read it on
     const rivalShown = entry(page, told.ticker, "Konkurent");
     await expect(rivalShown).toContainText("Konkurent obniżył ceny o 10%.");
     await expect(rivalShown).not.toContainText("Krąży plotka o cenach konkurenta.");
+    await expect(rivalShown).toContainText(text.reading.earlier(1, ""));
+    const lastEvent = rivalShown.getByRole("list", { name: text.reading.opening, exact: true });
+    const waitingChange = rivalShown.getByText(text.reading.waitingChange, { exact: true });
+    expect((await waitingChange.boundingBox())?.y ?? 0).toBeGreaterThan((await lastEvent.boundingBox())?.y ?? Infinity);
     const unseenShown = entry(page, told.ticker, "Nowa linia produktów");
     await expect(unseenShown).toContainText(unseenSummary);
     await expect(unseenShown.getByRole("list", { name: text.reading.opening, exact: true })).toHaveCount(0);

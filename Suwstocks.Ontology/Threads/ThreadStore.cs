@@ -27,14 +27,14 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         JOIN events e ON e.id = te.event
         JOIN journal j ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThreadEntry)}' AND j.subject_id = te.id::text
         {VerdictJoin("te.event")}
-        WHERE t.company = @company
+        WHERE t.company = ANY (@companies)
         ORDER BY e.occurred_on DESC, te.id DESC
         """;
 
     private static readonly string SelectSources = $"""
         SELECT es.event AS Backs, {SourceRow.Columns("es")}
         FROM event_sources es JOIN {SourceRow.Sources} ON src.id = es.source JOIN events e ON e.id = es.event
-        WHERE e.company = @company AND es.removed_at IS NULL
+        WHERE e.company = ANY (@companies) AND es.removed_at IS NULL
         ORDER BY src.published_on, src.id
         """;
 
@@ -43,7 +43,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
 
     private static readonly string SelectUnreadThreads = $"""
         SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, t.proposal, a.claim, st.state, latest.fresh, latest.at,
-            m.up_to IS NOT NULL AS ReadBefore, v.verdict
+            m.up_to AS UpTo, v.verdict
         FROM threads t
         JOIN companies c ON c.ticker = t.company
         LEFT JOIN assumptions a ON a.id = t.assumption
@@ -59,7 +59,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
 
     private static readonly string SelectWaitingProposals = $"""
         SELECT tc.id, tc.company, c.name AS CompanyName, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit,
-            m.subject IS NULL AS Unread, EXISTS (SELECT 1 FROM threads t WHERE t.proposal = tc.id) AS Pinned
+            m.subject IS NULL AS Unread
         FROM thesis_changes tc
         JOIN companies c ON c.ticker = tc.company
         LEFT JOIN read_marks m ON m.kind = '{KebabCase.Of(ReadingEntryKind.Proposal)}' AND m.subject = tc.id
@@ -78,13 +78,26 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             return new(sql, parameters, cancellationToken: cancellationToken);
         }
         var threads = await connection.QueryAsync<ThreadRow>(Command(SelectThreads));
+        var timeline = await TimelinesAsync(connection, [company.Value], cancellationToken);
+        var verdicts = await connection.QueryAsync<VerdictRow>(Command(SelectVerdicts));
+        return new CompanyThreads([.. threads.Select(row => row.ToThread(timeline[row.Id]))], [.. verdicts.Select(row => row.ToVerdict())]);
+    }
+
+    private static async Task<ILookup<long, ThreadEntry>> TimelinesAsync(
+        NpgsqlConnection connection,
+        string[] companies,
+        CancellationToken cancellationToken
+    )
+    {
+        CommandDefinition Command(string sql)
+        {
+            return new(sql, new { companies }, cancellationToken: cancellationToken);
+        }
         var sources = (await connection.QueryAsync<SourceRow>(Command(SelectSources))).ToLookup(row => row.Backs, row => row.ToSource());
-        var timeline = (await connection.QueryAsync<ThreadEntryRow>(Command(SelectTimeline))).ToLookup(
+        return (await connection.QueryAsync<ThreadEntryRow>(Command(SelectTimeline))).ToLookup(
             row => row.Thread,
             row => row.ToEntry(sources[row.Event])
         );
-        var verdicts = await connection.QueryAsync<VerdictRow>(Command(SelectVerdicts));
-        return new CompanyThreads([.. threads.Select(row => row.ToThread(timeline[row.Id]))], [.. verdicts.Select(row => row.ToVerdict())]);
     }
 
     public async Task<IReadOnlyList<ReadingEntry>> ReadingListAsync(CancellationToken cancellationToken)
@@ -108,25 +121,15 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             one => one.Ticker,
             one => one.Name
         );
-        var timelines = new Dictionary<long, IReadOnlyList<ThreadEntry>>();
-        foreach (var company in threads.Select(row => row.Company).Distinct())
-        {
-            if (Ticker.Parse(company) is not { } ticker)
-            {
-                continue;
-            }
-            foreach (var thread in (await ThreadsAsync(ticker, cancellationToken)).Threads)
-            {
-                timelines[thread.Id] = thread.Timeline;
-            }
-        }
+        var timelines = await TimelinesAsync(connection, [.. threads.Select(row => row.Company).Distinct()], cancellationToken);
+        var listed = threads.Select(row => row.Proposal).OfType<long>().ToHashSet();
         var proposalsById = waiting.ToDictionary(one => one.row.Id, one => one.proposal);
 
         var entries = new List<(bool First, ReadingEntry Entry)>();
         entries.AddRange(
             threads.Select(row =>
             {
-                var thread = row.ToThread(timelines.GetValueOrDefault(row.Id, []));
+                var thread = row.ToThread([.. timelines[row.Id]]);
                 var proposal = row.Proposal is { } pinned ? proposalsById.GetValueOrDefault(pinned) : null;
                 return (
                     proposal is not null || (thread.Verdict is { } verdict && Weighty.Contains(verdict)),
@@ -145,7 +148,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         );
         entries.AddRange(
             waiting
-                .Where(one => one.row is { Unread: true, Pinned: false })
+                .Where(one => one.row.Unread && !listed.Contains(one.row.Id))
                 .Select(one =>
                     (
                         true,

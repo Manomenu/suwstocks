@@ -4725,7 +4725,6 @@
           "fresh",
           "earlier",
           "opening",
-          "readBefore",
           "verdict",
           "pin"
         ],
@@ -4757,9 +4756,6 @@
                 "$ref": "#/components/schemas/ThreadEntry"
               }
             ]
-          },
-          "readBefore": {
-            "type": "boolean"
           },
           "verdict": {
             "oneOf": [

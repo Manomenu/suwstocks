@@ -131,7 +131,7 @@ test("AC-research-budget-16 AC-research-budget-18 after its budget the researche
     await researchEnded(page, "BDGL");
     await page.goto("/companies/BDGL?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(page.getByText("press, 2026-11-20")).toBeVisible();
     const requests = await requestsOf(page, "Budgley Corp.");
     expect(requests).toHaveLength(4);
@@ -162,7 +162,7 @@ test("AC-research-budget-9 a research that spent its budget ends finished, with 
     await researchEnded(page, "OVRS");
     await page.goto("/companies/OVRS?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByText("press, 2026-11-20")).toBeVisible();
     expect(await requestsOf(page, "Overson Corp.")).toHaveLength(3);
@@ -257,7 +257,7 @@ test("AC-research-budget-20 when the web search does not work the research goes 
     await researchEnded(page, "PSDN");
     await page.goto("/companies/PSDN?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(page.getByText(text.research.searchUnavailable(1), { exact: true })).toBeVisible();
     await expect(page.getByText(text.research.searches(1), { exact: true })).toHaveCount(0);
     await expect(page.getByText("press, 2026-11-20")).toBeVisible();

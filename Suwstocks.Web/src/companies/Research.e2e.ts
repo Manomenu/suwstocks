@@ -125,10 +125,11 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     await page.getByRole("tab", { name: text.companies.tabNames.knowledge, exact: true }).click();
     await expect(capital(page, "Shares outstanding")).toContainText("company filing, 2026-02-24", WHILE_RESEARCHING);
-    const summary = page.getByText(/^Researched .+: 3 facts and 1 event from 2 documents, \d+ fields? without data\.$/u);
-    await expect(summary).toBeVisible(WHILE_RESEARCHING);
+    await expect(page.getByText(/^Last research .+ added 3 facts and 1 event from 2 documents\.$/u)).toBeVisible(WHILE_RESEARCHING);
+    const summary = page.getByText(/^Knowledge: 3 facts and 1 event, \d+ fields? without data\.$/u);
+    await expect(summary).toBeVisible();
     const empty = knowledgeOf(page).getByText("no data", { exact: true });
-    await expect.poll(async () => (await summary.textContent())?.includes(`documents, ${await empty.count()} `)).toBe(true);
+    await expect.poll(async () => (await summary.textContent())?.includes(`event, ${await empty.count()} `)).toBe(true);
     await shownAsEnded(page, "HLVD");
     await expect(page.getByRole("button", { name: text.buttons.researchFirst, exact: true })).toHaveCount(0);
     expect((await entriesOf(page, "HLVD", "research-company"))[0]?.actor).toBe("owner");
@@ -198,7 +199,7 @@ test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC
     await expect(finished).toContainText(/^.*Knowledge ready: \d+ fact/u);
     await finished.getByRole("link", { name: "research", exact: true }).click();
     await expect(page).toHaveURL("/companies/HLVD#research");
-    await expect(page.getByText(/^Researched /u)).toBeInViewport();
+    await expect(page.getByText(/^Last research /u)).toBeInViewport();
 });
 
 test("AC-company-knowledge-30 AC-company-knowledge-32: research Claude starts on the owner's word shows as a mark in the bar, named on hover and focus, which leads to the company page and its chip, and a failed research says why in English and when the app tries again, and keeps what it recorded", async ({
@@ -350,7 +351,7 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     await researchEnded(page, "WRNF");
     await page.goto("/companies/WRNF?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(page.getByText("Research stopped")).toHaveCount(0);
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
     const ofCompany = all.filter((body) => JSON.stringify(body).includes("Wrenfield Corp."));
@@ -394,7 +395,9 @@ test("AC-company-knowledge-34: a first research that ends without recording anyt
     );
 });
 
-test("AC-company-knowledge-34: a quiet research of a company that already has knowledge still ends finished", async ({ page }) => {
+test("AC-company-knowledge-34 AC-company-knowledge-31: a quiet research of a company that already has knowledge still ends finished, and the page tells what the knowledge holds apart from what the last research added", async ({
+    page,
+}) => {
     await known(page, "BRKL");
     const marker = fresh(10);
     await scriptResearch(page, "BRKL", [
@@ -423,7 +426,8 @@ test("AC-company-knowledge-34: a quiet research of a company that already has kn
     await researchEnded(page, "BRKL");
     await page.goto("/companies/BRKL?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research .+ found nothing new\.$/u)).toBeVisible();
+    await expect(page.getByText(/^Knowledge: [1-9]\d* facts?/u)).toBeVisible();
     await expect(page.getByText("Research stopped")).toHaveCount(0);
 });
 
@@ -456,7 +460,7 @@ test("AC-company-knowledge-35: a first research cannot finish until every requir
     await researchEnded(page, "CRVN");
     await page.goto("/companies/CRVN?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(capital(page, "Shares outstanding")).toContainText("press, 2026-11-20");
     const all = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as ModelRequest[];
     const last = all.filter((body) => JSON.stringify(body).includes(marker)).at(-1);
@@ -506,7 +510,7 @@ test("AC-company-knowledge-38: a first research cannot finish until every revenu
     await researchEnded(page, "CRVN");
     await page.goto("/companies/CRVN?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     const { replies } = await researchSeen(page, marker);
     const refused = replies.find(([name, content]) => name === "finish" && content.startsWith("Not finished: the facts "))?.[1] ?? "";
     expect(refused).toContain("revenue-engine-payer of Sprzęt");
@@ -542,7 +546,7 @@ test("AC-company-knowledge-35: a first research whose budget runs out before eve
     await researchEnded(page, "PBWH");
     await page.goto("/companies/PBWH?tab=knowledge");
 
-    await expect(page.getByText(/^Researched /u)).toBeVisible();
+    await expect(page.getByText(/^Last research /u)).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(capital(page, "Shares outstanding")).toContainText("press, 2026-11-21");
 });

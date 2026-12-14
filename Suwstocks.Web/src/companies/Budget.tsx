@@ -31,6 +31,7 @@ function BudgetChoice({
     onValueChange: (value: BudgetProfile) => void;
     disabled?: boolean;
 }) {
+    const chosen = options.find((option) => option.profile === value);
     return (
         <div className="flex flex-col gap-1">
             <SegmentedControl
@@ -43,11 +44,7 @@ function BudgetChoice({
                 onValueChange={onValueChange}
                 disabled={disabled}
             />
-            <ul aria-label={text.budget.workers} className="flex flex-col text-xs text-muted-foreground">
-                {options.map((option) => (
-                    <li key={option.profile}>{text.budget.worker(option.profile, option.model, option.thinking)}</li>
-                ))}
-            </ul>
+            {chosen !== undefined && <p className="text-xs text-muted-foreground">{text.budget.worker(chosen.model, chosen.thinking)}</p>}
         </div>
     );
 }

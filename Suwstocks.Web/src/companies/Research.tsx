@@ -6,7 +6,7 @@ import { useNow } from "../api/clock";
 import { when } from "../screen/when";
 import { text } from "../text/text";
 import { checksQuery, type CompanyCheck, type ResearchAnswer, type ResearchFailure, researchQuery, type ResearchRun } from "./api";
-import { type CompanyEvent, type CompanyKnowledge, emptyFields } from "./knowledge";
+import { type CompanyEvent, type CompanyKnowledge, emptyFields, factCount } from "./knowledge";
 import { companyPath } from "../screen/screens";
 
 const { research } = text;
@@ -61,15 +61,8 @@ function Failed({ failure, check }: { failure: ResearchFailure; check: CompanyCh
 function Finished({ run, endedAt, known, events }: { run: ResearchRun; endedAt: string; known: CompanyKnowledge; events: CompanyEvent[] }) {
     return (
         <div className="flex flex-col gap-2 text-muted-foreground">
-            <p>
-                {research.finished(
-                    ENDED.format(new Date(endedAt)),
-                    Number(run.facts),
-                    Number(run.events),
-                    Number(run.documents),
-                    emptyFields(known, events),
-                )}
-            </p>
+            <p>{research.known(factCount(known), events.length, emptyFields(known, events))}</p>
+            <p>{research.lastRun(ENDED.format(new Date(endedAt)), Number(run.facts), Number(run.events), Number(run.documents))}</p>
             <Questions run={run} />
         </div>
     );

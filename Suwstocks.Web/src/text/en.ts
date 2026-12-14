@@ -54,9 +54,7 @@ export const en = {
             Schemas["ModelThinking"],
             string
         >,
-        workers: "Who researches at each profile",
-        worker: (profile: Schemas["BudgetProfile"], model: string, thinking: Schemas["ModelThinking"]) =>
-            `${en.budget.profiles[profile]}: ${model}, ${en.budget.thinking[thinking]}`,
+        worker: (model: string, thinking: Schemas["ModelThinking"]) => `Researched by ${model}, ${en.budget.thinking[thinking]}`,
     },
     screen: {
         failed: "Could not load",
@@ -415,13 +413,22 @@ export const en = {
     },
     research: {
         running: (time: string) => `Research running since ${time}`,
-        finished: (when: string, facts: number, events: number, documents: number, empty: number) =>
+        known: (facts: number, events: number, empty: number) =>
             [
-                `Researched ${when}: ${counted(facts, "fact", "facts")}`,
+                `Knowledge: ${counted(facts, "fact", "facts")}`,
                 events > 0 ? ` and ${counted(events, "event", "events")}` : "",
-                ` from ${counted(documents, "document", "documents")}`,
                 empty > 0 ? `, ${counted(empty, "field", "fields")} without data.` : ".",
             ].join(""),
+        lastRun: (when: string, facts: number, events: number, documents: number) =>
+            facts + events === 0
+                ? `Last research ${when} found nothing new.`
+                : [
+                      `Last research ${when} added `,
+                      [facts > 0 ? counted(facts, "fact", "facts") : "", events > 0 ? counted(events, "event", "events") : ""]
+                          .filter((part) => part !== "")
+                          .join(" and "),
+                      ` from ${counted(documents, "document", "documents")}.`,
+                  ].join(""),
         news: (count: number) => `Read ${counted(count, "news item", "news items")} about the company and its competitors.`,
         searches: (count: number) => (count === 0 ? "Did not search the web." : `Searched the web ${counted(count, "time", "times")}.`),
         searchUnavailable: (count: number) =>

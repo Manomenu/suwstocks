@@ -4,6 +4,7 @@ import path from "node:path";
 import { chromium, type Page } from "@playwright/test";
 
 import { BLOCKS, GROUPS } from "./blocks/index.ts";
+import { type Span, speedUpWaits } from "./fast.ts";
 import { Mistake, parse, type Plan, usage } from "./parse.ts";
 
 const DEFAULT_URL = "http://127.0.0.1:3370";
@@ -24,6 +25,7 @@ const MODES = {
         files: `  .artifacts/record/<name>.webm           the video, ${SIZE.width}x${SIZE.height}, one short beat between blocks
   .artifacts/record/<name>-<label>.png    one screenshot per --shot
   A click and a typed field get an orange ring, so the viewer sees where it happened.
+  A wait for the app (such as a research in --next-replay-day) is sped up to two seconds of the video.
   A block that fails (a text that never shows, a button that is not there) stops the recording
   and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
   never present that video.
@@ -143,10 +145,17 @@ async function run(mode: Mode, plan: Plan): Promise<string | null> {
     });
     context.setDefaultTimeout(STEP_TIMEOUT_MS);
     const page = await context.newPage();
+    const started = Date.now();
+    const waits: Span[] = [];
     const stage = {
         page,
         shot: async (label: string) => {
             await page.screenshot({ path: path.join(folder, `${plan.name}-${label}.png`) });
+        },
+        waiting: async (wait: () => Promise<void>) => {
+            const from = (Date.now() - started) / 1000;
+            await wait();
+            waits.push({ from, to: (Date.now() - started) / 1000 });
         },
     };
     let failure: string | null = null;
@@ -170,8 +179,10 @@ async function run(mode: Mode, plan: Plan): Promise<string | null> {
     }
     const recorded = page.video();
     await context.close();
-    await recorded?.saveAs(path.join(ROOT, made(mode, plan.name, failure !== null)));
+    const saved = path.join(ROOT, made(mode, plan.name, failure !== null));
+    await recorded?.saveAs(saved);
     await recorded?.delete();
+    if (recorded) await speedUpWaits(saved, waits);
     await browser.close();
     return failure;
 }

@@ -146,6 +146,18 @@ export const page = {
             throw new Error(`the text "${arg(args, 0)}" did not come into view by scrolling down`);
         },
     },
+    "read-to-end": {
+        args: [],
+        does: "scroll down slowly, at a pace a viewer can read, to the end of the page; for content whose last text is not known ahead",
+        run: async (stage) => {
+            const body = stage.page.locator("main").or(stage.page.locator("body")).first();
+            for (let step = 0; step < MAX_READ_STEPS; step++) {
+                const moved = await body.evaluate(scrollTowards, { pixels: READ_STEP_PX, endWithin: 0 });
+                if (!moved) return;
+                await stage.page.waitForTimeout(READ_STEP_MS);
+            }
+        },
+    },
     pause: {
         args: ["seconds"],
         does: "hold the picture, so the viewer can read the screen",

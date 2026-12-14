@@ -428,23 +428,6 @@ export const en = {
             count === 0
                 ? "Web search was not working, so the research went on without it."
                 : `Searched the web ${counted(count, "time", "times")}, then web search stopped working and the research went on without it.`,
-        questions: (total: number, found: number) =>
-            `The researcher went through ${counted(total, "question", "questions")} and found something for ${found}.`,
-        allQuestions: "All the researcher's questions",
-        foundMark: "found",
-        nothingMark: "nothing",
-        questionKinds: {
-            assumption: (subject: string) => `Did anything touch the assumption “${subject}”?`,
-            competitor: (subject: string) => `What did the competitor ${subject} do?`,
-            "revenue-engine": (subject: string) => `What changed in the revenue engine “${subject}”?`,
-            "cost-line": (subject: string) => `What changed in the cost line “${subject}”?`,
-            initiative: (subject: string) => `How did the initiative “${subject}” move on?`,
-            legal: () => "Did anyone sue the company or open proceedings?",
-            announcement: () => "What did the company announce?",
-            "price-move": () => "Did the price move unusually, and why?",
-            "outside-thesis": () => "Did anything important happen outside the thesis?",
-            own: (subject: string) => `Own question: ${subject}`,
-        } satisfies Record<Schemas["QuestionKind"], (subject: string) => string>,
         failed: (reason: string) => `Research stopped. ${reason}`,
         failedRetry: (reason: string, when: string) => `Research stopped. ${reason} The app will try again ${when}.`,
         failures: {

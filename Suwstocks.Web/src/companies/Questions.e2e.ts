@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { EVIDENCE } from "../../e2e/actions";
 
 import { claudeResearches, ownerResearches, researchEnded, type Run, scriptResearch, WHILE_RESEARCHING } from "../../e2e/research";
@@ -44,32 +44,41 @@ async function followed(page: Page): Promise<void> {
     await researchEnded(page, BRANNOCK);
 }
 
-async function researched(page: Page, state: "finished" | "failed"): Promise<void> {
+async function researched(page: Page, state: "finished" | "failed"): Promise<Run> {
     await claudeResearches(BRANNOCK);
+    let ended: Run | undefined;
     await expect
         .poll(async () => {
             const runs = (await (await page.request.get("/api/research")).json()) as Run[];
-            return runs.find((run) => run.ticker === BRANNOCK)?.state.kind;
+            ended = runs.find((run) => run.ticker === BRANNOCK);
+            return ended?.state.kind;
         }, WHILE_RESEARCHING)
         .toBe(state);
+    if (ended === undefined) throw new Error(`no research of ${BRANNOCK}`);
+    return ended;
 }
 
-function allQuestions(page: Page): Locator {
-    return page.getByRole("list", { name: research.allQuestions, exact: true }).getByRole("listitem");
+function asked(run: Run): string[] {
+    return run.questions.map((question) => `${question.kind} ${question.subject ?? ""}`.trim());
 }
 
-test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of a company with a thesis reads the news of the company and each competitor, walks a question for each part of its ontology and says where it found something", async ({
+test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of a company with a thesis reads the news of the company and each competitor, walks a question for each part of its ontology, keeps where it found something, and the company page does not list the questions", async ({
     page,
 }) => {
     await followed(page);
     await page.goto(`/companies/${BRANNOCK}`);
 
-    await researched(page, "finished");
+    const first = await researched(page, "finished");
 
-    await expect(page.getByText(`${research.news(2)} ${research.searches(0)} ${research.questions(5, 1)}`, { exact: true })).toBeVisible();
-    await expect(page.getByRole("list", { name: research.questions(5, 1), exact: true })).toContainText(
-        `${research.questionKinds.legal()} A lawsuit described in the news: Brannock Optics faces a patent suit over its lens coating.`,
-    );
+    await expect(page.getByText(`${research.news(2)} ${research.searches(0)}`, { exact: true })).toBeVisible();
+    expect(first.questions).toHaveLength(5);
+    expect(first.questions.filter((question) => question.found)).toEqual([
+        expect.objectContaining({
+            kind: "legal",
+            answer: "A lawsuit described in the news: Brannock Optics faces a patent suit over its lens coating.",
+        }),
+    ]);
+    await expect(page.getByText("A lawsuit described in the news", { exact: false })).toHaveCount(0);
 
     await act(page, "record-observation", {
         company: BRANNOCK,
@@ -78,15 +87,11 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
         value: { text: "soczewki do aparatów" },
         source: { url: "https://example.com/condor-arena", kind: "press", title: "Condor", publishedOn: "2026-11-02", evidence: EVIDENCE },
     });
-    await researched(page, "finished");
+    const second = await researched(page, "finished");
 
-    await expect(page.getByText(`${research.news(3)} ${research.searches(0)} ${research.questions(6, 1)}`, { exact: true })).toBeVisible(
-        WHILE_RESEARCHING,
-    );
-    await page.getByText(research.allQuestions, { exact: true }).click();
-    await expect(allQuestions(page)).toHaveCount(6);
-    await expect(allQuestions(page).first()).toContainText(research.questionKinds.assumption(CLAIM));
-    await expect(allQuestions(page).nth(1)).toContainText(research.questionKinds.competitor("Condor Glass Inc. (CNDR)"));
+    await expect(page.getByText(`${research.news(3)} ${research.searches(0)}`, { exact: true })).toBeVisible(WHILE_RESEARCHING);
+    expect(asked(second).slice(0, 2)).toEqual([`assumption ${CLAIM}`, "competitor Condor Glass Inc. (CNDR)"]);
+    expect(second.questions).toHaveLength(6);
 });
 
 test("AC-thesis-threads-36: a finish that leaves a question unanswered is refused, and the research finishes once every question has an answer, nothing found included", async ({
@@ -101,9 +106,9 @@ test("AC-thesis-threads-36: a finish that leaves a question unanswered is refuse
     ]);
     await page.goto(`/companies/${BRANNOCK}`);
 
-    await researched(page, "finished");
+    const run = await researched(page, "finished");
 
-    await page.getByText(research.allQuestions, { exact: true }).click();
-    await expect(allQuestions(page).first()).toContainText(nothing);
+    expect(run.questions.map((question) => question.answer)).toContain(nothing);
+    expect(run.questions.every((question) => question.answer !== null)).toBe(true);
     await expect(page.getByText(research.failures["question-skipped"], { exact: false })).toHaveCount(0);
 });

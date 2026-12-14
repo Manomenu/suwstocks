@@ -13,7 +13,6 @@ type Schemas = components["schemas"];
 export type Company = Schemas["Company"];
 export type JournalEntry = Schemas["JournalEntry"];
 export type ResearchRun = Schemas["ResearchRun"];
-export type ResearchAnswer = Schemas["ResearchAnswer"];
 export type ResearchFailure = Schemas["ResearchFailure"];
 export type CompanyCheck = Schemas["CompanyCheck"];
 export type ListedCompany = Schemas["ListedCompany"];

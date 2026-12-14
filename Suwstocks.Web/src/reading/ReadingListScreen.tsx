@@ -9,7 +9,7 @@ import { ActionLabel } from "../screen/ActionLabel";
 import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
-import { Now, TimelineEntry } from "../screen/Timeline";
+import { ThreadTimeline, TimelineEntry } from "../screen/Timeline";
 import { useShortcuts } from "../screen/useShortcuts";
 import { when } from "../screen/when";
 import { editText, text } from "../text/text";
@@ -50,12 +50,7 @@ function ThreadLines({ entry, onOpen }: { entry: ReadingEntry; onOpen: () => voi
     const opening = thread.opening;
     return (
         <div className="flex flex-col">
-            <Now />
-            <ol aria-label={threads.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
-                {thread.fresh.map((one, index) => (
-                    <TimelineEntry key={one.id} entry={one} first={index === 0} />
-                ))}
-            </ol>
+            <ThreadTimeline entries={thread.fresh} />
             {opening !== null && (
                 <>
                     <p className="ml-[5px] border-l-2 border-dashed border-muted-foreground/40 py-3 pl-5 text-sm text-muted-foreground">
@@ -169,27 +164,23 @@ function EntryItem({
             {failure !== null && <Alert variant="destructive">{failure}</Alert>}
             {entry.proposal !== null && (
                 <div className="flex gap-2">
-                    {
-                        <>
-                            <Button
-                                type="button"
-                                onClick={() => {
-                                    onDecide(true);
-                                }}
-                            >
-                                <ActionLabel action="accept" />
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => {
-                                    onDecide(false);
-                                }}
-                            >
-                                <ActionLabel action="reject" />
-                            </Button>
-                        </>
-                    }
+                    <Button
+                        type="button"
+                        onClick={() => {
+                            onDecide(true);
+                        }}
+                    >
+                        <ActionLabel action="accept" />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                            onDecide(false);
+                        }}
+                    >
+                        <ActionLabel action="reject" />
+                    </Button>
                 </div>
             )}
         </li>

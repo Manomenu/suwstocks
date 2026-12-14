@@ -81,7 +81,7 @@ function Selected({ marker }: { marker: Marker }) {
                     </ThreadTitle>
                     {state !== null && <span className="text-sm text-muted-foreground">{state}</span>}
                 </h2>
-                <ThreadTimeline thread={thread} />
+                <ThreadTimeline entries={thread.timeline} />
             </article>
         );
     }

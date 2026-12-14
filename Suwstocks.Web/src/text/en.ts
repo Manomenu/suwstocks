@@ -174,7 +174,6 @@ export const en = {
         proposal: "proposed thesis change",
         pinnedProposal: (edit: string) => `proposed thesis change: ${edit}`,
         assumption: (claim: string, state: string) => `“${claim}” ${state}`,
-        sources: (count: number) => counted(count, "source", "sources"),
         timeline: "Timeline",
         now: "now",
         unread: "unread",

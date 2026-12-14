@@ -25,7 +25,7 @@ const VERDICT_TEXT = {
     noise: "text-muted-foreground",
 } as const;
 
-export function Now() {
+function Now() {
     return (
         <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span aria-hidden className="ml-px h-0 w-0 border-x-[6px] border-b-[9px] border-x-transparent border-b-muted-foreground" />
@@ -75,12 +75,12 @@ export function TimelineEntry({ entry, first, faded = false }: { entry: Entry; f
     );
 }
 
-export function ThreadTimeline({ thread }: { thread: CompanyThread }) {
+export function ThreadTimeline({ entries }: { entries: Entry[] }) {
     return (
         <div className="flex flex-col">
             <Now />
             <ol aria-label={words.timeline} className="ml-[5px] flex flex-col border-l-2 border-muted-foreground/40">
-                {thread.timeline.map((entry, index) => (
+                {entries.map((entry, index) => (
                     <TimelineEntry key={entry.id} entry={entry} first={index === 0} />
                 ))}
             </ol>

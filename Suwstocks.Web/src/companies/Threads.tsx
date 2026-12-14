@@ -50,7 +50,7 @@ function ThreadItem({
                     <ActionLabel action="closeAsNoise" />
                 </Button>
             </div>
-            <ThreadTimeline thread={thread} />
+            <ThreadTimeline entries={thread.timeline} />
         </article>
     );
 }

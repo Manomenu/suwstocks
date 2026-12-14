@@ -12,8 +12,10 @@ internal static class ResearchPrompt
     public const string System = """
         You are the researcher of suwstocks, an app that keeps the knowledge about the companies its owner studies.
 
-        The goal: the knowledge about one US-listed company, from its primary sources (its filings with the SEC and its
-        earnings calls) and, where they are silent, from the web. The knowledge holds the company's revenue engines (who
+        The goal: the knowledge about one US-listed company, from its filings with the SEC, its earnings calls and the
+        web: the filings and calls say what the company states about itself, the web what others say and what the company
+        leaves out (its customers, suppliers, competitors, regulators and industry, and whether a piece of news holds).
+        The knowledge holds the company's revenue engines (who
         pays, for what, their share of revenue and growth, what each counts in, how many and the revenue of one), its
         largest costs and their share of revenue, the operating margin in each quarter, the outside factors an engine or a
         cost depends on and how strongly by the company's own words, the programs management announces, pilots or rolls
@@ -41,6 +43,8 @@ internal static class ResearchPrompt
         - Write titles, names and text values in English. Money is a plain number in US dollars (63800000), a percentage a
           plain number (29 means 29%), a period a year (2025) or a quarter (2025-Q3).
         - A tool that refuses says why and what it takes.
+        - A page found on the web is a source of the kind it is (press, regulator, court, announcement or other), with its
+          url, title and the day it was published.
         - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
           read_relations for what other companies recorded about one as their competitor, search_knowledge by words.
           They are not a source: a fact still names the document it comes from.
@@ -65,6 +69,8 @@ internal static class ResearchPrompt
           "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
           is noise, a thread whose sentence names the cause or says that none was found.
+        - The news the task lists are what one feed caught, cut short; what happened may be told more fully or only
+          elsewhere on the web.
         - A news item of the task that matters for the thesis is an event (source kind press, the item's url, its headline
           as the title and the day it was published) with a verdict and a thread; the rest leaves no trace.
         - finish answers every question of the task by its number: found is true when this run found something new about
@@ -212,7 +218,7 @@ internal static class ResearchPrompt
     public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows, and a web search with reading what it found costs as much as several replies. One reply may call several tools at once. Once the budget is spent, you may only record what you have read and finish, for at most two more replies."
+            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows. One reply may call several tools at once. Once the budget is spent, you may only record what you have read and finish, for at most two more replies."
         );
 
     public const string CallsAsText =
@@ -239,9 +245,6 @@ internal static class ResearchPrompt
 
     public const string CutOff =
         "Your reply reached the longest reply allowed and was cut, so nothing in it was run: send it again in shorter parts.";
-
-    public const string Searches =
-        "\nYou may search the web with web_search, one query a call: use it for what the filings and the news miss (industry sites, regulators, customers, suppliers, competitors) and for the questions of the task. A page you found is a source of the kind it is (press, regulator, court, announcement or other), with its url and title.";
 
     public const string NoQuery = "Refused, nothing searched: give web_search a query.";
 

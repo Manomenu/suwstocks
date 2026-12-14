@@ -175,7 +175,6 @@ internal sealed partial class Researcher(
         var task =
             ResearchPrompt.Task(company, today)
             + ResearchPrompt.Budget(budget)
-            + ResearchPrompt.Searches
             + (judges ? "" : ResearchPrompt.Required(await tools.MissingAsync([], cancellationToken)));
         List<ChatMessage> conversation = judges
             ?
@@ -397,7 +396,8 @@ internal sealed partial class Researcher(
                 var called = workLog.Now;
                 var outcome =
                     call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, tally, trail, cancellationToken)
-                    : tally.Exhausted && !ClosingTools.Contains(call.Function.Name) ? ToolOutcome.Answer(ResearchPrompt.FinishOnly)
+                    : tally.Exhausted && !ClosingTools.Contains(call.Function.Name)
+                        ? ToolOutcome.Refused(ResearchRefusal.BudgetSpent, ResearchPrompt.FinishOnly)
                     : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
                 if (logger.IsEnabled(LogLevel.Information))
@@ -437,15 +437,15 @@ internal sealed partial class Researcher(
     {
         if (QueryOf(call) is not { Length: > 0 } query)
         {
-            return ToolOutcome.Answer(ResearchPrompt.NoQuery);
+            return ToolOutcome.Refused(ResearchRefusal.QueryMissing, ResearchPrompt.NoQuery);
         }
         if (tally.Exhausted)
         {
-            return ToolOutcome.Answer(ResearchPrompt.SearchOverBudget);
+            return ToolOutcome.Refused(ResearchRefusal.BudgetSpent, ResearchPrompt.SearchOverBudget);
         }
         if (tally.SearchUnavailable)
         {
-            return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
+            return ToolOutcome.Refused(ResearchRefusal.SearchUnavailable, ResearchPrompt.SearchUnavailable);
         }
         var asked = workLog.Now;
         var reply = await web.SearchAsync(
@@ -457,7 +457,7 @@ internal sealed partial class Researcher(
         {
             tally.SearchUnavailable = true;
             LogSearchUnavailable(query, reply.Match(_ => SearchFailure.Unavailable, failure => failure));
-            return ToolOutcome.Answer(ResearchPrompt.SearchUnavailable);
+            return ToolOutcome.Refused(ResearchRefusal.SearchUnavailable, ResearchPrompt.SearchUnavailable);
         }
         await workLog.WriteAsync(trail.Search(asked, workLog.Now, found.Cost));
         tally.Spent += found.Cost;

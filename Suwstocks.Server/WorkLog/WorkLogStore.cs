@@ -79,7 +79,7 @@ internal sealed partial class WorkLogStore(IConfiguration configuration, TimePro
         );
         insert.Parameters.Add(Nullable(line.Items));
         insert.Parameters.Add(Nullable(line.Bytes));
-        insert.Parameters.Add(Nullable(line.Refusal is { } refusal ? KebabCase.Of(refusal) : null));
+        insert.Parameters.Add(Nullable(line.Refusal));
         insert.Parameters.Add(Nullable(line.Journal));
         insert.Parameters.Add(Nullable(line.CostUsd));
         insert.Parameters.Add(Nullable(line.Searches));

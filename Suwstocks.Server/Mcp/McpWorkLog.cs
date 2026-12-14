@@ -102,11 +102,9 @@ internal static partial class McpWorkLog
         return null;
     }
 
-    private static ActionRefusal? RefusalOf(string text) =>
+    private static string? RefusalOf(string text) =>
         RefusalReason().Match(text) is { Success: true } match
-            ? Enum.GetValues<ActionRefusal>()
-                .Cast<ActionRefusal?>()
-                .FirstOrDefault(reason => KebabCase.Of(reason.GetValueOrDefault()) == match.Groups[1].Value)
+            ? Enum.GetValues<ActionRefusal>().Select(KebabCase.Of).FirstOrDefault(reason => reason == match.Groups[1].Value)
             : null;
 
     [GeneratedRegex(@"^Refused \(([a-z-]+)\)")]

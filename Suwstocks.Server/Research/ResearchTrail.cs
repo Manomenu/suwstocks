@@ -46,6 +46,7 @@ internal sealed class ResearchTrail(string company, long run)
             Run: run,
             Input: outcome.Journal is null ? InputOf(function.Arguments) : null,
             Bytes: Encoding.UTF8.GetByteCount(outcome.Result),
+            Refusal: outcome.Refusal,
             Journal: outcome.Journal,
             Ms: MillisecondsBetween(called, answered)
         );

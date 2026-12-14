@@ -14,7 +14,7 @@ internal sealed record WorkLine(
     JsonElement? Input = null,
     int? Items = null,
     int? Bytes = null,
-    ActionRefusal? Refusal = null,
+    string? Refusal = null,
     long? Journal = null,
     decimal? CostUsd = null,
     int? Searches = null,

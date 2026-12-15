@@ -13,32 +13,42 @@ const ON_THE_STACK = (process.env["SUWGATE_STACK_URL"] ?? "") !== "";
 
 type Run = components["schemas"]["ResearchRun"];
 
-function workers(page: Page, label: string) {
-    return page
-        .getByRole("radiogroup", { name: label, exact: true })
-        .locator("xpath=..")
-        .getByRole("list", { name: text.budget.workers })
-        .getByRole("listitem");
+function chooses(page: Page, label: string) {
+    const choice = page.getByRole("radiogroup", { name: label, exact: true });
+    return {
+        worker: choice.locator("xpath=..").getByText(/^Researched by /u),
+        pick: (profile: components["schemas"]["BudgetProfile"]) =>
+            choice.getByRole("radio", { name: new RegExp(`^${text.budget.profiles[profile]} `, "u") }).click(),
+    };
 }
 
 const SET_FOR_EACH_PROFILE = [
-    "Light: DeepSeek V4 Flash, default thinking",
-    "Recommended: DeepSeek V4 Flash, medium thinking",
-    "Extended: DeepSeek V4 Flash, deep thinking",
-];
+    ["light", "Researched by DeepSeek V4 Flash, default thinking"],
+    ["extended", "Researched by DeepSeek V4 Flash, deep thinking"],
+    ["recommended", "Researched by DeepSeek V4 Flash, medium thinking"],
+] as const;
 
-test("AC-claude-api-researcher-4 under each budget profile you see the model and the depth of its thinking", async ({ page }) => {
+async function showsEachWorker(page: Page, label: string) {
+    const choice = chooses(page, label);
+    await expect(choice.worker).toHaveText("Researched by DeepSeek V4 Flash, medium thinking");
+    for (const [profile, worker] of SET_FOR_EACH_PROFILE) {
+        await choice.pick(profile);
+        await expect(choice.worker).toHaveText(worker);
+    }
+}
+
+test("AC-claude-api-researcher-4 under the chosen budget profile you see its model and the depth of its thinking", async ({ page }) => {
     test.skip(ON_THE_STACK, "the browser tests set a different thinking for each profile; the stack keeps the settings of the app");
     await page.goto("/companies/OPSM");
 
     await addHere(page);
     await page.getByRole("button", { name: text.buttons.researchFirst, exact: true }).click();
 
-    await expect(workers(page, text.budget.research)).toHaveText(SET_FOR_EACH_PROFILE);
+    await showsEachWorker(page, text.budget.research);
     await page.getByRole("dialog").getByRole("button", { name: text.buttons.startResearch, exact: true }).click();
     await researchEnded(page, "OPSM");
     await page.reload();
-    await expect(workers(page, text.budget.daily)).toHaveText(SET_FOR_EACH_PROFILE);
+    await showsEachWorker(page, text.budget.daily);
 });
 
 const OPUSCOST = "OPCS";

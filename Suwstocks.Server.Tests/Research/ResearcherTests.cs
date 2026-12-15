@@ -440,7 +440,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task The_run_ends_finished_two_replies_after_its_budget_is_spent_and_a_read_is_cut_to_the_size_limit()
+    public async Task The_run_ends_finished_two_replies_after_what_is_left_covers_only_closing_and_a_read_is_cut_to_the_size_limit()
     {
         await using var limited = With(App, new() { ["Research:MaxCharactersPerRead"] = "1000" });
         await ResearchedAsync(limited, Halvard, ModelTurn.CallsTools(Shares(Filing())), ModelTurn.CallsTools(Finish()));
@@ -451,7 +451,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             Halvard,
             ModelTurn.CallsTool("read_filing", Arguments(new { accessionNumber = AnnualReport })) with
             {
-                Cost = 0.02m,
+                Cost = 0.01m,
             },
             ModelTurn.CallsTool("list_filings", "{}") with
             {
@@ -563,15 +563,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             Halvard,
             ModelTurn.CallsTools(ReadAt(0), ReadAt(10), ReadAt(20), ReadAt(30)) with
             {
-                Cost = 0.01m,
+                Cost = 0.005m,
             },
             ModelTurn.CallsTools(noteAcquisitions) with
             {
-                Cost = 0.01m,
+                Cost = 0.005m,
             },
             ModelTurn.CallsTools(ReadAt(30), ReadAt(40), ReadAt(50), noteAcquisitions, ReadAt(60), Shares(Filing())) with
             {
-                Cost = 0.01m,
+                Cost = 0.005m,
             },
             ModelTurn.CallsTools(ReadAt(0)) with
             {
@@ -746,7 +746,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
     }
 
     [Fact]
-    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_after_the_budget_is_spent()
+    public async Task Each_web_search_call_runs_one_search_whose_cost_counts_and_none_runs_without_a_query_or_once_the_budget_is_kept_for_closing()
     {
         await using var tight = With(App, new() { ["Research:Budgets:OpenRouter:Recommended:First"] = "0.0015" });
         var before = App.Twin.OpenRouter.Received.Count;
@@ -757,7 +757,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
             Halvard,
             ModelTurn.CallsTools(WebSearch("halvard calibration market"), WebSearch("halvard customers"), new("web_search", "")) with
             {
-                Cost = 0.001m,
+                Cost = 0.0004m,
             },
             ModelTurn.CallsTools(Shares(Filing())) with
             {

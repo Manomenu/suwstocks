@@ -4,14 +4,14 @@ namespace Suwstocks.Server.Tests.Research;
 
 public sealed class ResearchPhasesTests
 {
-    private static readonly bool[] SpentAfterEachTurn = [false, false, true, true, true, true];
+    private static readonly bool[] ClosingAfterEachTurn = [false, false, true, true, true, true];
 
     [Fact]
-    public void A_research_works_until_its_budget_is_spent_then_finishes_in_two_turns_and_closes()
+    public void A_research_works_until_what_is_left_of_its_budget_covers_only_closing_then_finishes_in_two_turns_and_closes()
     {
-        var phases = SpentAfterEachTurn.Aggregate(new List<ResearchPhase> { ResearchPhase.Working }, (seen, exhausted) =>
+        var phases = ClosingAfterEachTurn.Aggregate(new List<ResearchPhase> { ResearchPhase.Working }, (seen, closing) =>
         {
-            seen.Add(ResearchPhases.Next(seen[^1], exhausted));
+            seen.Add(ResearchPhases.Next(seen[^1], closing));
             return seen;
         });
 

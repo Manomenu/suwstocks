@@ -21,7 +21,12 @@ internal static class AnthropicWire
             },
         };
 
-    public static async Task<(HttpStatusCode Status, JsonElement Body)> CreateAsync(AnthropicTarget target, string? key, object body)
+    public static async Task<(HttpStatusCode Status, JsonElement Body)> CreateAsync(
+        AnthropicTarget target,
+        string? key,
+        object body,
+        IReadOnlyList<string>? betas = null
+    )
     {
         var cancellation = TestContext.Current.CancellationToken;
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(target.BaseAddress, "v1/messages"))
@@ -29,6 +34,10 @@ internal static class AnthropicWire
             Content = JsonContent.Create(body),
         };
         request.Headers.Add("anthropic-version", Version);
+        if (betas is [_, ..])
+        {
+            request.Headers.Add("anthropic-beta", string.Join(',', betas));
+        }
         if (key is not null)
         {
             request.Headers.Add("x-api-key", key);

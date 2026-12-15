@@ -8,6 +8,8 @@ public abstract class AnthropicConformance
 {
     private const int ReplyTokens = 2048;
     private static readonly string[] NullableObject = ["object", "null"];
+    private const string ToolChanges = "inline-tools-2026-09-15";
+    private const string EffortChanges = "mid-conversation-output-config-2026-07-01";
 
     internal abstract AnthropicTarget Target { get; }
 
@@ -186,6 +188,58 @@ public abstract class AnthropicConformance
         Assert.Equal(HttpStatusCode.BadRequest, status);
         Assert.Equal("invalid_request_error", body.GetProperty("error").GetProperty("type").GetString());
     }
+
+    [Fact]
+    public async Task A_web_tool_withdrawn_and_the_effort_lowered_in_the_conversation_is_accepted_with_their_betas()
+    {
+        Target.Prepare(ModelTurn.Says("ok"));
+
+        var (status, _) = await AnthropicWire.CreateAsync(Target, Target.Key, Withdrawing(), [ToolChanges, EffortChanges]);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+    }
+
+    [Fact]
+    public async Task A_web_tool_withdrawn_in_the_conversation_without_the_betas_is_400()
+    {
+        var (status, body) = await AnthropicWire.CreateAsync(Target, Target.Key, Withdrawing());
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal("invalid_request_error", body.GetProperty("error").GetProperty("type").GetString());
+    }
+
+    private object Withdrawing() =>
+        new
+        {
+            model = Target.Model,
+            max_tokens = ReplyTokens,
+            output_config = new { effort = "medium" },
+            tools = new object[]
+            {
+                AnthropicWire.Tool("find_ticker"),
+                new { type = "web_search_20260209", name = "web_search" },
+                new { type = "web_fetch_20260209", name = "web_fetch" },
+            },
+            messages = new object[]
+            {
+                new { role = "user", content = "Answer with the single word: ok" },
+                new
+                {
+                    role = "system",
+                    content = new[]
+                    {
+                        new { type = "tool_removal", tool = new { type = "tool_reference", name = "web_search" } },
+                        new { type = "tool_removal", tool = new { type = "tool_reference", name = "web_fetch" } },
+                    },
+                },
+                new
+                {
+                    role = "system",
+                    content = Array.Empty<object>(),
+                    output_config = new { effort = "low" },
+                },
+            },
+        };
 
     private object WithTools(object[] tools, params object[] messages) =>
         new

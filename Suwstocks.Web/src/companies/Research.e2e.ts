@@ -364,8 +364,13 @@ test("AC-company-knowledge-33: a research that reads until its last turn still e
     expect(reads[3]?.content).toMatch(/^Characters /u);
     expect(reads[4]?.content).toMatch(/^Noted as not found: net-debt/u);
     expect(reads[5]?.content).toMatch(/^Characters /u);
-    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: the budget is spent/u);
-    expect(last?.messages.some((message) => message.role === "user" && message.content?.startsWith("The budget is spent"))).toBe(true);
+    expect(reads.at(-1)?.content).toMatch(/^Refused, nothing run: what is left of the budget is kept for closing/u);
+    expect(
+        last?.messages.some(
+            (message) =>
+                message.role === "user" && message.content?.startsWith("What is left of the budget covers only about two more replies"),
+        ),
+    ).toBe(true);
     const listed = last?.messages.find((message) => message.role === "tool")?.content ?? "";
     expect(listed).toContain('"form":"20-F"');
     expect(listed).not.toContain('"form":"4"');

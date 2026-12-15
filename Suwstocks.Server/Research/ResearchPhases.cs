@@ -2,10 +2,10 @@ namespace Suwstocks.Server.Research;
 
 internal static class ResearchPhases
 {
-    public static ResearchPhase Next(ResearchPhase phase, bool exhausted) =>
+    public static ResearchPhase Next(ResearchPhase phase, bool closing) =>
         phase switch
         {
-            ResearchPhase.Working when exhausted => ResearchPhase.Finishing,
+            ResearchPhase.Working when closing => ResearchPhase.Finishing,
             ResearchPhase.Working => ResearchPhase.Working,
             ResearchPhase.Finishing => ResearchPhase.LastTurn,
             ResearchPhase.LastTurn => ResearchPhase.Closed,

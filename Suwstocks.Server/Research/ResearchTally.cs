@@ -21,6 +21,7 @@ internal sealed class ResearchTally
 
     private const int SpikeTimesTypical = 5;
     private const int StepsBeforeSpike = 3;
+    private const int ClosingSteps = 2;
 
     private readonly List<decimal> steps = [];
 
@@ -41,7 +42,13 @@ internal sealed class ResearchTally
             : null;
     }
 
-    public bool Exhausted => Spent >= Budget;
+    public bool Closing
+    {
+        get => field = field || Spent + ClosingReserve >= Budget;
+        private set;
+    }
+
+    private decimal ClosingReserve => steps.Count == 0 ? 0 : ClosingSteps * steps.TakeLast(ClosingSteps).Average();
 
     public BudgetOver Over() =>
         Budget is { } budget && budget > 0

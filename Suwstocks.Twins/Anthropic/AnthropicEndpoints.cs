@@ -8,6 +8,9 @@ internal static class AnthropicEndpoints
 {
     private const string BearerPrefix = "Bearer ";
     private const int CharactersPerToken = 4;
+    private const string WebSearch = "web_search";
+    private static readonly string[] ToolChanges = ["inline-tools-2026-09-15", "mid-conversation-tool-changes-2026-07-01"];
+    private const string EffortChanges = "mid-conversation-output-config-2026-07-01";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -47,7 +50,8 @@ internal static class AnthropicEndpoints
         {
             return Error(StatusCodes.Status400BadRequest, "The request body is not valid JSON");
         }
-        if (Problem(body, state) is { } problem)
+        var betas = context.Request.Headers["anthropic-beta"].ToString().Split(',', StringSplitOptions.TrimEntries);
+        if ((Problem(body, state) ?? SystemProblem(body, betas)) is { } problem)
         {
             return Error(StatusCodes.Status400BadRequest, problem);
         }
@@ -61,7 +65,7 @@ internal static class AnthropicEndpoints
             ModelTurnKind.Fails => Error(turn.Status, turn.Text),
             ModelTurnKind.FailsDuringGeneration => Error(StatusCodes.Status500InternalServerError, turn.Text),
             ModelTurnKind.Says or ModelTurnKind.CallsTools or ModelTurnKind.Refuses or ModelTurnKind.Pauses => Results.Json(
-                Message(body, turn, generation),
+                Message(body, Withdrawn(body).Contains(WebSearch) ? turn with { Searches = 0 } : turn, generation),
                 Wire
             ),
             _ => throw new UnreachableException($"The turn {turn.Kind} has no answer: add it here."),
@@ -152,6 +156,75 @@ internal static class AnthropicEndpoints
         }
         return null;
     }
+
+    private static string? SystemProblem(JsonElement body, string[] betas)
+    {
+        var messages = body.GetProperty("messages").EnumerateArray().ToList();
+        var declared = ToolNames(body).Split('+').ToHashSet(StringComparer.Ordinal);
+        for (var index = 0; index < messages.Count; index++)
+        {
+            var message = messages[index];
+            if (message.GetProperty("role").GetString() != "system")
+            {
+                continue;
+            }
+            var content = message.GetProperty("content");
+            List<JsonElement> blocks = content.ValueKind == JsonValueKind.Array ? [.. content.EnumerateArray()] : [];
+            if (message.TryGetProperty("output_config", out _) && !betas.Contains(EffortChanges))
+            {
+                return $"messages.{index}.output_config: Extra inputs are not permitted";
+            }
+            foreach (var block in blocks)
+            {
+                if (block.GetProperty("type").GetString() != "tool_removal")
+                {
+                    continue;
+                }
+                if (!ToolChanges.Any(betas.Contains))
+                {
+                    return $"messages.{index}.content: tool_removal blocks require a mid-conversation tool changes beta";
+                }
+                if (!declared.Contains(block.GetProperty("tool").GetProperty("name").GetString() ?? ""))
+                {
+                    return $"messages.{index}: tool_reference names a tool that is not declared in tools";
+                }
+            }
+            if (blocks.Count == 0 && content.ValueKind == JsonValueKind.Array)
+            {
+                continue;
+            }
+            var first = index;
+            while (first > 0 && messages[first - 1].GetProperty("role").GetString() == "system")
+            {
+                first--;
+            }
+            var last = index;
+            while (last + 1 < messages.Count && messages[last + 1].GetProperty("role").GetString() == "system")
+            {
+                last++;
+            }
+            if (first == 0 || messages[first - 1].GetProperty("role").GetString() != "user")
+            {
+                return $"messages.{index}: a system message with content must follow a user turn";
+            }
+            if (last + 1 < messages.Count && messages[last + 1].GetProperty("role").GetString() != "assistant")
+            {
+                return $"messages.{index}: a system message with content must end messages or be followed by an assistant turn";
+            }
+        }
+        return null;
+    }
+
+    private static HashSet<string> Withdrawn(JsonElement body) =>
+        body.GetProperty("messages")
+            .EnumerateArray()
+            .Where(message => message.GetProperty("role").GetString() == "system")
+            .Select(message => message.GetProperty("content"))
+            .Where(content => content.ValueKind == JsonValueKind.Array)
+            .SelectMany(content => content.EnumerateArray())
+            .Where(block => block.GetProperty("type").GetString() == "tool_removal")
+            .Select(block => block.GetProperty("tool").GetProperty("name").GetString() ?? "")
+            .ToHashSet(StringComparer.Ordinal);
 
     private static string ToolNames(JsonElement body) =>
         body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array

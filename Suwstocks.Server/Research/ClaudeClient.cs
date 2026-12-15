@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Anthropic;
 using Anthropic.Exceptions;
-using Anthropic.Models.Messages;
+using Anthropic.Models.Beta.Messages;
 using Microsoft.Extensions.Options;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Server.Replay;
@@ -27,6 +27,10 @@ internal sealed partial class ClaudeClient(
 
     private const int MostPauses = 5;
     private const string CreditBalance = "credit balance";
+    private const string ToolChanges = "inline-tools-2026-09-15";
+    private const string EffortChanges = "mid-conversation-output-config-2026-07-01";
+    private const string WebSearchTool = "web_search";
+    private const string WebFetchTool = "web_fetch";
 
     public string Name => options.Value.Chosen.Name;
 
@@ -48,8 +52,12 @@ internal sealed partial class ClaudeClient(
         {
             return Refused(ModelFailure.PriceUnknown, null);
         }
-        List<MessageParam> conversation = [.. Conversation(messages)];
-        List<ContentBlock> content = [];
+        List<OfferedTool> offeredTools = [.. Tools(tools)];
+        List<BetaMessageParam> conversation =
+        [
+            .. Conversation(messages, [.. offeredTools.Where(tool => tool.Web).Select(tool => tool.Name)]),
+        ];
+        List<BetaContentBlock> content = [];
         long input = 0,
             cacheWrite = 0,
             cacheRead = 0,
@@ -69,16 +77,16 @@ internal sealed partial class ClaudeClient(
         {
             for (var pause = 0; ; pause++)
             {
-                var reply = await client.Messages.Create(Request(messages, conversation, tools, thinking), cancellationToken);
+                var reply = await client.Beta.Messages.Create(Request(messages, conversation, offeredTools, thinking), cancellationToken);
                 content.AddRange(reply.Content);
                 input += reply.Usage.InputTokens;
                 cacheWrite += reply.Usage.CacheCreationInputTokens ?? 0;
                 cacheRead += reply.Usage.CacheReadInputTokens ?? 0;
                 output += reply.Usage.OutputTokens;
                 searches += reply.Usage.ServerToolUse?.WebSearchRequests ?? 0;
-                if (reply.StopReason == StopReason.PauseTurn && pause < MostPauses)
+                if (reply.StopReason == BetaStopReason.PauseTurn && pause < MostPauses)
                 {
-                    conversation.Add(new AssistantMessageParam { Content = Params(reply.Content) });
+                    conversation.Add(new BetaAssistantMessageParam { Content = Params(reply.Content) });
                     continue;
                 }
                 return ServiceReply<ModelReply, ModelRefusal>.Of(new ModelReply(Message(content), FinishOf(reply.StopReason), Paid()));
@@ -106,31 +114,32 @@ internal sealed partial class ClaudeClient(
 
     private MessageCreateParams Request(
         IReadOnlyList<ChatMessage> messages,
-        IReadOnlyList<MessageParam> conversation,
-        IReadOnlyList<ChatTool> tools,
+        IReadOnlyList<BetaMessageParam> conversation,
+        IReadOnlyList<OfferedTool> tools,
         ModelThinking thinking
     ) =>
         new()
         {
+            Betas = [ToolChanges, EffortChanges],
             Model = options.Value.Model,
             MaxTokens = options.Value.MaxReplyTokens,
             System = messages
                 .Where(message => message.Role == ChatRole.System)
-                .Select(message => new TextBlockParam { Text = message.Content ?? "" })
+                .Select(message => new BetaTextBlockParam { Text = message.Content ?? "" })
                 .ToList(),
             Messages = [.. conversation],
-            Tools = [.. Tools(tools)],
+            Tools = [.. tools.Select(tool => tool.Tool)],
             OutputConfig = thinking switch
             {
                 ModelThinking.Default => null,
-                ModelThinking.Medium => new OutputConfig { Effort = Effort.Medium },
-                ModelThinking.High => new OutputConfig { Effort = Effort.High },
+                ModelThinking.Medium => new BetaOutputConfig { Effort = Effort.Medium },
+                ModelThinking.High => new BetaOutputConfig { Effort = Effort.High },
                 _ => throw new UnreachableException($"The thinking {thinking} has no effort: add it here."),
             },
-            CacheControl = new CacheControlEphemeral(),
+            CacheControl = new BetaCacheControlEphemeral(),
         };
 
-    private IEnumerable<ToolUnion> Tools(IEnumerable<ChatTool> tools)
+    private IEnumerable<OfferedTool> Tools(IEnumerable<ChatTool> tools)
     {
         foreach (var tool in tools)
         {
@@ -138,25 +147,30 @@ internal sealed partial class ClaudeClient(
             {
                 continue;
             }
-            if (function.Name == ResearchTools.WebSearch && !replay.Value.Enabled)
+            var web = function.Name == ResearchTools.WebSearch;
+            if (web && !replay.Value.Enabled)
             {
-                yield return new ToolUnion(new WebSearchTool20260209());
-                yield return new ToolUnion(new WebFetchTool20260209());
+                yield return new OfferedTool(WebSearchTool, new BetaWebSearchTool20260209(), Web: true);
+                yield return new OfferedTool(WebFetchTool, new BetaWebFetchTool20260209(), Web: true);
                 continue;
             }
-            yield return new Tool
-            {
-                Name = function.Name,
-                Description = function.Description,
-                InputSchema = function.Parameters.Deserialize<InputSchema>()
-                    ?? throw new UnreachableException($"The tool {function.Name} has no schema."),
-            };
+            yield return new OfferedTool(
+                function.Name,
+                new BetaTool
+                {
+                    Name = function.Name,
+                    Description = function.Description,
+                    InputSchema = function.Parameters.Deserialize<InputSchema>()
+                        ?? throw new UnreachableException($"The tool {function.Name} has no schema."),
+                },
+                web
+            );
         }
     }
 
-    private static IEnumerable<MessageParam> Conversation(IReadOnlyList<ChatMessage> messages)
+    private static IEnumerable<BetaMessageParam> Conversation(IReadOnlyList<ChatMessage> messages, IReadOnlyList<string> webTools)
     {
-        List<ContentBlockParam> asked = [];
+        List<BetaContentBlockParam> asked = [];
         foreach (var message in messages)
         {
             switch (message.Role)
@@ -164,18 +178,21 @@ internal sealed partial class ClaudeClient(
                 case ChatRole.System:
                     break;
                 case ChatRole.User:
-                    asked.Add(new TextBlockParam { Text = message.Content ?? "" });
+                    asked.Add(new BetaTextBlockParam { Text = message.Content ?? "" });
                     break;
                 case ChatRole.Tool:
-                    asked.Add(new ToolResultBlockParam { ToolUseID = message.ToolCallId ?? "", Content = message.Content ?? "" });
+                    asked.Add(new BetaToolResultBlockParam { ToolUseID = message.ToolCallId ?? "", Content = message.Content ?? "" });
                     break;
-                case ChatRole.Assistant:
+                case ChatRole.Assistant or ChatRole.Closing:
                     if (asked.Count > 0)
                     {
-                        yield return new UserMessageParam { Content = asked };
+                        yield return new BetaUserMessageParam { Content = asked };
                         asked = [];
                     }
-                    yield return new AssistantMessageParam { Content = Answered(message) };
+                    foreach (var said in message.Role == ChatRole.Closing ? Closing(webTools) : Assistant(message))
+                    {
+                        yield return said;
+                    }
                     break;
                 default:
                     throw new UnreachableException($"The role {message.Role} has no Claude message: add it here.");
@@ -183,21 +200,44 @@ internal sealed partial class ClaudeClient(
         }
         if (asked.Count > 0)
         {
-            yield return new UserMessageParam { Content = asked };
+            yield return new BetaUserMessageParam { Content = asked };
         }
     }
 
-    private static List<ContentBlockParam> Answered(ChatMessage message)
+    private static IEnumerable<BetaMessageParam> Assistant(ChatMessage message) =>
+        [new BetaAssistantMessageParam { Content = Answered(message) }];
+
+    private static IEnumerable<BetaMessageParam> Closing(IReadOnlyList<string> webTools)
+    {
+        if (webTools.Count > 0)
+        {
+            yield return new BetaSystemMessageParam
+            {
+                Content = webTools
+                    .Select(name =>
+                        (SystemMessageContentBlock)new BetaRequestToolRemovalBlock { Tool = new BetaToolChangeToolReference(name) }
+                    )
+                    .ToList(),
+            };
+        }
+        yield return new BetaSystemMessageParam
+        {
+            Content = new List<SystemMessageContentBlock>(),
+            OutputConfig = new BetaSystemMessageOutputConfig { Effort = BetaSystemMessageOutputConfigEffort.Low },
+        };
+    }
+
+    private static List<BetaContentBlockParam> Answered(ChatMessage message)
     {
         if (message.Native is { } native)
         {
-            return native.Deserialize<List<ContentBlockParam>>() ?? [];
+            return native.Deserialize<List<BetaContentBlockParam>>() ?? [];
         }
-        List<ContentBlockParam> blocks = message.Content is { Length: > 0 } text ? [new TextBlockParam { Text = text }] : [];
+        List<BetaContentBlockParam> blocks = message.Content is { Length: > 0 } text ? [new BetaTextBlockParam { Text = text }] : [];
         foreach (var call in message.ToolCalls ?? [])
         {
             blocks.Add(
-                new ToolUseBlockParam
+                new BetaToolUseBlockParam
                 {
                     ID = call.Id,
                     Name = call.Function.Name,
@@ -208,21 +248,22 @@ internal sealed partial class ClaudeClient(
         return blocks;
     }
 
-    private static List<ContentBlockParam> Params(IEnumerable<ContentBlock> content) =>
+    private static List<BetaContentBlockParam> Params(IEnumerable<BetaContentBlock> content) =>
         [
             .. content.Select(block =>
-                JsonSerializer.Deserialize<ContentBlockParam>(JsonSerializer.Serialize(block)) ?? throw new JsonException("an empty block")
+                JsonSerializer.Deserialize<BetaContentBlockParam>(JsonSerializer.Serialize(block))
+                ?? throw new JsonException("an empty block")
             ),
         ];
 
-    private static ChatMessage Message(IReadOnlyList<ContentBlock> content)
+    private static ChatMessage Message(IReadOnlyList<BetaContentBlock> content)
     {
         var texts = content.Select(block => block.TryPickText(out var text) ? text.Text : null).OfType<string>().ToList();
         List<ToolCall> calls =
         [
             .. content
                 .Select(block => block.TryPickToolUse(out var use) ? use : null)
-                .OfType<ToolUseBlock>()
+                .OfType<BetaToolUseBlock>()
                 .Select(use => new ToolCall(use.ID, "function", new ToolFunction(use.Name, JsonSerializer.Serialize(use.Input)))),
         ];
         return new ChatMessage(ChatRole.Assistant, texts.Count == 0 ? null : string.Concat(texts), calls.Count == 0 ? null : calls)
@@ -231,13 +272,16 @@ internal sealed partial class ClaudeClient(
         };
     }
 
-    private static FinishReason FinishOf(StopReason? reason) =>
+    private static FinishReason FinishOf(BetaStopReason? reason) =>
         reason switch
         {
-            StopReason.ToolUse => FinishReason.ToolCalls,
-            StopReason.MaxTokens or StopReason.ModelContextWindowExceeded => FinishReason.Length,
-            StopReason.Refusal => FinishReason.ContentFilter,
-            StopReason.EndTurn or StopReason.StopSequence or StopReason.PauseTurn or null => FinishReason.Stop,
+            BetaStopReason.ToolUse => FinishReason.ToolCalls,
+            BetaStopReason.MaxTokens or BetaStopReason.ModelContextWindowExceeded => FinishReason.Length,
+            BetaStopReason.Refusal => FinishReason.ContentFilter,
+            BetaStopReason.EndTurn or BetaStopReason.StopSequence or BetaStopReason.PauseTurn or null => FinishReason.Stop,
+            BetaStopReason.Compaction => throw new UnreachableException(
+                "The research never asks for compaction, so no reply stops for it."
+            ),
             _ => throw new UnreachableException($"The stop reason {reason} has no finish reason: add it here."),
         };
 

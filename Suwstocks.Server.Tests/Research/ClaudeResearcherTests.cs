@@ -104,7 +104,7 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
     }
 
     [Fact]
-    public async Task After_the_budget_Opus_keeps_the_tools_it_started_with_so_the_API_takes_its_last_steps()
+    public async Task At_the_budget_Opus_keeps_its_tools_but_loses_the_web_and_thinks_less_for_its_last_two_steps()
     {
         await using var claude = Claude(new() { ["Research:Budgets:Claude:Recommended:First"] = "0.000001" });
         var before = App.Twin.Anthropic.Received.Count;
@@ -112,16 +112,44 @@ public sealed class ClaudeResearcherTests(TestDatabase database, ClassServer ser
         var run = await ResearchedAsync(
             claude,
             ModelTurn.CallsTool("list_filings", "{}"),
-            ModelTurn.CallsTool("list_filings", "{}"),
+            ModelTurn.CallsTool("list_filings", "{}") with
+            {
+                Searches = 1,
+            },
             ModelTurn.CallsTools(Finish())
         );
 
         var requests = App.Twin.Anthropic.Received.Skip(before).ToList();
         Assert.Equal(3, requests.Count);
         Assert.Equal(ResearchFailure.NothingRecorded, run.Failure());
+        Assert.Equal(0, run.Searches);
         Assert.All(requests, request => Assert.Equal(Offered(requests[0]), Offered(request)));
         Assert.All(requests, request => Assert.False(request.TryGetProperty("tool_choice", out _)));
+        Assert.Equal(
+            [
+                [],
+                ["web_search", "web_fetch", "low"],
+                ["web_search", "web_fetch", "low"],
+            ],
+            requests.Select(Closing).ToArray()
+        );
     }
+
+    private static string[] Closing(JsonElement request) =>
+        [
+            .. request
+                .GetProperty("messages")
+                .EnumerateArray()
+                .Where(message => message.GetProperty("role").GetString() == "system")
+                .SelectMany(message =>
+                    message.TryGetProperty("output_config", out var output)
+                        ? [output.GetProperty("effort").GetString() ?? ""]
+                        : message
+                            .GetProperty("content")
+                            .EnumerateArray()
+                            .Select(block => block.GetProperty("tool").GetProperty("name").GetString() ?? "")
+                ),
+        ];
 
     [Fact]
     public async Task When_a_paused_reply_fails_to_continue_the_parts_already_answered_are_priced_and_counted()

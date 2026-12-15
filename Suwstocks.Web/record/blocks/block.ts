@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 interface Stage {
     page: Page;
     shot: (label: string) => Promise<void>;
+    waiting: (wait: () => Promise<void>) => Promise<void>;
 }
 
 interface Block {

@@ -323,7 +323,6 @@ internal sealed partial class Researcher(
         CancellationToken cancellationToken
     )
     {
-        var closing = definitions.Where(tool => tool.Function?.Name is { } name && ClosingTools.Contains(name)).ToList();
         var phase = ResearchPhase.Working;
         var started = workLog.Now;
         var tokens = 0;
@@ -344,7 +343,8 @@ internal sealed partial class Researcher(
             var asked = workLog.Now;
             var reply = await model.CompleteAsync(
                 conversation,
-                onlyFinishing ? closing : definitions,
+                definitions,
+                onlyFinishing ? ClosingTools : null,
                 phase == ResearchPhase.LastTurn ? ResearchTools.Finish : null,
                 thinking,
                 cancellationToken

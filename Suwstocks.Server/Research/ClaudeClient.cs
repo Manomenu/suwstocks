@@ -33,6 +33,7 @@ internal sealed partial class ClaudeClient(
     public async Task<ServiceReply<ModelReply, ModelRefusal>> CompleteAsync(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<ChatTool> tools,
+        IReadOnlySet<string>? offered,
         string? forcedTool,
         ModelThinking thinking,
         CancellationToken cancellationToken
@@ -68,7 +69,7 @@ internal sealed partial class ClaudeClient(
         {
             for (var pause = 0; ; pause++)
             {
-                var reply = await client.Messages.Create(Request(messages, conversation, tools, forcedTool, thinking), cancellationToken);
+                var reply = await client.Messages.Create(Request(messages, conversation, tools, thinking), cancellationToken);
                 content.AddRange(reply.Content);
                 input += reply.Usage.InputTokens;
                 cacheWrite += reply.Usage.CacheCreationInputTokens ?? 0;
@@ -107,7 +108,6 @@ internal sealed partial class ClaudeClient(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<MessageParam> conversation,
         IReadOnlyList<ChatTool> tools,
-        string? forcedTool,
         ModelThinking thinking
     ) =>
         new()
@@ -119,7 +119,7 @@ internal sealed partial class ClaudeClient(
                 .Select(message => new TextBlockParam { Text = message.Content ?? "" })
                 .ToList(),
             Messages = [.. conversation],
-            Tools = [.. Tools(forcedTool is null ? tools : [.. tools.Where(tool => tool.Function?.Name == forcedTool)])],
+            Tools = [.. Tools(tools)],
             OutputConfig = thinking switch
             {
                 ModelThinking.Default => null,

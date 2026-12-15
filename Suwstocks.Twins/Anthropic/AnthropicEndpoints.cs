@@ -97,6 +97,25 @@ internal static class AnthropicEndpoints
         {
             return "temperature and disabled thinking are not supported on this model";
         }
+        if (body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var tool in tools.EnumerateArray())
+            {
+                if (
+                    tool.TryGetProperty("input_schema", out var schema)
+                    && !(
+                        schema.TryGetProperty("type", out var kind)
+                        && kind.ValueKind == JsonValueKind.String
+                        && kind.GetString() == "object"
+                    )
+                )
+                {
+                    return $"tools.{index}.custom.input_schema.type: Input should be 'object'";
+                }
+                index++;
+            }
+        }
         var called = new HashSet<string>(StringComparer.Ordinal);
         foreach (var message in messages.EnumerateArray())
         {
@@ -122,10 +141,22 @@ internal static class AnthropicEndpoints
                 {
                     return "Invalid `signature` in `thinking` block";
                 }
+                if (
+                    type == "thinking"
+                    && !(block.GetProperty("signature").GetString() ?? "").EndsWith($"-{ToolNames(body)}", StringComparison.Ordinal)
+                )
+                {
+                    return "Invalid `signature` in `thinking` block. The block is bound to a different conversation. The `tools` list differs from the one this block was created with.";
+                }
             }
         }
         return null;
     }
+
+    private static string ToolNames(JsonElement body) =>
+        body.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array
+            ? string.Join("+", tools.EnumerateArray().Select(tool => tool.TryGetProperty("name", out var name) ? name.GetString() : ""))
+            : "";
 
     private static object Message(JsonElement body, ModelTurn turn, int generation)
     {
@@ -135,7 +166,7 @@ internal static class AnthropicEndpoints
             {
                 Type = "thinking",
                 Thinking = "",
-                Signature = $"twin-signature-{generation}",
+                Signature = $"twin-signature-{generation}-{ToolNames(body)}",
             },
         ];
         for (var search = 0; search < turn.Searches; search++)

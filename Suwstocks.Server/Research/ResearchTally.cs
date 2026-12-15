@@ -42,7 +42,11 @@ internal sealed class ResearchTally
             : null;
     }
 
-    public bool Closing => Spent + ClosingReserve >= Budget;
+    public bool Closing
+    {
+        get => field = field || Spent + ClosingReserve >= Budget;
+        private set;
+    }
 
     private decimal ClosingReserve => steps.Count == 0 ? 0 : ClosingSteps * steps.TakeLast(ClosingSteps).Average();
 

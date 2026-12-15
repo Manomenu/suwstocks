@@ -226,6 +226,20 @@ test("AC-research-budget-17 a search asked for once what is left covers only the
     await expect(page.getByText("press, 2026-11-20")).toBeVisible();
 });
 
+test("AC-research-budget-17 a search asked for in a closing step stays refused when the step before it was cheap", async ({ page }) => {
+    const budget = await amountOf(page, "light", "first");
+    const step = Number((0.3 * budget).toFixed(6));
+    const queries = ["SPRC market 1", "SPRC market 2"];
+    await scriptResearch(page, "SPRC", [list(step), list(step), searching(0.001, ...queries), shares(4_200_000, 0.001)]);
+
+    await addedOnLight(page, "SPRC");
+    await researchEnded(page, "SPRC");
+    await page.goto("/companies/SPRC?tab=knowledge");
+
+    expect(await searchesOf(page, "SPRC")).toEqual([]);
+    await expect(page.getByText(text.research.searches(0), { exact: true })).toBeVisible();
+});
+
 test("AC-research-budget-19 a step dearer than the whole budget or five times the typical step is marked in the trace, and the research goes on", async ({
     page,
 }) => {

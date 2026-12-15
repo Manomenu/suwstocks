@@ -182,23 +182,15 @@ internal sealed partial class ClaudeClient(
                 case ChatRole.Tool:
                     asked.Add(new BetaToolResultBlockParam { ToolUseID = message.ToolCallId ?? "", Content = message.Content ?? "" });
                     break;
-                case ChatRole.Assistant:
+                case ChatRole.Assistant or ChatRole.Closing:
                     if (asked.Count > 0)
                     {
                         yield return new BetaUserMessageParam { Content = asked };
                         asked = [];
                     }
-                    yield return new BetaAssistantMessageParam { Content = Answered(message) };
-                    break;
-                case ChatRole.Closing:
-                    if (asked.Count > 0)
+                    foreach (var said in message.Role == ChatRole.Closing ? Closing(webTools) : Assistant(message))
                     {
-                        yield return new BetaUserMessageParam { Content = asked };
-                        asked = [];
-                    }
-                    foreach (var closing in Closing(webTools))
-                    {
-                        yield return closing;
+                        yield return said;
                     }
                     break;
                 default:
@@ -210,6 +202,9 @@ internal sealed partial class ClaudeClient(
             yield return new BetaUserMessageParam { Content = asked };
         }
     }
+
+    private static IEnumerable<BetaMessageParam> Assistant(ChatMessage message) =>
+        [new BetaAssistantMessageParam { Content = Answered(message) }];
 
     private static IEnumerable<BetaMessageParam> Closing(IReadOnlyList<string> webTools)
     {

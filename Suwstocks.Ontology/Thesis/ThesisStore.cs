@@ -258,6 +258,15 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             )
         );
 
+    internal static Task ReviseAsync(ActionScope scope, long id, ThesisEdit edit, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                "UPDATE thesis_changes SET edit = CAST(@edit AS jsonb) WHERE id = @id",
+                new { id, edit = JsonSerializer.Serialize(edit, Json) },
+                cancellationToken
+            )
+        );
+
     internal static async Task<(string Company, ThesisEdit Edit)?> WaitingForChangeAsync(
         ActionScope scope,
         long id,

@@ -20,6 +20,7 @@ export default defineConfig(
         sharedImports: [
             ["text", "api"],
             ["screen", "text"],
+            ["screen", "api"],
         ],
     }),
     reactHooks.configs.flat["recommended-latest"],

@@ -27,14 +27,14 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         JOIN events e ON e.id = te.event
         JOIN journal j ON j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThreadEntry)}' AND j.subject_id = te.id::text
         {VerdictJoin("te.event")}
-        WHERE t.company = @company
+        WHERE t.company = ANY (@companies)
         ORDER BY e.occurred_on DESC, te.id DESC
         """;
 
     private static readonly string SelectSources = $"""
         SELECT es.event AS Backs, {SourceRow.Columns("es")}
         FROM event_sources es JOIN {SourceRow.Sources} ON src.id = es.source JOIN events e ON e.id = es.event
-        WHERE e.company = @company AND es.removed_at IS NULL
+        WHERE e.company = ANY (@companies) AND es.removed_at IS NULL
         ORDER BY src.published_on, src.id
         """;
 
@@ -42,28 +42,28 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         $"SELECT {VerdictRow.Columns} WHERE e.company = @company ORDER BY e.occurred_on DESC, v.id DESC";
 
     private static readonly string SelectUnreadThreads = $"""
-        SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, t.proposal, a.claim, st.state, latest.changes, latest.at,
-            m.up_to IS NOT NULL AS ReadBefore, v.verdict, latest.sources
+        SELECT t.id, t.company, c.name AS CompanyName, t.title, t.assumption, t.proposal, a.claim, st.state, latest.fresh, latest.at,
+            m.up_to AS UpTo, v.verdict
         FROM threads t
         JOIN companies c ON c.ticker = t.company
         LEFT JOIN assumptions a ON a.id = t.assumption
         LEFT JOIN LATERAL (SELECT s.state FROM assumption_states s WHERE s.assumption = t.assumption ORDER BY s.id DESC LIMIT 1) st ON true
         {ThreadRow.ReadMarkJoin}
         JOIN LATERAL (
-            SELECT jsonb_agg(u.summary ORDER BY u.id)::text AS changes, max(u.added_at) AS at, (array_agg(u.event ORDER BY u.id DESC))[1] AS event,
-                (SELECT count(DISTINCT es.source)::int FROM event_sources es WHERE es.event = ANY (array_agg(u.event)) AND es.removed_at IS NULL) AS sources
+            SELECT jsonb_agg(u.id ORDER BY u.id)::text AS fresh, max(u.added_at) AS at, (array_agg(u.event ORDER BY u.id DESC))[1] AS event
             FROM ({ThreadRow.UnreadEntries}) u
         ) latest ON latest.event IS NOT NULL
         {VerdictJoin("latest.event")}
         WHERE t.closed_as IS NULL AND a.removed_at IS NULL
         """;
 
-    private static readonly string SelectUnreadProposals = $"""
-        SELECT tc.id, tc.company, c.name AS CompanyName, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit
+    private static readonly string SelectWaitingProposals = $"""
+        SELECT tc.id, tc.company, c.name AS CompanyName, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit,
+            m.subject IS NULL AS Unread
         FROM thesis_changes tc
         JOIN companies c ON c.ticker = tc.company
         LEFT JOIN read_marks m ON m.kind = '{KebabCase.Of(ReadingEntryKind.Proposal)}' AND m.subject = tc.id
-        WHERE tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}' AND m.subject IS NULL
+        WHERE tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}'
         ORDER BY tc.id
         """;
 
@@ -78,13 +78,26 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             return new(sql, parameters, cancellationToken: cancellationToken);
         }
         var threads = await connection.QueryAsync<ThreadRow>(Command(SelectThreads));
+        var timeline = await TimelinesAsync(connection, [company.Value], cancellationToken);
+        var verdicts = await connection.QueryAsync<VerdictRow>(Command(SelectVerdicts));
+        return new CompanyThreads([.. threads.Select(row => row.ToThread(timeline[row.Id]))], [.. verdicts.Select(row => row.ToVerdict())]);
+    }
+
+    private static async Task<ILookup<long, ThreadEntry>> TimelinesAsync(
+        NpgsqlConnection connection,
+        string[] companies,
+        CancellationToken cancellationToken
+    )
+    {
+        CommandDefinition Command(string sql)
+        {
+            return new(sql, new { companies }, cancellationToken: cancellationToken);
+        }
         var sources = (await connection.QueryAsync<SourceRow>(Command(SelectSources))).ToLookup(row => row.Backs, row => row.ToSource());
-        var timeline = (await connection.QueryAsync<ThreadEntryRow>(Command(SelectTimeline))).ToLookup(
+        return (await connection.QueryAsync<ThreadEntryRow>(Command(SelectTimeline))).ToLookup(
             row => row.Thread,
             row => row.ToEntry(sources[row.Event])
         );
-        var verdicts = await connection.QueryAsync<VerdictRow>(Command(SelectVerdicts));
-        return new CompanyThreads([.. threads.Select(row => row.ToThread(timeline[row.Id]))], [.. verdicts.Select(row => row.ToVerdict())]);
     }
 
     public async Task<IReadOnlyList<ReadingEntry>> ReadingListAsync(CancellationToken cancellationToken)
@@ -96,7 +109,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             return new(sql, cancellationToken: cancellationToken);
         }
         var threads = (await connection.QueryAsync<UnreadThreadRow>(Command(SelectUnreadThreads))).ToList();
-        var proposals = (await connection.QueryAsync<UnreadProposalRow>(Command(SelectUnreadProposals)))
+        var waiting = (await connection.QueryAsync<WaitingProposalRow>(Command(SelectWaitingProposals)))
             .Select(row => (row, proposal: new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), ThesisStore.EditOf(row.Edit))))
             .ToList();
         var readRuns = (
@@ -108,24 +121,18 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             one => one.Ticker,
             one => one.Name
         );
-
-        var waiting = proposals.ToDictionary(one => one.row.Id, one => one.proposal);
-        var attached = new Dictionary<long, ThesisProposal>();
-        foreach (var row in threads)
-        {
-            if (row.Proposal is { } pinned && waiting.Remove(pinned, out var proposal))
-            {
-                attached[row.Id] = proposal;
-            }
-        }
+        var timelines = await TimelinesAsync(connection, [.. threads.Select(row => row.Company).Distinct()], cancellationToken);
+        var listed = threads.Select(row => row.Proposal).OfType<long>().ToHashSet();
+        var proposalsById = waiting.ToDictionary(one => one.row.Id, one => one.proposal);
 
         var entries = new List<(bool First, ReadingEntry Entry)>();
         entries.AddRange(
             threads.Select(row =>
             {
-                var thread = row.ToThread();
+                var thread = row.ToThread([.. timelines[row.Id]]);
+                var proposal = row.Proposal is { } pinned ? proposalsById.GetValueOrDefault(pinned) : null;
                 return (
-                    attached.ContainsKey(row.Id) || (thread.Verdict is { } verdict && Weighty.Contains(verdict)),
+                    proposal is not null || (thread.Verdict is { } verdict && Weighty.Contains(verdict)),
                     new ReadingEntry(
                         ReadingEntryKind.Thread,
                         row.Id,
@@ -133,15 +140,15 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                         row.CompanyName,
                         new DateTimeOffset(row.At),
                         thread,
-                        attached.GetValueOrDefault(row.Id),
+                        proposal,
                         null
                     )
                 );
             })
         );
         entries.AddRange(
-            proposals
-                .Where(one => !attached.ContainsValue(one.proposal))
+            waiting
+                .Where(one => one.row.Unread && !listed.Contains(one.row.Id))
                 .Select(one =>
                     (
                         true,
@@ -248,7 +255,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
     internal static Task<ThreadToChange?> ThreadForChangeAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
         scope.Connection.QuerySingleOrDefaultAsync<ThreadToChange>(
             scope.Command(
-                "SELECT id, company, assumption, closed_as AS ClosedAs FROM threads WHERE id = @id FOR UPDATE",
+                "SELECT id, company, assumption, proposal, closed_as AS ClosedAs FROM threads WHERE id = @id FOR UPDATE",
                 new { id },
                 cancellationToken
             )
@@ -297,22 +304,6 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
                     proposal,
                     title,
                 },
-                cancellationToken
-            )
-        );
-
-    internal static Task<long?> WaitingProposalOfAsync(ActionScope scope, long @event, CancellationToken cancellationToken) =>
-        scope.Connection.ExecuteScalarAsync<long?>(
-            scope.Command(
-                $"""
-                SELECT max(tc.id) FROM thesis_changes tc
-                CROSS JOIN LATERAL jsonb_array_elements(tc.edit -> 'assumptions') a
-                CROSS JOIN LATERAL jsonb_array_elements(a -> 'events') e
-                WHERE tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}' AND a ->> 'change' = '{KebabCase.Of(
-                    AssumptionChangeKind.Add
-                )}' AND e::bigint = @event
-                """,
-                new { @event },
                 cancellationToken
             )
         );

@@ -8,7 +8,7 @@ import { ThreadTitle } from "../screen/ThreadTitle";
 import { editText, text } from "../text/text";
 import { pricesQuery } from "./api";
 import { clusters, type DailyClose, level, type Marker, markers, pricePath, share, type Shown, yearsBefore } from "./chart";
-import { ThreadTimeline, VERDICT_DOT } from "./Threads";
+import { ThreadTimeline, VERDICT_DOT } from "../screen/Timeline";
 import { assumptionRemoved } from "./threads";
 
 const { chart: words } = text;
@@ -81,7 +81,7 @@ function Selected({ marker }: { marker: Marker }) {
                     </ThreadTitle>
                     {state !== null && <span className="text-sm text-muted-foreground">{state}</span>}
                 </h2>
-                <ThreadTimeline thread={thread} />
+                <ThreadTimeline entries={thread.timeline} />
             </article>
         );
     }

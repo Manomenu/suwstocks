@@ -2335,16 +2335,6 @@
             ],
             "format": "int64"
           },
-          "proposal": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssumptionDraft"
-              }
-            ]
-          },
           "reason": {
             "type": [
               "null",
@@ -3438,6 +3428,16 @@
               "string"
             ]
           },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
           "reason": {
             "type": [
               "null",
@@ -4283,6 +4283,16 @@
             ],
             "format": "int64"
           },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
           "reason": {
             "type": [
               "null",
@@ -4712,22 +4722,21 @@
       "ReadingThread": {
         "required": [
           "title",
-          "changes",
+          "fresh",
           "earlier",
-          "readBefore",
+          "opening",
           "verdict",
-          "pin",
-          "sources"
+          "pin"
         ],
         "type": "object",
         "properties": {
           "title": {
             "type": "string"
           },
-          "changes": {
+          "fresh": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ThreadEntry"
             }
           },
           "earlier": {
@@ -4738,8 +4747,15 @@
             ],
             "format": "int32"
           },
-          "readBefore": {
-            "type": "boolean"
+          "opening": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ThreadEntry"
+              }
+            ]
           },
           "verdict": {
             "oneOf": [
@@ -4753,14 +4769,6 @@
           },
           "pin": {
             "$ref": "#/components/schemas/ReadingPin"
-          },
-          "sources": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
           }
         }
       },

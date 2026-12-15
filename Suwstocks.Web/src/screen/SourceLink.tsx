@@ -2,9 +2,11 @@ import { Anchor, cn } from "@maniumek/suwfrontkit";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
-import { callPath } from "../screen/screens";
+import type { components } from "../api/openapi";
+import { callPath } from "./screens";
 import { text } from "../text/text";
-import type { Source } from "./knowledge";
+
+type Source = components["schemas"]["Source"];
 
 const { knowledge } = text;
 

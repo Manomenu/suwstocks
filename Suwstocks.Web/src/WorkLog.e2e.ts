@@ -112,7 +112,7 @@ test("AC-work-trace-16: Claude asks the log any read-only SQL question and a cha
 test.describe(() => {
     test.describe.configure({ mode: "serial", ...RESEARCH });
 
-    test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, and the run ends with its failure", async ({
+    test("AC-work-trace-13: every step of the researcher leaves a line under its run, a model call with its cost or none, a refused tool with its reason, and the run ends with its failure", async ({
         page,
     }) => {
         const added = await page.request.post("/api/actions/add-company", { data: { ticker: RESEARCHED } });
@@ -124,7 +124,10 @@ test.describe(() => {
             {
                 kind: "CallsTools",
                 cost,
-                calls: [{ name: "record_observation", arguments: JSON.stringify(observation) }],
+                calls: [
+                    { name: "record_observation", arguments: JSON.stringify(observation) },
+                    { name: "record_observation", arguments: JSON.stringify({ ...observation, source: undefined }) },
+                ],
             },
             { kind: "Fails", status: 402, text: "Insufficient credits" },
         ]);
@@ -136,13 +139,14 @@ test.describe(() => {
         const run = runs.find((one) => one.ticker === RESEARCHED)?.id;
         const lines = await workLog(page, `select * from work_log where run = ${String(run)} order by at, id`);
         expect(lines.every((line) => line.actor === "agent" && line.company === RESEARCHED)).toBe(true);
-        expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "model-call", "run-end"]);
+        expect(lines.map((line) => line.step)).toEqual(["model-call", "tool-call", "tool-call", "model-call", "run-end"]);
         const modelCalls = lines.filter((line) => line.step === "model-call");
         expect(modelCalls.map((line) => line.cost_usd)).toEqual([cost, null]);
-        const tool = lines.find((line) => line.step === "tool-call");
-        expect(tool).toMatchObject({ tool: "record_observation", input: null });
+        const [tool, refused] = lines.filter((line) => line.step === "tool-call");
+        expect(tool).toMatchObject({ tool: "record_observation", input: null, refusal: null });
         expect(tool?.journal).toBeGreaterThan(0);
         expect(tool?.bytes).toBeGreaterThan(0);
+        expect(refused).toMatchObject({ tool: "record_observation", refusal: "source-missing", journal: null });
         const end = lines.at(-1);
         expect(end?.failure).toBe("model-out-of-credits");
     });

@@ -775,6 +775,15 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.StartsWith("[{\"url\":\"https://search.example/", ToolMessage(requests[1], 0), StringComparison.Ordinal);
         Assert.Equal(ResearchPrompt.SearchOverBudget, ToolMessage(requests[1], 1));
         Assert.Equal(ResearchPrompt.NoQuery, ToolMessage(requests[1], 2));
+        Assert.Equal([null, "budget-spent", "query-missing", null, null], await RefusalsAsync(tight, run.Id));
+    }
+
+    private static async Task<string?[]> RefusalsAsync(WebApplicationFactory<Program> app, long run)
+    {
+        using var client = app.CreateClient();
+        var sql = $"select refusal from work_log where run = {run} and step = 'tool-call' order by id";
+        var lines = await client.GetFromJsonAsync<JsonElement[]>($"/api/work-log?sql={Uri.EscapeDataString(sql)}", Cancellation) ?? [];
+        return [.. lines.Select(line => line.GetProperty("refusal").GetString())];
     }
 
     private static ScriptedCall WebSearch(string query) => new("web_search", Arguments(new { query }));

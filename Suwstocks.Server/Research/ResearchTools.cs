@@ -156,7 +156,7 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 WebSearch,
-                "Searches the web once for what the filings and the news miss and gives back the pages found, each with its url, title and text; it costs a fixed price and is refused when what is left of the budget does not pay for it.",
+                "Searches the web with one query and gives back the pages found, each with its url, title and text.",
                 Schema<WebSearchArguments>(json)
             ),
             ChatTool.Of(
@@ -191,7 +191,10 @@ internal sealed class ResearchTools(
         }
         catch (JsonException error)
         {
-            return ToolOutcome.Answer($"The arguments are not a JSON object ({error.Message}): send them again as one.");
+            return ToolOutcome.Refused(
+                ResearchRefusal.ArgumentsInvalid,
+                $"The arguments are not a JSON object ({error.Message}): send them again as one."
+            );
         }
         return await RunAsync(call.Function.Name, arguments, cancellationToken);
     }
@@ -211,13 +214,14 @@ internal sealed class ResearchTools(
                 engines.Count == 0
                     ? "no revenue engine is recorded yet"
                     : $"each recorded revenue engine's payer and offering go by the engine, such as {PerEngine(KebabCase.Of(Indicator.RevenueEnginePayer), engines[0].Name)}; the recorded engines are {ResearchPrompt.Listed([.. engines.Select(engine => engine.Name)])}";
-            return ToolOutcome.Answer(
+            return ToolOutcome.Refused(
+                ResearchRefusal.IndicatorUnknown,
                 $"Refused, nothing changed: name facts by their indicators, which are {string.Join(", ", required)}; {perEngine}."
             );
         }
         if (Unread(named) is { Count: > 0 } unread)
         {
-            return ToolOutcome.Answer($"Refused, nothing noted: {string.Join(" ", unread)}");
+            return ToolOutcome.Refused(ResearchRefusal.NotRead, $"Refused, nothing noted: {string.Join(" ", unread)}");
         }
         notedNotFound.UnionWith(named);
         return ToolOutcome.Answer($"Noted as not found: {string.Join(", ", named)}. Finish counts them as not found; read on.");
@@ -291,7 +295,7 @@ internal sealed class ResearchTools(
             ),
             Finish => await FinishedAsync(Parsed<FinishArguments>(arguments), cancellationToken),
             NoteNotFound when requiresFacts => await NoteAsync(Parsed<NotFoundArguments>(arguments), cancellationToken),
-            _ => ToolOutcome.Answer($"There is no tool {tool}: use one of the tools this request lists."),
+            _ => ToolOutcome.Refused(ResearchRefusal.ToolUnknown, $"There is no tool {tool}: use one of the tools this request lists."),
         };
 
     public async Task<IReadOnlyList<string>> MissingAsync(IReadOnlyList<string> notFound, CancellationToken cancellationToken)
@@ -366,7 +370,8 @@ internal sealed class ResearchTools(
         var missing = await MissingAsync(named, cancellationToken);
         if (missing.Count > 0)
         {
-            return ToolOutcome.Answer(
+            return ToolOutcome.Refused(
+                ResearchRefusal.FinishIncomplete,
                 $"Not finished: the facts {ResearchPrompt.Listed(missing)} are neither recorded nor listed in notFound. "
                     + "Record each from a document you read, or, when the documents do not state it, call finish again with it in notFound; never record a value the documents do not state, such as a zero."
             );
@@ -377,7 +382,7 @@ internal sealed class ResearchTools(
         }
         if (Unread(named) is { Count: > 0 } unread)
         {
-            return ToolOutcome.Answer($"Not finished: {string.Join(" ", unread)}");
+            return ToolOutcome.Refused(ResearchRefusal.NotRead, $"Not finished: {string.Join(" ", unread)}");
         }
         return Finished(arguments);
     }
@@ -432,7 +437,8 @@ internal sealed class ResearchTools(
         var unanswered = questions.Where(question => !Answered(answers.GetValueOrDefault(question.Number))).ToList();
         return unanswered.Count == 0
             ? null
-            : ToolOutcome.Answer(
+            : ToolOutcome.Refused(
+                ResearchRefusal.FinishIncomplete,
                 $"Not finished: the questions {string.Join(", ", unanswered.Select(question => question.Number))} have no answer. "
                     + "Call finish again with an answer to every question of the task; when nothing was found, found is false and the answer says so, such as \"Nothing found in the researched period.\""
             );
@@ -466,7 +472,7 @@ internal sealed class ResearchTools(
     private async Task<ToolOutcome> ByTickerAsync<T>(string? ticker, Func<Ticker, Task<T>> read) =>
         Ticker.Parse(ticker) is { } known
             ? ToolOutcome.Answer(JsonSerializer.Serialize(await read(known), json))
-            : ToolOutcome.Answer($"\"{ticker}\" is not a US ticker: send one such as AAPL.");
+            : ToolOutcome.Refused(ActionRefusal.TickerInvalid, $"\"{ticker}\" is not a US ticker: send one such as AAPL.");
 
     private static bool Answered(AnswerArguments? answer) => answer is not null && (!answer.Found || Trimmed(answer.Answer) is not null);
 
@@ -573,7 +579,8 @@ internal sealed class ResearchTools(
         }
         if ((filings ?? []).FirstOrDefault(filing => filing.AccessionNumber == asked?.AccessionNumber?.Trim()) is not { } chosen)
         {
-            return ToolOutcome.Answer(
+            return ToolOutcome.Refused(
+                ResearchRefusal.FilingUnknown,
                 $"No filing has this accession number: call {ListFilings} and use one of its accessionNumber values."
             );
         }
@@ -627,7 +634,7 @@ internal sealed class ResearchTools(
     {
         if (FiscalQuarter.Parse(asked) is not { } quarter)
         {
-            return ToolOutcome.Answer("Send the fiscal quarter as YYYYQn, such as 2026Q3.");
+            return ToolOutcome.Refused(ResearchRefusal.QuarterInvalid, "Send the fiscal quarter as YYYYQn, such as 2026Q3.");
         }
         if (day.Replay && !await ReportedAsync(quarter, cancellationToken))
         {
@@ -783,11 +790,17 @@ internal sealed class ResearchTools(
         }
         catch (JsonException error)
         {
-            return ToolOutcome.Answer($"Refused, nothing changed: the arguments do not fit the tool's parameters ({error.Message}).");
+            return ToolOutcome.Refused(
+                ResearchRefusal.ArgumentsInvalid,
+                $"Refused, nothing changed: the arguments do not fit the tool's parameters ({error.Message})."
+            );
         }
         if (input is null)
         {
-            return ToolOutcome.Answer("Refused, nothing changed: send the arguments the tool's parameters describe.");
+            return ToolOutcome.Refused(
+                ResearchRefusal.ArgumentsInvalid,
+                "Refused, nothing changed: send the arguments the tool's parameters describe."
+            );
         }
         if (foreign is not null && await foreign(input) is { } refusal)
         {
@@ -819,7 +832,8 @@ internal sealed class ResearchTools(
             : "";
 
     private static ToolOutcome Refused(ActionRefusal reason, string? shape = null) =>
-        ToolOutcome.Answer(
+        ToolOutcome.Refused(
+            reason,
             $"Refused ({KebabCase.Of(reason)}), nothing changed: {RefusalDetail.Of(reason)}{(shape is null ? "" : $" Here {shape}.")}"
         );
 }

@@ -472,7 +472,7 @@ run-end                 1</div>
   <h2>Co obiecujemy</h2>
   <ul class="checks">
     <li><code>AC-work-trace-11</code> <b>Każde wywołanie Claude'a zostawia wiersz.</b> Odczyt i akcja przez MCP dają wiersz z narzędziem, tym, o co Claude prosił, i wynikiem: liczbą pozycji z rozmiarem, odmową z powodem albo numerem wpisu dziennika, gdy coś zmienił.</li>
-    <li><code>AC-work-trace-13</code> <b>Każdy krok badacza zostawia wiersz z kwotą.</b> Zapytanie do modelu i użycie narzędzia dają wiersz pod numerem przebiegu, z kwotą od dostawcy (puste, nie zero, gdy jej nie podał), a przebieg, także przerwany, kończy się wierszem z powodem przerwania.</li>
+    <li><code>AC-work-trace-13</code> <b>Każdy krok badacza zostawia wiersz z kwotą.</b> Zapytanie do modelu i użycie narzędzia dają wiersz pod numerem przebiegu, z kwotą od dostawcy (puste, nie zero, gdy jej nie podał), odmowa narzędzia z jej powodem, a przebieg, także przerwany, kończy się wierszem z powodem przerwania.</li>
     <li><code>AC-work-trace-16</code> <b>Claude pyta log dowolnym SQL-em, ale go nie zmieni.</b> Każde zapytanie SELECT zwraca swoje wiersze, a zapytanie błędne albo próbujące coś zapisać dostaje odmowę z opisem błędu.</li>
   </ul>
 </section>

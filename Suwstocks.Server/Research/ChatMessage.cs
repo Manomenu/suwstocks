@@ -16,6 +16,8 @@ internal sealed record ChatMessage(
 
     public static ChatMessage System(string text) => new(ChatRole.System, text);
 
+    public static ChatMessage Closing() => new(ChatRole.Closing, null);
+
     public static ChatMessage User(string text) => new(ChatRole.User, text);
 
     public static ChatMessage ToolResult(ToolCall call, string content) => new(ChatRole.Tool, content, ToolCallId: call.Id);

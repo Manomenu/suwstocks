@@ -6,4 +6,5 @@ internal enum ChatRole
     User,
     Assistant,
     Tool,
+    Closing,
 }

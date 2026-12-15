@@ -362,7 +362,7 @@ internal sealed class ResearchTools(
 
     public async Task<ToolOutcome> FinishedAsync(FinishArguments? arguments, CancellationToken cancellationToken)
     {
-        if (tally.Exhausted)
+        if (tally.Closing)
         {
             return Finished(arguments);
         }

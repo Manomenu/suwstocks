@@ -214,7 +214,7 @@ internal static class ResearchPrompt
     public static string Budget(decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows. One reply may call several tools at once. Once the budget is spent, you may only record what you have read and finish, for at most two more replies."
+            $"\nThis research has a budget of ${budget:0.000}. Each reply costs more than the one before, as the conversation grows. One reply may call several tools at once. Once what is left of the budget covers only about two more replies, you may only record what you have read and finish, in those two replies."
         );
 
     public const string CallsAsText =
@@ -223,10 +223,11 @@ internal static class ResearchPrompt
     public static string Over(decimal spent, decimal budget) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"The budget is spent (${spent:0.0000} of ${budget:0.000}): you may now only record what you have read and not recorded yet and call finish, with a summary in English, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
+            $"What is left of the budget covers only about two more replies (${spent:0.0000} of ${budget:0.000} spent): you may now only record what you have read and not recorded yet and call finish, with a summary in English, an answer to every question of the task by its number, within two replies; the second of them may only call finish."
         );
 
-    public const string FinishOnly = "Refused, nothing run: the budget is spent, so only record what you have read and finish.";
+    public const string FinishOnly =
+        "Refused, nothing run: what is left of the budget is kept for closing, so only record what you have read and finish.";
 
     public static string Listed(IReadOnlyList<string> facts) => string.Join("; ", facts);
 
@@ -247,5 +248,6 @@ internal static class ResearchPrompt
     public const string SearchUnavailable =
         "Web search does not work now, nothing was spent on it: go on without it, with the filings and the news.";
 
-    public const string SearchOverBudget = "Refused, nothing searched: the budget is spent, so only record what you have read and finish.";
+    public const string SearchOverBudget =
+        "Refused, nothing searched: what is left of the budget is kept for closing, so only record what you have read and finish.";
 }

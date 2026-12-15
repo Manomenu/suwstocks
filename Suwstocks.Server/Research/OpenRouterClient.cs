@@ -33,7 +33,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         var reply = await SendAsync(
             new ChatRequest(
                 options.Value.Model,
-                messages,
+                [.. messages.Where(message => message.Role != ChatRole.Closing)],
                 tools.Count == 0 ? null : tools,
                 forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
                 options.Value.MaxReplyTokens,

@@ -327,10 +327,11 @@ internal sealed partial class Researcher(
         tally.Budget = budget;
         for (var turn = 1; ; turn++)
         {
-            var next = ResearchPhases.Next(phase, tally.Exhausted);
+            var next = ResearchPhases.Next(phase, tally.Closing);
             if (next != phase && next == ResearchPhase.Finishing)
             {
                 conversation.Add(ChatMessage.User(ResearchPrompt.Over(tally.Spent, budget)));
+                conversation.Add(ChatMessage.Closing());
             }
             phase = next;
             if (phase == ResearchPhase.Closed)
@@ -395,7 +396,7 @@ internal sealed partial class Researcher(
                 var called = workLog.Now;
                 var outcome =
                     call.Function.Name == ResearchTools.WebSearch ? await SearchedAsync(call, tally, trail, cancellationToken)
-                    : tally.Exhausted && !ClosingTools.Contains(call.Function.Name)
+                    : tally.Closing && !ClosingTools.Contains(call.Function.Name)
                         ? ToolOutcome.Refused(ResearchRefusal.BudgetSpent, ResearchPrompt.FinishOnly)
                     : await tools.CallAsync(call, cancellationToken);
                 await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
@@ -438,7 +439,7 @@ internal sealed partial class Researcher(
         {
             return ToolOutcome.Refused(ResearchRefusal.QueryMissing, ResearchPrompt.NoQuery);
         }
-        if (tally.Exhausted)
+        if (tally.Closing)
         {
             return ToolOutcome.Refused(ResearchRefusal.BudgetSpent, ResearchPrompt.SearchOverBudget);
         }

@@ -120,12 +120,13 @@ async function workLog<T>(page: Page, sql: string): Promise<T[]> {
     return (await response.json()) as T[];
 }
 
-test("AC-research-budget-16 AC-research-budget-18 after its budget the researcher may only record and finish, within two steps, and the trace says how much it went over", async ({
+test("AC-research-budget-16 AC-research-budget-18 once what is left covers only two closing steps the researcher may only record and finish, within two steps, and the trace says how much it went over", async ({
     page,
 }) => {
     const budget = await amountOf(page, "light", "first");
-    const step = Number((0.6 * budget).toFixed(6));
-    await scriptResearch(page, "BDGL", [shares(9_100_000, step), list(step), list(0.001), list(0.001), list(0.001)]);
+    const step = Number((0.3 * budget).toFixed(6));
+    const closing = Number((0.25 * budget).toFixed(6));
+    await scriptResearch(page, "BDGL", [shares(9_100_000, step), list(step), list(closing), list(closing), list(0.001)]);
 
     await addedOnLight(page, "BDGL");
     await researchEnded(page, "BDGL");
@@ -144,8 +145,9 @@ test("AC-research-budget-16 AC-research-budget-18 after its budget the researche
         page,
         "select over_budget_usd, over_budget_percent from work_log where company = 'BDGL' and step = 'run-end'",
     );
-    expect(end?.over_budget_usd).toBeCloseTo(0.2 * budget + 0.002, 6);
-    expect(end?.over_budget_percent).toBeCloseTo((100 * (0.2 * budget + 0.002)) / budget, 1);
+    const over = 2 * step + 2 * closing - budget;
+    expect(end?.over_budget_usd).toBeCloseTo(over, 6);
+    expect(end?.over_budget_percent).toBeCloseTo((100 * over) / budget, 1);
 });
 
 test("AC-research-budget-9 a research that spent its budget ends finished, with what it recorded and the rest without data", async ({
@@ -204,13 +206,15 @@ test("AC-research-budget-11 each search the researcher asks for is one search", 
     expect(end).toEqual({ over_budget_usd: 0, over_budget_percent: 0 });
 });
 
-test("AC-research-budget-17 a search asked for after the budget is spent does not run, also in the step of earlier searches", async ({
+test("AC-research-budget-17 a search asked for once what is left covers only the closing steps does not run, also in the step of earlier searches", async ({
     page,
 }) => {
     const budget = await amountOf(page, "light", "first");
     const asked = 6;
     const queries = Array.from({ length: asked }, (_, index) => `SPFD market ${String(index)}`);
-    await scriptResearch(page, "SPFD", [searching(Number((budget - 2.5 * SEARCH_PRICE).toFixed(6)), ...queries), shares(3_100_000, 0.001)]);
+    const first = 0.001;
+    const searchingStep = Number(((budget - first - first - 2.5 * SEARCH_PRICE) / 2).toFixed(6));
+    await scriptResearch(page, "SPFD", [list(first), searching(searchingStep, ...queries), shares(3_100_000, 0.001)]);
 
     await addedOnLight(page, "SPFD");
     await researchEnded(page, "SPFD");

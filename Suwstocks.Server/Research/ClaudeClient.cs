@@ -52,8 +52,11 @@ internal sealed partial class ClaudeClient(
         {
             return Refused(ModelFailure.PriceUnknown, null);
         }
-        var webTools = WebTools(tools);
-        List<BetaMessageParam> conversation = [.. Conversation(messages, webTools)];
+        List<OfferedTool> offeredTools = [.. Tools(tools)];
+        List<BetaMessageParam> conversation =
+        [
+            .. Conversation(messages, [.. offeredTools.Where(tool => tool.Web).Select(tool => tool.Name)]),
+        ];
         List<BetaContentBlock> content = [];
         long input = 0,
             cacheWrite = 0,
@@ -74,7 +77,7 @@ internal sealed partial class ClaudeClient(
         {
             for (var pause = 0; ; pause++)
             {
-                var reply = await client.Beta.Messages.Create(Request(messages, conversation, tools, thinking), cancellationToken);
+                var reply = await client.Beta.Messages.Create(Request(messages, conversation, offeredTools, thinking), cancellationToken);
                 content.AddRange(reply.Content);
                 input += reply.Usage.InputTokens;
                 cacheWrite += reply.Usage.CacheCreationInputTokens ?? 0;
@@ -112,7 +115,7 @@ internal sealed partial class ClaudeClient(
     private MessageCreateParams Request(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<BetaMessageParam> conversation,
-        IReadOnlyList<ChatTool> tools,
+        IReadOnlyList<OfferedTool> tools,
         ModelThinking thinking
     ) =>
         new()
@@ -125,7 +128,7 @@ internal sealed partial class ClaudeClient(
                 .Select(message => new BetaTextBlockParam { Text = message.Content ?? "" })
                 .ToList(),
             Messages = [.. conversation],
-            Tools = [.. Tools(tools)],
+            Tools = [.. tools.Select(tool => tool.Tool)],
             OutputConfig = thinking switch
             {
                 ModelThinking.Default => null,
@@ -136,7 +139,7 @@ internal sealed partial class ClaudeClient(
             CacheControl = new BetaCacheControlEphemeral(),
         };
 
-    private IEnumerable<BetaToolUnion> Tools(IEnumerable<ChatTool> tools)
+    private IEnumerable<OfferedTool> Tools(IEnumerable<ChatTool> tools)
     {
         foreach (var tool in tools)
         {
@@ -144,28 +147,26 @@ internal sealed partial class ClaudeClient(
             {
                 continue;
             }
-            if (function.Name == ResearchTools.WebSearch && !replay.Value.Enabled)
+            var web = function.Name == ResearchTools.WebSearch;
+            if (web && !replay.Value.Enabled)
             {
-                yield return new BetaToolUnion(new BetaWebSearchTool20260209());
-                yield return new BetaToolUnion(new BetaWebFetchTool20260209());
+                yield return new OfferedTool(WebSearchTool, new BetaWebSearchTool20260209(), Web: true);
+                yield return new OfferedTool(WebFetchTool, new BetaWebFetchTool20260209(), Web: true);
                 continue;
             }
-            yield return new BetaTool
-            {
-                Name = function.Name,
-                Description = function.Description,
-                InputSchema = function.Parameters.Deserialize<InputSchema>()
-                    ?? throw new UnreachableException($"The tool {function.Name} has no schema."),
-            };
+            yield return new OfferedTool(
+                function.Name,
+                new BetaTool
+                {
+                    Name = function.Name,
+                    Description = function.Description,
+                    InputSchema = function.Parameters.Deserialize<InputSchema>()
+                        ?? throw new UnreachableException($"The tool {function.Name} has no schema."),
+                },
+                web
+            );
         }
     }
-
-    private IReadOnlyList<string> WebTools(IEnumerable<ChatTool> tools) =>
-        tools.Any(tool => tool.Function?.Name == ResearchTools.WebSearch)
-            ? replay.Value.Enabled
-                ? [ResearchTools.WebSearch]
-                : [WebSearchTool, WebFetchTool]
-            : [];
 
     private static IEnumerable<BetaMessageParam> Conversation(IReadOnlyList<ChatMessage> messages, IReadOnlyList<string> webTools)
     {

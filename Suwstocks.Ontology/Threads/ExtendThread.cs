@@ -15,7 +15,7 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
         + "A thread outside the thesis has one thesis proposal: when the new event changes what that assumption should say, send the "
         + "proposal again, reworded (proposal: the new draft), and it replaces the waiting one, keeping the events it follows from; "
         + "it is refused once the owner has decided the proposal. A thread of an assumption proposes the assumption's new state (state) "
-        + "when this event moves where the assumption stands; a waiting state proposal of the thread is reworded instead of adding a second, "
+        + "when this event moves where the assumption stands; a waiting state proposal of the thread is reworded instead of adding a second, and withdrawn when the new state is the one the assumption already has, "
         + "and the state changes only when the owner accepts it.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;

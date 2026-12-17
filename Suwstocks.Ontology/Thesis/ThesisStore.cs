@@ -348,6 +348,18 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             )
         );
 
+    internal static Task WithdrawAsync(ActionScope scope, long proposal, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                UPDATE threads SET proposal = NULL WHERE proposal = @proposal;
+                DELETE FROM thesis_changes WHERE id = @proposal;
+                """,
+                new { proposal },
+                cancellationToken
+            )
+        );
+
     internal static Task CloseProposalThreadsAsync(ActionScope scope, long proposal, CancellationToken cancellationToken) =>
         scope.Connection.ExecuteAsync(
             scope.Command(

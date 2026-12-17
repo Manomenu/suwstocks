@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Thesis;
 
@@ -33,7 +34,15 @@ public sealed record TriggerRow(
             Title,
             OccurredOn,
             KebabCase.Parse<VerdictKind>(Verdict),
-            Status is null ? TriggerOutcome.None : KebabCase.Parse<TriggerOutcome>(Status),
+            Status is null
+                ? TriggerOutcome.None
+                : KebabCase.Parse<ProposalStatus>(Status) switch
+                {
+                    ProposalStatus.Waiting => TriggerOutcome.Waiting,
+                    ProposalStatus.Accepted => TriggerOutcome.Accepted,
+                    ProposalStatus.Rejected => TriggerOutcome.Rejected,
+                    _ => throw new UnreachableException($"The proposal status {Status} has no outcome of an event: name it."),
+                },
             State is null ? null : KebabCase.Parse<AssumptionState>(State)
         );
 }

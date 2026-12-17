@@ -196,6 +196,27 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
+    public async Task A_later_event_that_proposes_the_current_state_withdraws_the_waiting_proposal_and_joins_the_thread()
+    {
+        var (client, ticker, assumption) = await FollowedAsync();
+        var first = await EventAsync(client, ticker);
+        await VerdictAsync(client, first, "pressures", assumption);
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption, state: "under-pressure"), client, ticker);
+        var second = await EventAsync(client, ticker, "Pozew wycofany");
+        await VerdictAsync(client, second, "supports", assumption);
+
+        var extended = await ExtendAsync(client, thread, second, "Pozew wycofany.", state: "holds");
+
+        Assert.True(extended.IsSuccessStatusCode, await extended.Content.ReadAsStringAsync(Cancellation));
+        var thesis = await ThesisOf(client, ticker);
+        Assert.Empty(thesis.Proposals);
+        Assert.Equal(AssumptionState.Holds, Assert.Single(thesis.Assumptions).State);
+        var threads = await ThreadsAsync(client, ticker);
+        Assert.Equal(2, Assert.Single(threads.Threads).Timeline.Count);
+        Assert.All(threads.Triggers, trigger => Assert.Equal(TriggerOutcome.None, trigger.Outcome));
+    }
+
+    [Fact]
     public async Task Two_threads_may_propose_the_same_state_and_accepting_one_accepts_the_other()
     {
         var (client, ticker, assumption) = await FollowedAsync();

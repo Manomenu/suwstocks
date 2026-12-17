@@ -19,15 +19,20 @@ internal static class StateProposals
         {
             return (null, ActionRefusal.AssumptionUnknown);
         }
-        if (target.CurrentState == state)
-        {
-            return (null, ActionRefusal.StateUnchanged);
-        }
         if (pinned is { } id && await ThesisStore.WaitingForChangeAsync(scope, id, cancellationToken) is { Edit.State: { } waiting })
         {
+            if (target.CurrentState == state)
+            {
+                await ThesisStore.WithdrawAsync(scope, id, cancellationToken);
+                return (null, null);
+            }
             var reworded = waiting with { State = state, Events = [.. waiting.Events.Append(@event).Distinct()] };
             await ThesisStore.ReviseAsync(scope, id, Edit(reworded), cancellationToken);
             return (id, null);
+        }
+        if (target.CurrentState == state)
+        {
+            return (null, ActionRefusal.StateUnchanged);
         }
         var proposal = await ThesisStore.AddChangeAsync(
             scope,

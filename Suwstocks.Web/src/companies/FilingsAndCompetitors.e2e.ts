@@ -22,7 +22,7 @@ const READ_ON_SLIDE = "Slide 1 of the 8-K filed on 2026-11-18: the third bar, fi
 const FROM_EXHIBIT = `Czujniki ${fresh()}`;
 const FROM_SLIDE = `Slajdy ${fresh()}`;
 
-const RIVAL = "QRNT";
+const RIVAL = "GLNM";
 const RIVAL_SAID = "Our field diagnostics line won its first three utility labs this quarter";
 
 interface ContentPart {
@@ -172,7 +172,7 @@ test("AC-filings-and-competitors-4: a fact about a competitor itself, taken from
     await done(page, "record-observation", {
         company: FILER,
         indicator: "competitor-strength",
-        subject: { name: "Quarant Bio", ticker: RIVAL },
+        subject: { name: "Glenmar Diagnostics", ticker: RIVAL },
         value: { text: "field diagnostics for utility labs" },
         source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Rynek", publishedOn: "2026-11-01", evidence: EVIDENCE },
     });
@@ -197,7 +197,7 @@ test("AC-filings-and-competitors-4: a fact about a competitor itself, taken from
     await researchedAgain(page);
 
     await page.goto(`/companies/${RIVAL}?tab=knowledge`);
-    await expect(fact(page, engine).getByText(text.knowledge.statement("2026Q3", "Mira Quarant", "CEO"), { exact: false })).toBeVisible();
+    await expect(fact(page, engine).getByText(text.knowledge.statement("2026Q3", "Nora Glenmar", "CEO"), { exact: false })).toBeVisible();
     await page.goto(`/companies/${FILER}?tab=knowledge`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(fact(page, engine)).toHaveCount(0);

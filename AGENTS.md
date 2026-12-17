@@ -31,7 +31,7 @@ edge a few words (longer ends in "…"); the rest goes as points into the `node-
 
 - `docs/draft/spec/`: the specs written ahead of their features. A spec moves to `docs/visual/spec/` when its feature is
   built, together with the tests that guard its criteria; the gate reads only that folder.
-- `docs/visual/plan/`: the first-principles brief and the ontology map.
+- `docs/visual/plan/`: the first-principles brief, the roadmap, the ontology map, "Na później" and the pages of research and decisions.
 - `docs/adr/`: decisions that span features; never edited, superseded by a new file.
 
 ## Commands

@@ -68,6 +68,12 @@ internal static class ResearchPrompt
         - A story outside the thesis has one thesis proposal, the assumption it calls for: open_thread sends it with the
           thread, and extend_thread sends it again, reworded, only when the new event changes what it should say. A
           second proposal for the same story is never made.
+        - A verdict never changes an assumption's state: the state is the owner's view, and he decides it. When an event
+          moves where its assumption stands, the thread that takes the event proposes the new state (state in open_thread
+          or extend_thread): under-pressure or broken when the event pressures or breaks it, strengthened only when the
+          event changes the picture rather than just supporting it, holds when the pressure has passed. A plain supporting
+          event proposes nothing. A thread has one waiting state proposal, which its later events reword; two threads of
+          one assumption may each propose the same state.
         - Every unusual price move the task lists is an event of kind price-move (an English title with the move, such as
           "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
@@ -117,7 +123,7 @@ internal static class ResearchPrompt
                 .. thesis.Assumptions.Select(one =>
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
+                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}{Proposed(one, thesis)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
                     )
                 ),
                 "Its open threads:",
@@ -127,6 +133,15 @@ internal static class ResearchPrompt
                         string.Create(CultureInfo.InvariantCulture, $"- thread {thread.Id} ({Pinned(thread, thesis)}): {thread.Title}")
                     ),
             ]
+        );
+
+    private static string Proposed(Assumption assumption, CompanyThesis thesis) =>
+        string.Concat(
+            thesis
+                .Proposals.Select(one => one.Edit.State)
+                .OfType<StateEdit>()
+                .Where(one => one.Assumption == assumption.Id)
+                .Select(one => $", waiting proposal: {KebabCase.Of(one.State)}")
         );
 
     private static string Pinned(CompanyThread thread, CompanyThesis thesis) =>

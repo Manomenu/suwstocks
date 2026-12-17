@@ -71,7 +71,8 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         long @event,
         long? assumption,
         string title = "Pozew",
-        object? proposal = null
+        object? proposal = null,
+        string? state = null
     ) =>
         Calls.RunAsync(
             client,
@@ -81,6 +82,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
                 @event,
                 assumption,
                 proposal,
+                state,
                 title,
                 summary = "Sąd przyjął pozew.",
             },
@@ -92,7 +94,8 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         long thread,
         long @event,
         string summary,
-        object? proposal = null
+        object? proposal = null,
+        string? state = null
     ) =>
         Calls.RunAsync(
             client,
@@ -103,6 +106,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
                 @event,
                 summary,
                 proposal,
+                state,
             },
             Agent
         );
@@ -122,68 +126,94 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         Calls.RunAsync(client, action, new { kind, id });
 
     [Fact]
-    public async Task A_pressuring_verdict_puts_its_assumption_under_pressure_with_the_event_as_the_cause_in_the_thesis_history()
+    public async Task A_verdict_leaves_the_state_and_the_thread_of_its_assumption_proposes_the_state_which_changes_when_the_owner_accepts()
     {
         var (client, ticker, assumption) = await FollowedAsync();
         var @event = await EventAsync(client, ticker);
 
-        var response = await VerdictAsync(client, @event, "pressures", assumption);
+        var judged = await VerdictAsync(client, @event, "pressures", assumption);
+        var opened = await OpenAsync(client, @event, assumption, state: "under-pressure");
 
-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Cancellation));
-        var thesis = await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation);
-        Assert.Equal(AssumptionState.UnderPressure, Assert.Single(thesis?.Assumptions ?? []).State);
-        var history = await client.GetFromJsonAsync<ThesisHistoryEntry[]>($"/api/companies/{ticker}/thesis/history", Cancellation);
-        var change = Assert.Single(history ?? [], entry => entry.State is not null);
-        Assert.Equal((Actor.Agent, @event), (change.Entry.Actor, change.State?.Event));
-        var verdict = Assert.Single((await ThreadsAsync(client, ticker)).Verdicts);
+        Assert.True(judged.IsSuccessStatusCode, await judged.Content.ReadAsStringAsync(Cancellation));
+        Assert.True(opened.IsSuccessStatusCode, await opened.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(AssumptionState.Holds, await StateAsync(client, ticker));
+        var entry = Assert.Single(await ListOf(client, ticker));
+        var proposed = entry.Proposal?.Edit.State;
         Assert.Equal(
-            (VerdictKind.Pressures, assumption, Actor.Agent, "the filing says so"),
-            (verdict.Kind, verdict.Assumption, verdict.By, verdict.Reason)
+            (assumption, AssumptionState.UnderPressure, @event),
+            (proposed?.Assumption, proposed?.State, proposed?.Events.Single())
+        );
+        var direct = await Calls.RunAsync(client, "change-assumption-state", new { assumption, state = "broken" }, Agent);
+        Assert.Equal("actor-not-allowed", await Calls.RefusalOf(direct));
+        var other = await EventAsync(client, ticker, "Inny");
+        await VerdictAsync(client, other, "supports", assumption);
+        Assert.Equal("state-unchanged", await Calls.RefusalOf(await OpenAsync(client, other, assumption, "Inny", state: "holds")));
+
+        var accepted = await Calls.RunAsync(client, "accept-proposal", new { proposal = entry.Proposal?.Id });
+
+        Assert.True(accepted.IsSuccessStatusCode, await accepted.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(AssumptionState.UnderPressure, await StateAsync(client, ticker));
+        var history = await client.GetFromJsonAsync<ThesisHistoryEntry[]>($"/api/companies/{ticker}/thesis/history", Cancellation);
+        var change = Assert.Single(history ?? [], one => one.State is not null);
+        Assert.Equal((Actor.Owner, @event), (change.Entry.Actor, change.State?.Event));
+        var trigger = Assert.Single((await ThreadsAsync(client, ticker)).Triggers, one => one.Event == @event);
+        Assert.Equal(
+            (VerdictKind.Pressures, TriggerOutcome.Accepted, AssumptionState.UnderPressure),
+            (trigger.Verdict, trigger.Outcome, trigger.State)
         );
     }
 
     private static async Task<AssumptionState> StateAsync(HttpClient client, string ticker) =>
-        Assert
-            .Single((await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation))?.Assumptions ?? [])
-            .State;
+        Assert.Single((await ThesisOf(client, ticker)).Assumptions).State;
+
+    private static async Task<CompanyThesis> ThesisOf(HttpClient client, string ticker) =>
+        await client.GetFromJsonAsync<CompanyThesis>($"/api/companies/{ticker}/thesis", Cancellation)
+        ?? throw new InvalidOperationException("The thesis read returned nothing.");
 
     [Fact]
-    public async Task A_corrected_verdict_returns_the_assumption_to_the_state_it_had_before_the_old_verdict()
+    public async Task A_later_event_rewords_the_waiting_state_and_a_rejected_one_keeps_the_state_and_the_thread_open()
     {
         var (client, ticker, assumption) = await FollowedAsync();
-        var earlier = await EventAsync(client, ticker, "Słabszy kwartał");
-        var @event = await EventAsync(client, ticker);
-        await VerdictAsync(client, earlier, "pressures", assumption);
-        await VerdictAsync(client, @event, "breaks", assumption);
+        var first = await EventAsync(client, ticker);
+        await VerdictAsync(client, first, "pressures", assumption);
+        var thread = await ThreadOf(await OpenAsync(client, first, assumption, state: "under-pressure"), client, ticker);
+        var second = await EventAsync(client, ticker, "Sąd dopuścił pozew zbiorowy");
+        await VerdictAsync(client, second, "breaks", assumption);
 
-        var corrected = await VerdictAsync(client, @event, "supports", assumption, actor: null);
+        var extended = await ExtendAsync(client, thread, second, "Sąd dopuścił pozew zbiorowy.", state: "broken");
 
-        Assert.True(corrected.IsSuccessStatusCode, await corrected.Content.ReadAsStringAsync(Cancellation));
-        Assert.Equal(AssumptionState.UnderPressure, await StateAsync(client, ticker));
+        Assert.True(extended.IsSuccessStatusCode, await extended.Content.ReadAsStringAsync(Cancellation));
+        var proposal = Assert.Single((await ThesisOf(client, ticker)).Proposals);
+        Assert.Equal(AssumptionState.Broken, proposal.Edit.State?.State);
+        Assert.Equal([first, second], proposal.Edit.State?.Events.ToArray() ?? []);
+
+        var rejected = await Calls.RunAsync(client, "reject-proposal", new { proposal = proposal.Id });
+
+        Assert.True(rejected.IsSuccessStatusCode, await rejected.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal(AssumptionState.Holds, await StateAsync(client, ticker));
+        Assert.Null(Assert.Single((await ThreadsAsync(client, ticker)).Threads).ClosedAs);
+        Assert.All((await ThreadsAsync(client, ticker)).Triggers, trigger => Assert.Equal(TriggerOutcome.Rejected, trigger.Outcome));
     }
 
     [Fact]
-    public async Task A_corrected_verdict_leaves_a_state_something_else_changed_since()
+    public async Task Two_threads_may_propose_the_same_state_and_accepting_one_accepts_the_other()
     {
         var (client, ticker, assumption) = await FollowedAsync();
-        var @event = await EventAsync(client, ticker);
-        await VerdictAsync(client, @event, "pressures", assumption);
-        await Calls.RunAsync(
-            client,
-            "change-assumption-state",
-            new
-            {
-                assumption,
-                state = "broken",
-                reason = "two quarters slower",
-            },
-            Agent
-        );
+        foreach (var title in new[] { "Pozew", "Regulator" })
+        {
+            var @event = await EventAsync(client, ticker, title);
+            await VerdictAsync(client, @event, "pressures", assumption);
+            await OpenAsync(client, @event, assumption, title, state: "under-pressure");
+        }
+        var proposals = (await ThesisOf(client, ticker)).Proposals;
+        Assert.Equal(2, proposals.Count);
 
-        var corrected = await VerdictAsync(client, @event, "supports", assumption, actor: null);
+        await Calls.RunAsync(client, "accept-proposal", new { proposal = proposals[0].Id });
 
-        Assert.True(corrected.IsSuccessStatusCode, await corrected.Content.ReadAsStringAsync(Cancellation));
-        Assert.Equal(AssumptionState.Broken, await StateAsync(client, ticker));
+        var thesis = await ThesisOf(client, ticker);
+        Assert.Empty(thesis.Proposals);
+        Assert.Equal(AssumptionState.UnderPressure, Assert.Single(thesis.Assumptions).State);
+        Assert.All((await ThreadsAsync(client, ticker)).Triggers, trigger => Assert.Equal(TriggerOutcome.Accepted, trigger.Outcome));
     }
 
     [Fact]
@@ -227,7 +257,7 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         Assert.Equal([second, first], [.. shown.Timeline.Select(entry => entry.Event)]);
         var entry = Assert.Single(await ListOf(client, ticker));
         Assert.Equal(
-            (ReadingEntryKind.Thread, thread, VerdictKind.Supports, AssumptionState.UnderPressure),
+            (ReadingEntryKind.Thread, thread, VerdictKind.Supports, AssumptionState.Holds),
             (entry.Kind, entry.Id, entry.Thread?.Verdict, (entry.Thread?.Pin as ReadingAssumptionPin)?.State)
         );
     }

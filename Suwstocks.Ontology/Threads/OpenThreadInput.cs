@@ -9,5 +9,6 @@ public sealed record OpenThreadInput(
     string? Summary,
     long? Assumption = null,
     AssumptionDraft? Proposal = null,
+    AssumptionState? State = null,
     string? Reason = null
 ) : IActionInput;

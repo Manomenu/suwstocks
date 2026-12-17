@@ -26,9 +26,9 @@ public sealed record ThesisHistoryRow(
             StateOf is { } assumption && State is not null
                 ? new StateChange(assumption, StateClaim ?? "", KebabCase.Parse<AssumptionState>(State), StateEvent, EventTitle)
                 : null;
-        var concerns = edit is null
+        IEnumerable<long?> concerns = edit is null
             ? [state?.Assumption]
-            : edit.Assumptions.SelectMany(one => new[] { one.Assumption, one.Replaced }).ToList();
+            : [.. edit.Assumptions.SelectMany(one => new[] { one.Assumption, one.Replaced }), edit.State?.Assumption];
         return new ThesisHistoryEntry(
             new JournalRow(Id, At, Actor, Action, Company, SubjectKind, SubjectId, Reason).ToEntry(),
             edit,

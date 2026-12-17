@@ -44,9 +44,9 @@ public sealed record ThreadRow(
     private ThreadPin Pin =>
         (Assumption, Proposal) switch
         {
-            ({ } assumption, null) => new AssumptionPin(assumption, AssumptionRemoved),
+            ({ } assumption, _) => new AssumptionPin(assumption, AssumptionRemoved),
             (null, { } proposal) => new ProposalPin(proposal),
-            _ => throw new UnreachableException($"The thread {Id} is pinned to not exactly one of an assumption and a proposal."),
+            _ => throw new UnreachableException($"The thread {Id} is pinned to neither an assumption nor a proposal."),
         };
 
     internal CompanyThread ToThread(IEnumerable<ThreadEntry> timeline) =>

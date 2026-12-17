@@ -474,7 +474,7 @@ test("AC-thesis-threads-25: a thread says what it belongs to, an assumption or a
     const pinned = threadsRegion(page).getByRole("article", { name: told.title, exact: true });
     await expect(pinned).toContainText(text.threads.pinnedProposal(text.thesis.edits.add(told.claim)));
     await expect(threadsRegion(page).getByRole("article", { name: "Spadek ceny abonamentu", exact: true })).toContainText(
-        text.threads.assumption(told.assumptions[0]?.claim ?? "", text.thesis.states["under-pressure"]),
+        text.threads.assumption(told.assumptions[0]?.claim ?? "", text.thesis.states.holds),
     );
     await page.goto("/");
     await expect(entry(page, told.ticker, told.title)).toContainText(text.threads.proposal);
@@ -607,60 +607,133 @@ test("AC-thesis-threads-16 AC-thesis-threads-17: one event has its own verdict t
     expect(judgements.map((entry) => entry.actor)).toEqual(["owner", "agent", "agent"]);
 });
 
-test("AC-thesis-threads-17: your correction of a verdict takes back what the old one did to the assumption and the rethink mark, and the journal keeps both verdicts", async ({
+function growthOf(page: Page): Locator {
+    return page
+        .getByRole("region", { name: text.thesis.title, exact: true })
+        .getByRole("list", { name: text.thesis.assumptions, exact: true })
+        .getByRole("listitem", { name: "Abonament rośnie szybciej niż sprzęt", exact: true });
+}
+
+function stateOf(state: Schemas["AssumptionState"]): RegExp {
+    return new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states[state]}`, "u");
+}
+
+test("AC-thesis-threads-60 AC-thesis-threads-41: a verdict leaves the state, the assumption's thread proposes the new one, a later event rewords it, and accepting it changes the state as your decision", async ({
     page,
 }) => {
     await page.clock.install();
     const company = await covered(page);
+    const claim = "Abonament rośnie szybciej niż sprzęt";
     const slower = await happened(page, company.ticker, "Słabszy kwartał abonamentu", "results");
-    const lost = await happened(page, company.ticker, "Odejście dużego klienta", "contract");
     await judged(page, slower, "pressures", first(company), AGENT, "Abonament rósł wolniej.");
-    await judged(page, lost, "breaks", first(company), AGENT, "Klient odszedł do konkurenta.");
+    await done(page, "open-thread", {
+        event: slower,
+        title: "Abonament zwalnia",
+        summary: "Abonament rósł wolniej niż sprzęt.",
+        assumption: first(company),
+        state: "under-pressure",
+    });
+    const thread = (await threadsOf(page, company.ticker)).threads[0]?.id ?? 0;
+    const shown = entry(page, company.ticker, "Abonament zwalnia");
+    const proposed = (state: Schemas["AssumptionState"]) => text.thesis.stateTo(claim, text.thesis.states[state]);
+
+    await page.goto("/");
+    await expect(shown).toContainText(proposed("under-pressure"));
     await page.goto(`/companies/${company.ticker}`);
-    const thesis = page.getByRole("region", { name: text.thesis.title, exact: true });
-    const growth = thesis
-        .getByRole("list", { name: text.thesis.assumptions, exact: true })
-        .getByRole("listitem", { name: "Abonament rośnie szybciej niż sprzęt", exact: true });
-    const mark = page.getByText(text.thesis.rethink, { exact: true });
-    const stateOf = (state: Schemas["AssumptionState"]) =>
-        new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states[state]}`, "u");
-    await expect(growth).toContainText(stateOf("broken"));
-    await expect(mark).toBeVisible();
+    await expect(growthOf(page)).toContainText(stateOf("holds"));
 
-    await judged(page, lost, "supports", first(company), OWNER, "Klient tylko zmienił umowę na abonament.");
-    await nextRefresh(page);
+    const lost = await happened(page, company.ticker, "Odejście dużego klienta", "contract");
+    await judged(page, lost, "breaks", first(company), OWNER, "Klient odszedł do konkurenta.");
+    await done(page, "extend-thread", { thread, event: lost, summary: "Duży klient odszedł.", state: "broken" });
+    await page.goto("/");
+    await expect(shown).toContainText(proposed("broken"));
+    await expect(shown).not.toContainText(proposed("under-pressure"));
+    await expect(shown.getByRole("button", { name: text.buttons.accept, exact: true })).toHaveCount(1);
+    await page.goto(`/companies/${company.ticker}`);
+    await expect(growthOf(page)).toContainText(stateOf("holds"));
 
-    await expect(growth).toContainText(stateOf("under-pressure"));
-    await expect(mark).toHaveCount(0);
-    const judgements = await entriesOf(page, company.ticker, "assign-verdict");
-    expect(judgements.map((entry) => entry.actor)).toEqual(["owner", "agent", "agent"]);
-});
-
-test("AC-thesis-threads-41: the state change your breaking verdict causes is carried out on your behalf, in the assumption's history, and the journal keeps your verdict", async ({
-    page,
-}) => {
-    const company = await covered(page);
-    const lost = await happened(page, company.ticker, "Utrata kontraktu rządowego", "contract");
-
-    await judged(page, lost, "breaks", first(company), OWNER, "Rząd zerwał umowę abonamentową.");
+    await page.goto("/");
+    await shown.getByRole("button", { name: text.buttons.accept, exact: true }).click();
+    await expect(shown).toHaveCount(0);
     await page.goto(`/companies/${company.ticker}`);
 
-    const growth = page
-        .getByRole("region", { name: text.thesis.title, exact: true })
-        .getByRole("list", { name: text.thesis.assumptions, exact: true })
-        .getByRole("listitem", { name: "Abonament rośnie szybciej niż sprzęt", exact: true });
-    await expect(growth).toContainText(
-        new RegExp(`^Abonament rośnie szybciej niż sprzęt${text.thesis.kinds["must-happen"]}${text.thesis.states.broken}`, "u"),
-    );
-    await growth.getByText(text.thesis.assumptionHistory, { exact: true }).click();
-    const state = growth
+    await expect(growthOf(page)).toContainText(stateOf("broken"));
+    await expect(page.getByText(text.thesis.rethink, { exact: true })).toBeVisible();
+    await growthOf(page).getByText(text.thesis.assumptionHistory, { exact: true }).click();
+    const change = growthOf(page)
         .getByRole("list", { name: text.thesis.assumptionHistory, exact: true })
         .getByRole("listitem")
         .filter({ hasText: text.journal.actions["change-assumption-state"] });
-    await expect(state).toHaveCount(1);
-    await expect(state).toContainText(text.journal.actors["owner-via-agent"]);
-    const verdicts = await entriesOf(page, company.ticker, "assign-verdict");
-    expect(verdicts.map((entry) => entry.actor)).toEqual(["owner"]);
+    await expect(change).toHaveCount(1);
+    await expect(change).toContainText(text.journal.actors.owner);
+    await expect(change).toContainText(text.thesis.causedBy("Odejście dużego klienta"));
+});
+
+test("AC-thesis-threads-60 AC-thesis-threads-61: a rejected state keeps the state and the thread open, and two threads proposing the same state are both settled by accepting one", async ({
+    page,
+}) => {
+    await page.clock.install();
+    const company = await covered(page);
+    const proposing = async (title: string) => {
+        const event = await happened(page, company.ticker, title, "legal");
+        await judged(page, event, "pressures", first(company));
+        await done(page, "open-thread", { event, title, summary: `${title}.`, assumption: first(company), state: "under-pressure" });
+    };
+    await proposing("Pozew o abonament");
+    await page.goto("/");
+
+    await entry(page, company.ticker, "Pozew o abonament").getByRole("button", { name: text.buttons.reject, exact: true }).click();
+    await expect(entry(page, company.ticker, "Pozew o abonament")).toHaveCount(0);
+    await page.goto(`/companies/${company.ticker}`);
+    await expect(growthOf(page)).toContainText(stateOf("holds"));
+    expect((await threadsOf(page, company.ticker)).threads.map((one) => one.closedAs)).toEqual([null]);
+
+    await proposing("Regulator bada abonament");
+    await proposing("Konkurent tnie ceny abonamentu");
+    await page.goto("/");
+    const regulator = entry(page, company.ticker, "Regulator bada abonament");
+    const rival = entry(page, company.ticker, "Konkurent tnie ceny abonamentu");
+    await expect(rival.getByRole("button", { name: text.buttons.accept, exact: true })).toBeVisible();
+    await regulator.getByRole("button", { name: text.buttons.accept, exact: true }).click();
+    await nextRefresh(page);
+
+    await expect(rival).toBeVisible();
+    await expect(rival.getByRole("button", { name: text.buttons.accept, exact: true })).toHaveCount(0);
+    await page.goto(`/companies/${company.ticker}`);
+    await expect(growthOf(page)).toContainText(stateOf("under-pressure"));
+});
+
+test("AC-thesis-threads-62: under each assumption stand the events judged against it with what each did to its state", async ({ page }) => {
+    const company = await covered(page);
+    const contract = await happened(page, company.ticker, "Kontrakt abonamentowy z armią", "contract");
+    await judged(page, contract, "supports", first(company));
+    await threaded(page, company.ticker, contract, "Kontrakt z armią", "Armia kupiła abonament.", first(company));
+    const slower = await happened(page, company.ticker, "Słabszy kwartał abonamentu", "results");
+    await judged(page, slower, "pressures", first(company));
+    await done(page, "open-thread", {
+        event: slower,
+        title: "Abonament zwalnia",
+        summary: "Abonament rósł wolniej.",
+        assumption: first(company),
+        state: "under-pressure",
+    });
+
+    await page.goto(`/companies/${company.ticker}`);
+
+    const triggers = growthOf(page).getByRole("list", { name: text.thesis.triggers, exact: true });
+    const pending = triggers.getByRole("listitem", { name: "Słabszy kwartał abonamentu", exact: true });
+    const plain = triggers.getByRole("listitem", { name: "Kontrakt abonamentowy z armią", exact: true });
+    await expect(pending).toContainText(text.threads.verdicts.pressures);
+    await expect(pending).toContainText(text.thesis.outcomes.waiting(text.thesis.states["under-pressure"]));
+    await expect(plain).toContainText(text.threads.verdicts.supports);
+    await expect(plain).toContainText(text.thesis.outcomes.none());
+
+    const proposal = (await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"];
+    await done(page, "accept-proposal", { proposal: proposal.proposals[0]?.id }, OWNER);
+    await page.reload();
+
+    await expect(pending).toContainText(text.thesis.outcomes.accepted(text.thesis.states["under-pressure"]));
+    await expect(plain).toContainText(text.thesis.outcomes.none());
 });
 
 test("AC-thesis-threads-30: an empty list says how many followed companies were checked and when, and one unchecked for over a day or never stands on the list", async ({

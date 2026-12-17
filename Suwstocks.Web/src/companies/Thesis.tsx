@@ -1,6 +1,8 @@
-import { Alert, Anchor, Badge, Button, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, Button, formatDate, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+
+import type { components } from "../api/openapi";
 
 import { ActionLabel } from "../screen/ActionLabel";
 import { COMPANY_ANCHORS } from "../screen/screens";
@@ -11,9 +13,12 @@ import { JournalHistory } from "./JournalHistory";
 import type { CompanyKnowledge } from "./knowledge";
 import { type Assumption, type CompanyThesis, historyOfAssumption, type ThesisHistoryEntry, watchHref, watchText } from "./thesis";
 
+type Schemas = components["schemas"];
+
 const { thesis: words } = text;
 
 type Proposal = CompanyThesis["proposals"][number];
+type Trigger = Schemas["Trigger"];
 
 const STATE_LOOK: Record<Assumption["state"], "neutral" | "success" | "warning" | "danger"> = {
     holds: "neutral",
@@ -31,13 +36,36 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
+function Triggers({ triggers }: { triggers: Trigger[] }) {
+    if (triggers.length === 0) return null;
+    return (
+        <section className="flex flex-col gap-1">
+            <h4 className="text-sm text-muted-foreground">{words.triggers}</h4>
+            <ol aria-label={words.triggers} className="flex flex-col gap-1 text-sm">
+                {triggers.map((trigger) => (
+                    <li key={trigger.event} aria-label={trigger.title} className="flex flex-wrap gap-x-2">
+                        <time className="text-muted-foreground">{formatDate(trigger.occurredOn)}</time>
+                        <span>{trigger.title}</span>
+                        <span className="text-muted-foreground">
+                            {text.threads.verdicts[trigger.verdict]} ·{" "}
+                            {words.outcomes[trigger.outcome](trigger.state == null ? "" : words.states[trigger.state])}
+                        </span>
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+}
+
 function AssumptionItem({
     assumption,
     known,
     history,
+    triggers,
     subjects,
 }: {
     assumption: Assumption;
+    triggers: Trigger[];
     known: CompanyKnowledge;
     history: ThesisHistoryEntry[];
     subjects: Map<string, string>;
@@ -56,6 +84,7 @@ function AssumptionItem({
                 <Line label={words.breaksWhen}>{assumption.threshold}</Line>
                 <Line label={words.horizon}>{assumption.horizon}</Line>
             </dl>
+            <Triggers triggers={triggers.filter((one) => String(one.assumption) === String(assumption.id))} />
             <JournalHistory
                 entries={historyOfAssumption(history, assumption).map((one) => one.entry)}
                 words={subjects}
@@ -77,12 +106,13 @@ function ProposalItem({
     deciding: boolean;
 }) {
     const basis = [
-        ...new Set(
-            proposal.edit.assumptions.flatMap((one) => [
+        ...new Set([
+            ...proposal.edit.assumptions.flatMap((one) => [
                 ...one.facts.map((id) => facts.get(`observation:${String(id)}`)),
                 ...one.events.map((id) => facts.get(`event:${String(id)}`)),
             ]),
-        ),
+            ...(proposal.edit.state?.events ?? []).map((id) => facts.get(`event:${String(id)}`)),
+        ]),
     ].filter((one) => one !== undefined);
     return (
         <article
@@ -127,10 +157,12 @@ function ProposalItem({
 export function Thesis({
     thesis,
     history,
+    triggers,
     known,
     subjects,
 }: {
     thesis: CompanyThesis;
+    triggers: Trigger[];
     history: ThesisHistoryEntry[];
     known: CompanyKnowledge;
     subjects: Map<string, string>;
@@ -167,6 +199,7 @@ export function Thesis({
                                 assumption={assumption}
                                 known={known}
                                 history={history}
+                                triggers={triggers}
                                 subjects={subjects}
                             />
                         ))}

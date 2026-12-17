@@ -8,10 +8,12 @@ public sealed class ChangeAssumptionState : ActionDefinition<ChangeAssumptionSta
     public override ActionName Name => ActionName.ChangeAssumptionState;
 
     public override string Description =>
-        "Changes the state of one assumption of a company's thesis (holds, strengthened, under pressure, broken), with the reason and, when an event caused it, "
-        + "the event's id. The only change to a thesis an agent or Claude makes without the owner; a broken assumption marks the company's thesis for rethinking.";
+        "Changes the state of one assumption of a company's thesis (holds, strengthened, under pressure, broken) on the owner's word, with the id of "
+        + "the event that caused it when one did; a broken assumption marks the company's thesis for rethinking. The state is the owner's view of the "
+        + "thesis: an agent never changes it, it proposes a new state in the assumption's thread (open-thread, extend-thread), and accepting that "
+        + "proposal (accept-proposal) runs this action.";
 
-    public override IReadOnlySet<Actor> Actors => AllowedActors.AgentsOrOnOwnersBehalf;
+    public override IReadOnlySet<Actor> Actors => AllowedActors.Owner;
 
     internal override async Task<ActionOutcome<ActionEffect>> RunAsync(
         ChangeAssumptionStateInput input,
@@ -26,10 +28,6 @@ public sealed class ChangeAssumptionState : ActionDefinition<ChangeAssumptionSta
         if (input.State is not { } state)
         {
             return Refuse(ActionRefusal.StateMissing);
-        }
-        if (AssumptionRules.Trimmed(input.Reason) is null)
-        {
-            return Refuse(ActionRefusal.ReasonMissing);
         }
         if (
             input.Event is { } id

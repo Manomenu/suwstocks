@@ -5,7 +5,7 @@ other command here is an agent's. suwgate requires this file.
 
 ## Tools
 
-.NET SDK 10 (`global.json`), Node 24 and pnpm 11 (`corepack enable`), `just`, Docker or Podman (the local PostgreSQL), bash.
+.NET SDK 10 (`global.json`), Node 24 and pnpm 12 (`corepack enable`), `just`, Docker or Podman (the local PostgreSQL), bash.
 Once per clone: `pnpm install --frozen-lockfile` in `Suwstocks.Web/` (it holds the gate, `@maniumek/suwgate`),
 `pnpm exec playwright install chromium` there for the browser tests, and `git config core.hooksPath .githooks` for the git hooks.
 The full gate also needs `shellcheck`, `gitleaks`, `oasdiff`, `python3` and `curl`; a missing one is a SKIP locally (a failure in
@@ -29,7 +29,7 @@ CI) and the report ends with `NOT VERIFIED: <steps>`.
   `master` (oasdiff), a change needs a higher version, a breaking change a higher major.
 - `suwgate dev db up|down|reset|psql|status`: the local PostgreSQL of `compose.yaml` (port 5603). `suwgate dev server`: the server
   under `dotnet watch` on port 6370. The owner's `just tmux-dev start` runs both and the web app (port 3370) in tmux.
-- `just twin`: the twins of OpenRouter, the SEC, Tiingo, Finnhub, Alpha Vantage, Parallel and Perplexity on http://127.0.0.1:6770, which `appsettings.Development.json` points the
+- `just twin`: the twins of OpenRouter, the Claude API, the SEC, Tiingo, Finnhub, Alpha Vantage, Parallel, Perplexity and the logos on http://127.0.0.1:6770, which `appsettings.Development.json` points the
   server at; `just tmux-dev start` runs them in their own pane unless the owner chooses the real services. Script the model
   twin there with `POST /openrouter/twin/script` (a JSON array of turns: `{"kind": "Says", "text": "..."}`,
   `{"kind": "CallsTools", "calls": [{"name": "...", "arguments": "{...}"}]}`, `Refuses`, `Fails` with `status`,
@@ -86,7 +86,7 @@ first. A worktree's databases are left behind: drop them when the worktree goes.
   `suwgate hook guard-edit` refuses an edit of generated files (with the command that regenerates them), of an
   existing migration and of product code on a branch that changes the gate (the `gate-changes` guard; a gate change is a pull request of its own); `suwgate hook guard-pr` refuses `gh pr create` without a ship record. `settings.hooks` in `suwgate.yml`
   adds this repository's own files.
-- `.githooks/pre-commit` runs gitleaks and the quick gate; `.githooks/pre-push` refuses a push whose tree has no ship record
+- `.githooks/pre-commit` runs gitleaks and Prettier on the staged changes, then the quick gate; `.githooks/pre-push` refuses a push whose tree has no ship record
   (`suwgate ship`).
 
 ## The container stack
@@ -94,5 +94,5 @@ first. A worktree's databases are left behind: drop them when the worktree goes.
 `docker compose --profile db up -d --build --wait` builds both images and starts db, server and web on http://127.0.0.1:8260;
 `suwgate dev smoke` checks it, as CI does. Values come from `.env` (`.env.example`), each with a default; without the `db` profile,
 point `ConnectionStrings__Default` at an external PostgreSQL. The `twins` profile adds the container of the twins; CI starts it
-and passes the server their addresses (`OpenRouter__BaseUrl`, `Sec__BaseUrl`, `Sec__DataUrl`). It publishes 6770, the port of
+and passes the server their addresses (the `__BaseUrl` of each service, and `Sec__DataUrl`). It publishes 6770, the port of
 `just twin`, so stop one before starting the other.

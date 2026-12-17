@@ -20,10 +20,10 @@ The system does not say what to do. It filters, so that reading it is calm and t
 
 The repository is set up from the solid .NET app template. The foundation of the first version is built: companies the owner
 follows, and the one pipeline every change of the ontology goes through, with its journal as the history. The knowledge about a
-company is built: sources, facts and events, shown on the company page. The thesis and the threads are not built yet. The owner is
-the first user.
+company is built: sources, facts and events, shown on the company page. The thesis and its threads are built, with the morning
+reading list. The owner is the first user.
 
-- [Published pages](docs/notes/artifacts.md): the brief, the ontology map and the four specs, in reading order
+- [Published pages](docs/notes/artifacts.md): the brief, the ontology map and the specs, in reading order
 - [Product brief](docs/notes/product-brief.md): the owner's description of the product
 - [Interface vocabulary](docs/notes/ui-vocabulary.md): the qualities the interface must have
 
@@ -34,17 +34,22 @@ just tmux-dev start
 ```
 
 First it asks where the researcher takes its model and the companies' filings from: the twin (press Enter; a pretend model
-and two sample companies, free) or the real model through OpenRouter, the real filings of the SEC, Tiingo's prices, Finnhub's news and Parallel's web search (or Perplexity's, with `Research__Search=Perplexity` in `.env`), which cost tokens.
-The real ones need five lines in the `.env` file at the root of the repository, and the question says which one is
-missing:
+and sample companies, free), the real model through OpenRouter, or Opus through the Claude API. Both real ones use the real
+filings of the SEC, Tiingo's prices, Finnhub's news and Alpha Vantage's call transcripts, and cost tokens; OpenRouter also
+searches the web with Parallel (or Perplexity, with `Research__Search=Perplexity` in `.env`), Opus with its own tool.
+They need these lines in the `.env` file at the root of the repository, and the question says which one is missing:
 
 ```sh
 OpenRouter__ApiKey=<your key from https://openrouter.ai/keys>
 Sec__UserAgent="<your name> <your contact e-mail>"
 Tiingo__ApiKey=<your key from https://www.tiingo.com/account/api/token, a free account>
 Finnhub__ApiKey=<your key from https://finnhub.io/dashboard, a free account>
+AlphaVantage__ApiKey=<your key from https://www.alphavantage.co/support/#api-key, free>
 Parallel__ApiKey=<your key from https://platform.parallel.ai>
 ```
+
+For Opus through the Claude API, `Anthropic__ApiKey=<your key from https://platform.claude.com/settings/keys>` takes the place of
+the OpenRouter and Parallel lines.
 
 To search with Perplexity instead of Parallel, put these two lines in place of the last one:
 
@@ -54,8 +59,9 @@ Perplexity__ApiKey=<your key from https://console.perplexity.ai>
 ```
 
 Then it asks whether to turn on the debug mode (press Enter for yes): a round button in the bottom right corner whose
-panel, on a company page, researches that company again. Last it asks whether to empty the database (press Enter for no):
-yes starts the app with no companies, theses or facts.
+panel, on a company page, researches that company again. With the debug mode, it asks whether to run the history replay
+instead (press Enter for no): the app lives on a chosen day of the past, on a database of its own. Without the replay, last it
+asks whether to empty the database (press Enter for no): yes starts the app with no companies, theses or facts.
 
 Then it starts the database, the server, the web app and, unless you chose the real ones, the twin, in one tmux session,
 says what it is doing, and prints the address to open when everything answers: http://localhost:3370. The first start installs the web app's packages and builds the server,

@@ -502,7 +502,7 @@ and starts the run in the background; it ends with `finish-research`, which name
   running until it ends, failed with a reason, or finished. A unique index lets one run per company go at a time, so a
   second request is refused with `research-running`.
 - The loop: the SEC's number of the company (`SecClient.FindCompanyAsync`), then turns of the model (`OpenRouterClient`)
-  with six tools (nine with a thesis, see Threads): `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
+  with its tools, among them (more with a thesis, see Threads): `list_filings`, `read_filing` (the document's text, HTML stripped, a slice from an offset),
   `read_company_facts` (the concepts, or the latest values of the ones named), `record_observation` and `record_event`
   (the action's input as the tool's parameters, derived from its record, the company filled in by the loop, run through
   the pipeline as `agent`), and `finish` (a summary, kept as the reason of `finish-research`). A refusal goes back to the
@@ -614,7 +614,7 @@ same thing. When the owner asks for one remembered preference, its one file goes
 - TypeScript: `tsconfig.json` is the browser app (suwgate's browser preset), `tsconfig.node.json` the code that runs in Node (the Vite
   and knip configs, the Playwright tests; its node preset). The app leaves out exactly the `*.e2e.ts` files the Node project checks.
   The browser preset's `types` already loads Vite's client types, so no file needs a `/// <reference>` line.
-- pnpm: `pnpm-workspace.yaml` holds pnpm 11's settings (it reads them there, not from `package.json`): esbuild (via Vite) needs its
+- pnpm: `pnpm-workspace.yaml` holds pnpm's settings (it reads them there, not from `package.json`): esbuild (via Vite) needs its
   postinstall for its platform binary, and approving it keeps installs non-interactive; `unrs-resolver` (from eslint-plugin-boundaries)
   gets its prebuilt binary as an optional package, so its fallback build is not needed. `minimumReleaseAgeExclude` lets a new release
   of the two shared kits, `@maniumek/suwgate` and `@maniumek/suwfrontkit`, in on its first day; every other package waits pnpm's day.

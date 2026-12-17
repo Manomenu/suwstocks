@@ -30,7 +30,7 @@ start  Starts Suwstocks on this machine, in one tmux session named suwstocks-dev
          the database (PostgreSQL in a container; its data stays between runs),
          the server (top right; it restarts when the code changes),
          the web app (bottom right),
-         the twins of OpenRouter, the SEC, Tiingo, Finnhub, Alpha Vantage, Parallel and Perplexity (bottom left), unless you choose the real services;
+         the twins of OpenRouter, the Claude API, the SEC, Tiingo, Finnhub, Alpha Vantage, Parallel, Perplexity and the logos (bottom left), unless you choose the real services;
          they read .env as the server does, so they accept the OpenRouter, Parallel and Perplexity keys the server sends.
        First it asks whether the researcher uses the twins (free, the default), the real
        model through OpenRouter, or Opus through the Claude API, both with the real SEC filings, Tiingo's prices,

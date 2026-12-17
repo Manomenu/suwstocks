@@ -95,9 +95,9 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         string reason,
         CancellationToken cancellationToken
     ) =>
-        scope.RunAlongAsync(
-            new ChangeAssumptionState(),
+        new ChangeAssumptionState().RunAlongAsync(
             new ChangeAssumptionStateInput(assumption, state, @event, reason),
+            scope,
             cancellationToken
         );
 

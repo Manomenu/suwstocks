@@ -4,8 +4,9 @@ directories:
 settings:
   docs-paths:
     ignore: [Suwstocks.Web/node_modules/, NNNN_snake_case.sql]
+  gate-changes:
+    files: [Suwstocks.Gate/**]
   hooks:
-    protected: [Suwstocks.Gate/**]
     generated:
       - path: "**/openapi.d.ts"
         command: just api-types

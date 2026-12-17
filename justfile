@@ -7,7 +7,7 @@ mod tmux-dev
 default:
     @just --list --unsorted
 
-# The twins of OpenRouter and the SEC on their own (http://127.0.0.1:6770): a scripted model and sample filings, so the local app spends no tokens; the address and the key are in Suwstocks.Twins/appsettings.json; Ctrl+C stops it
+# The twins of the external services on their own (http://127.0.0.1:6770): a scripted model, sample filings and the rest, so the local app spends no tokens; the address and the key are in Suwstocks.Twins/appsettings.json; Ctrl+C stops it
 twin:
     dotnet run --project Suwstocks.Twins
 

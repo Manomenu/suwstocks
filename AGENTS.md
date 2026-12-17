@@ -31,7 +31,7 @@ edge a few words (longer ends in "…"); the rest goes as points into the `node-
 
 - `docs/draft/spec/`: the specs written ahead of their features. A spec moves to `docs/visual/spec/` when its feature is
   built, together with the tests that guard its criteria; the gate reads only that folder.
-- `docs/visual/plan/`: the first-principles brief and the ontology map.
+- `docs/visual/plan/`: the first-principles brief, the roadmap, the ontology map, "Na później" and the pages of research and decisions.
 - `docs/adr/`: decisions that span features; never edited, superseded by a new file.
 
 ## Commands
@@ -90,11 +90,11 @@ How a change reaches `master` here:
    recording.
 2. A pull request that has a PR proof waits for the owner: the agent posts the link to the proof and merges only after
    the owner said he agrees with it. The owner never has to click the merge himself. Nothing is merged unseen.
-3. Fixes merge without a PR proof. A change with nothing to show (a refactor, docs, configuration, a fix of the dev
-   tools, a bug fix that restores what a spec says) the agent merges itself once CI is green, and says so in one line.
+3. Fixes merge without a PR proof. A change with nothing to show (a refactor, docs, configuration, a fix of the dev tools) the agent merges itself once CI is green, and says so in one line.
 4. A change that stands on an unmerged one is built on that change's branch, so work does not wait for the owner's
    reading; its pull request follows in order.
 5. What the owner settles in conversation about the specs, the map and the notes goes in directly, without a proof.
 
-The always-careful list: login and permissions, payments, data migrations, code without characterization tests.
+The always-careful list: login and permissions, payments, data migrations, code without characterization tests. A change
+that touches it is a pull request of its own, never mixed with other work, and merges like any other.
 

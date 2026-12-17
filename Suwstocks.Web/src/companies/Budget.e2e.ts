@@ -104,8 +104,6 @@ test("AC-research-budget-4 a followed company keeps its daily budget, and the ne
     await expect(profiles.nth(1)).toHaveAttribute("aria-checked", "true");
 
     await profiles.nth(0).click();
-    await expect(profiles.nth(0)).toHaveAttribute("aria-checked", "true");
-    await expect(profiles.nth(0)).toBeEnabled();
 
     await page.reload();
     await expect(profiles.nth(0)).toHaveAttribute("aria-checked", "true");

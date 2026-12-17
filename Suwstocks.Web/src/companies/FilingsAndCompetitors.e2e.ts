@@ -1,15 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { done, EVIDENCE, fresh } from "../../e2e/actions";
-import {
-    claudeResearches,
-    noResearchRunning,
-    REQUIRED_FACTS,
-    researchEnded,
-    scriptResearch,
-    TWIN,
-    WHILE_RESEARCHING,
-} from "../../e2e/research";
+import { claudeResearches, noResearchRunning, REQUIRED_FACTS, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
 import { RESEARCH } from "../../e2e/tags";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
@@ -32,7 +24,6 @@ const FROM_SLIDE = `Slajdy ${fresh()}`;
 
 const RIVAL = "QRNT";
 const RIVAL_SAID = "Our field diagnostics line won its first three utility labs this quarter";
-const RIVAL_STATEMENT = `${TWIN}/alphavantage/query?function=EARNINGS_CALL_TRANSCRIPT&symbol=${RIVAL}&quarter=2026Q3#statement-2`;
 
 interface ContentPart {
     type: string;
@@ -139,54 +130,75 @@ test.describe("a research on the Claude API reads the documents of a filing", ()
     });
 });
 
+function turn(name: string, args: object) {
+    return { kind: "CallsTools", calls: [{ name, arguments: JSON.stringify(args) }] };
+}
+
+async function statementOfRival(page: Page): Promise<string> {
+    await scriptResearch(page, FILER, [
+        turn("read_transcript", { ticker: RIVAL, quarter: "2026Q3" }),
+        turn("finish", { summary: "Read the rival's call.", notFound: REQUIRED_FACTS }),
+    ]);
+    await researchedAgain(page);
+    const bodies = (await (await page.request.get(`${TWIN}/openrouter/twin/requests`)).json()) as {
+        messages: { role: string; content?: string | null }[];
+    }[];
+    const reply = bodies
+        .flatMap((body) => body.messages)
+        .filter((message) => message.role === "tool" && (message.content ?? "").includes(RIVAL_SAID))
+        .at(-1);
+    const url = /"url":"([^"]+#statement-2)"/.exec(reply?.content ?? "")?.[1];
+    expect(url).toBeDefined();
+    return url ?? "";
+}
+
+async function researchedAgain(page: Page): Promise<void> {
+    const runsOf = async () => ((await (await page.request.get("/api/research")).json()) as Run[]).filter((run) => run.ticker === FILER);
+    const before = Math.max(0, ...(await runsOf()).map((run) => Number(run.id)));
+    await claudeResearches(FILER);
+    await expect
+        .poll(async () => (await runsOf()).find((run) => Number(run.id) > before)?.state.kind ?? "not started", WHILE_RESEARCHING)
+        .toMatch(/^(finished|failed)$/);
+}
+
 test("AC-filings-and-competitors-4: a fact about a competitor itself, taken from its own call, stands once in the competitor's knowledge", async ({
     page,
 }) => {
-    const added = await page.request.post("/api/actions/add-company", { data: { ticker: "HLVD" } });
-    expect(added.ok() || added.status() === 422).toBe(true);
-    await noResearchRunning(page, "HLVD");
+    for (const ticker of [FILER, RIVAL]) {
+        const added = await page.request.post("/api/actions/add-company", { data: { ticker } });
+        expect(added.ok() || added.status() === 422).toBe(true);
+    }
+    await noResearchRunning(page, FILER);
     await done(page, "record-observation", {
-        company: "HLVD",
+        company: FILER,
         indicator: "competitor-strength",
         subject: { name: "Quarant Bio", ticker: RIVAL },
         value: { text: "field diagnostics for utility labs" },
         source: { url: `https://example.com/${fresh(12)}`, kind: "press", title: "Rynek", publishedOn: "2026-11-01", evidence: EVIDENCE },
     });
+    const statement = await statementOfRival(page);
     const engine = `Diagnostyka ${fresh()}`;
-    await scriptResearch(page, "HLVD", [
-        { kind: "CallsTools", calls: [{ name: "read_transcript", arguments: JSON.stringify({ ticker: RIVAL, quarter: "2026Q3" }) }] },
-        {
-            kind: "CallsTools",
-            calls: [
-                {
-                    name: "record_observation",
-                    arguments: JSON.stringify({
-                        company: RIVAL,
-                        indicator: "revenue-engine-offering",
-                        subject: { name: engine },
-                        value: { text: "Field diagnostics for utility labs" },
-                        source: {
-                            url: RIVAL_STATEMENT,
-                            kind: "transcript",
-                            title: "Earnings call 2026Q3",
-                            publishedOn: "2026-10-29",
-                            evidence: { kind: "quote", words: RIVAL_SAID },
-                        },
-                    }),
-                },
-            ],
-        },
-        {
-            kind: "CallsTools",
-            calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Read the rival's call.", notFound: REQUIRED_FACTS }) }],
-        },
+    await scriptResearch(page, FILER, [
+        turn("record_observation", {
+            company: RIVAL,
+            indicator: "revenue-engine-offering",
+            subject: { name: engine },
+            value: { text: "Field diagnostics for utility labs" },
+            source: {
+                url: statement,
+                kind: "transcript",
+                title: "Earnings call 2026Q3",
+                publishedOn: "2026-10-29",
+                evidence: { kind: "quote", words: RIVAL_SAID },
+            },
+        }),
+        turn("finish", { summary: "Recorded the rival's offering.", notFound: REQUIRED_FACTS }),
     ]);
-    await claudeResearches("HLVD");
-    await researchEnded(page, "HLVD");
+    await researchedAgain(page);
 
     await page.goto(`/companies/${RIVAL}?tab=knowledge`);
     await expect(fact(page, engine).getByText(text.knowledge.statement("2026Q3", "Mira Quarant", "CEO"), { exact: false })).toBeVisible();
-    await page.goto("/companies/HLVD?tab=knowledge");
+    await page.goto(`/companies/${FILER}?tab=knowledge`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(fact(page, engine)).toHaveCount(0);
 });

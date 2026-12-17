@@ -7,6 +7,7 @@ import {
     amountOf,
     claudeResearches,
     REQUIRED_FACTS,
+    noResearchRunning,
     researchEnded,
     scriptResearch,
     addHere,
@@ -27,7 +28,8 @@ test.describe.configure({ mode: "serial", ...RESEARCH });
 async function known(page: Page, ticker: string): Promise<void> {
     const response = await page.request.post("/api/actions/add-company", { data: { ticker } });
     expect(response.ok() || response.status() === 422).toBe(true);
-    if (response.ok()) await ownerResearches(page, ticker);
+    if (!response.ok()) return noResearchRunning(page, ticker);
+    await ownerResearches(page, ticker);
     await researchEnded(page, ticker);
 }
 

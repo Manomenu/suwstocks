@@ -434,21 +434,21 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <!-- CONTENT START -->
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
-  <h1>Badanie czyta załączniki SEC i wyniki konkurentów, a fakt prowadzi do dokumentu, z którego pochodzi</h1>
+  <h1>Badanie czyta załączniki i obrazy z SEC oraz wyniki konkurentów, a fakt prowadzi do dokumentu, z którego pochodzi</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-17</span></div>
   <ul class="marks">
-    <li class="mark">2 kryteria</li>
-    <li class="mark waits">2 pytania czekają na Ciebie</li>
+    <li class="mark">3 kryteria</li>
+    <li class="mark">decyzje podjęte 17 grudnia</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel: badanie zna to, co spółka i konkurenci, od których zależy teza, złożyli w SEC i powiedzieli na rozmowach wynikowych, także gdy stoi to w załączniku, a nie w dokumencie głównym.</b> Przykład: Axon złożył 5.11.2026 raport 8-K o wynikach, którego dokument główny to sama okładka. Przychód za III kwartał (909 mln $, +28% r/r) stoi dopiero w załączniku EX-99.1, a umowa o zwiększeniu udziału w Skydio do 37% w załączniku EX-10.1 drugiego raportu z tego dnia.</p>
+  <p><b>Cel: badanie zna to, co spółka i konkurenci, od których zależy teza, złożyli w SEC i powiedzieli na rozmowach wynikowych, także gdy stoi to w załączniku, na slajdzie albo na skanie, a nie w tekście dokumentu głównego.</b> Przykład: Axon złożył 5.11.2026 raport 8-K o wynikach, którego dokument główny to sama okładka. Przychód za III kwartał (909 mln $, +28% r/r) stoi dopiero w załączniku EX-99.1, a umowa o zwiększeniu udziału w Skydio do 37% w załączniku EX-10.1 drugiego raportu z tego dnia, obok 64 skanów stron.</p>
   <ul class="leads">
     <li><b>Zgłoszenia SEC są za darmo, rozmowy mają 25 zapytań dziennie.</b> Rozmowy konkurentów dzielą ten sam limit co rozmowy badanej spółki.<span class="note">Twoja decyzja z 10 grudnia (Alpha Vantage na darmowym kluczu)</span></li>
-    <li><b>Fakt o relacji dwóch spółek leży raz, pomiędzy nimi.</b> Widzi go każdy, kto czyta którąkolwiek z nich (AC-company-knowledge-21).<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada produktu</a>; Twoja decyzja z 17 grudnia</span></li>
-    <li><b>Co czytać, wybiera badacz; ogranicza go tylko budżet w dolarach.</b> Nie ma listy załączników „istotnych”, którą badacz musi przeczytać.<span class="note">Twoje decyzje z 10 i 13 grudnia (swoboda, zdolne modele)</span></li>
+    <li><b>Fakt leży raz, przy tym, czego dotyczy.</b> Fakt o konkurencie jest w jego wiedzy, a fakt o relacji dwóch spółek pomiędzy nimi (AC-company-knowledge-21).<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada produktu</a>; Twoja decyzja z 17 grudnia</span></li>
+    <li><b>Co i jak czytać, wybiera badacz; ogranicza go tylko budżet w dolarach.</b> Jedno ogólne narzędzie w jego rękach, bez listy załączników „istotnych” do przeczytania.<span class="note">Twoje decyzje z 10, 13 i 17 grudnia (swoboda, zdolne modele)</span></li>
   </ul>
   <p class="muted">Usunięte: czytanie dokumentów dowolnej spółki, bo teza zależy tylko od konkurentów zapisanych w wiedzy.</p>
 </section>
@@ -457,13 +457,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Jak to wygląda</h2>
   <div class="flow">
     <div><span class="tag accent">badacz</span><h4>Widzi dokumenty zgłoszenia</h4><p class="when">8-K Axona z 5.11.2026</p><ul><li>okładka 8-K</li><li>EX-99.1 komunikat wynikowy</li><li>EX-10.1 umowa ze Skydio</li></ul></div>
-    <div><span class="tag accent">badacz</span><h4>Czyta wybrany załącznik</h4><p class="when">tekst w częściach, jak dokument główny</p></div>
-    <div class="alt"><span class="tag note">Ty</span><h4>Klikasz źródło faktu</h4><p class="when">strona spółki</p><ul><li>otwiera się EX-99.1, nie okładka (AC-filings-and-competitors-3)</li></ul></div>
+    <div><span class="tag accent">badacz</span><h4>Czyta albo ogląda wybrany</h4><p class="when">tekst w częściach, obraz i strony PDF tak, jak wyglądają</p></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Klikasz źródło faktu</h4><p class="when">strona spółki</p><ul><li>otwiera się EX-99.1, nie okładka (AC-filings-and-competitors-3)</li><li>fakt ze slajdu: link do slajdu i wyjaśnienie (AC-filings-and-competitors-6)</li></ul></div>
   </div>
   <div class="flow">
-    <div><span class="tag accent">badacz</span><h4>Czyta wyniki konkurenta</h4><p class="when">Motorola Solutions, konkurent Axona w wiedzy</p><ul><li>jej rozmowa wynikowa</li><li>jej zgłoszenia SEC z załącznikami</li></ul></div>
-    <div><span class="tag accent">badacz</span><h4>Zapisuje ustalenie o konkurencie</h4><p class="when">raz, przy powiązaniu Axon – Motorola</p></div>
-    <div class="alt"><span class="tag note">Ty</span><h4>Widzisz je przy konkurencie</h4><p class="when">strona Axona, sekcja konkurentów</p><ul><li>źródło: rozmowa Motoroli, mówca i rola (AC-filings-and-competitors-4)</li></ul></div>
+    <div><span class="tag accent">badacz</span><h4>Czyta wiedzę i wyniki konkurenta</h4><p class="when">Motorola Solutions, konkurent Axona w wiedzy</p><ul><li>najpierw to, co już wiadomo o Motoroli (AC-company-knowledge-24)</li><li>jej rozmowa wynikowa</li><li>jej zgłoszenia SEC z załącznikami</li></ul></div>
+    <div><span class="tag accent">badacz</span><h4>Zapisuje fakt o konkurencie</h4><p class="when">w wiedzy Motoroli; o relacji pomiędzy spółkami</p></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>Widzisz go na stronie konkurenta</h4><p class="when">strona Motoroli, także bez jej badania</p><ul><li>źródło: rozmowa Motoroli, mówca i rola (AC-filings-and-competitors-4)</li></ul></div>
   </div>
 </section>
 
@@ -472,10 +472,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy czytasz fakt z załącznika</h3>
   <ul class="checks">
     <li><code>AC-filings-and-competitors-3</code> <b>Źródło faktu z załącznika otwiera ten załącznik.</b> Fakt, który badanie wzięło z załącznika zgłoszenia SEC (komunikat, prezentacja, umowa), ma link do tego załącznika na sec.gov, a nie do okładki zgłoszenia.</li>
+    <li><code>AC-filings-and-competitors-6</code> <b>Fakt z obrazka prowadzi do obrazka i ma wyjaśnienie.</b> Fakt, który badanie odczytało z obrazu (slajd albo skan w zgłoszeniu SEC, strona PDF-a), ma link do tego obrazu albo dokumentu i wyjaśnienie, gdzie na nim stoi wartość, takie jak przy tabeli.</li>
   </ul>
   <h3>Gdy czytasz o konkurencie</h3>
   <ul class="checks">
-    <li><code>AC-filings-and-competitors-4</code> <b>Fakt z wyników konkurenta stoi przy konkurencie, ze źródłem z jego dokumentu.</b> Ustalenie, które badanie wzięło z rozmowy wynikowej albo zgłoszenia SEC konkurenta, widać raz, przy powiązaniu z tym konkurentem, ze źródłem wskazującym jego rozmowę (mówca i rola) albo jego dokument.</li>
+    <li><code>AC-filings-and-competitors-4</code> <b>Fakt o konkurencie stoi w jego wiedzy.</b> Fakt o samym konkurencie (jego przychód, zdarzenie), który badanie spółki wzięło z jego rozmowy wynikowej albo zgłoszenia SEC, widać raz, na stronie konkurenta, także zanim go zbadano, ze źródłem wskazującym jego rozmowę (mówca i rola) albo jego dokument.</li>
   </ul>
 </section>
 
@@ -484,32 +485,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Że badacz przeczyta akurat istotne załączniki i wyniki konkurentów.</b> To zachowanie modelu; trzyma je test jakości na prawdziwym modelu, poza bramką.</li>
     <li><b>Dokumenty spoza spółki i jej konkurentów dostają odmowę.</b> Tego nie widać na ekranie, więc trzymają to testy serwera, bez numeru kryterium; powód odmowy jest w dzienniku pracy badacza.</li>
-    <li><b>Własna wiedza konkurenta (jego przychód, zarząd) rośnie dopiero w jego badaniu.</b> Badanie spółki zapisuje o konkurencie tylko fakty o relacji, bo te leżą pomiędzy i widzi je badanie każdej z nich.</li>
+    <li><b>Że badacz poprawnie odczyta obraz.</b> To też zachowanie modelu i ten sam test jakości; model, który nie widzi obrazów, dostaje sam tekst dokumentu.</li>
+    <li><b>W powtórce historii tylko dokumenty z SEC.</b> Sieć jest wtedy wyłączona, a zgłoszenia SEC mają datę, więc badacz widzi tylko te złożone do danego dnia.</li>
   </ul>
   <div class="cols">
     <div class="chosen"><h4>Badacz widzi wszystkie dokumenty zgłoszenia i sam wybiera</h4><p>Umowa dostaw w EX-10 albo prognoza w EX-99.1 trafia do wiedzy, zanim pokażą ją liczby.</p></div>
     <div class="rejected"><h4>Tylko dokument główny</h4><p>Z 8-K Axona o wynikach badacz widzi 26 KB okładki, a 65 tys. znaków komunikatu przepada.</p></div>
+    <div class="rejected"><h4>Osobne narzędzie na każdy rodzaj dokumentu</h4><p>Tekst, PDF i obraz to trzy narzędzia i trzy instrukcje, a model i tak sam rozpozna, co dostał.</p></div>
     <div class="rejected"><h4>Stała lista typów załączników do czytania</h4><p>Reguła za model: przepuści prezentację opisaną nietypowo, a każe czytać umowy bez znaczenia dla tezy.</p></div>
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Co z obrazami w zgłoszeniach SEC (slajdy i skany jako JPG)?</legend>
-      <p class="why">Umowa Skydio ma obok tekstu 64 skany stron. PDF-y z sieci (prezentacje z witryny spółki) badacz na Claude API już czyta razem z obrazami.</p>
-      <label data-recommended><input type="radio" name="q1" value="skip"><span><b>Pominąć teraz</b><small>tekst załącznika zwykle niesie to samo; wraca, gdy badanie pominie fakt stojący tylko na obrazku</small></span></label>
-      <label><input type="radio" name="q1" value="read"><span><b>Badacz ogląda też obrazy z SEC</b><small>więcej budowy i tokenów; działa także w powtórce, gdzie sieci nie ma</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Gdzie zapisać fakt z wyników konkurenta?</legend>
-      <p class="why">Przykład z AMD: „Intel opóźnia 10 nm” to ustalenie o relacji, ale „przychód Intela” to własna wiedza Intela.</p>
-      <label data-recommended><input type="radio" name="q2" value="relation"><span><b>Tylko przy relacji</b><small>leży raz, pomiędzy; widać je też przy Intelu; nie trzeba nowych uprawnień zapisu</small></span></label>
-      <label><input type="radio" name="q2" value="own"><span><b>Także we własnej wiedzy konkurenta</b><small>pełniejsza wiedza o konkurencie bez jego badania, ale badanie jednej spółki zmienia wiedzę innej</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
 <p class="muted">Szczegóły na pytanie: jak badacz odróżnia dokument główny od załącznika, co w powtórce historii, co po wyczerpaniu limitu rozmów.</p>
 <!-- CONTENT END -->

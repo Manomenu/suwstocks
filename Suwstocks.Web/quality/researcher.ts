@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
+import type { components } from "../src/api/openapi";
+
 const DEFAULT_URL = "http://127.0.0.1:6370";
 const DEFAULT_TICKERS = ["IOT", "ARM", "AXON"];
 const POLL_MS = 10_000;
@@ -51,7 +53,10 @@ interface Logged {
 }
 
 const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", "gaps", "refusals", "searches", "signals"] as const;
-const SIGNAL_KINDS: ReadonlySet<string> = new Set([
+type CompanyEvent = components["schemas"]["CompanyEvent"];
+type CompanyThesis = components["schemas"]["CompanyThesis"];
+
+const SIGNAL_KINDS: ReadonlySet<CompanyEvent["kind"]> = new Set([
     "announcement",
     "management-change",
     "acquisition",
@@ -65,26 +70,6 @@ const QUESTIONS = [
     "Does the thesis name what will decide the company two years out and further, not only in the coming year?",
     "Did the researcher find a signal beyond the numbers of the reports (a product, a contract, a competitor's trouble, a deal)?",
 ] as const;
-
-interface CompanyEvent {
-    id: number | string;
-    kind: string;
-    title: string;
-    occurredOn: string;
-}
-
-interface Draft {
-    claim: string | null;
-    horizon: string | null;
-}
-
-interface CompanyThesis {
-    status: { kind: string; sentence?: string };
-    assumptions: readonly { claim: string; horizon: string }[];
-    proposals: readonly {
-        edit: { sentence: string | null; assumptions: readonly { claim: string; draft: Draft | null }[] };
-    }[];
-}
 
 interface Measured {
     cells: string[];
@@ -201,7 +186,8 @@ async function measure(options: Options, run: Run, before: ReadonlySet<string>):
 function toJudge(ticker: string, measured: Measured): string {
     const { thesis, signals } = measured;
     const proposal = thesis.proposals.at(-1)?.edit;
-    const sentence = proposal?.sentence ?? thesis.status.sentence ?? `(no thesis: ${thesis.status.kind})`;
+    const accepted = thesis.status.kind === "accepted" ? thesis.status.sentence : null;
+    const sentence = proposal?.sentence ?? accepted ?? `(no thesis: ${thesis.status.kind})`;
     const assumptions =
         proposal === undefined
             ? thesis.assumptions.map((one) => `${one.claim} [horizon: ${one.horizon}]`)

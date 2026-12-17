@@ -14,7 +14,13 @@ locally (just tmux-dev start, with the model to measure), so two versions of the
 on the same set. Each research is an ordinary one, kept in the work log like any other, and its reason in the journal says it
 is a measurement and names the commit it ran on. Each finished run prints one row, and the end prints the table of all of
 them: the cost in dollars, the model's turns, the minutes, the facts recorded, the questions left without an answer, the
-refusals of the app and the web searches, read from the run and the work log. It is not a test: the gate and CI never
+refusals of the app, the web searches and the signals: the events found beyond the numbers of the reports (a product, a contract, a
+competitor's trouble, a deal), read from the run, the work log and the company's events.
+
+After the table it prints, for each company, what is judged by reading, with the same two questions every time: does the
+thesis name what will decide the company two years out and further, not only in the coming year; and did the researcher
+find a signal beyond the numbers of the reports. These judge the result, they are no rule given to the researcher; the
+person or agent that ran the measurement answers them for each company. It is not a test: the gate and CI never
 run it, it spends real money on a real model, and only a person asks for it.
 
   <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added first, then each
@@ -44,7 +50,47 @@ interface Logged {
     refusals: number;
 }
 
-const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", "gaps", "refusals", "searches"] as const;
+const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", "gaps", "refusals", "searches", "signals"] as const;
+const SIGNAL_KINDS: ReadonlySet<string> = new Set([
+    "announcement",
+    "management-change",
+    "acquisition",
+    "contract",
+    "product",
+    "legal",
+    "regulatory",
+    "competition",
+]);
+const QUESTIONS = [
+    "Does the thesis name what will decide the company two years out and further, not only in the coming year?",
+    "Did the researcher find a signal beyond the numbers of the reports (a product, a contract, a competitor's trouble, a deal)?",
+] as const;
+
+interface CompanyEvent {
+    id: number | string;
+    kind: string;
+    title: string;
+    occurredOn: string;
+}
+
+interface Draft {
+    claim: string | null;
+    horizon: string | null;
+}
+
+interface CompanyThesis {
+    status: { kind: string; sentence?: string };
+    assumptions: readonly { claim: string; horizon: string }[];
+    proposals: readonly {
+        edit: { sentence: string | null; assumptions: readonly { claim: string; draft: Draft | null }[] };
+    }[];
+}
+
+interface Measured {
+    cells: string[];
+    signals: readonly CompanyEvent[];
+    thesis: CompanyThesis;
+}
 const LONGEST_END = "failed: prices-unknown-company".length;
 const NARROWEST = COLUMNS.map((name) => (name === "end" ? LONGEST_END : Math.max(name.length, 6)));
 
@@ -125,11 +171,18 @@ async function logged(options: Options, run: Run): Promise<Logged> {
     return row ?? { cost: null, turns: 0, refusals: 0 };
 }
 
-async function row(options: Options, run: Run): Promise<string[]> {
+async function events(options: Options, ticker: string): Promise<CompanyEvent[]> {
+    const response = await fetch(`${options.url}/api/companies/${ticker}/events`);
+    return response.ok ? ((await response.json()) as CompanyEvent[]) : [];
+}
+
+async function measure(options: Options, run: Run, before: ReadonlySet<string>): Promise<Measured> {
     const log = await logged(options, run);
+    const signals = (await events(options, run.ticker)).filter((event) => !before.has(String(event.id)) && SIGNAL_KINDS.has(event.kind));
+    const thesis = await call<CompanyThesis>(options, `/api/companies/${run.ticker}/thesis`);
     const minutes =
         run.state.endedAt === undefined ? "?" : ((Date.parse(run.state.endedAt) - Date.parse(run.startedAt)) / 60_000).toFixed(1);
-    return [
+    const cells = [
         run.ticker,
         String(run.id),
         run.state.kind === "failed" ? `failed: ${run.state.failure ?? "?"}` : run.state.kind,
@@ -140,7 +193,26 @@ async function row(options: Options, run: Run): Promise<string[]> {
         String(run.questions.filter((question) => !question.found).length),
         String(log.refusals),
         String(run.searches),
+        String(signals.length),
     ];
+    return { cells, signals, thesis };
+}
+
+function toJudge(ticker: string, measured: Measured): string {
+    const { thesis, signals } = measured;
+    const proposal = thesis.proposals.at(-1)?.edit;
+    const sentence = proposal?.sentence ?? thesis.status.sentence ?? `(no thesis: ${thesis.status.kind})`;
+    const assumptions =
+        proposal === undefined
+            ? thesis.assumptions.map((one) => `${one.claim} [horizon: ${one.horizon}]`)
+            : proposal.assumptions.map((one) => `${one.draft?.claim ?? one.claim} [horizon: ${one.draft?.horizon ?? "?"}]`);
+    return [
+        `${ticker}: ${sentence}`,
+        ...assumptions.map((line) => `  - ${line}`),
+        `  signals found: ${signals.length === 0 ? "none" : ""}`,
+        ...signals.map((event) => `  - ${event.occurredOn} ${event.kind}: ${event.title}`),
+        ...QUESTIONS.map((question, index) => `  Q${index + 1} ${question} yes / no, and why:`),
+    ].join("\n");
 }
 
 function table(rows: readonly (readonly string[])[]): string {
@@ -173,14 +245,16 @@ async function main(): Promise<void> {
     }
     const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
     const reason = `Pomiar jakości badacza na wersji ${commit}`;
-    const rows: string[][] = [];
+    const done: [string, Measured][] = [];
     console.log(table([]));
     for (const ticker of options.tickers) {
-        const done = await row(options, await research(options, ticker, reason));
-        console.log(table([done]).split("\n")[1]);
-        rows.push(done);
+        const before = new Set((await events(options, ticker)).map((event) => String(event.id)));
+        const measured = await measure(options, await research(options, ticker, reason), before);
+        console.log(table([measured.cells]).split("\n")[1]);
+        done.push([ticker, measured]);
     }
-    console.log(`\n${reason}:\n${table(rows)}`);
+    console.log(`\n${reason}:\n${table(done.map(([, measured]) => measured.cells))}`);
+    console.log(`\nTo judge by reading:\n\n${done.map(([ticker, measured]) => toJudge(ticker, measured)).join("\n\n")}`);
 }
 
 main().catch((error: unknown) => {

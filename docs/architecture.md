@@ -22,7 +22,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `.githooks/` — `pre-commit` runs `suwgate hook pre-commit` (gitleaks on what is being committed, then the quick gate), `pre-push` `suwgate hook pre-push`; `git config core.hooksPath .githooks` enables them.
 - `docs/` — this map, `development.md` (how an agent runs the gate and the stack), the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
 - A tool of this app that `just` runs is a script in a folder of its own with its `mod.just`; the contract types (`api-types`), the logs and the slow-test report are `suwgate dev`. The gate refuses a script that nothing calls.
-- `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations, generated files, and the gate with the lint configs (`ALLOW_GATE_EDIT=1 claude` lifts the last).
+- `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations and generated files, and refuses a product-code edit on a branch that changes the gate.
 - `.config/` — `dotnet-tools.json`: the pinned CSharpier.
 - `contract/` — the API contract (`openapi.json`) and its version (`package.json`), generated and committed for consumers.
 - `tmux-dev/` — how the owner starts and stops the app (`just tmux-dev start|stop`): checks the tools, installs packages on the first run, opens the tmux session of `suwgate dev tmux`, prints the address once it answers. A start-up question goes into `start`, before the session.
@@ -558,8 +558,7 @@ is its own:
 - The tool configs of the web app (`eslint.config.js`, `tsconfig*.json`, `prettier.config.js`, `knip.config.ts`,
   `e2e/playwright.config.ts`) extend suwgate's presets and keep only the app's paths, features and entry points.
 
-An agent that cannot pass a guard must not be able to change it: the edit hook refuses `suwgate.yml`, `layers.json`, `Suwstocks.Gate/`,
-the hooks, the workflows and the lint, type and build configs (suwgate's defaults; `Suwstocks.Gate/` is this app's line in `settings.hooks.protected`). The owner lifts it for one session with `ALLOW_GATE_EDIT=1 claude`.
+A change of the gate never rides with product code: `suwgate.yml`, `layers.json`, `Suwstocks.Gate/` (this app's line in `settings.gate-changes.files`), the hooks, the workflows and the lint, type and build configs go in a pull request of their own, with the reason of each change under "## Gate changes" in its description. The `gate-changes` guard refuses a branch that changes both the gate and product code.
 
 ## What the gate forbids
 

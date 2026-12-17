@@ -83,8 +83,8 @@ first. A worktree's databases are left behind: drop them when the worktree goes.
 ## Hooks
 
 - `.claude/settings.json`: `suwgate hook stop` runs the quick gate when an agent stops and blocks the stop while it fails;
-  `suwgate hook guard-edit` refuses an edit of the gate, of generated files (with the command that regenerates them) and of an
-  existing migration; `suwgate hook guard-pr` refuses `gh pr create` without a ship record. `settings.hooks` in `suwgate.yml`
+  `suwgate hook guard-edit` refuses an edit of generated files (with the command that regenerates them), of an
+  existing migration and of product code on a branch that changes the gate (the `gate-changes` guard; a gate change is a pull request of its own); `suwgate hook guard-pr` refuses `gh pr create` without a ship record. `settings.hooks` in `suwgate.yml`
   adds this repository's own files.
 - `.githooks/pre-commit` runs gitleaks and the quick gate; `.githooks/pre-push` refuses a push whose tree has no ship record
   (`suwgate ship`).

@@ -8,6 +8,10 @@ const DEFAULT_TICKERS = ["IOT", "ARM", "AXON"];
 const POLL_MS = 10_000;
 const LONGEST_RUN_MS = 45 * 60_000;
 const ROOT = path.resolve(import.meta.dirname, "../..");
+const QUESTIONS = [
+    "Does the thesis name what will decide the company two years out and further, not only in the coming year?",
+    "Did the researcher find a signal beyond the numbers of the reports (a product, a contract, a competitor's trouble, a deal)?",
+] as const;
 
 const HELP = `Usage: just quality-researcher [--url <server>] [--yes] [<ticker> ...]
 
@@ -19,11 +23,12 @@ them: the cost in dollars, the model's turns, the minutes, the facts recorded, t
 refusals of the app, the web searches and the signals: the events found beyond the numbers of the reports (a product, a contract, a
 competitor's trouble, a deal), read from the run, the work log and the company's events.
 
-After the table it prints, for each company, what is judged by reading, with the same two questions every time: does the
-thesis name what will decide the company two years out and further, not only in the coming year; and did the researcher
-find a signal beyond the numbers of the reports. These judge the result, they are no rule given to the researcher; the
-person or agent that ran the measurement answers them for each company. It is not a test: the gate and CI never
-run it, it spends real money on a real model, and only a person asks for it.
+After the table it prints, for each company, the thesis with its assumptions and their horizons, the changes its waiting
+proposal makes, and the signals found, to be judged by reading with the same questions every time:
+${QUESTIONS.map((question) => `  - ${question}`).join("\n")}
+These judge the result, they are no rule given to the researcher; the person or agent that ran the measurement answers them
+for each company. It is not a test: the gate and CI never run it, it spends real money on a real model, and only a person
+asks for it.
 
   <ticker> ...   the companies, ${DEFAULT_TICKERS.join(" ")} when none is given; a company not followed yet is added first, then each
                  is researched (a first research while it has no accepted thesis, a daily one after)
@@ -56,20 +61,21 @@ const COLUMNS = ["ticker", "run", "end", "cost $", "turns", "minutes", "facts", 
 type CompanyEvent = components["schemas"]["CompanyEvent"];
 type CompanyThesis = components["schemas"]["CompanyThesis"];
 
-const SIGNAL_KINDS: ReadonlySet<CompanyEvent["kind"]> = new Set([
-    "announcement",
-    "management-change",
-    "acquisition",
-    "contract",
-    "product",
-    "legal",
-    "regulatory",
-    "competition",
-]);
-const QUESTIONS = [
-    "Does the thesis name what will decide the company two years out and further, not only in the coming year?",
-    "Did the researcher find a signal beyond the numbers of the reports (a product, a contract, a competitor's trouble, a deal)?",
-] as const;
+const IS_SIGNAL: Record<CompanyEvent["kind"], boolean> = {
+    results: false,
+    announcement: true,
+    "management-change": true,
+    acquisition: true,
+    contract: true,
+    product: true,
+    legal: true,
+    regulatory: true,
+    competition: true,
+    capital: false,
+    "price-move": false,
+    "insider-trade": false,
+    other: false,
+};
 
 interface Measured {
     cells: string[];
@@ -157,13 +163,20 @@ async function logged(options: Options, run: Run): Promise<Logged> {
 }
 
 async function events(options: Options, ticker: string): Promise<CompanyEvent[]> {
-    const response = await fetch(`${options.url}/api/companies/${ticker}/events`);
-    return response.ok ? ((await response.json()) as CompanyEvent[]) : [];
+    const route = `/api/companies/${ticker}/events`;
+    const response = await fetch(`${options.url}${route}`);
+    if (response.status === 404) {
+        return [];
+    }
+    if (!response.ok) {
+        throw new Mistake(`${route} answered ${response.status}: ${await response.text()}`);
+    }
+    return (await response.json()) as CompanyEvent[];
 }
 
 async function measure(options: Options, run: Run, before: ReadonlySet<string>): Promise<Measured> {
     const log = await logged(options, run);
-    const signals = (await events(options, run.ticker)).filter((event) => !before.has(String(event.id)) && SIGNAL_KINDS.has(event.kind));
+    const signals = (await events(options, run.ticker)).filter((event) => !before.has(String(event.id)) && IS_SIGNAL[event.kind]);
     const thesis = await call<CompanyThesis>(options, `/api/companies/${run.ticker}/thesis`);
     const minutes =
         run.state.endedAt === undefined ? "?" : ((Date.parse(run.state.endedAt) - Date.parse(run.startedAt)) / 60_000).toFixed(1);
@@ -185,17 +198,17 @@ async function measure(options: Options, run: Run, before: ReadonlySet<string>):
 
 function toJudge(ticker: string, measured: Measured): string {
     const { thesis, signals } = measured;
+    const sentence = thesis.status.kind === "accepted" ? thesis.status.sentence : `(no thesis: ${thesis.status.kind})`;
     const proposal = thesis.proposals.at(-1)?.edit;
-    const accepted = thesis.status.kind === "accepted" ? thesis.status.sentence : null;
-    const sentence = proposal?.sentence ?? accepted ?? `(no thesis: ${thesis.status.kind})`;
-    const assumptions =
-        proposal === undefined
-            ? thesis.assumptions.map((one) => `${one.claim} [horizon: ${one.horizon}]`)
-            : proposal.assumptions.map((one) => `${one.draft?.claim ?? one.claim} [horizon: ${one.draft?.horizon ?? "?"}]`);
+    const changes = (proposal?.assumptions ?? []).map(
+        (one) => `${one.change}: ${one.draft?.claim ?? one.claim} [horizon: ${one.draft?.horizon ?? "unchanged"}]`,
+    );
     return [
         `${ticker}: ${sentence}`,
-        ...assumptions.map((line) => `  - ${line}`),
-        `  signals found: ${signals.length === 0 ? "none" : ""}`,
+        ...thesis.assumptions.map((one) => `  - ${one.claim} [horizon: ${one.horizon}]`),
+        ...(proposal === undefined ? [] : [`  waiting proposal: ${proposal.sentence ?? "the sentence unchanged"}`]),
+        ...changes.map((line) => `  - ${line}`),
+        `  signals found:${signals.length === 0 ? " none" : ""}`,
         ...signals.map((event) => `  - ${event.occurredOn} ${event.kind}: ${event.title}`),
         ...QUESTIONS.map((question, index) => `  Q${index + 1} ${question} yes / no, and why:`),
     ].join("\n");

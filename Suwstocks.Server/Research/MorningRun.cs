@@ -9,9 +9,10 @@ internal sealed class MorningRun(MorningClock mornings, IOptions<MorningRunOptio
     {
         while (options.Value.Enabled && !stoppingToken.IsCancellationRequested)
         {
-            var now = mornings.Now;
-            await start.StartDueAsync(mornings.Last(now), stoppingToken);
-            await Task.Delay(mornings.Next(now) - now, clock, stoppingToken);
+            var morning = mornings.Last(mornings.Now);
+            await start.StartDueAsync(morning, stoppingToken);
+            var wait = mornings.Next(morning) - mornings.Now;
+            await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.Zero, clock, stoppingToken);
         }
     }
 }

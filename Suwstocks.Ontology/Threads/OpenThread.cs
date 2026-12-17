@@ -43,13 +43,13 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
         long? proposal = null;
         if (input.Proposal is { } draft)
         {
-            var proposed = await scope.RunAlongAsync(
-                new ProposeThesisChange(),
+            var proposed = await new ProposeThesisChange().RunAlongAsync(
                 new ThesisChangeInput(
                     @event.Company,
                     Assumptions: [new AssumptionChange(AssumptionChangeKind.Add, Draft: draft, Events: [@event.Id])],
                     Reason: input.Reason
                 ),
+                scope,
                 cancellationToken
             );
             if (proposed.IsRefused(out var effect, out var refused))

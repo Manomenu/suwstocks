@@ -60,7 +60,8 @@ Perplexity__ApiKey=<your key from https://console.perplexity.ai>
 
 Then it asks whether to turn on the debug mode (press Enter for yes): a round button in the bottom right corner whose
 panel, on a company page, researches that company again. With the debug mode, it asks whether to run the history replay
-instead (press Enter for no): the app lives on a chosen day of the past, on a database of its own. Without the replay, last it
+instead (press Enter for no): the app lives on a chosen day of the past, on a database of its own, and it then asks whether to start the replay over on an
+empty replay database. Without the replay, last it
 asks whether to empty the database (press Enter for no): yes starts the app with no companies, theses or facts.
 
 Then it starts the database, the server, the web app and, unless you chose the real ones, the twin, in one tmux session,

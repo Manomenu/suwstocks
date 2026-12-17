@@ -211,6 +211,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "read_filing",
                 "read_company_facts",
                 "read_transcript",
+                "read_document",
                 "read_knowledge",
                 "read_relations",
                 "web_search",

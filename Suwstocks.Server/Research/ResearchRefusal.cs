@@ -12,4 +12,7 @@ internal enum ResearchRefusal
     IndicatorUnknown,
     NotRead,
     FinishIncomplete,
+    NotCompetitor,
+    AddressUnseen,
+    AddressOffline,
 }

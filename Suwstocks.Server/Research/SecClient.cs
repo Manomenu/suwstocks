@@ -38,10 +38,38 @@ internal sealed partial class SecClient(HttpClient http, IOptions<SecOptions> op
             ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of
         );
 
-    public Uri DocumentAddress(SecFiling filing) =>
+    public Uri DocumentAddress(SecFiling filing) => new(FolderAddress(filing), filing.PrimaryDocument);
+
+    public bool Holds(Uri address) =>
+        address.AbsoluteUri.StartsWith(new Uri(new Uri(options.Value.BaseUrl), "Archives/").AbsoluteUri, StringComparison.Ordinal);
+
+    public async Task<ServiceReply<IReadOnlyList<FilingDocument>, SecFailure>> DocumentsAsync(
+        SecFiling filing,
+        CancellationToken cancellationToken
+    ) =>
+        (
+            await GetAsync(
+                new Uri(FolderAddress(filing), $"{filing.AccessionNumber}-index-headers.html"),
+                (content, cancel) => content.ReadAsStringAsync(cancel),
+                cancellationToken
+            )
+        ).Match(
+            headers => ServiceReply<IReadOnlyList<FilingDocument>, SecFailure>.Of(FilingDocuments.Of(headers, FolderAddress(filing))),
+            ServiceReply<IReadOnlyList<FilingDocument>, SecFailure>.Of
+        );
+
+    public Task<ServiceReply<FetchedDocument, SecFailure>> FetchAsync(Uri address, CancellationToken cancellationToken) =>
+        GetAsync(
+            address,
+            async (content, cancel) =>
+                new FetchedDocument(content.Headers.ContentType?.MediaType ?? "", await content.ReadAsByteArrayAsync(cancel)),
+            cancellationToken
+        );
+
+    private Uri FolderAddress(SecFiling filing) =>
         new(
             new Uri(options.Value.BaseUrl),
-            $"Archives/edgar/data/{filing.Cik.Value}/{filing.AccessionNumber.Replace("-", "", StringComparison.Ordinal)}/{filing.PrimaryDocument}"
+            $"Archives/edgar/data/{filing.Cik.Value}/{filing.AccessionNumber.Replace("-", "", StringComparison.Ordinal)}/"
         );
 
     public Task<ServiceReply<string, SecFailure>> ReadDocumentAsync(SecFiling filing, CancellationToken cancellationToken) =>

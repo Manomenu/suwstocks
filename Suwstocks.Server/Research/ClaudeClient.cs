@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Anthropic;
 using Anthropic.Exceptions;
 using Anthropic.Models.Beta.Messages;
@@ -181,7 +182,11 @@ internal sealed partial class ClaudeClient(
                     asked.Add(new BetaTextBlockParam { Text = message.Content ?? "" });
                     break;
                 case ChatRole.Tool:
-                    asked.Add(new BetaToolResultBlockParam { ToolUseID = message.ToolCallId ?? "", Content = message.Content ?? "" });
+                    asked.Add(
+                        message.Shown is { } shown
+                            ? Showing(message.ToolCallId ?? "", message.Content ?? "", shown)
+                            : new BetaToolResultBlockParam { ToolUseID = message.ToolCallId ?? "", Content = message.Content ?? "" }
+                    );
                     break;
                 case ChatRole.Assistant or ChatRole.Closing:
                     if (asked.Count > 0)
@@ -203,6 +208,28 @@ internal sealed partial class ClaudeClient(
             yield return new BetaUserMessageParam { Content = asked };
         }
     }
+
+    private static BetaContentBlockParam Showing(string id, string text, Shown shown) =>
+        JsonSerializer.Deserialize<BetaContentBlockParam>(
+            new JsonObject
+            {
+                ["type"] = "tool_result",
+                ["tool_use_id"] = id,
+                ["content"] = new JsonArray(
+                    new JsonObject { ["type"] = "text", ["text"] = text },
+                    new JsonObject
+                    {
+                        ["type"] = shown.Pdf ? "document" : "image",
+                        ["source"] = new JsonObject
+                        {
+                            ["type"] = "base64",
+                            ["media_type"] = shown.MediaType,
+                            ["data"] = shown.Base64,
+                        },
+                    }
+                ),
+            }.ToJsonString()
+        ) ?? throw new JsonException("a shown document makes no tool result");
 
     private static IEnumerable<BetaMessageParam> Assistant(ChatMessage message) =>
         [new BetaAssistantMessageParam { Content = Answered(message) }];

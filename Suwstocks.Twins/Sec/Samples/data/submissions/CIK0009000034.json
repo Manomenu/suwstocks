@@ -1,0 +1,66 @@
+{
+  "cik": "9000034",
+  "entityType": "operating",
+  "sic": "3826",
+  "sicDescription": "Laboratory Analytical Instruments",
+  "name": "Slidemoor Corp.",
+  "tickers": [
+    "SLDM"
+  ],
+  "exchanges": [
+    "Nasdaq"
+  ],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": [
+        "0009000034-26-000002"
+      ],
+      "filingDate": [
+        "2026-11-18"
+      ],
+      "reportDate": [
+        "2026-11-17"
+      ],
+      "acceptanceDateTime": [
+        "2026-11-18T16:05:12.000Z"
+      ],
+      "act": [
+        "34"
+      ],
+      "form": [
+        "8-K"
+      ],
+      "fileNumber": [
+        "001-49034"
+      ],
+      "filmNumber": [
+        "261100342"
+      ],
+      "items": [
+        "8.01,9.01"
+      ],
+      "core_type": [
+        "8-K"
+      ],
+      "size": [
+        9412
+      ],
+      "isXBRL": [
+        0
+      ],
+      "isInlineXBRL": [
+        0
+      ],
+      "primaryDocument": [
+        "sldm-20261117.htm"
+      ],
+      "primaryDocDescription": [
+        "8-K"
+      ]
+    },
+    "files": []
+  }
+}

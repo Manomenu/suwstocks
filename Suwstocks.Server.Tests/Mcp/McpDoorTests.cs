@@ -9,7 +9,6 @@ using ModelContextProtocol.Protocol;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Knowledge;
 using Suwstocks.Server.Api;
-using Suwstocks.Server.Mcp;
 using Suwstocks.Server.Tests.Knowledge;
 
 namespace Suwstocks.Server.Tests.Mcp;
@@ -221,16 +220,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
         Assert.NotEmpty(Facts.ShareSlot(knownByGet ?? throw new InvalidOperationException("No knowledge.")).Observations);
     }
 
-    private HttpClientTransport Transport() =>
-        new(
-            new HttpClientTransportOptions
-            {
-                Endpoint = new Uri(App.Server.BaseAddress, McpDoor.Route),
-                TransportMode = HttpTransportMode.StreamableHttp,
-            },
-            App.CreateClient(),
-            ownsHttpClient: true
-        );
+    private HttpClientTransport Transport() => Calls.ClaudeTransport(App);
 
     private static ValueTask<CallToolResult> AddAsync(McpClient claude, string ticker, bool ownerAsked) =>
         claude.CallToolAsync(

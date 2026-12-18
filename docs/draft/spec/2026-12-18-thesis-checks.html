@@ -438,7 +438,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h1>Złamany próg widzisz rano, a badacz zna powód Twojego „nie”</h1>
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-18</span></div>
   <ul class="marks">
-    <li class="mark">6 kryteriów</li>
+    <li class="mark">7 kryteriów</li>
     <li class="mark waits">czeka na Twoją zgodę</li>
     <li class="mark waits">2 pytania</li>
   </ul>
@@ -459,7 +459,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Jak to wygląda</h2>
   <div class="media-pair">
     <figure class="media before"><p>Założenie patrzy na marżę operacyjną, próg zapisany słowami. Nowa obserwacja 18% leży w wiedzy, a propozycja pojawi się tylko wtedy, gdy model w badaniu ją zauważy i połączy z założeniem.</p><figcaption>Przed: próg sprawdza tylko model</figcaption></figure>
-    <figure class="media after"><p>Założenie ma próg „marża operacyjna &lt; 20%”. Obserwacja 18% ze źródła pierwotnego od razu daje propozycję „złamane” w wątku założenia, z tą obserwacją jako dowodem. Przyjmujesz albo odrzucasz z powodem.</p><figcaption>Po: próg liczbowy sprawdza kod (AC-thesis-checks-3, AC-thesis-checks-4)</figcaption></figure>
+    <figure class="media after"><p>Założenie ma próg „marża operacyjna &lt; 20%”. Obserwacja 18% ze źródła pierwotnego od razu daje propozycję „złamane” w wątku założenia, z tą obserwacją jako dowodem. Uzasadnienie jest gotowe: „Marża operacyjna Q3 2026: 18%, próg &lt; 20%, raport 10-Q z 28.10.2026, zapisane 29.10.2026”. Przyjmujesz jednym kliknięciem; tylko odrzucenie prosi o Twój powód.</p><figcaption>Po: próg liczbowy sprawdza kod (AC-thesis-checks-3, AC-thesis-checks-4)</figcaption></figure>
   </div>
 </section>
 
@@ -469,6 +469,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-thesis-checks-3</code> <b>Próg może być liczbą.</b> Założenie, które patrzy na wskaźnik liczbowy z przedmiotem, może mieć próg jako porównanie z liczbą (mniej niż, więcej niż) w jednostce wskaźnika, a jego słowny opis zostaje obok.</li>
     <li><code>AC-thesis-checks-4</code> <b>Przekroczony próg daje propozycję „złamane” bez modelu.</b> Gdy obowiązująca obserwacja ze źródła pierwotnego za najnowszy okres przekracza próg, wątek założenia niesie propozycję stanu „złamane” z tą obserwacją jako dowodem, za 0 $, a dziennik podaje kod aplikacji jako autora.</li>
+    <li><code>AC-thesis-checks-9</code> <b>Propozycja z progu ma gotowe uzasadnienie.</b> Propozycja „złamane” od kodu podaje słowami wskaźnik, okres, wartość, próg, dokument źródłowy z datą publikacji i chwilę zapisania obserwacji, więc przyjmujesz ją jednym kliknięciem, bez wpisywania czegokolwiek.</li>
     <li><code>AC-thesis-checks-5</code> <b>Ta sama obserwacja nie proponuje dwa razy.</b> Obserwacja, z której wyszła propozycja przyjęta albo odrzucona, nie tworzy jej ponownie; czekająca propozycja stanu tego założenia zostaje poprawiona zamiast dodać drugą.</li>
   </ul>
   <h3>Gdy odrzucasz propozycję</h3>

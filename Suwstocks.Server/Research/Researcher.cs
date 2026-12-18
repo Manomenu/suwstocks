@@ -15,6 +15,7 @@ namespace Suwstocks.Server.Research;
 internal sealed partial class Researcher(
     IResearchModel model,
     SecClient sec,
+    WebDocuments documents,
     InsiderTrades insiders,
     TiingoClient prices,
     FinnhubClient news,
@@ -131,6 +132,7 @@ internal sealed partial class Researcher(
         var tools = new ResearchTools(
             company,
             sec,
+            documents,
             calls,
             transcripts,
             pipeline,
@@ -175,6 +177,7 @@ internal sealed partial class Researcher(
             ResearchPrompt.Task(company, today)
             + ResearchPrompt.Budget(budget)
             + (judges ? "" : ResearchPrompt.Required(await tools.MissingAsync([], cancellationToken)));
+        tools.Saw(task + ontology);
         List<ChatMessage> conversation = judges
             ?
             [
@@ -410,7 +413,8 @@ internal sealed partial class Researcher(
                 {
                     return end;
                 }
-                conversation.Add(ChatMessage.ToolResult(call, outcome.Result));
+                tools.Saw(outcome.Result);
+                conversation.Add(ChatMessage.ToolResult(call, outcome.Result, outcome.Shown));
             }
             conversation.Add(
                 ChatMessage.User(

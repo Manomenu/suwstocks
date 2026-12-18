@@ -19,9 +19,11 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
     private static readonly string SelectWaiting =
         $"SELECT id, proposed_at AS ProposedAt, edit::text AS Edit FROM thesis_changes WHERE company = @company AND status = '{KebabCase.Of(ProposalStatus.Waiting)}' ORDER BY id";
 
+    private const string ContentChange = "jsonb_typeof(edit -> 'state') IS DISTINCT FROM 'object'";
+
     private static readonly string SelectRethink = $"""
         SELECT c.followed AS Followed,
-            (SELECT max(decided_at) FROM thesis_changes WHERE company = @company AND status = '{KebabCase.Of(
+            (SELECT max(decided_at) FROM thesis_changes WHERE company = @company AND {ContentChange} AND status = '{KebabCase.Of(
             ProposalStatus.Accepted
         )}') AS LastChange
         FROM companies c WHERE c.ticker = @company
@@ -35,7 +37,7 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                 AND j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ResearchRun)}' AND j.subject_id = r.id::text
             WHERE r.company = @company AND r.ended_at IS NOT NULL AND r.failure IS NULL
                 AND j.at >= (SELECT min(c.decided_at) FROM thesis_changes c
-                    WHERE c.company = @company AND c.status = '{KebabCase.Of(ProposalStatus.Accepted)}')
+                    WHERE c.company = @company AND {ContentChange} AND c.status = '{KebabCase.Of(ProposalStatus.Accepted)}')
         )
         """;
 
@@ -304,6 +306,25 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             )
         );
 
+    internal static Task AcceptSameStateAsync(ActionScope scope, StateEdit state, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                UPDATE thesis_changes SET status = @accepted, decided_at = @now
+                WHERE status = @waiting AND (edit -> 'state' ->> 'assumption')::bigint = @assumption AND edit -> 'state' ->> 'state' = @state
+                """,
+                new
+                {
+                    accepted = KebabCase.Of(ProposalStatus.Accepted),
+                    waiting = KebabCase.Of(ProposalStatus.Waiting),
+                    now = scope.Now,
+                    assumption = state.Assumption,
+                    state = KebabCase.Of(state.State),
+                },
+                cancellationToken
+            )
+        );
+
     internal static Task MoveProposalThreadsAsync(
         ActionScope scope,
         long proposal,
@@ -323,6 +344,18 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                     assumption,
                     events = events.ToArray(),
                 },
+                cancellationToken
+            )
+        );
+
+    internal static Task WithdrawAsync(ActionScope scope, long proposal, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command(
+                """
+                UPDATE threads SET proposal = NULL WHERE proposal = @proposal;
+                DELETE FROM thesis_changes WHERE id = @proposal;
+                """,
+                new { proposal },
                 cancellationToken
             )
         );

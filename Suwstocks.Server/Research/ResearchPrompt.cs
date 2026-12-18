@@ -30,8 +30,9 @@ internal static class ResearchPrompt
         - Only the tools write: what you do not record is not in the knowledge, so finish's short summary names only what
           you recorded.
         - Record only what a document you read in this run states. Never record from memory, never guess, never estimate.
-        - Every fact and event names its source: the filing's url from list_filings, kind "filing", a title such as
-          "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
+        - Every fact and event names its source: the url of the document it comes from (the filing's from list_filings,
+          an exhibit's or a picture's from read_filing), kind "filing", a title such as "10-K for 2025" or "Exhibit 99.1
+          of the 8-K of 2026-11-05" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
           "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
         - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
@@ -48,6 +49,9 @@ internal static class ResearchPrompt
         - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
           read_relations for what other companies recorded about one as their competitor, search_knowledge by words.
           They are not a source: a fact still names the document it comes from.
+        - A recorded competitor's own filings and calls read like the company's, by its ticker; what they state about the
+          competitor itself is recorded in the competitor's knowledge (company: its ticker), once, where anyone who studies
+          it finds it.
         """;
 
     public const string FirstCalls = """
@@ -68,6 +72,12 @@ internal static class ResearchPrompt
         - A story outside the thesis has one thesis proposal, the assumption it calls for: open_thread sends it with the
           thread, and extend_thread sends it again, reworded, only when the new event changes what it should say. A
           second proposal for the same story is never made.
+        - A verdict never changes an assumption's state: the state is the owner's view, and he decides it. When an event
+          moves where its assumption stands, the thread that takes the event proposes the new state (state in open_thread
+          or extend_thread): under-pressure or broken when the event pressures or breaks it, strengthened only when the
+          event changes the picture rather than just supporting it, holds when the pressure has passed. A plain supporting
+          event proposes nothing. A thread has one waiting state proposal, which its later events reword; two threads of
+          one assumption may each propose the same state.
         - Every unusual price move the task lists is an event of kind price-move (an English title with the move, such as
           "Price -12.1% in one day", its day, the source the move names and cause: the id of the event that explains it,
           or no cause when nothing does; a move that names its event is recorded already), with a verdict and, unless it
@@ -117,7 +127,7 @@ internal static class ResearchPrompt
                 .. thesis.Assumptions.Select(one =>
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
+                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}{Proposed(one, thesis)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
                     )
                 ),
                 "Its open threads:",
@@ -127,6 +137,15 @@ internal static class ResearchPrompt
                         string.Create(CultureInfo.InvariantCulture, $"- thread {thread.Id} ({Pinned(thread, thesis)}): {thread.Title}")
                     ),
             ]
+        );
+
+    private static string Proposed(Assumption assumption, CompanyThesis thesis) =>
+        string.Concat(
+            thesis
+                .Proposals.Select(one => one.Edit.State)
+                .OfType<StateEdit>()
+                .Where(one => one.Assumption == assumption.Id)
+                .Select(one => $", waiting proposal: {KebabCase.Of(one.State)}")
         );
 
     private static string Pinned(CompanyThread thread, CompanyThesis thesis) =>

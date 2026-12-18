@@ -80,7 +80,12 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         var threads = await connection.QueryAsync<ThreadRow>(Command(SelectThreads));
         var timeline = await TimelinesAsync(connection, [company.Value], cancellationToken);
         var verdicts = await connection.QueryAsync<VerdictRow>(Command(SelectVerdicts));
-        return new CompanyThreads([.. threads.Select(row => row.ToThread(timeline[row.Id]))], [.. verdicts.Select(row => row.ToVerdict())]);
+        var triggers = await connection.QueryAsync<TriggerRow>(Command(TriggerRow.Select));
+        return new CompanyThreads(
+            [.. threads.Select(row => row.ToThread(timeline[row.Id]))],
+            [.. verdicts.Select(row => row.ToVerdict())],
+            [.. triggers.Select(row => row.ToTrigger())]
+        );
     }
 
     private static async Task<ILookup<long, ThreadEntry>> TimelinesAsync(
@@ -203,7 +208,7 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         scope.Connection.QuerySingleOrDefaultAsync<CurrentVerdict>(
             scope.Command(
                 """
-                SELECT verdict, state_change AS StateChange, state_before AS StateBefore FROM verdicts
+                SELECT verdict FROM verdicts
                 WHERE event = @event AND assumption IS NOT DISTINCT FROM @assumption AND replaced_at IS NULL
                 FOR UPDATE
                 """,
@@ -217,7 +222,6 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         long @event,
         long? assumption,
         VerdictKind verdict,
-        VerdictStateChange? stateChange,
         CancellationToken cancellationToken
     )
     {
@@ -226,8 +230,6 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
             @event,
             assumption,
             verdict = KebabCase.Of(verdict),
-            stateChange = stateChange?.Change,
-            stateBefore = stateChange is null ? null : KebabCase.Of(stateChange.Before),
             now = scope.Now,
         };
         await scope.Connection.ExecuteAsync(
@@ -243,14 +245,19 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         return await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO verdicts (event, assumption, verdict, state_change, state_before, at)
-                VALUES (@event, @assumption, @verdict, @stateChange, @stateBefore, @now) RETURNING id
+                INSERT INTO verdicts (event, assumption, verdict, at)
+                VALUES (@event, @assumption, @verdict, @now) RETURNING id
                 """,
                 parameters,
                 cancellationToken
             )
         );
     }
+
+    internal static Task PinProposalAsync(ActionScope scope, long thread, long proposal, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteAsync(
+            scope.Command("UPDATE threads SET proposal = @proposal WHERE id = @thread", new { thread, proposal }, cancellationToken)
+        );
 
     internal static Task<ThreadToChange?> ThreadForChangeAsync(ActionScope scope, long id, CancellationToken cancellationToken) =>
         scope.Connection.QuerySingleOrDefaultAsync<ThreadToChange>(

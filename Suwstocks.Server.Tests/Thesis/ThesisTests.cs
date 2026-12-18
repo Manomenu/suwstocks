@@ -68,8 +68,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
                 state,
                 @event = cause,
                 reason = "the quarter says so",
-            },
-            Agent
+            }
         );
 
     [Fact]
@@ -366,7 +365,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
     }
 
     [Fact]
-    public async Task A_state_change_needs_a_reason_names_the_event_that_caused_it_and_cannot_repeat_the_state()
+    public async Task Only_the_owner_changes_a_state_which_names_the_event_that_caused_it_and_cannot_repeat_the_state()
     {
         var (client, ticker, _) = await KnownAsync();
         await ChangeAsync(client, ticker, [Calls.Added()], sentence: "Axon");
@@ -387,11 +386,11 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
             )
         );
 
-        var withoutReason = await Calls.RunAsync(client, "change-assumption-state", new { assumption, state = "broken" }, Agent);
+        var byAgent = await Calls.RunAsync(client, "change-assumption-state", new { assumption, state = "broken" }, Agent);
         await StateAsync(client, assumption, "broken", cause.Subject?.Id);
         var again = await StateAsync(client, assumption, "broken");
 
-        Assert.Equal("reason-missing", await Calls.RefusalOf(withoutReason));
+        Assert.Equal("actor-not-allowed", await Calls.RefusalOf(byAgent));
         Assert.Equal("state-unchanged", await Calls.RefusalOf(again));
         var state = Assert.Single(await HistoryAsync(client, ticker), one => one.State is not null).State;
         Assert.Equal(

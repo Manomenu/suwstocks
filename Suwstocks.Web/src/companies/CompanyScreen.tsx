@@ -138,7 +138,9 @@ function CompanyView({
                 }}
             >
                 <div key={tab} ref={scrollToAnchor} className="contents">
-                    {tab === "overview" && <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />}
+                    {tab === "overview" && (
+                        <Thesis thesis={thesis} history={thesisHistory} triggers={threads.triggers} known={known} subjects={words} />
+                    )}
                     {tab === "threads" && (
                         <>
                             <SegmentedControl

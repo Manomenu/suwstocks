@@ -23,13 +23,13 @@ public sealed record UnreadThreadRow(
     private ReadingPin Pin =>
         (Assumption, Proposal, Claim) switch
         {
-            ({ } assumption, null, { } claim) => new ReadingAssumptionPin(
+            ({ } assumption, _, { } claim) => new ReadingAssumptionPin(
                 assumption,
                 claim,
                 State is null ? AssumptionState.Holds : KebabCase.Parse<AssumptionState>(State)
             ),
             (null, { } proposal, null) => new ReadingProposalPin(proposal),
-            _ => throw new UnreachableException($"The thread {Id} is pinned to not exactly one of an assumption and a proposal."),
+            _ => throw new UnreachableException($"The thread {Id} is pinned to neither an assumption nor a proposal."),
         };
 
     internal ReadingThread ToThread(IReadOnlyList<ThreadEntry> timeline)

@@ -15,8 +15,9 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         + "with the assumption's id), important but outside the thesis (outside-thesis, no assumption: its thread carries the thesis proposal "
         + "the story calls for, see open-thread and extend-thread), or noise for the thesis (noise, no assumption: "
         + "it stays reachable but never reaches the reading list). An event has one current verdict per assumption and one outside the "
-        + "assumptions; a new verdict replaces it and the old one stays in the history. Pressures sets the assumption under pressure and "
-        + "breaks sets it broken, with this event as the cause. Then open or extend a thread with the event (open-thread, extend-thread).";
+        + "assumptions; a new verdict replaces it and the old one stays in the history. A verdict never changes an assumption's state: when "
+        + "the event moves where the assumption stands, its thread proposes the new state to the owner (open-thread, extend-thread). "
+        + "Then open or extend a thread with the event.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.OwnerAndAgents;
 
@@ -42,73 +43,26 @@ public sealed class AssignVerdict : ActionDefinition<AssignVerdictInput>
         {
             return Refuse(ActionRefusal.VerdictInvalid);
         }
-        if (AssumptionRules.Trimmed(input.Reason) is not { } reason)
+        if (AssumptionRules.Trimmed(input.Reason) is null)
         {
             return Refuse(ActionRefusal.ReasonMissing);
         }
-        AssumptionRow? assumption = null;
-        if (input.Assumption is { } id)
+        if (
+            input.Assumption is { } id
+            && (
+                await ThesisStore.AssumptionForChangeAsync(scope, id, cancellationToken) is not { } assumption
+                || assumption.Company != @event.Company
+            )
+        )
         {
-            assumption = await ThesisStore.AssumptionForChangeAsync(scope, id, cancellationToken);
-            if (assumption is null || assumption.Company != @event.Company)
-            {
-                return Refuse(ActionRefusal.AssumptionUnknown);
-            }
+            return Refuse(ActionRefusal.AssumptionUnknown);
         }
         var previous = await ThreadStore.CurrentVerdictAsync(scope, @event.Id, input.Assumption, cancellationToken);
         if (previous?.Kind == verdict)
         {
             return Refuse(ActionRefusal.VerdictUnchanged);
         }
-        VerdictStateChange? stateChange = null;
-        if (assumption is not null)
-        {
-            var current = assumption.CurrentState;
-            if (previous?.StateToRestore(assumption) is { } restored)
-            {
-                var undone = await ChangeStateAsync(scope, assumption.Id, restored, @event.Id, reason, cancellationToken);
-                if (undone.IsRefused(out _, out var refused))
-                {
-                    return Refuse(refused);
-                }
-                current = restored;
-            }
-            if (StateAfter(verdict, current) is { } state)
-            {
-                var changed = await ChangeStateAsync(scope, assumption.Id, state, @event.Id, reason, cancellationToken);
-                if (changed.IsRefused(out var effect, out var refused))
-                {
-                    return Refuse(refused);
-                }
-                stateChange = effect.Subject is { } change ? new VerdictStateChange(change.Id, current) : null;
-            }
-        }
-        var verdictId = await ThreadStore.ReplaceVerdictAsync(scope, @event.Id, input.Assumption, verdict, stateChange, cancellationToken);
+        var verdictId = await ThreadStore.ReplaceVerdictAsync(scope, @event.Id, input.Assumption, verdict, cancellationToken);
         return Done(@event.Company, new JournalSubject(JournalSubjectKind.Verdict, verdictId));
-    }
-
-    private static Task<ActionOutcome<ActionEffect>> ChangeStateAsync(
-        ActionScope scope,
-        long assumption,
-        AssumptionState state,
-        long @event,
-        string reason,
-        CancellationToken cancellationToken
-    ) =>
-        new ChangeAssumptionState().RunAlongAsync(
-            new ChangeAssumptionStateInput(assumption, state, @event, reason),
-            scope,
-            cancellationToken
-        );
-
-    private static AssumptionState? StateAfter(VerdictKind verdict, AssumptionState current)
-    {
-        if (verdict == VerdictKind.Breaks && current != AssumptionState.Broken)
-        {
-            return AssumptionState.Broken;
-        }
-        return verdict == VerdictKind.Pressures && current is AssumptionState.Holds or AssumptionState.Strengthened
-            ? AssumptionState.UnderPressure
-            : null;
     }
 }

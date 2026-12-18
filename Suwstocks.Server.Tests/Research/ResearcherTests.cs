@@ -211,6 +211,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "read_filing",
                 "read_company_facts",
                 "read_transcript",
+                "read_document",
                 "read_knowledge",
                 "read_relations",
                 "web_search",
@@ -776,6 +777,23 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal(ResearchPrompt.SearchOverBudget, ToolMessage(requests[1], 1));
         Assert.Equal(ResearchPrompt.NoQuery, ToolMessage(requests[1], 2));
         Assert.Equal([null, "budget-spent", "query-missing", null, null], await RefusalsAsync(tight, run.Id));
+    }
+
+    [Fact]
+    public async Task A_company_that_is_not_a_recorded_competitor_and_an_address_no_tool_gave_are_refused()
+    {
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTools(
+                new("list_filings", Arguments(new { ticker = "ZZZQ" })),
+                new("read_document", Arguments(new { url = "http://169.254.169.254/latest/meta-data/" }))
+            ),
+            ModelTurn.CallsTools(Shares(Filing())),
+            ModelTurn.CallsTools(Finish())
+        );
+
+        Assert.Equal(["not-competitor", "address-unseen"], (await RefusalsAsync(App, run.Id)).Take(2));
     }
 
     private static async Task<string?[]> RefusalsAsync(WebApplicationFactory<Program> app, long run)

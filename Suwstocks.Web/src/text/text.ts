@@ -13,6 +13,7 @@ export function editText(edit: Schemas["ThesisEdit"]): string {
         edit.sentence == null ? null : thesis.sentence(edit.sentence),
         edit.marketBlind == null ? null : edit.marketBlind === "" ? thesis.marketBlindRemoved : thesis.marketBlindIs(edit.marketBlind),
         ...edit.assumptions.map((one) => thesis.edits[one.change](one.claim)),
+        edit.state == null ? null : thesis.stateTo(edit.state.claim, thesis.states[edit.state.state]),
     ];
     return parts.filter((part) => part !== null).join("; ");
 }

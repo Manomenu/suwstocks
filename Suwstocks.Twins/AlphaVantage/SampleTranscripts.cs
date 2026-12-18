@@ -5,6 +5,19 @@ internal static class SampleTranscripts
     public static readonly IReadOnlyList<TwinTranscript> All =
     [
         new(
+            "GLNM",
+            "2026Q3",
+            [
+                new("Operator", "Operator", "Welcome to the Glenmar Diagnostics third quarter 2026 earnings call.", "0.5"),
+                new(
+                    "Nora Glenmar",
+                    "CEO",
+                    "Our field diagnostics line won its first three utility labs this quarter, the market Halvard has served alone.",
+                    "0.6"
+                ),
+            ]
+        ),
+        new(
             "HLVD",
             "2026Q3",
             [

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
+using System.Text.RegularExpressions;
 using Suwstocks.Ontology.Actions;
 using Suwstocks.Ontology.Companies;
 using Suwstocks.Ontology.Knowledge;
@@ -10,9 +11,10 @@ using Suwstocks.Ontology.Threads;
 
 namespace Suwstocks.Server.Research;
 
-internal sealed class ResearchTools(
+internal sealed partial class ResearchTools(
     SecCompany company,
     SecClient sec,
+    WebDocuments documents,
     AlphaVantageClient calls,
     TranscriptStore transcripts,
     ActionPipeline pipeline,
@@ -33,6 +35,7 @@ internal sealed class ResearchTools(
     public const string ReadFiling = "read_filing";
     public const string ReadCompanyFacts = "read_company_facts";
     public const string ReadTranscript = "read_transcript";
+    public const string ReadDocument = "read_document";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
     public const string RecordSaid = "record_promise";
@@ -51,6 +54,18 @@ internal sealed class ResearchTools(
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
     private const int MaxAnswer = 500;
+    private const int MostImageBytes = 5 * 1024 * 1024;
+    private const int MostPdfBytes = 32 * 1024 * 1024;
+    private const string Whose =
+        "ticker: leave it out for this company, or name one of its recorded competitors to read the competitor's own";
+
+    private static readonly HashSet<string> Images = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/png",
+        "image/jpeg",
+        "image/gif",
+        "image/webp",
+    };
 
     private static readonly HashSet<string> OwnershipForms = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -68,7 +83,21 @@ internal sealed class ResearchTools(
     private readonly HashSet<string> formsRead = new(StringComparer.OrdinalIgnoreCase);
     private bool factsRead;
 
-    private IReadOnlyList<SecFiling>? filings;
+    private readonly Dictionary<string, IReadOnlyList<SecFiling>> filings = new(StringComparer.Ordinal);
+    private readonly HashSet<string> seen = new(StringComparer.Ordinal);
+
+    [GeneratedRegex(@"https?://[^\s""'<>\\]+")]
+    private static partial Regex Address();
+
+    public void Saw(string text)
+    {
+        foreach (Match found in Address().Matches(text.Replace("\\u0026", "&", StringComparison.Ordinal)))
+        {
+            seen.Add(Unfragmented(found.Value.TrimEnd('.', ',', ')', ';')));
+        }
+    }
+
+    private static string Unfragmented(string address) => address.Split('#')[0];
 
     public static IReadOnlyList<ChatTool> Definitions(JsonSerializerOptions json, bool judges, bool looksBack) =>
         [
@@ -94,12 +123,12 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 Open,
-                "Opens a thread for an event with a verdict other than noise: its assumption's id, or for outside-thesis the proposal (the assumption the story calls for), a short title of the story and one sentence on what happened, in English.",
+                "Opens a thread for an event with a verdict other than noise: its assumption's id, with the assumption's new state (state) when the event moves where it stands, or for outside-thesis the proposal (the assumption the story calls for), a short title of the story and one sentence on what happened, in English.",
                 Schema<OpenThreadInput>(json)
             ),
             ChatTool.Of(
                 Extend,
-                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed; for a thread outside the thesis, send the proposal reworded only when this event changes what it should say.",
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed; for a thread outside the thesis, send the proposal reworded only when this event changes what it should say; for a thread of an assumption, send the assumption's new state (state) when this event moves where it stands.",
                 Schema<ExtendThreadInput>(json)
             ),
         ];
@@ -126,12 +155,12 @@ internal sealed class ResearchTools(
         [
             ChatTool.Of(
                 ListFilings,
-                "Lists the company's most recent SEC filings, newest first: accession number, form (10-K, 10-Q, 8-K, or 20-F and 6-K of a foreign company; insider trade notices left out), filing date, report date, description and the url to cite as a source.",
-                JsonSerializer.SerializeToElement(new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() })
+                $"Lists the most recent SEC filings of the company, newest first: accession number, form (10-K, 10-Q, 8-K, or 20-F and 6-K of a foreign company; insider trade notices left out), filing date, report date, description and the url to cite as a source; {Whose}.",
+                Schema<ListFilingsArguments>(json)
             ),
             ChatTool.Of(
                 ReadFiling,
-                "Reads the text of one filing named by its accession number from list_filings, from offset (0 first) for length characters (the longest part allowed when length is left out); with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\").",
+                $"Reads the text of the main document of one filing named by its accession number from list_filings, from offset (0 first) for length characters (the longest part allowed when length is left out); read from offset 0, it first lists every document of the filing (its exhibits, such as a results release EX-99.1 or a contract EX-10, and its pictures and PDFs, each with its url), which {ReadDocument} reads; with find, it reads nothing and lists where those words occur, each with its offset, so you jump to the part that matters (such as \"Operating and Financial Review\" or \"segment\"); {Whose}.",
                 Schema<ReadFilingArguments>(json)
             ),
             ChatTool.Of(
@@ -141,8 +170,13 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 ReadTranscript,
-                "Reads the whole transcript of the company's earnings call of one fiscal quarter (such as 2026Q3): what management said in its remarks and in answers to analysts, statement by statement, each with its speaker, role and the url to cite as a source of kind transcript. A quarter with no call yet is told so.",
+                $"Reads the whole transcript of the company's earnings call of one fiscal quarter (such as 2026Q3): what management said in its remarks and in answers to analysts, statement by statement, each with its speaker, role and the url to cite as a source of kind transcript. A quarter with no call yet is told so; {Whose}.",
                 Schema<TranscriptArguments>(json)
+            ),
+            ChatTool.Of(
+                ReadDocument,
+                "Reads one document at an address a tool gave you in this research (a document of a filing that read_filing lists, a page a search found): a web page or text from offset (0 first) for length characters, or with find the offsets where those words occur, as in read_filing; a picture or a PDF is shown to you as it looks, so read a slide, a chart or a scanned page yourself, and cite a figure you read on it with an explanation of where it stands.",
+                Schema<ReadDocumentArguments>(json)
             ),
             ChatTool.Of(
                 ReadKnowledge,
@@ -167,17 +201,17 @@ internal sealed class ResearchTools(
             ChatTool.Of(
                 RecordFact,
                 $"Records a value of one fact about the company, with its source; a refusal says what to correct. {string.Join("; ", Enum.GetValues<Indicator>().Select(IndicatorShape.Of))}.",
-                Schema<RecordObservationInput>(json)
+                Schema<RecordObservationInput>(json, aboutRivals: true)
             ),
             ChatTool.Of(
                 RecordSaid,
                 "Records a promise or forecast with a deadline that someone made (the company in a report, an earnings call or a presentation; a regulator, a customer or a bank about the company or a factor it depends on), in their words, with its source; it points at the fact that will settle it, never records the promised value as a fact; a refusal says what to correct.",
-                Schema<RecordPromiseInput>(json)
+                Schema<RecordPromiseInput>(json, aboutRivals: true)
             ),
             ChatTool.Of(
                 RecordHappening,
                 "Records something that happened to the company (kind, title, day), with its source; a refusal says what to correct.",
-                WithoutCodeKinds(Schema<RecordEventInput>(json), json)
+                WithoutCodeKinds(Schema<RecordEventInput>(json, aboutRivals: true), json)
             ),
         ];
 
@@ -230,10 +264,11 @@ internal sealed class ResearchTools(
     private async Task<ToolOutcome> RunAsync(string tool, JsonObject arguments, CancellationToken cancellationToken) =>
         tool switch
         {
-            ListFilings => await ListAsync(cancellationToken),
+            ListFilings => await ListAsync(Parsed<ListFilingsArguments>(arguments)?.Ticker, cancellationToken),
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
-            ReadTranscript => await TranscriptAsync(Parsed<TranscriptArguments>(arguments)?.Quarter, cancellationToken),
+            ReadTranscript => await TranscriptAsync(Parsed<TranscriptArguments>(arguments), cancellationToken),
+            ReadDocument => await DocumentAsync(Parsed<ReadDocumentArguments>(arguments), cancellationToken),
             ReadKnowledge => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
                 knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
             ),
@@ -251,6 +286,7 @@ internal sealed class ResearchTools(
                 arguments,
                 input => tally.Fact(input.Source?.Url),
                 cancellationToken,
+                aboutRivals: true,
                 explain: (input, reason) =>
                     reason is ActionRefusal.ValueInvalid or ActionRefusal.PeriodInvalid && input.Indicator is { } indicator
                         ? IndicatorShape.Of(indicator)
@@ -260,13 +296,15 @@ internal sealed class ResearchTools(
                 registry.Actions.OfType<RecordPromise>().Single(),
                 arguments,
                 input => tally.Fact(input.Source?.Url),
-                cancellationToken
+                cancellationToken,
+                aboutRivals: true
             ),
             RecordHappening => await RecordAsync(
                 registry.Actions.OfType<RecordEvent>().Single(),
                 arguments,
                 input => tally.Event(input.Source?.Url),
-                cancellationToken
+                cancellationToken,
+                aboutRivals: true
             ),
             Judge => await JudgeAsync(
                 registry.Actions.OfType<AssignVerdict>().Single(),
@@ -394,7 +432,7 @@ internal sealed class ResearchTools(
         {
             return [];
         }
-        if (filings is null)
+        if (!filings.ContainsKey(company.Ticker.Value))
         {
             return
             [
@@ -420,7 +458,9 @@ internal sealed class ResearchTools(
     private bool Looked(string[] forms, bool orFigures) =>
         (orFigures && factsRead)
         || formsRead.Any(read => forms.Any(form => read.StartsWith(form, StringComparison.OrdinalIgnoreCase)))
-        || !(filings ?? []).Any(filing => forms.Any(form => filing.Form.StartsWith(form, StringComparison.OrdinalIgnoreCase)));
+        || !filings
+            .GetValueOrDefault(company.Ticker.Value, [])
+            .Any(filing => forms.Any(form => filing.Form.StartsWith(form, StringComparison.OrdinalIgnoreCase)));
 
     public ResearchEnd Closed()
     {
@@ -496,7 +536,7 @@ internal sealed class ResearchTools(
         return JsonSerializer.SerializeToElement(shape);
     }
 
-    private static JsonElement Schema<T>(JsonSerializerOptions json)
+    private static JsonElement Schema<T>(JsonSerializerOptions json, bool aboutRivals = false)
     {
         var schema = json.GetJsonSchemaAsNode(typeof(T), new JsonSchemaExporterOptions { TreatNullObliviousAsNonNullable = true });
         if (schema is JsonObject shape)
@@ -504,6 +544,15 @@ internal sealed class ResearchTools(
             if (shape["properties"] is JsonObject properties)
             {
                 properties.Remove("company");
+                if (aboutRivals)
+                {
+                    properties["company"] = new JsonObject
+                    {
+                        ["type"] = "string",
+                        ["description"] =
+                            "Leave it out for this company; the ticker of one of its recorded competitors records what is about that competitor itself (its own revenue, management or an event of its own) in the competitor's knowledge, while how the two compete goes to this company's competitor facts.",
+                    };
+                }
             }
             if (
                 shape["required"] is JsonArray required
@@ -529,22 +578,57 @@ internal sealed class ResearchTools(
         }
     }
 
-    private async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> FilingsAsync(CancellationToken cancellationToken)
+    private async Task<SecCompany?> WhoseAsync(string? asked, CancellationToken cancellationToken)
     {
-        if (filings is { } known)
+        if (string.IsNullOrWhiteSpace(asked) || company.Ticker.IsListedAs(asked.Trim()))
+        {
+            return company;
+        }
+        if (Ticker.Parse(asked) is not { } ticker)
+        {
+            return null;
+        }
+        var rivals = (await knowledge.KnowledgeAsync(company.Ticker, asOf: null, cancellationToken)).Competitors.Select(rival =>
+            rival.Competitor?.Ticker
+        );
+        if (!rivals.OfType<string>().Any(ticker.IsListedAs))
+        {
+            return null;
+        }
+        return (await sec.FindCompanyAsync(ticker, cancellationToken)).Match(found => (SecCompany?)found, _ => null);
+    }
+
+    private static ToolOutcome NotRival(string? asked) =>
+        ToolOutcome.Refused(
+            ResearchRefusal.NotCompetitor,
+            $"Refused, nothing changed: \"{asked}\" is neither this company nor one of its recorded competitors listed by the SEC; record it as a competitor first, or leave the ticker out."
+        );
+
+    private async Task<ServiceReply<IReadOnlyList<SecFiling>, SecFailure>> FilingsAsync(
+        SecCompany whose,
+        CancellationToken cancellationToken
+    )
+    {
+        if (filings.TryGetValue(whose.Ticker.Value, out var known))
         {
             return ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of(known);
         }
-        var listed = (await sec.ListFilingsAsync(company.Cik, cancellationToken)).Match(
+        var listed = (await sec.ListFilingsAsync(whose.Cik, cancellationToken)).Match(
             found => ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of([.. found.Where(filing => day.Knows(filing.FilingDate))]),
             ServiceReply<IReadOnlyList<SecFiling>, SecFailure>.Of
         );
-        filings = listed.Match<IReadOnlyList<SecFiling>?>(found => found, failure => failure == SecFailure.NotFound ? [] : null);
+        if (listed.Match<IReadOnlyList<SecFiling>?>(found => found, failure => failure == SecFailure.NotFound ? [] : null) is { } kept)
+        {
+            filings[whose.Ticker.Value] = kept;
+        }
         return listed;
     }
 
-    private async Task<ToolOutcome> ListAsync(CancellationToken cancellationToken) =>
-        (await FilingsAsync(cancellationToken)).Match(
+    private async Task<ToolOutcome> ListAsync(string? ticker, CancellationToken cancellationToken) =>
+        await WhoseAsync(ticker, cancellationToken) is not { } whose ? NotRival(ticker) : await ListAsync(whose, cancellationToken);
+
+    private async Task<ToolOutcome> ListAsync(SecCompany whose, CancellationToken cancellationToken) =>
+        (await FilingsAsync(whose, cancellationToken)).Match(
             found =>
                 ToolOutcome.Answer(
                     JsonSerializer.Serialize(
@@ -571,13 +655,22 @@ internal sealed class ResearchTools(
     private async Task<ToolOutcome> ReadAsync(JsonObject arguments, CancellationToken cancellationToken)
     {
         var asked = Parsed<ReadFilingArguments>(arguments);
-        var listed = await FilingsAsync(cancellationToken);
+        if (await WhoseAsync(asked?.Ticker, cancellationToken) is not { } whose)
+        {
+            return NotRival(asked?.Ticker);
+        }
+        var listed = await FilingsAsync(whose, cancellationToken);
         var failed = listed.Match(_ => (SecFailure?)null, failure => failure);
         if (failed is { } failure and not SecFailure.NotFound)
         {
             return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)));
         }
-        if ((filings ?? []).FirstOrDefault(filing => filing.AccessionNumber == asked?.AccessionNumber?.Trim()) is not { } chosen)
+        if (
+            filings
+                .GetValueOrDefault(whose.Ticker.Value, [])
+                .FirstOrDefault(filing => filing.AccessionNumber == asked?.AccessionNumber?.Trim())
+            is not { } chosen
+        )
         {
             return ToolOutcome.Refused(
                 ResearchRefusal.FilingUnknown,
@@ -585,26 +678,102 @@ internal sealed class ResearchTools(
             );
         }
         var read = await sec.ReadDocumentAsync(chosen, cancellationToken);
-        if (read.Match(_ => true, _ => false))
+        if (read.Match(_ => true, _ => false) && whose == company)
         {
             formsRead.Add(chosen.Form);
         }
+        var find = asked?.Find?.Trim();
+        var listing = find is { Length: > 0 } || (asked?.Offset ?? 0) > 0 ? "" : await DocumentsAsync(chosen, cancellationToken);
         return read.Match(
             html =>
                 ToolOutcome.Answer(
-                    asked?.Find?.Trim() is { Length: > 0 } find
+                    find is { Length: > 0 }
                         ? FilingText.Find(FilingText.Of(html), find, $"call {ReadFiling} with that offset")
-                        : FilingText.Slice(
-                            FilingText.Of(html),
-                            asked?.Offset ?? 0,
-                            limits.ReadLength(asked?.Length),
-                            $"call {ReadFiling} again"
-                        )
+                        : listing
+                            + FilingText.Slice(
+                                FilingText.Of(html),
+                                asked?.Offset ?? 0,
+                                limits.ReadLength(asked?.Length),
+                                $"call {ReadFiling} again"
+                            )
                 ),
             failure =>
                 failure == SecFailure.NotFound
                     ? ToolOutcome.Answer("The SEC has no document at this filing's address: read another filing.")
                     : ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)))
+        );
+    }
+
+    private async Task<string> DocumentsAsync(SecFiling filing, CancellationToken cancellationToken) =>
+        (await sec.DocumentsAsync(filing, cancellationToken)).Match(
+            found =>
+                found.Count == 0
+                    ? ""
+                    : $"The documents of this filing ({ReadDocument} reads any of them by its url):\n"
+                        + string.Join(
+                            '\n',
+                            found.Select(document =>
+                                $"- {document.Type} {document.File}{(document.Description is { } said && said != document.Type ? $" ({said})" : "")}: {document.Url}"
+                            )
+                        )
+                        + "\n\nThe main document:\n",
+            _ => ""
+        );
+
+    private async Task<ToolOutcome> DocumentAsync(ReadDocumentArguments? asked, CancellationToken cancellationToken)
+    {
+        if (!Uri.TryCreate(asked?.Url?.Trim(), UriKind.Absolute, out var address) || !seen.Contains(Unfragmented(address.AbsoluteUri)))
+        {
+            return ToolOutcome.Refused(
+                ResearchRefusal.AddressUnseen,
+                "Refused: read only an address a tool gave you in this research, such as a document read_filing lists or a page a search found."
+            );
+        }
+        if (day.Replay && !sec.Holds(address))
+        {
+            return ToolOutcome.Refused(
+                ResearchRefusal.AddressOffline,
+                "Refused: this research looks back at a past day, so only the documents of SEC filings can be read."
+            );
+        }
+        FetchedDocument? fetched;
+        if (sec.Holds(address))
+        {
+            var read = await sec.FetchAsync(address, cancellationToken);
+            if (read.Match(_ => (SecFailure?)null, failure => failure) is { } failure and not SecFailure.NotFound)
+            {
+                return ToolOutcome.Ends(ResearchEnd.Failed(ResearchFailures.Of(failure)));
+            }
+            fetched = read.Match(found => (FetchedDocument?)found, _ => null);
+        }
+        else
+        {
+            fetched = await documents.FetchAsync(address, cancellationToken);
+        }
+        if (fetched is null)
+        {
+            return ToolOutcome.Answer("Nothing could be read at this address: read another document.");
+        }
+        var kind = fetched.MediaType.ToLowerInvariant();
+        if (kind == "application/pdf" || Images.Contains(kind))
+        {
+            return fetched.Bytes.Length > (kind == "application/pdf" ? MostPdfBytes : MostImageBytes)
+                ? ToolOutcome.Answer($"The document is {kind} of {fetched.Bytes.Length} bytes, too large to be shown: read another one.")
+                : ToolOutcome.Showing(
+                    $"The document at {address.AbsoluteUri}, {kind} of {fetched.Bytes.Length} bytes, is shown as it looks.",
+                    new Shown(kind, fetched.Bytes)
+                );
+        }
+        if (!kind.StartsWith("text/", StringComparison.Ordinal) && kind != "application/xhtml+xml")
+        {
+            return ToolOutcome.Answer($"The document is {(kind.Length == 0 ? "of no stated kind" : kind)}, which cannot be read.");
+        }
+        var raw = System.Text.Encoding.UTF8.GetString(fetched.Bytes);
+        var text = kind.Contains("html", StringComparison.Ordinal) ? FilingText.Of(raw) : raw;
+        return ToolOutcome.Answer(
+            asked?.Find?.Trim() is { Length: > 0 } find
+                ? FilingText.Find(text, find, $"call {ReadDocument} with that offset")
+                : FilingText.Slice(text, asked?.Offset ?? 0, limits.ReadLength(asked?.Length), $"call {ReadDocument} again")
         );
     }
 
@@ -630,42 +799,46 @@ internal sealed class ResearchTools(
         );
     }
 
-    private async Task<ToolOutcome> TranscriptAsync(string? asked, CancellationToken cancellationToken)
+    private async Task<ToolOutcome> TranscriptAsync(TranscriptArguments? asked, CancellationToken cancellationToken)
     {
-        if (FiscalQuarter.Parse(asked) is not { } quarter)
+        if (await WhoseAsync(asked?.Ticker, cancellationToken) is not { } whose)
+        {
+            return NotRival(asked?.Ticker);
+        }
+        if (FiscalQuarter.Parse(asked?.Quarter) is not { } quarter)
         {
             return ToolOutcome.Refused(ResearchRefusal.QuarterInvalid, "Send the fiscal quarter as YYYYQn, such as 2026Q3.");
         }
-        if (day.Replay && !await ReportedAsync(quarter, cancellationToken))
+        if (day.Replay && !await ReportedAsync(whose, quarter, cancellationToken))
         {
-            return ToolOutcome.Answer(Unread(TranscriptFailure.NotFound, quarter));
+            return ToolOutcome.Answer(Unread(whose, TranscriptFailure.NotFound, quarter));
         }
-        if (await transcripts.TranscriptAsync(company.Ticker, quarter, cancellationToken) is not { } kept)
+        if (await transcripts.TranscriptAsync(whose.Ticker, quarter, cancellationToken) is not { } kept)
         {
-            var fetched = await calls.TranscriptAsync(company.Ticker.Value, quarter, cancellationToken);
+            var fetched = await calls.TranscriptAsync(whose.Ticker.Value, quarter, cancellationToken);
             if (fetched.Match(_ => (TranscriptFailure?)null, failure => failure) is { } failure)
             {
-                return ToolOutcome.Answer(Unread(failure, quarter));
+                return ToolOutcome.Answer(Unread(whose, failure, quarter));
             }
             await pipeline.RunAsync(
                 registry.Actions.OfType<KeepTranscript>().Single(),
                 Actor.Agent,
                 new KeepTranscriptInput(
-                    company.Ticker.Value,
+                    whose.Ticker.Value,
                     quarter,
-                    calls.TranscriptAddress(company.Ticker.Value, quarter),
+                    calls.TranscriptAddress(whose.Ticker.Value, quarter),
                     fetched.Match(statements => statements, _ => [])
                 ),
                 cancellationToken
             );
-            kept = await transcripts.TranscriptAsync(company.Ticker, quarter, cancellationToken);
+            kept = await transcripts.TranscriptAsync(whose.Ticker, quarter, cancellationToken);
             if (kept is null)
             {
-                return ToolOutcome.Answer(Unread(TranscriptFailure.Unavailable, quarter));
+                return ToolOutcome.Answer(Unread(whose, TranscriptFailure.Unavailable, quarter));
             }
         }
         return ToolOutcome.Answer(
-            $"The earnings call of {company.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Earnings call {quarter}\" and the day of the call.\n\n"
+            $"The earnings call of {whose.Ticker.Value} for {quarter}, {kept.Statements.Count} statements. Cite a statement as the source of what management states: its url, kind transcript, a title such as \"Earnings call {quarter}\" and the day of the call.\n\n"
                 + JsonSerializer.Serialize(
                     kept.Statements.Select(statement => new ListedStatement(
                         statement.Number,
@@ -679,11 +852,11 @@ internal sealed class ResearchTools(
         );
     }
 
-    private async Task<bool> ReportedAsync(string quarter, CancellationToken cancellationToken)
+    private async Task<bool> ReportedAsync(SecCompany whose, string quarter, CancellationToken cancellationToken)
     {
         var period = quarter.EndsWith("Q4", StringComparison.Ordinal) ? "FY" : quarter[^2..];
         var year = int.Parse(quarter[..4], CultureInfo.InvariantCulture);
-        return (await sec.ReadFactsAsync(company.Cik, cancellationToken)).Match(
+        return (await sec.ReadFactsAsync(whose.Cik, cancellationToken)).Match(
             found =>
                 found.Facts.Values.Any(concepts =>
                     concepts.Values.Any(concept =>
@@ -696,11 +869,11 @@ internal sealed class ResearchTools(
         );
     }
 
-    private string Unread(TranscriptFailure failure, string quarter) =>
+    private static string Unread(SecCompany whose, TranscriptFailure failure, string quarter) =>
         failure switch
         {
             TranscriptFailure.NotFound =>
-                $"There is no transcript of {company.Ticker.Value} for {quarter}: the call may not have happened yet, or the company names its quarters otherwise; try the quarter before.",
+                $"There is no transcript of {whose.Ticker.Value} for {quarter}: the call may not have happened yet, or the company names its quarters otherwise; try the quarter before.",
             TranscriptFailure.NotConfigured => "Call transcripts are not available in this app: work from the filings.",
             TranscriptFailure.RateLimited => "The transcripts of today are used up: work from what you have read.",
             TranscriptFailure.Unavailable => "The transcripts did not answer: work from the filings.",
@@ -778,11 +951,17 @@ internal sealed class ResearchTools(
         Action<TInput> recorded,
         CancellationToken cancellationToken,
         Func<TInput, Task<ActionRefusal?>>? foreign = null,
-        Func<TInput, ActionRefusal, string?>? explain = null
+        Func<TInput, ActionRefusal, string?>? explain = null,
+        bool aboutRivals = false
     )
         where TInput : class, IActionInput
     {
-        arguments["company"] = company.Ticker.Value;
+        var named = aboutRivals && arguments["company"] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+        if (await WhoseAsync(named, cancellationToken) is not { } whose)
+        {
+            return NotRival(named);
+        }
+        arguments["company"] = whose.Ticker.Value;
         TInput? input;
         try
         {

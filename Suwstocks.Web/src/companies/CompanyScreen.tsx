@@ -1,6 +1,6 @@
 import { Alert, Anchor, Badge, Button, Page, SegmentedControl, Tabs } from "@maniumek/suwfrontkit";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useSearchParams } from "wouter";
 
 import { KeyCap } from "../screen/KeyCap";
@@ -16,7 +16,7 @@ import {
     withTab,
     withView,
 } from "../screen/screens";
-import { useShortcuts } from "../screen/useShortcuts";
+import { listenToShortcuts } from "../screen/listenToShortcuts";
 import { text } from "../text/text";
 import { type Company, companyQuery, startFollowing, stopFollowing } from "./api";
 import { Basics } from "./Basics";
@@ -53,14 +53,12 @@ function BackToList() {
     );
 }
 
-function useScrollToAnchor(tab: CompanyTab) {
-    useEffect(() => {
-        const anchor = decodeURIComponent(window.location.hash.slice(1));
-        const target = anchor === "" ? null : document.getElementById(anchor);
-        if (target === null) return;
-        if (document.querySelector(":target") !== target) window.location.replace(window.location.hash);
-        target.scrollIntoView();
-    }, [tab]);
+function scrollToAnchor(tabContent: HTMLDivElement | null) {
+    const anchor = decodeURIComponent(window.location.hash.slice(1));
+    const target = tabContent === null || anchor === "" ? null : document.getElementById(anchor);
+    if (target === null) return;
+    if (document.querySelector(":target") !== target) window.location.replace(window.location.hash);
+    target.scrollIntoView();
 }
 
 function CompanyView({
@@ -88,7 +86,6 @@ function CompanyView({
     const [opened] = useState(() => firstFilled(filled));
     const tab = tabOf(params, filled, opened);
     const view = viewOf(params);
-    useScrollToAnchor(tab);
     const words = new Map([...subjectWords(named.known, named.events), ...thesisWords(thesisHistory), ...threadWords(threads)]);
     const research = useResearch(company.ticker);
     const unread = openThreads(threads).filter((thread) => thread.unread).length;
@@ -140,31 +137,33 @@ function CompanyView({
                     if (tabOf(new URLSearchParams(window.location.search), filled, opened) !== next) setParams(withTab(params, next));
                 }}
             >
-                {tab === "overview" && (
-                    <Thesis thesis={thesis} history={thesisHistory} triggers={threads.triggers} known={known} subjects={words} />
-                )}
-                {tab === "threads" && (
-                    <>
-                        <SegmentedControl
-                            label={text.chart.views}
-                            options={THREADS_VIEWS.map((value) => ({ value, label: text.chart.viewNames[value] }))}
-                            value={view}
-                            onValueChange={(next) => {
-                                setParams(withView(params, next));
-                            }}
-                        />
-                        {view === "list" ? (
-                            <Threads shown={threads} assumptions={thesis.assumptions} proposals={thesis.proposals} />
-                        ) : (
-                            <ThreadsChart
-                                ticker={company.ticker}
-                                shown={{ thesisHistory, threads, events: named.events.filter((event) => event.mergedAt === null) }}
+                <div key={tab} ref={scrollToAnchor} className="contents">
+                    {tab === "overview" && (
+                        <Thesis thesis={thesis} history={thesisHistory} triggers={threads.triggers} known={known} subjects={words} />
+                    )}
+                    {tab === "threads" && (
+                        <>
+                            <SegmentedControl
+                                label={text.chart.views}
+                                options={THREADS_VIEWS.map((value) => ({ value, label: text.chart.viewNames[value] }))}
+                                value={view}
+                                onValueChange={(next) => {
+                                    setParams(withView(params, next));
+                                }}
                             />
-                        )}
-                    </>
-                )}
-                {tab === "flags" && <Basics ticker={company.ticker} />}
-                {tab === "knowledge" && <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />}
+                            {view === "list" ? (
+                                <Threads shown={threads} assumptions={thesis.assumptions} proposals={thesis.proposals} />
+                            ) : (
+                                <ThreadsChart
+                                    ticker={company.ticker}
+                                    shown={{ thesisHistory, threads, events: named.events.filter((event) => event.mergedAt === null) }}
+                                />
+                            )}
+                        </>
+                    )}
+                    {tab === "flags" && <Basics ticker={company.ticker} />}
+                    {tab === "knowledge" && <Knowledge known={known} events={events} asOf={asOf} onAsOf={onAsOf} />}
+                </div>
             </Tabs>
         </Page>
     );
@@ -196,7 +195,7 @@ function CompanySkeleton() {
 
 export function CompanyScreen({ ticker }: { ticker: string }) {
     const [, navigate] = useLocation();
-    useShortcuts("company", {
+    const shortcuts = listenToShortcuts("company", {
         "back-to-list": () => {
             navigate("/");
         },
@@ -206,25 +205,27 @@ export function CompanyScreen({ ticker }: { ticker: string }) {
     const loaded = useQuery(companyQuery(ticker, asOfMoment(asOf)));
 
     return (
-        <ScreenState
-            query={loaded}
-            skeleton={<CompanySkeleton />}
-            isEmpty={(data) => data === null}
-            empty={<UnknownCompany ticker={ticker} />}
-        >
-            {(data) => (
-                <CompanyView
-                    key={data.company.ticker}
-                    shown={data}
-                    asOf={asOf}
-                    onAsOf={(day) => {
-                        const next = new URLSearchParams(params);
-                        if (day === null) next.delete(AS_OF);
-                        else next.set(AS_OF, day);
-                        setParams(next);
-                    }}
-                />
-            )}
-        </ScreenState>
+        <div ref={shortcuts} className="contents">
+            <ScreenState
+                query={loaded}
+                skeleton={<CompanySkeleton />}
+                isEmpty={(data) => data === null}
+                empty={<UnknownCompany ticker={ticker} />}
+            >
+                {(data) => (
+                    <CompanyView
+                        key={data.company.ticker}
+                        shown={data}
+                        asOf={asOf}
+                        onAsOf={(day) => {
+                            const next = new URLSearchParams(params);
+                            if (day === null) next.delete(AS_OF);
+                            else next.set(AS_OF, day);
+                            setParams(next);
+                        }}
+                    />
+                )}
+            </ScreenState>
+        </div>
     );
 }

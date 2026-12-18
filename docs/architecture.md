@@ -669,7 +669,7 @@ Web:
   keep; server-sent events from the journal would win a few seconds for a change feed in the ontology. After an action the app
   invalidates every query, since an action may change any read.
 - Every keyboard shortcut is one row of `SHORTCUTS` (`src/screen/shortcuts.ts`) for one screen or for every screen: a screen
-  binds its rows with `useShortcuts`, whose type asks for a handler for each, the action shows its key with `KeyCap`, and the
+  binds its rows with `listenToShortcuts`, whose type asks for a handler for each, the action shows its key with `KeyCap`, and the
   cheat sheet ("?") lists the rows of the open screen, so a key cannot work without being on the sheet.
 - React Compiler memoizes the components at build time (`babel-plugin-react-compiler`, pinned exactly as its docs advise, in the Vite
   React plugin's Babel options; with `@vitejs/plugin-react` 6 it moves to `@rolldown/plugin-babel`). New code needs no `useMemo` or

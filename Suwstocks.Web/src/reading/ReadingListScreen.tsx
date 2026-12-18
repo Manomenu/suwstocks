@@ -10,7 +10,7 @@ import { KeyCap } from "../screen/KeyCap";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { ThreadTimeline, TimelineEntry } from "../screen/Timeline";
-import { useShortcuts } from "../screen/useShortcuts";
+import { listenToShortcuts } from "../screen/listenToShortcuts";
 import { when } from "../screen/when";
 import { editText, text } from "../text/text";
 import {
@@ -294,7 +294,7 @@ function EntryList({
         navigate(addressOf(entry));
     };
 
-    useShortcuts("reading-list", {
+    const shortcuts = listenToShortcuts("reading-list", {
         "next-entry": () => {
             const next = entries[index + 1];
             if (selected === undefined || next === undefined) return;
@@ -317,7 +317,7 @@ function EntryList({
     return (
         <>
             {entries.length === 0 && <Quiet checks={checks} />}
-            <ol aria-label={reading.entries} className="flex flex-col gap-3">
+            <ol ref={shortcuts} aria-label={reading.entries} className="flex flex-col gap-3">
                 {shown.map((item) =>
                     "note" in item ? (
                         <GoneItem

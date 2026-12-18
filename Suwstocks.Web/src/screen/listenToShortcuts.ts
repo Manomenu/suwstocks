@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 import type { ScreenName } from "./screens";
 import { SHORTCUTS, type ShortcutId, type ShortcutOf, shortcutsOf } from "./shortcuts";
 
@@ -10,8 +8,8 @@ function belongsElsewhere(event: KeyboardEvent): boolean {
     return target.isContentEditable || target.closest("input, textarea, select, [role=dialog], [role=alertdialog]") !== null;
 }
 
-export function useShortcuts<S extends ScreenName | "everywhere">(scope: S, handlers: Record<ShortcutOf<S>, () => void>) {
-    useEffect(() => {
+export function listenToShortcuts<S extends ScreenName | "everywhere">(scope: S, handlers: Record<ShortcutOf<S>, () => void>) {
+    return () => {
         const ids = shortcutsOf(scope);
         const handled = handlers as Partial<Record<ShortcutId, () => void>>;
         const onKey = (event: KeyboardEvent) => {
@@ -26,5 +24,5 @@ export function useShortcuts<S extends ScreenName | "everywhere">(scope: S, hand
         return () => {
             window.removeEventListener("keydown", onKey);
         };
-    }, [scope, handlers]);
+    };
 }

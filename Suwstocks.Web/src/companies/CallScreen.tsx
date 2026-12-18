@@ -1,6 +1,6 @@
 import { Anchor, Badge, cn, Page } from "@maniumek/suwfrontkit";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import { callQuery, companiesQuery } from "./api";
 import { Bone, ScreenState } from "../screen/ScreenState";
@@ -9,24 +9,25 @@ import { text } from "../text/text";
 
 const { call } = text;
 
+function followHash(changed: () => void) {
+    window.addEventListener("hashchange", changed);
+    return () => {
+        window.removeEventListener("hashchange", changed);
+    };
+}
+
 function useAnchor(): string {
-    const [anchor, setAnchor] = useState(() => window.location.hash.slice(1));
-    useEffect(() => {
-        const follow = () => setAnchor(window.location.hash.slice(1));
-        window.addEventListener("hashchange", follow);
-        return () => window.removeEventListener("hashchange", follow);
-    }, []);
-    return anchor;
+    return useSyncExternalStore(followHash, () => window.location.hash.slice(1));
+}
+
+function scrollToCentre(statement: HTMLLIElement | null) {
+    statement?.scrollIntoView({ block: "center" });
 }
 
 export function CallScreen({ ticker, quarter }: { ticker: string; quarter: string }) {
     const transcript = useQuery(callQuery(ticker, quarter));
     const name = useQuery(companiesQuery).data?.find((company) => company.ticker === ticker)?.name ?? ticker;
     const anchor = useAnchor();
-    const loaded = transcript.data !== undefined && transcript.data !== null;
-    useEffect(() => {
-        if (loaded && anchor !== "") document.getElementById(anchor)?.scrollIntoView({ block: "center" });
-    }, [loaded, anchor]);
     return (
         <Page title={call.title(quarter)} titleLead={<Anchor href={companyPath(ticker)}>{name}</Anchor>}>
             <ScreenState
@@ -44,6 +45,7 @@ export function CallScreen({ ticker, quarter }: { ticker: string; quarter: strin
                                 <li
                                     key={id}
                                     id={id}
+                                    ref={cited ? scrollToCentre : undefined}
                                     aria-current={cited ? "true" : undefined}
                                     className={cn(
                                         "flex flex-col gap-1 border-l-2 py-1 pl-4",

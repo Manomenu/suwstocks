@@ -436,22 +436,22 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Badanie spółki na Opusie, w Twoim budżecie</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-09</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-18</span></div>
   <ul class="marks">
-    <li class="mark">2 kryteria</li>
-    <li class="mark">zaakceptowany 2026-12-10</li>
+    <li class="mark">4 kryteria</li>
+    <li class="mark">zaakceptowany 2026-12-18</li>
   </ul>
 </header>
 
 <section data-role="goal">
   <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> widzisz, ile system jest wart na docelowym, mocnym modelu, bo badanie spółki robi Opus z pełnym warsztatem swojego dostawcy. Przykład: przy starcie wybierasz „Opus przez Claude API”, dodajesz Samsarę (IOT), a badanie kończy się wiedzą w budżecie, który wybrałeś.</p>
+  <p><b>Cel:</b> widzisz, ile system jest wart na docelowym, mocnym modelu, bo badanie spółki robi Opus z pełnym warsztatem swojego dostawcy i we własnym środowisku pracy. Przykład: dodajesz Samsarę (IOT), a badacz jednym skryptem pobiera przychody z 12 kwartałów, liczy dynamikę w swoim środowisku i zapisuje tylko wnioski ze źródłem, w budżecie, który wybrałeś.</p>
   <ul class="leads">
-    <li><b>Budżet to próg, więc koszt każdego kroku musi być znany.</b> Do progu badacz pracuje swobodnie, po nim zostaje mu tylko zapis i zakończenie z brakami.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: realny limit to dolary</a></span></li>
-    <li><b>Claude API podaje tokeny i wyszukania, nie dolary.</b> Anthropic nie wystawia cennika przez API; publiczne, darmowe API modeli OpenRoutera podaje ceny Opusa równe cennikowi Anthropic.<span class="note">Dokumentacja Claude API; porównanie obu cenników, 9 grudnia 2026</span></li>
+    <li><b>Budżet to próg, więc koszt każdego kroku musi być znany.</b> Także kroku, który badacz zrobił ze swojego kodu; do progu pracuje swobodnie, po nim zostaje mu tylko zapis i zakończenie z brakami.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: realny limit to dolary</a></span></li>
+    <li><b>Środowisko badacza nie ma internetu ani kluczy.</b> Płatne źródła (SEC, Finnhub, Alpha Vantage, wyszukiwarka) woła przez nasze narzędzia, które trzymają klucz u nas, liczą koszt i odpowiadają według dnia D powtórki historii.<span class="note">Dokumentacja Claude API, wykonywanie kodu, 13 grudnia 2026; Twoja decyzja z 13 grudnia 2026; ADR 0007</span></li>
     <li><b>Testy i bramka nigdy nie wołają prawdziwego modelu.</b> Prawdziwe badanie na Opusie płacą Twoje kredyty z Claude Max i rusza tylko po Twojej zgodzie.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/AGENTS.md">AGENTS.md</a></span></li>
   </ul>
-  <p class="muted">Usunięte: ceny wpisywane ręcznie, bo nie chcesz ich pilnować; wspólne narzędzie wyszukiwania dla wszystkich modeli, bo jakość wygrywa z jednolitością; zapasowy model przy odmowie, bo po cichu podmieniałby model, który oceniasz.</p>
+  <p class="muted">Usunięte: ceny wpisywane ręcznie, bo nie chcesz ich pilnować; wspólne narzędzie wyszukiwania dla wszystkich modeli, bo jakość wygrywa z jednolitością; zapasowy model przy odmowie, bo po cichu podmieniałby model, który oceniasz; git, bo pliki środowiska trwają przez całe badanie, a historię kroków trzyma ślad pracy; wolny SQL na bazie aplikacji, bo widziałby dane spoza dnia D i omijał akcje; własna przeglądarka, dopóki czytnik stron Anthropic nie zawiedzie na zmierzonym przypadku.</p>
 </section>
 
 <section data-role="scenarios">
@@ -463,6 +463,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div><span class="tag accent">badacz</span><h4>Badanie</h4><p class="when">wyszukiwarka i czytnik stron Anthropic</p></div>
     <div><span class="tag accent">budżet</span><h4>Koszt kroku</h4><p class="when">tokeny i wyszukania razy cennik z API</p></div>
   </div>
+  <p>Opus pracuje w swoim środowisku, a do świata sięga tylko przez nasze narzędzia. Pokazuje: AC-claude-api-researcher-5, 6.</p>
+  <div class="flow">
+    <div><span class="tag accent">badacz</span><h4>Skrypt</h4><p class="when">bash, Python, sqlite, pliki</p></div>
+    <div><span class="tag accent">nasze narzędzia</span><h4>Źródła</h4><p class="when">klucz u nas, koszt policzony, dzień D</p></div>
+    <div><span class="tag accent">akcje</span><h4>Zapis</h4><p class="when">fakt raz, ze źródłem</p></div>
+    <div><span class="tag note">ślad pracy</span><h4>Co zrobił</h4><p class="when">skrypt i każde wywołanie z niego</p></div>
+  </div>
 </section>
 
 <section data-role="acceptance">
@@ -470,6 +477,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy bada Opus</h3>
   <ul class="checks">
     <li><code>AC-claude-api-researcher-2</code> <b>Kwota kroku wynika z cennika i zużycia.</b> Krok z 10 000 tokenów wejścia, 2 000 zapisanych i 30 000 odczytanych z pamięci podręcznej, 1 500 wyjścia i jednym wyszukaniem ma w śladzie pracy kwotę policzoną z cen odczytanych z cennika ($0,096 przy dzisiejszych) i tyle dolicza się do wydanych w badaniu.</li>
+  </ul>
+  <h3>Gdy badacz pracuje w swoim środowisku</h3>
+  <ul class="checks">
+    <li><code>AC-claude-api-researcher-5</code> <b>Źródło wołane ze skryptu liczy się jak wołane wprost.</b> Badanie, w którym jeden skrypt badacza czyta 3 raporty SEC, ma w śladzie pracy ten skrypt i pod nim 3 odczyty, każdy przeszedł przez to samo narzędzie co odczyt wołany wprost.</li>
+    <li><code>AC-claude-api-researcher-6</code> <b>Zapis ze skryptu przechodzi przez te same akcje.</b> Fakt zapisany ze skryptu bez źródła zostaje odrzucony jak zapis wprost, a powód odmowy wraca do skryptu.</li>
   </ul>
   <h3>Gdy wybierasz budżet</h3>
   <ul class="checks">
@@ -482,21 +494,29 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Opus wyszukuje i czyta strony narzędziami Anthropic.</b> Wyszukanie kosztuje jak w cenniku, czytanie strony tylko tokeny; wyszukania w jednym kroku liczą się po kroku, a ewentualne przekroczenie progu zapisuje ślad.<span class="note">Swoboda w granicach celu</span></li>
     <li><b>Na dwa ostatnie kroki Opus traci sieć i myśli mniej.</b> Gdy badanie przechodzi do zapisu i zakończenia, aplikacja wysyła do Claude API komunikat, który wycofuje wyszukiwanie i czytanie stron, i drugi, który obniża głębokość myślenia do low; lista narzędzi zostaje ta sama, żeby rozmowa dalej czytała się z pamięci podręcznej. Wyszukiwanie po stronie Anthropic działa poza aplikacją, więc odmowa aplikacji by go nie zatrzymała; w krokach zapisu nie ma już czego badać, więc myślenie na poziomie profilu tylko podnosi ich koszt.<span class="note">Dokumentacja Claude API: komunikaty systemowe w rozmowie (bety inline-tools-2026-09-15 i mid-conversation-output-config-2026-07-01); Twoja decyzja, 2026-12-15</span></li>
-    <li><b>Cennik odczytany raz zostaje do następnego odczytu.</b> Gdy cennik chwilowo nie odpowiada, liczymy z ostatnich cen; bez żadnych cen badanie na Opusie nie rusza i mówi dlaczego.<span class="note">Bez ceny nie ma progu</span></li>
+    <li><b>Środowisko to kontener wykonywania kodu Claude API, bez opłaty.</b> Bash, Python z pandas, sqlite i ripgrep, 5 GiB i 1 procesor, trwa przez całe badanie; przy wyszukiwarce Anthropic kod nic nie kosztuje, bez niej 1 550 godzin w miesiącu jest darmowe, więc liczymy $0.<span class="note">Dokumentacja Claude API, 13 grudnia 2026</span></li>
+    <li><b>DeepSeek przez OpenRouter pracuje bez środowiska.</b> OpenRouter nie ma wykonywania kodu, więc ten badacz woła nasze narzędzia wprost.<span class="note">Jakość wygrywa z jednolitością</span></li>
+    <li><b>Cennik z publicznego API, odczytany raz, zostaje do następnego odczytu.</b> Anthropic nie wystawia cennika przez API, a API modeli OpenRoutera podaje ceny Opusa równe cennikowi Anthropic; bez żadnych cen badanie na Opusie nie rusza i mówi dlaczego.<span class="note">Porównanie obu cenników, 9 grudnia 2026</span></li>
     <li><b>Kwoty profili i głębokość myślenia siedzą w konfiguracji.</b> Na start dla Opusa: Light i Zalecany myślą medium, Extended high; kwoty poprawi prawdziwe użycie, więc żaden test ich nie trzyma.<span class="note">Twoja decyzja z 9 grudnia 2026</span></li>
   </ul>
   <h3>Czeka na strażnika</h3>
   <ul class="leads">
     <li><b>Start pyta o badacza i bez klucza mówi, której linii brakuje.</b> Bliźniak zostaje domyślny; gdy aplikację uruchamia Ci Claude do testów, wybiera Opusa.<span class="note">Czeka na: test skryptu startu; dziś żaden test go nie uruchamia</span></li>
+    <li><b>Badacz w środowisku bada nie gorzej niż bez niego.</b> Wygrywa, gdy na IOT, ARM i AXON ma nie mniej faktów, nie więcej „nie znaleziono”, koszt najwyżej o 20% wyższy, a Ty po lekturze obu tez jednej spółki obok siebie wolisz nową.<span class="note">Czeka na: wspólny płatny przebieg na Opusie z obserwacją innych zmian; Twoja decyzja z 18 grudnia 2026</span></li>
   </ul>
   <h3>Odrzucone podejścia</h3>
   <div class="cols">
     <div class="chosen"><h4>A. Cennik z publicznego API</h4><p>Ceny Opusa z darmowego API modeli OpenRoutera, bez klucza; zmiana cennika dochodzi sama.</p></div>
     <div class="rejected"><h4>B. Raz w miesiącu agent czyta stronę cennika</h4><p>Zgadywanie ze strony pisanej dla ludzi. Nie trzymamy go w zapasie: gdy API przestanie działać, wymyślimy coś od nowa.</p></div>
   </div>
+  <div class="cols">
+    <div class="chosen"><h4>C. Kontener Claude API i nasze narzędzia wołane z kodu</h4><p>Środowisko stawia Anthropic, bez sieci; skrypt dostaje nasze narzędzia jako funkcje, więc klucz, koszt i dzień D zostają u nas.</p></div>
+    <div class="rejected"><h4>D. Własna maszyna z bash i kluczami tymczasowymi przez proxy</h4><p>Skrypt woła Finnhub 500 razy w pętli: proxy musiałby liczyć koszt, ciąć do dnia D i pilnować akcji, czyli powtórzyć nasze narzędzia, a maszynę z internetem trzeba jeszcze utrzymać.</p></div>
+    <div class="rejected"><h4>E. Agent zarządzany przez Anthropic</h4><p>Pętlę i próg budżetu prowadzi wtedy Anthropic: badanie płaci dodatkowo za czas sesji, a my tracimy koszt każdego kroku przed następnym.</p></div>
+  </div>
 </section>
 
-<p class="muted">Szczegóły na pytanie: skąd szacunek kosztu badania na Opusie, co bliźniak Claude API umie, jak nazwa modelu w Claude API łączy się z cennikiem.</p>
+<p class="muted">Szczegóły na pytanie: co dokładnie ma kontener, jak skrypt woła nasze narzędzia, skąd szacunek kosztu badania na Opusie, co bliźniak Claude API umie, jak nazwa modelu w Claude API łączy się z cennikiem.</p>
 <!-- CONTENT END -->
 </main>
 </div>

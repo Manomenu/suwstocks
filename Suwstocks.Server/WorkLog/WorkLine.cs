@@ -22,5 +22,6 @@ internal sealed record WorkLine(
     long? Ms = null,
     decimal? OverBudgetUsd = null,
     decimal? OverBudgetPercent = null,
-    CostWarning? Warning = null
+    CostWarning? Warning = null,
+    string? Script = null
 );

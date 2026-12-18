@@ -32,6 +32,8 @@ internal sealed partial class ClaudeClient(
     private const string EffortChanges = "mid-conversation-output-config-2026-07-01";
     private const string WebSearchTool = "web_search";
     private const string WebFetchTool = "web_fetch";
+    private const string CodeExecutionTool = "code_execution";
+    private static readonly HashSet<string> ScriptTools = [CodeExecutionTool, "bash_code_execution", "text_editor_code_execution"];
 
     public string Name => options.Value.Chosen.Name;
 
@@ -59,6 +61,7 @@ internal sealed partial class ClaudeClient(
             .. Conversation(messages, [.. offeredTools.Where(tool => tool.Web).Select(tool => tool.Name)]),
         ];
         List<BetaContentBlock> content = [];
+        var container = messages.LastOrDefault(message => message.Container is not null)?.Container;
         long input = 0,
             cacheWrite = 0,
             cacheRead = 0,
@@ -78,8 +81,12 @@ internal sealed partial class ClaudeClient(
         {
             for (var pause = 0; ; pause++)
             {
-                var reply = await client.Beta.Messages.Create(Request(messages, conversation, offeredTools, thinking), cancellationToken);
+                var reply = await client.Beta.Messages.Create(
+                    Request(messages, conversation, offeredTools, thinking, container),
+                    cancellationToken
+                );
                 content.AddRange(reply.Content);
+                container = reply.Container?.ID ?? container;
                 input += reply.Usage.InputTokens;
                 cacheWrite += reply.Usage.CacheCreationInputTokens ?? 0;
                 cacheRead += reply.Usage.CacheReadInputTokens ?? 0;
@@ -90,7 +97,9 @@ internal sealed partial class ClaudeClient(
                     conversation.Add(new BetaAssistantMessageParam { Content = Params(reply.Content) });
                     continue;
                 }
-                return ServiceReply<ModelReply, ModelRefusal>.Of(new ModelReply(Message(content), FinishOf(reply.StopReason), Paid()));
+                return ServiceReply<ModelReply, ModelRefusal>.Of(
+                    new ModelReply(Message(content) with { Container = container }, FinishOf(reply.StopReason), Paid(), Scripts(content))
+                );
             }
         }
         catch (AnthropicApiException error)
@@ -117,11 +126,13 @@ internal sealed partial class ClaudeClient(
         IReadOnlyList<ChatMessage> messages,
         IReadOnlyList<BetaMessageParam> conversation,
         IReadOnlyList<OfferedTool> tools,
-        ModelThinking thinking
+        ModelThinking thinking,
+        string? container
     ) =>
         new()
         {
             Betas = [ToolChanges, EffortChanges],
+            Container = container is { } id ? (Container)id : null,
             Model = options.Value.Model,
             MaxTokens = options.Value.MaxReplyTokens,
             System = messages
@@ -163,15 +174,19 @@ internal sealed partial class ClaudeClient(
                     Description = function.Description,
                     InputSchema = function.Parameters.Deserialize<InputSchema>()
                         ?? throw new UnreachableException($"The tool {function.Name} has no schema."),
+                    AllowedCallers = [BetaToolAllowedCaller.Direct, BetaToolAllowedCaller.CodeExecution20260120],
                 },
                 web
             );
         }
+        yield return new OfferedTool(CodeExecutionTool, new BetaCodeExecutionTool20260521(), Web: false);
     }
 
     private static IEnumerable<BetaMessageParam> Conversation(IReadOnlyList<ChatMessage> messages, IReadOnlyList<string> webTools)
     {
         List<BetaContentBlockParam> asked = [];
+        HashSet<string> fromScripts = [];
+        var answersScript = false;
         foreach (var message in messages)
         {
             switch (message.Role)
@@ -182,6 +197,7 @@ internal sealed partial class ClaudeClient(
                     asked.Add(new BetaTextBlockParam { Text = message.Content ?? "" });
                     break;
                 case ChatRole.Tool:
+                    answersScript |= fromScripts.Contains(message.ToolCallId ?? "");
                     asked.Add(
                         message.Shown is { } shown
                             ? Showing(message.ToolCallId ?? "", message.Content ?? "", shown)
@@ -189,11 +205,13 @@ internal sealed partial class ClaudeClient(
                     );
                     break;
                 case ChatRole.Assistant or ChatRole.Closing:
-                    if (asked.Count > 0)
+                    foreach (var turn in Asked(asked, answersScript))
                     {
-                        yield return new BetaUserMessageParam { Content = asked };
-                        asked = [];
+                        yield return turn;
                     }
+                    asked = [];
+                    answersScript = false;
+                    fromScripts.UnionWith((message.ToolCalls ?? []).Where(call => call.Script is not null).Select(call => call.Id));
                     foreach (var said in message.Role == ChatRole.Closing ? Closing(webTools) : Assistant(message))
                     {
                         yield return said;
@@ -203,9 +221,35 @@ internal sealed partial class ClaudeClient(
                     throw new UnreachableException($"The role {message.Role} has no Claude message: add it here.");
             }
         }
-        if (asked.Count > 0)
+        foreach (var turn in Asked(asked, answersScript))
+        {
+            yield return turn;
+        }
+    }
+
+    private static IEnumerable<BetaMessageParam> Asked(List<BetaContentBlockParam> asked, bool answersScript)
+    {
+        if (asked.Count == 0)
+        {
+            yield break;
+        }
+        if (!answersScript)
         {
             yield return new BetaUserMessageParam { Content = asked };
+            yield break;
+        }
+        List<BetaContentBlockParam> results = [.. asked.Where(block => !block.TryPickText(out _))];
+        yield return new BetaUserMessageParam { Content = results };
+        List<SystemMessageContentBlock> said =
+        [
+            .. asked
+                .Select(block => block.TryPickText(out var text) ? text : null)
+                .OfType<BetaTextBlockParam>()
+                .Select(text => (SystemMessageContentBlock)text),
+        ];
+        if (said.Count > 0)
+        {
+            yield return new BetaSystemMessageParam { Content = said };
         }
     }
 
@@ -291,13 +335,40 @@ internal sealed partial class ClaudeClient(
             .. content
                 .Select(block => block.TryPickToolUse(out var use) ? use : null)
                 .OfType<BetaToolUseBlock>()
-                .Select(use => new ToolCall(use.ID, "function", new ToolFunction(use.Name, JsonSerializer.Serialize(use.Input)))),
+                .Select(use => new ToolCall(
+                    use.ID,
+                    "function",
+                    new ToolFunction(use.Name, JsonSerializer.Serialize(use.Input)),
+                    ScriptOf(JsonSerializer.SerializeToElement(use))
+                )),
         ];
         return new ChatMessage(ChatRole.Assistant, texts.Count == 0 ? null : string.Concat(texts), calls.Count == 0 ? null : calls)
         {
             Native = JsonSerializer.SerializeToElement(content),
         };
     }
+
+    private static string? ScriptOf(JsonElement block) =>
+        block.TryGetProperty("caller", out var caller)
+        && caller.ValueKind == JsonValueKind.Object
+        && caller.TryGetProperty("tool_id", out var id)
+            ? id.GetString()
+            : null;
+
+    private static List<RanScript> Scripts(IReadOnlyList<BetaContentBlock> content) =>
+        [
+            .. content
+                .Select(block => JsonSerializer.SerializeToElement(block))
+                .Where(block =>
+                    block.GetProperty("type").GetString() == "server_tool_use"
+                    && ScriptTools.Contains(block.GetProperty("name").GetString() ?? "")
+                )
+                .Select(block => new RanScript(
+                    block.GetProperty("id").GetString() ?? "",
+                    block.GetProperty("name").GetString() ?? "",
+                    block.GetProperty("input").Clone()
+                )),
+        ];
 
     private static FinishReason FinishOf(BetaStopReason? reason) =>
         reason switch

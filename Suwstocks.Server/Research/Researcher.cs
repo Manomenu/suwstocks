@@ -354,6 +354,10 @@ internal sealed partial class Researcher(
             var replied = reply.Match(answer => (ModelReply?)answer, _ => null);
             var paid = reply.Match(answer => answer.Usage, refusal => refusal.Paid);
             await workLog.WriteAsync(trail.Model(asked, workLog.Now, paid, tally.Step(paid?.Cost)));
+            foreach (var ran in replied?.Scripts ?? [])
+            {
+                await workLog.WriteAsync(trail.Script(asked, ran));
+            }
             if (replied is not { } answer)
             {
                 tally.Spent += paid?.Cost ?? 0;
@@ -402,7 +406,7 @@ internal sealed partial class Researcher(
                     : tally.Closing && !ClosingTools.Contains(call.Function.Name)
                         ? ToolOutcome.Refused(ResearchRefusal.BudgetSpent, ResearchPrompt.FinishOnly)
                     : await tools.CallAsync(call, cancellationToken);
-                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome));
+                await workLog.WriteAsync(trail.Tool(called, workLog.Now, call.Function, outcome, call.Script));
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     var arguments = Clipped(call.Function.Arguments);

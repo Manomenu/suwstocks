@@ -11,6 +11,8 @@ internal static class AnthropicEndpoints
     private const string WebSearch = "web_search";
     private static readonly string[] ToolChanges = ["inline-tools-2026-09-15", "mid-conversation-tool-changes-2026-07-01"];
     private const string EffortChanges = "mid-conversation-output-config-2026-07-01";
+    private const string Container = "container_twin";
+    private const string ScriptCaller = "code_execution_20260120";
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
@@ -51,7 +53,7 @@ internal static class AnthropicEndpoints
             return Error(StatusCodes.Status400BadRequest, "The request body is not valid JSON");
         }
         var betas = context.Request.Headers["anthropic-beta"].ToString().Split(',', StringSplitOptions.TrimEntries);
-        if ((Problem(body, state) ?? SystemProblem(body, betas)) is { } problem)
+        if ((Problem(body, state) ?? SystemProblem(body, betas) ?? ScriptProblem(body)) is { } problem)
         {
             return Error(StatusCodes.Status400BadRequest, problem);
         }
@@ -215,6 +217,45 @@ internal static class AnthropicEndpoints
         return null;
     }
 
+    private static string? ScriptProblem(JsonElement body)
+    {
+        var messages = body.GetProperty("messages").EnumerateArray().ToList();
+        var fromScripts = false;
+        for (var index = 0; index < messages.Count; index++)
+        {
+            var content = messages[index].GetProperty("content");
+            if (content.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+            var calledFromScript = content
+                .EnumerateArray()
+                .Any(block =>
+                    block.GetProperty("type").GetString() == "tool_use"
+                    && block.TryGetProperty("caller", out var caller)
+                    && caller.GetProperty("type").GetString() == ScriptCaller
+                );
+            if (!calledFromScript)
+            {
+                continue;
+            }
+            fromScripts = true;
+            if (
+                index + 1 < messages.Count
+                && messages[index + 1].GetProperty("content") is { ValueKind: JsonValueKind.Array } answer
+                && answer.EnumerateArray().Any(block => block.GetProperty("type").GetString() != "tool_result")
+            )
+            {
+                return $"messages.{index + 1}: when responding to programmatic tool calls, the user message must contain only tool_result blocks";
+            }
+        }
+        if (fromScripts && !(body.TryGetProperty("container", out var container) && container.GetString() == Container))
+        {
+            return "container: a request that continues a code execution must name its container";
+        }
+        return null;
+    }
+
     private static HashSet<string> Withdrawn(JsonElement body) =>
         body.GetProperty("messages")
             .EnumerateArray()
@@ -272,6 +313,19 @@ internal static class AnthropicEndpoints
                 }
             );
         }
+        var script = turn.Code is { } code ? $"srvtoolu_twin_script_{generation}" : null;
+        if (script is not null)
+        {
+            content.Add(
+                new
+                {
+                    Type = "server_tool_use",
+                    Id = script,
+                    Name = "code_execution",
+                    Input = new { turn.Code },
+                }
+            );
+        }
         if (turn.Kind is ModelTurnKind.Says && turn.Text.Length > 0)
         {
             content.Add(new { Type = "text", turn.Text });
@@ -286,6 +340,7 @@ internal static class AnthropicEndpoints
                             Id = $"toolu_twin_{generation}_{index}",
                             call.Name,
                             Input = JsonDocument.Parse(call.Arguments).RootElement.Clone(),
+                            Caller = script is null ? (object)new { Type = "direct" } : new { Type = ScriptCaller, ToolId = script },
                         }
             )
         );
@@ -308,6 +363,7 @@ internal static class AnthropicEndpoints
             Content = content,
             StopReason = stop,
             StopSequence = (string?)null,
+            Container = script is null ? null : new { Id = Container, ExpiresAt = DateTimeOffset.UnixEpoch.AddYears(100) },
             Usage = new
             {
                 InputTokens = turn.PromptTokens ?? (body.GetRawText().Length / CharactersPerToken),

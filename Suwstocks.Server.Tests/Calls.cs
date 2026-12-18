@@ -112,15 +112,7 @@ internal static class Calls
 
     public static async Task<CallToolResult> OwnerAsksClaudeAsync(WebApplicationFactory<Program> app, ActionName action, object input)
     {
-        await using var transport = new HttpClientTransport(
-            new HttpClientTransportOptions
-            {
-                Endpoint = new Uri(app.Server.BaseAddress, McpDoor.Route),
-                TransportMode = HttpTransportMode.StreamableHttp,
-            },
-            app.CreateClient(),
-            ownsHttpClient: true
-        );
+        await using var transport = ClaudeTransport(app);
         await using var claude = await McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
         return await claude.CallToolAsync(
             KebabCase.Of(action),
@@ -128,6 +120,17 @@ internal static class Calls
             cancellationToken: TestContext.Current.CancellationToken
         );
     }
+
+    public static HttpClientTransport ClaudeTransport(WebApplicationFactory<Program> app) =>
+        new(
+            new HttpClientTransportOptions
+            {
+                Endpoint = new Uri(app.Server.BaseAddress, McpDoor.Route),
+                TransportMode = HttpTransportMode.StreamableHttp,
+            },
+            app.CreateDefaultClient(new CancelledRequestThrows()),
+            ownsHttpClient: true
+        );
 
     public static string TextOf(CallToolResult result) =>
         string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));

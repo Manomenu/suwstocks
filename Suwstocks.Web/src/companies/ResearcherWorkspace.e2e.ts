@@ -29,7 +29,10 @@ interface Line {
 }
 
 interface ClaudeRequest {
-    messages: { role: string; content: string | { type: string; id?: string; name?: string; tool_use_id?: string; content?: string }[] }[];
+    messages: {
+        role: string;
+        content: string | { type: string; id?: string; name?: string; caller?: { type: string }; tool_use_id?: string; content?: string }[];
+    }[];
 }
 
 function script(code: string, ...made: { name: string; args: object }[]) {
@@ -103,9 +106,9 @@ test("AC-claude-api-researcher-6 a fact recorded from a script without a source 
     page,
 }) => {
     const trace = await lines(page);
-    const recorded = trace.find((line) => line.tool === "record_observation");
-    expect(recorded?.script).not.toBeNull();
-    expect(recorded?.refusal).not.toBeNull();
+    const recorded = trace.filter((line) => line.tool === "record_observation" && line.script !== null);
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({ step: "tool-call", script: expect.any(String), refusal: expect.any(String) });
 
     const bodies = (await (await page.request.get(`${TWIN}/anthropic/twin/requests`)).json()) as ClaudeRequest[];
     const blocks = bodies
@@ -113,8 +116,14 @@ test("AC-claude-api-researcher-6 a fact recorded from a script without a source 
         .flatMap((body) => body.messages)
         .flatMap((message) => (typeof message.content === "string" ? [] : message.content));
     const asked = new Set(
-        blocks.filter((block) => block.type === "tool_use" && block.name === "record_observation").map((block) => block.id),
+        blocks
+            .filter(
+                (block) =>
+                    block.type === "tool_use" && block.name === "record_observation" && block.caller?.type === "code_execution_20260120",
+            )
+            .map((block) => block.id),
     );
+    expect(asked.size).toBe(1);
     const answer = blocks.find((block) => block.type === "tool_result" && asked.has(block.tool_use_id))?.content ?? "";
     expect(answer).toMatch(/source/iu);
 });

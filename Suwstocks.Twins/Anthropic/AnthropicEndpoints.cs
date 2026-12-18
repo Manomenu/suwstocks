@@ -313,7 +313,7 @@ internal static class AnthropicEndpoints
                 }
             );
         }
-        var script = turn.Code is { } code ? $"srvtoolu_twin_script_{generation}" : null;
+        var script = turn.Code is not null ? $"srvtoolu_twin_script_{generation}" : null;
         if (script is not null)
         {
             content.Add(

@@ -11,6 +11,9 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
 {
     private const int MaxLoggedBody = 500;
 
+    private const string NotShown =
+        "\n\nThe model in use cannot see images or the pages of a PDF, so this document is not shown: work from documents with text.";
+
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -33,7 +36,7 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
         var reply = await SendAsync(
             new ChatRequest(
                 options.Value.Model,
-                [.. messages.Where(message => message.Role != ChatRole.Closing)],
+                [.. messages.Where(message => message.Role != ChatRole.Closing).Select(Unseen)],
                 tools.Count == 0 ? null : tools,
                 forcedTool is null ? null : new ToolChoice("function", new ToolChoiceFunction(forcedTool)),
                 options.Value.MaxReplyTokens,
@@ -45,6 +48,9 @@ internal sealed partial class OpenRouterClient(HttpClient http, IOptions<OpenRou
             ServiceReply<ModelReply, ModelRefusal>.Of(new ModelRefusal(failure))
         );
     }
+
+    private static ChatMessage Unseen(ChatMessage message) =>
+        message.Shown is null ? message : message with { Content = $"{message.Content}{NotShown}", Shown = null };
 
     private async Task<ServiceReply<ModelReply, ModelFailure>> SendAsync(ChatRequest chat, CancellationToken cancellationToken)
     {

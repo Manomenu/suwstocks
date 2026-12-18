@@ -30,8 +30,9 @@ internal static class ResearchPrompt
         - Only the tools write: what you do not record is not in the knowledge, so finish's short summary names only what
           you recorded.
         - Record only what a document you read in this run states. Never record from memory, never guess, never estimate.
-        - Every fact and event names its source: the filing's url from list_filings, kind "filing", a title such as
-          "10-K for 2025" and the day it was filed (publishedOn, YYYY-MM-DD).
+        - Every fact and event names its source: the url of the document it comes from (the filing's from list_filings,
+          an exhibit's or a picture's from read_filing), kind "filing", a title such as "10-K for 2025" or "Exhibit 99.1
+          of the 8-K of 2026-11-05" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
           "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
         - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
@@ -48,6 +49,9 @@ internal static class ResearchPrompt
         - What is already known is a read away: read_knowledge for any company by its ticker (this one or a competitor),
           read_relations for what other companies recorded about one as their competitor, search_knowledge by words.
           They are not a source: a fact still names the document it comes from.
+        - A recorded competitor's own filings and calls read like the company's, by its ticker; what they state about the
+          competitor itself is recorded in the competitor's knowledge (company: its ticker), once, where anyone who studies
+          it finds it.
         """;
 
     public const string FirstCalls = """

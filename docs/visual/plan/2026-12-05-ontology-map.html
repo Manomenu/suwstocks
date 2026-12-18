@@ -572,7 +572,7 @@ flowchart TB
 <tr><td><b>Wynik</b></td><td><ul><li>przychód całej spółki i marża operacyjna co kwartał</li></ul></td></tr>
 <tr><td><b>Zapowiedź</b></td><td><ul><li>kto powiedział: spółka, urząd, klient, bank albo inny</li><li>jego słowa</li><li>termin albo bez terminu</li><li>jedna mimo kilku źródeł, każde z dowodem po angielsku</li><li>nigdy nie jest wartością faktu</li></ul></td></tr>
 <tr><td><b>Stan zapowiedzi</b></td><td><ul><li>oczekuje, dowiezione, powyżej, poniżej, niedowiezione, termin minął</li><li>liczy go kod z faktu ze źródłem pierwotnym, nigdy model, nigdy zapisany</li></ul></td></tr>
-<tr><td><b>Konkurent</b></td><td><ul><li>inna spółka w bazie</li><li>czym wygrywa, czym przegrywa, w czym konkuruje, ustalenia</li></ul></td></tr>
+<tr><td><b>Konkurent</b></td><td><ul><li>inna spółka w bazie</li><li>czym wygrywa, czym przegrywa, w czym konkuruje, ustalenia</li><li>badacz czyta jego zgłoszenia SEC i rozmowy wynikowe; fakt o samym konkurencie zapisuje w jego własnej wiedzy, raz</li></ul></td></tr>
 <tr><td><b>Slot</b></td><td><ul><li>spółka albo czynnik + wskaźnik + przedmiot + okres</li><li>istnieje raz</li></ul></td></tr>
 <tr><td><b>Planowane: liczby z raportów SEC</b></td><td><ul><li>dla czerwonych flag, co rok</li><li>kapitalizacja, przychody z 3 lat i liczba akcji z 5 lat</li><li>też dla wszystkich spółek z USA, żeby znać dziesiątki</li><li>granica mikrospółek co miesiąc z danych Kennetha Frencha</li><li>wpisuje kod</li></ul></td></tr>
 <tr><td><b>Czerwone flagi</b></td><td><ul><li>sprawdzenie spółki kodem przed badaniem, za 0 $</li><li>raport SEC, z którego je policzono, i odpowiedź na każdą flagę, dziś rozwadnianie akcji</li><li>werdykt z liczbami i okresem albo „brak danych” z powodem</li><li>poprzedni werdykt wyliczany z wcześniejszego raportu</li><li>nie fakt wiedzy</li></ul></td></tr>
@@ -581,7 +581,7 @@ flowchart TB
 <tr><td><b>Wskaźnik</b></td><td><ul><li>ustala rodzaj wartości: tekst, kwota, procent, liczba, rok, tak albo nie, etap inicjatywy</li></ul></td></tr>
 <tr><td><b>Obserwacja</b></td><td><ul><li>dokładnie jedna wartość, tekst, liczba, tak albo nie albo etap, i chwila zapisania</li></ul></td></tr>
 <tr><td><b>Stan obserwacji</b></td><td><ul><li>obowiązuje, zastąpiona, sporna</li><li>wyliczany z kolejności i rodzaju źródła, nigdy zapisany</li><li>prasa różna od obowiązującego raportu jest sporna niezależnie od kolejności</li><li>ustalenia o konkurencie obowiązują wszystkie</li><li>tylko do liczenia, czytelnik nie widzi go jako znaku, przy różnicy widzi „Źródła się różnią”</li></ul></td></tr>
-<tr><td><b>Źródło</b></td><td><ul><li>adres, tytuł, data</li><li>rodzaj: raport spółki, komunikat, transkrypcja, regulator, sąd, prasa, notowania, inne</li></ul></td></tr>
+<tr><td><b>Źródło</b></td><td><ul><li>adres, tytuł, data</li><li>z SEC: dokument główny zgłoszenia, załącznik (EX-99 komunikat, EX-10 umowa) albo obraz z niego</li><li>rodzaj: raport spółki, komunikat, transkrypcja, regulator, sąd, prasa, notowania, inne</li></ul></td></tr>
 <tr><td><b>Rozmowa wynikowa</b></td><td><ul><li>kopia transkryptu jednego kwartału w aplikacji, raz pobrana od dostawcy</li><li>adres bez klucza</li></ul></td></tr>
 <tr><td><b>Zdarzenie</b></td><td><ul><li>co, kiedy, rodzaj, chwila zapisania</li><li>bez znaku pewności, rodzaj źródła ocenia czytelnik</li></ul></td></tr>
 <tr><td><b>Kurs</b></td><td><ul><li>dzienne notowania od dostawcy, czytane przy badaniu i przez wykres, nie zapisywane</li></ul></td></tr>
@@ -602,7 +602,7 @@ flowchart TB
 <tr><td>Zdarzenie → Zdarzenie</td><td><ul><li>po połączeniu, od chwili połączenia: wchłonięte przez</li></ul></td></tr>
 <tr><td>Kurs → Zdarzenie: ruch kursu</td><td><ul><li>reguła: ruch spółki minus beta × S&amp;P 500 ponad 3 odchylenia z roku sesji, młoda spółka z całej historii od 60</li></ul></td></tr>
 <tr><td>Zgłoszenie Form 4 insidera → Zdarzenie: transakcja insidera</td><td><ul><li>tylko kupno albo sprzedaż na rynku poza planem 10b5-1, źródło „urząd”</li></ul></td></tr>
-<tr><td>Lista pytań badania → Źródło</td><td><ul><li>to, co znajdzie w dokumentach SEC, rozmowach, newsach i notowaniach, zapisuje ze źródłem</li></ul></td></tr>
+<tr><td>Lista pytań badania → Źródło</td><td><ul><li>to, co znajdzie w dokumentach SEC, rozmowach, newsach i notowaniach, zapisuje ze źródłem</li><li>czyta też załączniki zgłoszeń, PDF-y i obrazy spod adresów, które badanie już widziało</li></ul></td></tr>
 <tr><td>Newsy → Zdarzenie</td><td><ul><li>news ważny dla tezy staje się zdarzeniem ze źródłem „prasa”</li></ul></td></tr>
 <tr><td>Planowane: zwiad z X → Źródło</td><td><ul><li>planowane: badacz szuka potwierdzenia</li><li>fakt tylko z zaufanym źródłem</li></ul></td></tr>
 </table>

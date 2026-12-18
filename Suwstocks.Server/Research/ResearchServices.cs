@@ -53,6 +53,13 @@ internal static class ResearchServices
                 new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate }
             )
             .AddHttpMessageHandler<SecPaceHandler>();
+        services
+            .AddHttpClient<WebDocuments>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Suwstocks/1.0");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { ConnectCallback = PublicAddresses.ConnectAsync });
         services.AddOptions<TiingoOptions>().BindConfiguration("Tiingo").ValidateDataAnnotations().ValidateOnStart();
         services.AddHttpClient<TiingoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddOptions<FinnhubOptions>().BindConfiguration("Finnhub").ValidateDataAnnotations().ValidateOnStart();

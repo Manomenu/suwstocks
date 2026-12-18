@@ -17,8 +17,11 @@ interface Column {
     value: (period: Period) => string;
 }
 
-function shown(value: number | string | null | undefined, kind: "money" | "number" | "count"): string {
-    return value === null || value === undefined ? consensus.none : knowledgeNumber(kind, Number(value));
+const PER_SHARE = new Intl.NumberFormat(text.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function shown(value: number | string | null | undefined, kind: "money" | "perShare" | "count"): string {
+    if (value === null || value === undefined) return consensus.none;
+    return kind === "perShare" ? PER_SHARE.format(Number(value)) : knowledgeNumber(kind, Number(value));
 }
 
 const LABEL: Column = { label: consensus.period, value: (period) => period.period };
@@ -35,18 +38,18 @@ const REVENUE: Column[] = [
 
 const EPS: Column[] = [
     ...PERIOD,
-    { label: consensus.average, value: (period) => shown(period.epsAverage, "number") },
-    { label: consensus.lowest, value: (period) => shown(period.epsLow, "number") },
-    { label: consensus.highest, value: (period) => shown(period.epsHigh, "number") },
+    { label: consensus.average, value: (period) => shown(period.epsAverage, "perShare") },
+    { label: consensus.lowest, value: (period) => shown(period.epsLow, "perShare") },
+    { label: consensus.highest, value: (period) => shown(period.epsHigh, "perShare") },
     { label: consensus.analysts, value: (period) => shown(period.epsAnalysts, "count") },
 ];
 
 const MOVES: Column[] = [
     LABEL,
-    { label: consensus.daysAgo(7), value: (period) => shown(period.epsAverage7DaysAgo, "number") },
-    { label: consensus.daysAgo(30), value: (period) => shown(period.epsAverage30DaysAgo, "number") },
-    { label: consensus.daysAgo(60), value: (period) => shown(period.epsAverage60DaysAgo, "number") },
-    { label: consensus.daysAgo(90), value: (period) => shown(period.epsAverage90DaysAgo, "number") },
+    { label: consensus.daysAgo(7), value: (period) => shown(period.epsAverage7DaysAgo, "perShare") },
+    { label: consensus.daysAgo(30), value: (period) => shown(period.epsAverage30DaysAgo, "perShare") },
+    { label: consensus.daysAgo(60), value: (period) => shown(period.epsAverage60DaysAgo, "perShare") },
+    { label: consensus.daysAgo(90), value: (period) => shown(period.epsAverage90DaysAgo, "perShare") },
     { label: consensus.upIn(7), value: (period) => shown(period.epsUpLast7Days, "count") },
     { label: consensus.downIn(7), value: (period) => shown(period.epsDownLast7Days, "count") },
     { label: consensus.upIn(30), value: (period) => shown(period.epsUpLast30Days, "count") },

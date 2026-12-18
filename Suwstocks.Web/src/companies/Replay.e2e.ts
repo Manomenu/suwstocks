@@ -1,8 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { done, fresh, OWNER } from "../../e2e/actions";
+import { act, done, fresh, OWNER } from "../../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
-import { addCompany, type Run, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { addCompany, REQUIRED_FACTS, type Run, scriptResearch, TWIN, WHILE_RESEARCHING } from "../../e2e/research";
+import { RESEARCH } from "../../e2e/tags";
 import { text } from "../text/text";
 
 const REPLAY_SERVER = process.env["E2E_REPLAY_SERVER_URL"] ?? "";
@@ -64,6 +65,7 @@ test("AC-history-replay-5: only a replay of the debug mode has the replay, and n
 
 test.describe.serial("a history replay", () => {
     test.use({ baseURL: REPLAY_WEB });
+    test.describe.configure(RESEARCH);
     test.skip(ON_THE_STACK, ONE_SERVER);
 
     test("AC-history-replay-10: Claude starts the replay on a past day, sees its day and researches a company on it", async ({ page }) => {
@@ -94,6 +96,52 @@ test.describe.serial("a history replay", () => {
         const days = [...publishedOn(knowledge), ...publishedOn(events)];
         expect(days.length).toBeGreaterThan(0);
         expect(days.filter((day) => day > DAY)).toEqual([]);
+    });
+
+    test("AC-analyst-consensus-6: on a replay day the consensus holds only the quarters reported by then, the researcher is told so, and an analysts' promise of a later period is refused", async ({
+        page,
+    }) => {
+        await scriptResearch(page, COMPANY, [
+            { kind: "CallsTools", calls: [{ name: "read_consensus", arguments: "{}" }] },
+            {
+                kind: "CallsTools",
+                calls: [{ name: "finish", arguments: JSON.stringify({ summary: "Read the consensus.", notFound: REQUIRED_FACTS }) }],
+            },
+        ]);
+        await asClaude(REPLAY_DOOR, async (claude) => {
+            const researched = await claude.callTool({
+                name: "research-company",
+                arguments: { ownerAsked: true, input: { ticker: COMPANY } },
+            });
+            expect(researched.isError, textOf(researched)).not.toBe(true);
+        });
+        await ended(page);
+        await expect
+            .poll(async () => (await seenByTheModel(page, DAY)).some((body) => body.includes("keeps no forecasts of later periods")))
+            .toBe(true);
+
+        await page.goto(`/companies/${COMPANY}/consensus/${DAY}`);
+        const revenue = page.getByRole("table", { name: text.consensus.revenue, exact: true });
+        await expect(revenue.getByRole("row").nth(1)).toBeVisible();
+        const periods = (await revenue.getByRole("row").allInnerTexts()).slice(1).map((row) => row.split(/\s+/u)[0]);
+        expect(periods).toEqual(["2026-Q3", "2025-Q4", "2025-Q3"]);
+
+        const copy = (await (await page.request.get(`/api/companies/${COMPANY}/consensus/${DAY}`)).json()) as { url: string };
+        const later = await act(page, "record-promise", {
+            company: COMPANY,
+            author: { kind: "analysts", name: "Analysts' consensus" },
+            words: "Revenue of $461.8 million in 2026",
+            deadline: "2026-12-31",
+            target: { indicator: "revenue", period: "2026", low: 455_200_000, high: 470_100_000 },
+            source: {
+                url: copy.url,
+                kind: "consensus",
+                title: `Analysts' consensus of ${DAY}`,
+                publishedOn: DAY,
+                evidence: { kind: "explanation", words: "Fiscal year 2026: revenue from 455.2 to 470.1 million." },
+            },
+        });
+        expect(((await later.json()) as { code: string }).code).toBe("consensus-not-in-copy");
     });
 
     test("AC-history-replay-9 AC-history-replay-8: the day moves only with the buttons, to the next day or a later one, and the thesis set on it works the next morning", async ({

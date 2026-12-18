@@ -632,7 +632,7 @@ export const en = {
             regulator: "regulator",
             customer: "customer",
             bank: "bank",
-            analysts: "analysts' consensus",
+            analysts: "analysts",
             other: "other",
         } satisfies Record<Schemas["PromiseAuthorKind"], string>,
         cause: (title: string) => `Cause: ${title}`,

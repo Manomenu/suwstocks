@@ -435,9 +435,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Widzisz, co zapowiedziano o spółce i czy się spełniło</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status done">done</span></span><span>2026-12-10</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-18</span></div>
   <ul class="marks">
-    <li class="mark">4 kryteria</li>
+    <li class="mark">5 kryteriów</li>
+    <li class="mark waits">nowe kryterium o założeniu tezy czeka na Twoją zgodę</li>
     <li class="mark">3 obietnice czekają na test jakości</li>
     <li class="mark holds">żadne pytanie nie czeka na Ciebie</li>
   </ul>
@@ -450,6 +451,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Produkt nie doradza i nie ocenia.</b> Zapowiedź i jej rozliczenie to fakty ze źródłem; wiarygodność zarządu czy banku widać z nich, bez noty.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: produkt nie doradza</a></span></li>
     <li><b>Każda informacja jest w ontologii raz.</b> Zapowiedź wskazuje slot albo inicjatywę i nie kopiuje wartości, a prognoza miedzi jest jedna dla wszystkich spółek, które od miedzi zależą.<span class="note">Twoje decyzje z 5 i 8 grudnia</span></li>
     <li><b>Zapowiedzi to opcja, nie wymóg tezy.</b> Teza na lata o solidnych fundamentach i optionality, jak Axon, jest pełna bez żadnej zapowiedzi.<span class="note">Twoja decyzja z 8 grudnia</span></li>
+    <li><b>Każde zdanie tezy da się sprawdzić u źródła.</b> Założenie, które stoi na czyjejś zapowiedzi, prowadzi do niej i do jej źródła bez szukania.<span class="note">Twoja decyzja z 18 grudnia</span></li>
   </ul>
   <p class="muted">Usunięte: ograniczenie do słów samej spółki, bo to, kto zapowiada (urząd, klient, bank), nie zmienia, jak zapowiedź się rozlicza; ocena zarządu, bo wystarczą fakty.</p>
 </section>
@@ -473,6 +475,17 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <div class="wf-card wf-row"><span class="wf-grow">Marża EBITDA ok. 8% w 2025</span><span class="wf-muted">powiedziane 03.2025 · do 12.2025</span><span class="wf-btn">dowiezione</span></div>
     </div>
   </div>
+  <p>Pod założeniem tezy stoją zapowiedzi slotu, na który ono patrzy, zarządu i analityków obok siebie. Szkic, nie wygląd. Pokazuje: AC-company-promises-9.</p>
+  <div class="wire after"><span class="wf-label">Szkic</span>
+    <div class="wf-bar"><b>Teza · AXON</b><span class="wf-grow"></span></div>
+    <div class="wf-body">
+      <div class="wf-card"><b>Przychód rośnie co najmniej tak, jak zapowiada zarząd</b> <span class="wf-muted">musi się wydarzyć · trzyma się</span><br>
+        <span class="wf-muted">Patrzy na: Przychód · 2026 · pęka, gdy poniżej 2,6 mld $</span>
+        <div class="wf-row"><span class="wf-grow">Axon (spółka): „przychód 2,6–2,7 mld $”</span><span class="wf-muted">powiedziane 02.2026 · do 12.2026 · źródło</span><span class="wf-btn">oczekuje</span></div>
+        <div class="wf-row"><span class="wf-grow">Analitycy: 2,62–2,74 mld $</span><span class="wf-muted">odczyt 05.2026 · do 12.2026 · źródło</span><span class="wf-btn">oczekuje</span></div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section data-role="acceptance">
@@ -482,6 +495,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-company-promises-8</code> <b>Czynnik jest zapisany raz dla wszystkich spółek.</b> „Zależy od” przy silniku albo koszcie wskazuje czynnik (cena miedzi), który istnieje raz, a jego fakty i zapowiedzi widać na stronie każdej spółki, która od niego zależy, i zmieniają się u wszystkich naraz.</li>
     <li><code>AC-company-promises-4</code> <b>Zapowiedź rozlicza się sama z faktu, który wskazuje.</b> Gdy wskazany slot spółki albo czynnika dostanie wartość ze źródła pierwotnego, strona spółki pokazuje przy zapowiedzi „dowiezione”, „powyżej” albo „poniżej”; gdy inicjatywa dojdzie do zapowiedzianego etapu, „dowiezione”, także jeśli później zostanie porzucona (porzucenie widać przy inicjatywie), a gdy zostanie porzucona, zanim do niego doszła, „niedowiezione”; model w tym nie bierze udziału. Zapowiedzi otwarte („oczekuje”, „termin minął”) stoją na wierzchu, a rozliczone są zwinięte pod jedną linią „Rozliczone: N” i rozwijają się kliknięciem, żeby historia nie zasłaniała tego, co jeszcze się waży.</li>
     <li><code>AC-company-promises-5</code> <b>Po terminie bez rozliczenia widać to wprost.</b> Zapowiedź, której termin minął, a wskazany fakt się nie pojawił, ma stan „termin minął” zamiast „oczekuje”.</li>
+    <li><code>AC-company-promises-9</code> <b>Pod założeniem tezy widać zapowiedzi, na których ono stoi.</b> Założenie, które patrzy na slot spółki albo czynnika albo na inicjatywę, pokazuje pod sobą każdą zapowiedź tego samego slotu albo etapu tej inicjatywy z autorem, słowami, datą, terminem, stanem i linkiem do źródła; zapowiedź dopisana po napisaniu założenia pojawia się tam sama.</li>
   </ul>
 </section>
 
@@ -491,15 +505,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="leads">
     <li><b>Pierwsze badanie szuka zapowiedzi.</b> Z raportów, komunikatów i transkryptów konferencji z ostatnich 4 kwartałów badacz zapisuje prognozy spółki i programy zarządu z terminem, a z jawnych źródeł zapowiedzi urzędów i klientów oraz prognozy czynników, od których spółka zależy; wszystko w budżecie badania. <i>Czeka na: test jakości.</i></li>
     <li><b>Kolejne badanie sprawdza zapowiedzi z mijającym terminem.</b> Badacz szuka, co stało się z każdą zapowiedzią, której termin minął albo minie przed następnym badaniem. <i>Czeka na: test jakości.</i></li>
-    <li><b>Ustalanie tezy sięga po zapowiedzi, gdy teza ich potrzebuje.</b> Claude, budując z Tobą tezę zależną od tego, co ma się wydarzyć, proponuje założenie wskazujące zapowiedź, a tezy o trwałych fundamentach w tę stronę nie pcha. <i>Czeka na: test jakości.</i></li>
-  </ul>
-</section>
-
-<section>
-  <h2>Czeka na zbudowanie</h2>
-  <p>Ta obietnica obowiązuje, ale nie ma jeszcze jej części aplikacji; dostanie identyfikator i test, gdy powstanie.</p>
-  <ul class="leads">
-    <li><b>Założenie tezy wskazuje zapowiedź.</b> Założenie zależne od tego, co ma się wydarzyć, wskazuje samą zapowiedź i bierze jej termin za horyzont. Dziś wskazuje fakt, który ją rozliczy. <i>Czeka na: zapowiedź jako podstawę założenia, razem z ustalaniem tezy, które po nią sięga.</i></li>
+    <li><b>Ustalanie tezy sięga po zapowiedzi, gdy teza ich potrzebuje.</b> Claude, budując z Tobą tezę zależną od tego, co ma się wydarzyć, proponuje założenie, które patrzy na slot albo etap zapowiedzi, a tezy o trwałych fundamentach w tę stronę nie pcha. <i>Czeka na: test jakości.</i></li>
   </ul>
 </section>
 
@@ -507,7 +513,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
     <li><b>Zapisujemy tylko zapowiedzi, które da się sprawdzić.</b> Każda wskazuje liczbę albo etap inicjatywy, z którego kod sam ją rozliczy; obietnica bez takiego celu („zmienimy kulturę”) nie jest zapowiedzią, bo nic nie powie o tym, czy zarząd dowozi (Twoja decyzja z 12 grudnia).</li>
-    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, a założenie tezy wskazuje fakt, który zapowiedź rozliczy, jak każdy inny fakt (AC-company-knowledge-29).</li>
+    <li><b>Reszta wynika ze specyfikacji wiedzy.</b> Źródło z datą ma każdy fakt, a założenie tezy patrzy na fakt, który zapowiedź rozliczy, jak na każdy inny fakt (AC-company-knowledge-29).</li>
     <li><b>Przychód całej spółki jest faktem wiedzy.</b> Prognoza przychodu wskazuje „przychód” w wyniku spółki, za rok albo kwartał; bez niego prognoza przychodu nie miałaby czego wskazać, bo silniki mają tylko udział w przychodach.</li>
     <li><b>Nie ma licznika „dowiezione 3 z 4”.</b> Stany przy zapowiedziach wystarczą, żeby ocenić zarząd samemu; licznik wróci, gdy go zabraknie.</li>
     <li><b>Konsensus analityków jest gdzie indziej.</b> Konsensus i jego rewizje z płatnego źródła bada wątek „Ustalić podstawy inwestycji i powody wyjścia”; pojedyncza prognoza z jawnego źródła jest tu zwykłą zapowiedzią.</li>
@@ -515,13 +521,13 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Transakcje insiderów są w specyfikacji wiedzy.</b> To fakt z przeszłości o zarządzie, nie zapowiedź, więc są zdarzeniem przy zarządzie, zbieranym kodem z SEC (Twoja decyzja z 8 grudnia).</li>
     <li><b>Stan zapowiedzi nie zmienia sam stanu założenia.</b> „Termin minął” przy założeniu czyta badacz i zmienia stan jak przy każdym zdarzeniu; tezę zmieniasz tylko Ty.</li>
     <li><b>Zbieranie mieści się w budżecie badania.</b> Nie ma osobnej kwoty, a rozliczenie z faktu liczy kod za 0 $.</li>
-    
-    
+    <li><b>Horyzont założenia zostaje jego słowami.</b> Termin zapowiedzi widać przy niej pod założeniem, więc nie kopiujemy go do horyzontu, który i tak może sięgać dalej.</li>
   </ul>
   <div class="cols">
     <div class="chosen"><h4>Zapowiedź wskazuje fakt</h4><p>Raport roczny Axona zapisuje przychód i ta sama chwila rozlicza prognozę z lutego, bez modelu.</p></div>
     <div class="rejected"><h4>Notatka z konferencji</h4><p>„Zarząd mówił o kasach” nie ma terminu ani celu, więc nie da się sprawdzić, czy ją dowieziono.</p></div>
     <div class="rejected"><h4>Prognoza jako wartość slotu</h4><p>W marcu strona pokazuje 2,7 mld $ przychodu za 2026, którego jeszcze nie było.</p></div>
+    <div class="rejected"><h4>Założenie wskazuje jedną zapowiedź</h4><p>W maju zarząd Axona podnosi prognozę, a założenie dalej wskazuje lutową, dopóki ktoś go nie przepisze; konsensus analityków na ten sam rok w ogóle nie jest widoczny.</p></div>
   </div>
 </section>
 

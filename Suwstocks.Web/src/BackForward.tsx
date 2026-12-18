@@ -18,6 +18,7 @@ const PAGE_NAMES: Record<ScreenName, (params: DefaultParams, companies: Company[
     followed: () => text.bar.followed,
     company: companyName,
     call: (params, companies) => text.call.page(companyName(params, companies), params["quarter"] ?? ""),
+    consensus: (params, companies) => text.consensus.page(companyName(params, companies), params["day"] ?? ""),
 };
 
 function usePageName(needed: boolean): (path: string) => string {

@@ -40,6 +40,12 @@ internal static class KnowledgeEndpoints
             "Reads the app's own copy of a company's earnings call of one fiscal quarter (such as 2026Q3), every statement in the order of the call with its number, speaker, role and words; a source of kind transcript points at one of them by its number (#statement-n). Null when the app has no copy of that call or the ticker is not a US ticker.",
             TranscriptReadAsync
         ),
+        new(
+            "company-consensus",
+            "/api/companies/{ticker}/consensus/{day}",
+            "Reads the app's own copy of the analysts' consensus of a company as the researcher read it on one day (YYYY-MM-DD): for each fiscal year and quarter, revenue and earnings per share (average, lowest, highest, how many analysts), for earnings per share the average 7, 30, 60 and 90 days before and the revisions up and down over 7 and 30 days; a source of kind consensus points at it. Null when the app has no copy of that day or the ticker is not a US ticker.",
+            ConsensusReadAsync
+        ),
     ];
 
     public static void MapKnowledge(this IEndpointRouteBuilder routes)
@@ -49,6 +55,7 @@ internal static class KnowledgeEndpoints
         company.MapGet("/events", Events);
         company.MapGet("/relations", Relations);
         company.MapGet("/transcripts/{quarter}", TranscriptOf);
+        company.MapGet("/consensus/{day}", ConsensusOf);
         routes.MapGet("/knowledge/search", Search);
     }
 
@@ -68,6 +75,24 @@ internal static class KnowledgeEndpoints
         TranscriptStore store,
         CancellationToken cancellationToken
     ) => Ticker.Parse(ticker) is { } known ? await store.TranscriptAsync(known, quarter, cancellationToken) : null;
+
+    private static async Task<Results<Ok<Consensus>, NotFound>> ConsensusOf(
+        string ticker,
+        string day,
+        ConsensusStore store,
+        CancellationToken cancellationToken
+    ) => await ConsensusReadAsync(ticker, day, store, cancellationToken) is { } copy ? TypedResults.Ok(copy) : TypedResults.NotFound();
+
+    private static async Task<Consensus?> ConsensusReadAsync(
+        string ticker,
+        string day,
+        ConsensusStore store,
+        CancellationToken cancellationToken
+    ) =>
+        Ticker.Parse(ticker) is { } known
+        && DateOnly.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var readOn)
+            ? await store.ConsensusAsync(known, readOn, cancellationToken)
+            : null;
 
     private static async Task<Results<Ok<IReadOnlyList<Relation>>, NotFound>> Relations(
         string ticker,

@@ -89,6 +89,20 @@ const WITH_DATA: Record<ScreenName, (page: Page) => Promise<Opened>> = {
             ready: (shown) => shown.getByRole("list", { name: text.call.statements, exact: true }),
         };
     },
+    consensus: async (page) => {
+        const { ticker } = await followed(page);
+        await agent(page, "keep-consensus", {
+            company: ticker,
+            readOn: "2026-12-18",
+            url: `https://example.com/${freshTicker()}`,
+            periods: [{ period: "2027", ends: "2027-12-31", horizon: "fiscal-year", revenueAverage: 512400000, revenueAnalysts: 9 }],
+        });
+        return {
+            path: `/companies/${ticker}/consensus/2026-12-18`,
+            readsServer: true,
+            ready: (shown) => shown.getByRole("table", { name: text.consensus.revenue, exact: true }),
+        };
+    },
 };
 
 const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence: string }>> = {
@@ -102,6 +116,7 @@ const EMPTY: Record<ScreenName, (page: Page) => Promise<{ path: string; sentence
     },
     company: () => Promise.resolve({ path: `/companies/${freshTicker()}`, sentence: text.companies.unknown }),
     call: () => Promise.resolve({ path: `/companies/${freshTicker()}/calls/2026Q3`, sentence: text.call.unknown }),
+    consensus: () => Promise.resolve({ path: `/companies/${freshTicker()}/consensus/2026-12-18`, sentence: text.consensus.unknown }),
 };
 
 async function open(page: Page, screen: ScreenName): Promise<Opened> {

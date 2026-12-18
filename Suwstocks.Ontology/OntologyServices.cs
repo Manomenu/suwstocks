@@ -33,6 +33,8 @@ public static class OntologyServices
         services.AddSingleton<KnowledgeSearch>();
         services.AddSingleton<TranscriptStore>();
         services.AddSingleton<RegisteredAction, KeepTranscript>();
+        services.AddSingleton<ConsensusStore>();
+        services.AddSingleton<RegisteredAction, KeepConsensus>();
         services.AddSingleton<RegisteredAction, RecordObservation>();
         services.AddSingleton<RegisteredAction, RecordEvent>();
         services.AddSingleton<RegisteredAction, RecordInsiderTrade>();

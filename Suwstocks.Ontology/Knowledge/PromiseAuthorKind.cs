@@ -10,5 +10,6 @@ public enum PromiseAuthorKind
     Regulator,
     Customer,
     Bank,
+    Analysts,
     Other,
 }

@@ -211,6 +211,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 "read_filing",
                 "read_company_facts",
                 "read_transcript",
+                "read_consensus",
                 "read_document",
                 "read_knowledge",
                 "read_relations",
@@ -267,6 +268,80 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
                 }
             )
         );
+
+    private static ScriptedCall ConsensusPromise(Uri copy, DateOnly readOn, decimal high, string marker) =>
+        new(
+            "record_promise",
+            Arguments(
+                new
+                {
+                    author = new { kind = "analysts", name = "Analysts' consensus" },
+                    words = $"Revenue of 461.8 million dollars in 2026, from 9 analysts {marker}",
+                    target = new
+                    {
+                        indicator = "revenue",
+                        period = "2026",
+                        low = 455_200_000m,
+                        high,
+                    },
+                    deadline = "2026-12-31",
+                    source = new
+                    {
+                        url = copy.AbsoluteUri,
+                        kind = "consensus",
+                        title = $"Analysts' consensus of {Day(readOn)}",
+                        publishedOn = Day(readOn),
+                        evidence = new
+                        {
+                            kind = "explanation",
+                            words = "Fiscal year 2026: revenue average 461.8 million, from 455.2 to 470.1 million, 9 analysts.",
+                        },
+                    },
+                }
+            )
+        );
+
+    [Fact]
+    public async Task The_consensus_is_fetched_once_a_day_kept_without_the_key_and_an_analysts_promise_holds_only_its_numbers()
+    {
+        await ResearchedAsync(App, Halvard);
+        var before = App.Twin.OpenRouter.Received.Count;
+        var asked = App.Twin.AlphaVantage.Asked.Count;
+        var marker = Guid.NewGuid().ToString("N")[..8];
+        var readOn = DateOnly.FromDateTime(App.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
+        var copy = new Uri(
+            $"{App.Services.GetRequiredService<AlphaVantageClient>().ConsensusAddress(Halvard).AbsoluteUri}#read-{Day(readOn)}"
+        );
+
+        var run = await ResearchedAsync(
+            App,
+            Halvard,
+            ModelTurn.CallsTool("read_consensus", Arguments(new { })),
+            ModelTurn.CallsTool("read_consensus", Arguments(new { })),
+            ModelTurn.CallsTools(ConsensusPromise(copy, readOn, 480_000_000m, marker)),
+            ModelTurn.CallsTools(ConsensusPromise(copy, readOn, 470_100_000m, marker)),
+            ModelTurn.CallsTools(Finish())
+        );
+        var requests = App.Twin.OpenRouter.Received.Skip(before).ToList();
+        using var client = App.CreateClient();
+        var promise = (await Facts.KnowledgeAsync(client, Halvard)).Promises.Single(promise =>
+            promise.Words.Contains(marker, StringComparison.Ordinal)
+        );
+        var source = Assert.Single(promise.Sources);
+
+        Assert.True(run.Finished());
+        Assert.Single(App.Twin.AlphaVantage.Asked.Skip(asked), call => call is { Symbol: Halvard, Quarter: null });
+        Assert.Contains(copy.AbsoluteUri, ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Contains("470100000", ToolMessage(requests[1]), StringComparison.Ordinal);
+        Assert.Equal(ToolMessage(requests[1]), ToolMessage(requests[2]));
+        Assert.Contains("consensus-not-in-copy", ToolMessage(requests[3]), StringComparison.Ordinal);
+        Assert.Equal(
+            (PromiseAuthorKind.Analysts, 455_200_000m, 470_100_000m),
+            (promise.Author.Kind, promise.Target.Low, promise.Target.High)
+        );
+        Assert.Equal((SourceKind.Consensus, new ConsensusCopy(Halvard, readOn)), (source.Kind, source.Consensus));
+        Assert.DoesNotContain("apikey", source.Url.AbsoluteUri, StringComparison.OrdinalIgnoreCase);
+    }
 
     [Fact]
     public async Task A_call_transcript_is_fetched_once_kept_in_the_app_and_a_fact_cites_one_of_its_statements_without_the_key()

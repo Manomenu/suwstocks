@@ -5,6 +5,7 @@ export const SCREENS = {
     followed: "/companies",
     company: "/companies/:ticker",
     call: "/companies/:ticker/calls/:quarter",
+    consensus: "/companies/:ticker/consensus/:day",
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;
@@ -83,4 +84,8 @@ export const STATEMENT_ANCHOR = (number: number | string) => `statement-${String
 
 export function callPath(ticker: string, quarter: string, number: number | string): string {
     return `/companies/${encodeURIComponent(ticker)}/calls/${encodeURIComponent(quarter)}#${STATEMENT_ANCHOR(number)}`;
+}
+
+export function consensusPath(ticker: string, day: string): string {
+    return `/companies/${encodeURIComponent(ticker)}/consensus/${encodeURIComponent(day)}`;
 }

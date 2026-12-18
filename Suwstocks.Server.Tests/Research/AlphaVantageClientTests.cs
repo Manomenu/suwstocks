@@ -12,8 +12,8 @@ public sealed class AlphaVantageClientTests(TestDatabase database, ClassServer s
 
     private static AlphaVantageClient Client(WebApplicationFactory<Program> app) => app.Services.GetRequiredService<AlphaVantageClient>();
 
-    private static TranscriptFailure? FailureOf<T>(ServiceReply<T, TranscriptFailure> reply) =>
-        reply.Match(_ => (TranscriptFailure?)null, failure => failure);
+    private static AlphaVantageFailure? FailureOf<T>(ServiceReply<T, AlphaVantageFailure> reply) =>
+        reply.Match(_ => (AlphaVantageFailure?)null, failure => failure);
 
     private static WebApplicationFactory<Program> With(WebApplicationFactory<Program> app, Dictionary<string, string?> settings) =>
         app.WithWebHostBuilder(builder =>
@@ -39,10 +39,10 @@ public sealed class AlphaVantageClientTests(TestDatabase database, ClassServer s
         var statements = call.Match(found => found, failure => throw new InvalidOperationException($"expected statements, got {failure}"));
         Assert.Equal(5, statements.Count);
         Assert.Equal(("Ingrid Halvard", "CEO"), (statements[1].Speaker, statements[1].Role));
-        Assert.Equal(TranscriptFailure.NotFound, FailureOf(noCall));
-        Assert.Equal(TranscriptFailure.NotConfigured, FailureOf(withoutKey));
+        Assert.Equal(AlphaVantageFailure.NotFound, FailureOf(noCall));
+        Assert.Equal(AlphaVantageFailure.NotConfigured, FailureOf(withoutKey));
         Assert.Equal(asked + 2, App.Twin.AlphaVantage.Asked.Count);
         Assert.Null(FailureOf(first));
-        Assert.Equal(TranscriptFailure.RateLimited, FailureOf(overTheLimit));
+        Assert.Equal(AlphaVantageFailure.RateLimited, FailureOf(overTheLimit));
     }
 }

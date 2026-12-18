@@ -17,6 +17,7 @@ internal sealed partial class ResearchTools(
     WebDocuments documents,
     AlphaVantageClient calls,
     TranscriptStore transcripts,
+    ConsensusStore consensus,
     ActionPipeline pipeline,
     ActionRegistry registry,
     EventStore events,
@@ -35,6 +36,7 @@ internal sealed partial class ResearchTools(
     public const string ReadFiling = "read_filing";
     public const string ReadCompanyFacts = "read_company_facts";
     public const string ReadTranscript = "read_transcript";
+    public const string ReadConsensus = "read_consensus";
     public const string ReadDocument = "read_document";
     public const string RecordFact = "record_observation";
     public const string RecordHappening = "record_event";
@@ -54,6 +56,7 @@ internal sealed partial class ResearchTools(
     private const int ListedFilings = 40;
     private const int FactsPerConcept = 12;
     private const int MaxAnswer = 500;
+    private const int ReportedEndSlack = 7;
     private const int MostImageBytes = 5 * 1024 * 1024;
     private const int MostPdfBytes = 32 * 1024 * 1024;
     private const string Whose =
@@ -174,6 +177,11 @@ internal sealed partial class ResearchTools(
                 Schema<TranscriptArguments>(json)
             ),
             ChatTool.Of(
+                ReadConsensus,
+                $"Reads the analysts' consensus of the company as known today, what the market expects: for each fiscal year and quarter, revenue and earnings per share (average, lowest, highest, how many analysts), for earnings per share also how the average moved and the revisions up and down, and the url to cite as a source of kind consensus; {Whose}.",
+                Schema<TickerArguments>(json)
+            ),
+            ChatTool.Of(
                 ReadDocument,
                 "Reads one document at an address a tool gave you in this research (a document of a filing that read_filing lists, a page a search found): a web page or text from offset (0 first) for length characters, or with find the offsets where those words occur, as in read_filing; a picture or a PDF is shown to you as it looks, so read a slide, a chart or a scanned page yourself, and cite a figure you read on it with an explanation of where it stands.",
                 Schema<ReadDocumentArguments>(json)
@@ -268,6 +276,7 @@ internal sealed partial class ResearchTools(
             ReadFiling => await ReadAsync(arguments, cancellationToken),
             ReadCompanyFacts => await FactsAsync(arguments, cancellationToken),
             ReadTranscript => await TranscriptAsync(Parsed<TranscriptArguments>(arguments), cancellationToken),
+            ReadConsensus => await ConsensusAsync(Parsed<TickerArguments>(arguments)?.Ticker, cancellationToken),
             ReadDocument => await DocumentAsync(Parsed<ReadDocumentArguments>(arguments), cancellationToken),
             ReadKnowledge => await ByTickerAsync(Parsed<TickerArguments>(arguments)?.Ticker, ticker =>
                 knowledge.KnowledgeAsync(ticker, asOf: null, cancellationToken)
@@ -811,12 +820,12 @@ internal sealed partial class ResearchTools(
         }
         if (day.Replay && !await ReportedAsync(whose, quarter, cancellationToken))
         {
-            return ToolOutcome.Answer(Unread(whose, TranscriptFailure.NotFound, quarter));
+            return ToolOutcome.Answer(Unread(whose, AlphaVantageFailure.NotFound, quarter));
         }
         if (await transcripts.TranscriptAsync(whose.Ticker, quarter, cancellationToken) is not { } kept)
         {
             var fetched = await calls.TranscriptAsync(whose.Ticker.Value, quarter, cancellationToken);
-            if (fetched.Match(_ => (TranscriptFailure?)null, failure => failure) is { } failure)
+            if (fetched.Match(_ => (AlphaVantageFailure?)null, failure => failure) is { } failure)
             {
                 return ToolOutcome.Answer(Unread(whose, failure, quarter));
             }
@@ -834,7 +843,7 @@ internal sealed partial class ResearchTools(
             kept = await transcripts.TranscriptAsync(whose.Ticker, quarter, cancellationToken);
             if (kept is null)
             {
-                return ToolOutcome.Answer(Unread(whose, TranscriptFailure.Unavailable, quarter));
+                return ToolOutcome.Answer(Unread(whose, AlphaVantageFailure.Unavailable, quarter));
             }
         }
         return ToolOutcome.Answer(
@@ -851,6 +860,83 @@ internal sealed partial class ResearchTools(
                 )
         );
     }
+
+    private async Task<ToolOutcome> ConsensusAsync(string? asked, CancellationToken cancellationToken)
+    {
+        if (await WhoseAsync(asked, cancellationToken) is not { } whose)
+        {
+            return NotRival(asked);
+        }
+        if (await consensus.ConsensusAsync(whose.Ticker, day.Today, cancellationToken) is not { } kept)
+        {
+            var fetched = await calls.ConsensusAsync(whose.Ticker.Value, cancellationToken);
+            if (fetched.Match(_ => (AlphaVantageFailure?)null, failure => failure) is { } failure)
+            {
+                return ToolOutcome.Answer(NoConsensus(whose, failure));
+            }
+            var periods = ConsensusPeriods.Of(fetched.Match(estimates => estimates, _ => []));
+            if (day.Replay)
+            {
+                var reported = await ReportedEndsAsync(whose, cancellationToken);
+                periods =
+                [
+                    .. periods.Where(period => reported.Any(end => Math.Abs(end.DayNumber - period.Ends.DayNumber) <= ReportedEndSlack)),
+                ];
+            }
+            if (periods.Count == 0)
+            {
+                return ToolOutcome.Answer(NoConsensus(whose, AlphaVantageFailure.NotFound));
+            }
+            await pipeline.RunAsync(
+                registry.Actions.OfType<KeepConsensus>().Single(),
+                Actor.Agent,
+                new KeepConsensusInput(
+                    whose.Ticker.Value,
+                    day.Today,
+                    new Uri($"{calls.ConsensusAddress(whose.Ticker.Value).AbsoluteUri}#read-{day.Today:yyyy-MM-dd}"),
+                    periods
+                ),
+                cancellationToken
+            );
+            kept = await consensus.ConsensusAsync(whose.Ticker, day.Today, cancellationToken);
+            if (kept is null)
+            {
+                return ToolOutcome.Answer(NoConsensus(whose, AlphaVantageFailure.Unavailable));
+            }
+        }
+        var past = day.Replay
+            ? $" The source keeps no forecasts of later periods as they stood on {day.Today:yyyy-MM-dd}: only the last consensus of each period the company reported by then."
+            : "";
+        return ToolOutcome.Answer(
+            $"The analysts' consensus of {whose.Ticker.Value} as read on {day.Today:yyyy-MM-dd}, url {kept.Url.AbsoluteUri}: each period (a fiscal year as 2027, a quarter as 2026-Q3) with the day it ends; revenue in US dollars.{past} It is what the market expects, not a fact about the company and never advice. When the thesis rests on what the market expects, record it with record_promise: author kind analysts named \"Analysts' consensus\", words with the average and how many analysts, the company's revenue of that period as target with its lowest and highest estimate as low and high, the day the period ends as deadline, and as source this url, kind consensus, a title such as \"Analysts' consensus of {day.Today:yyyy-MM-dd}\", publishedOn {day.Today:yyyy-MM-dd} and an explanation naming the period, the average, the range and how many analysts.\n\n"
+                + JsonSerializer.Serialize(kept.Periods, json)
+        );
+    }
+
+    private async Task<IReadOnlyList<DateOnly>> ReportedEndsAsync(SecCompany whose, CancellationToken cancellationToken) =>
+        (await sec.ReadFactsAsync(whose.Cik, cancellationToken)).Match(
+            found =>
+                (IReadOnlyList<DateOnly>)
+                    [
+                        .. found
+                            .Facts.Values.SelectMany(concepts => concepts.Values)
+                            .SelectMany(concept => concept.Units.Values.SelectMany(facts => facts))
+                            .Where(fact => day.Knows(fact.Filed))
+                            .Select(fact => fact.End)
+                            .Distinct(),
+                    ],
+            _ => []
+        );
+
+    private static string NoConsensus(SecCompany whose, AlphaVantageFailure failure) =>
+        failure switch
+        {
+            AlphaVantageFailure.NotFound => $"There is no analysts' consensus of {whose.Ticker.Value}: work without it.",
+            AlphaVantageFailure.NotConfigured => "The analysts' consensus is not available in this app: work from the filings.",
+            AlphaVantageFailure.RateLimited => "The analysts' consensus cannot be read again today: work from what you have read.",
+            AlphaVantageFailure.Unavailable => "The analysts' consensus did not answer: work from the filings.",
+            _ => throw new UnreachableException($"The failure {failure} has no answer about the consensus: add it here."),
+        };
 
     private async Task<bool> ReportedAsync(SecCompany whose, string quarter, CancellationToken cancellationToken)
     {
@@ -869,14 +955,14 @@ internal sealed partial class ResearchTools(
         );
     }
 
-    private static string Unread(SecCompany whose, TranscriptFailure failure, string quarter) =>
+    private static string Unread(SecCompany whose, AlphaVantageFailure failure, string quarter) =>
         failure switch
         {
-            TranscriptFailure.NotFound =>
+            AlphaVantageFailure.NotFound =>
                 $"There is no transcript of {whose.Ticker.Value} for {quarter}: the call may not have happened yet, or the company names its quarters otherwise; try the quarter before.",
-            TranscriptFailure.NotConfigured => "Call transcripts are not available in this app: work from the filings.",
-            TranscriptFailure.RateLimited => "The transcripts of today are used up: work from what you have read.",
-            TranscriptFailure.Unavailable => "The transcripts did not answer: work from the filings.",
+            AlphaVantageFailure.NotConfigured => "Call transcripts are not available in this app: work from the filings.",
+            AlphaVantageFailure.RateLimited => "The transcripts of today are used up: work from what you have read.",
+            AlphaVantageFailure.Unavailable => "The transcripts did not answer: work from the filings.",
             _ => throw new UnreachableException($"The transcript failure {failure} has no answer: add it here."),
         };
 

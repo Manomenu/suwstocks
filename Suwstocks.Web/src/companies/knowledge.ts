@@ -50,6 +50,10 @@ const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
     number: (value) => formatted({}, value),
 };
 
+export function knowledgeNumber(kind: Schemas["ValueKind"], value: number): string {
+    return NUMBER_TEXT[kind](value);
+}
+
 function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string {
     switch (value.kind) {
         case "text":

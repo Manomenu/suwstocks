@@ -156,13 +156,24 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
             }
             statement = cited.Id;
         }
+        long? consensus = null;
+        if (source.Kind == SourceKind.Consensus)
+        {
+            if (await ConsensusStore.CopyOfAsync(scope, source.Url, cancellationToken) is not { } copy)
+            {
+                return ActionOutcome<long>.Of(ActionRefusal.ConsensusUnknown);
+            }
+            consensus = copy.Id;
+        }
         var id = await scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO sources (url, kind, title, published_on, statement) VALUES (@url, @kind, @title, @publishedOn, @statement)
+                INSERT INTO sources (url, kind, title, published_on, statement, consensus)
+                VALUES (@url, @kind, @title, @publishedOn, @statement, @consensus)
                 ON CONFLICT (url) DO UPDATE SET
-                    kind = CASE WHEN EXCLUDED.statement IS NULL THEN sources.kind ELSE EXCLUDED.kind END,
-                    statement = COALESCE(EXCLUDED.statement, sources.statement)
+                    kind = CASE WHEN EXCLUDED.statement IS NULL AND EXCLUDED.consensus IS NULL THEN sources.kind ELSE EXCLUDED.kind END,
+                    statement = COALESCE(EXCLUDED.statement, sources.statement),
+                    consensus = COALESCE(EXCLUDED.consensus, sources.consensus)
                 RETURNING id
                 """,
                 new
@@ -172,6 +183,7 @@ public sealed class KnowledgeStore(NpgsqlDataSource dataSource, TimeProvider clo
                     title = source.Title.Trim(),
                     publishedOn = source.PublishedOn,
                     statement,
+                    consensus,
                 },
                 cancellationToken
             )

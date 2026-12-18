@@ -438,7 +438,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-18</span></div>
   <ul class="marks">
     <li class="mark">4 kryteria</li>
-    <li class="mark waits">1 pytanie czeka na Ciebie</li>
+    <li class="mark waits">czeka na zatwierdzenie</li>
   </ul>
 </header>
 
@@ -447,6 +447,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p><b>Cel:</b> badacz zna oczekiwania rynku wobec spółki i odnosi do nich tezę, a Ty widzisz przy zapowiedziach, czy wyniki wyszły powyżej czy poniżej tego, czego spodziewali się analitycy. Przykład (liczby z danych IBM z 18.12): konsensus przychodu na 2027 to 73,3 mld $ (od 71,3 do 74,7, 24 analityków); gdy raport roczny poda 75 mld $, przy zapowiedzi stoi „powyżej”.</p>
   <ul class="leads">
     <li><b>Konsensus to miara oczekiwań, nie sygnał kupna.</b> Na horyzoncie 2–10 lat prognozy nie przewidują kursu, a wysokie oczekiwania bywają już w cenie.<span class="note">Twoja decyzja z 18.12; Bordalo i in., JPE 2024; produkt nie doradza</span></li>
+    <li><b>Każdą liczbę analityków sprawdzisz w źródle.</b> Link przy zapowiedzi otwiera kopię odczytu z tamtego dnia w aplikacji, tak jak przy rozmowie wynikowej.<span class="note">Twoja decyzja z 18.12</span></li>
     <li><b>Jedno źródło: Alpha Vantage na darmowym kluczu.</b> 25 zapytań dziennie, wspólnych z transkryptami, tylko do użytku osobistego.<span class="note">Twoja decyzja z 10.12; regulamin Alpha Vantage</span></li>
     <li><b>Źródło nie trzyma dawnych prognoz na przyszłość.</b> Ma tylko ostatni konsensus każdego minionego kwartału, a prognoz na kolejne lata z dawnego dnia nie ma.<span class="note">Odpowiedź Alpha Vantage sprawdzona 18.12</span></li>
   </ul>
@@ -490,7 +491,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section data-role="decisions">
   <h2>Czego nie obiecujemy i dlaczego</h2>
   <ul class="leads">
-    <li><b>Czeka na test jakości: badacz odnosi tezę do oczekiwań.</b> Że czyta konsensus w badaniu i nazywa w propozycji tezy, gdzie fakty odchodzą od oczekiwań, bez rady kupna, to zachowanie modelu; czeka na ocenę na prawdziwym modelu.</li>
+    <li><b>Czeka na test jakości: badacz odnosi tezę do oczekiwań.</b> Że czyta konsensus w badaniu, zapisuje go tylko wtedy, gdy teza opiera się na tym, czego rynek się spodziewa, i nazywa w propozycji tezy, gdzie fakty od tego odchodzą, bez rady kupna, to zachowanie modelu; czeka na ocenę na prawdziwym modelu.</li>
+    <li><b>Rozliczone zapowiedzi analityków nie zasłaniają strony.</b> Zwijają się pod „Rozliczone: N” jak każda zapowiedź (AC-company-promises-4), bo „powyżej” za jeden kwartał to sygnał na tygodnie, a nie na lata.</li>
     <li><b>Przedział, nie średnia, rozlicza konsensus.</b> „Powyżej” znaczy lepiej niż najbardziej optymistyczny analityk; przy samej średniej prawie każdy wynik byłby „powyżej” albo „poniżej” o grosze.</li>
     <li><b>Zysk na akcję badacz czyta, ale go nie zapisuje.</b> Wiedza nie ma faktu „zysk na akcję”, więc taka zapowiedź nie miałaby czym się rozliczyć; wróci razem z tym faktem.</li>
     <li><b>Rewizje są tylko przy zysku na akcję.</b> Źródło podaje je tylko dla niego; przy przychodzie zmianę oczekiwań widać po kolejnych zapowiedziach analityków.</li>
@@ -502,17 +504,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy konsensus ma być widoczny na stronie spółki jako zapowiedź analityków?</legend>
-      <p class="why">Strona z 17.12 zakładała, że widzisz tylko tezę. Zapowiedź pokazuje liczby analityków, ale za to sama mówi, czy wyniki przebiły oczekiwania, czyli to, po co je czytamy.</p>
-      <label data-recommended><input type="radio" value="promise"><span><b>Tak, jako zapowiedź</b><small>4 kryteria jak wyżej, rozliczenie z raportu za 0 $</small></span></label>
-      <label><input type="radio" value="read-only"><span><b>Nie, badacz tylko czyta</b><small>zostaje AC-analyst-consensus-6 o powtórce; oczekiwania żyją tylko w tekście tezy</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
 <p class="muted">Szczegóły na pytanie: jak okres z Alpha Vantage trafia na rok fiskalny spółki, co badacz słyszy bez klucza albo po limicie, które kryteria zapowiedzi spółki się zmieniają.</p>
 <!-- CONTENT END -->

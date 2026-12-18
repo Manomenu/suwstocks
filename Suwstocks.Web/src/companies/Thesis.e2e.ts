@@ -223,7 +223,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
     ]);
 });
 
-test("AC-living-thesis-8: only you change the content of the thesis; the product changes only states and shows content as a proposal", async ({
+test("AC-living-thesis-8: only you change the thesis and the states of its assumptions; the product shows a change as a proposal", async ({
     page,
 }) => {
     const ticker = await company(page);
@@ -232,7 +232,9 @@ test("AC-living-thesis-8: only you change the content of the thesis; the product
     const [only] = (await thesisOf(page, ticker)).assumptions;
 
     expect(await refused(page, "change-thesis", { company: ticker, sentence: "Zdanie agenta." }, AGENT)).toBe("actor-not-allowed");
-    await done(page, "change-assumption-state", { assumption: only?.id, state: "under-pressure", reason: "Wolniejszy kwartał" }, AGENT);
+    expect(await refused(page, "change-assumption-state", { assumption: only?.id, state: "under-pressure" }, AGENT)).toBe(
+        "actor-not-allowed",
+    );
     await done(
         page,
         "propose-thesis-change",
@@ -243,7 +245,7 @@ test("AC-living-thesis-8: only you change the content of the thesis; the product
 
     await expect(region(page).getByText("Axon sprzedaje chmurę.", { exact: true })).toBeVisible();
     await expect(region(page).getByText("Zdanie agenta.")).toHaveCount(0);
-    await expect(assumption(page, "Chmura rośnie")).toContainText("under pressure");
+    await expect(assumption(page, "Chmura rośnie")).toContainText(text.thesis.states.holds);
     await expect(assumption(page, "Drony to osobna linia")).toHaveCount(0);
     await expect(proposals(page)).toContainText("new assumption “Drony to osobna linia”");
 });
@@ -259,7 +261,7 @@ test("AC-living-thesis-10: a company with a broken assumption is marked thesis t
     await open(page, ticker);
     await expect(mark).toHaveCount(0);
 
-    await done(page, "change-assumption-state", { assumption: only?.id, state: "broken", reason: "Dwa kwartały wolniej" }, AGENT);
+    await done(page, "change-assumption-state", { assumption: only?.id, state: "broken", reason: "Dwa kwartały wolniej" }, OWNER);
     await nextRefresh(page);
     await expect(mark).toBeVisible();
     await page.getByRole("button", { name: "Stop following", exact: true }).click();
@@ -306,14 +308,14 @@ test("AC-living-thesis-11 AC-thesis-threads-53: every change of the thesis and o
         page,
         "change-assumption-state",
         { assumption: only?.id, state: "under-pressure", event: lawsuit.subject?.id, reason: "Pozew dotyczy pakietu" },
-        AGENT,
+        OWNER,
     );
     await open(page, ticker);
 
     await region(page).getByText(text.thesis.history, { exact: true }).click();
     const history = region(page).getByRole("list", { name: text.thesis.history, exact: true }).getByRole("listitem");
     await expect(history).toHaveCount(2);
-    await expect(history.nth(0)).toContainText("Researcher");
+    await expect(history.nth(0)).toContainText("You");
     await expect(history.nth(0)).toContainText(
         "Changed the state of an assumption: “Pakiet kamera i chmura nie zostanie zakazany”: under pressure · event: Sąd dopuścił pozew zbiorowy",
     );
@@ -330,7 +332,7 @@ test("AC-living-thesis-13: rewording an assumption keeps its history and its thr
     const ticker = await company(page);
     await owns(page, ticker, [added("Chmura rośnie"), added("Drony to opcja")], "Axon.");
     const [cloud, drones] = (await thesisOf(page, ticker)).assumptions;
-    await done(page, "change-assumption-state", { assumption: cloud?.id, state: "strengthened", reason: "Mocny kwartał" }, AGENT);
+    await done(page, "change-assumption-state", { assumption: cloud?.id, state: "strengthened", reason: "Mocny kwartał" }, OWNER);
     const contract = await done(
         page,
         "record-event",

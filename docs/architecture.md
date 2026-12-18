@@ -417,8 +417,9 @@ The interpretation of one company's knowledge (ADR 0001, decisions 6 and 11), in
   accepted or rejected. A direct change by the owner is a row accepted at once; accepting a proposal checks its edit again
   against the thesis as it is now and applies it, so a proposal the thesis has outgrown is refused, not half applied.
 
-Actions: `propose-thesis-change`, `report-no-thesis` and `change-assumption-state` (agent, Claude), `change-thesis`,
-`accept-proposal`, `reject-proposal` and `start-following-company` (the owner, also through Claude). A company is added
+Actions: `propose-thesis-change` and `report-no-thesis` (agent, Claude), `change-thesis`, `change-assumption-state`,
+`accept-proposal`, `reject-proposal` and `start-following-company` (the owner, also through Claude). A proposal carries
+either a change of the content or a new state of one assumption; accepting a state runs `change-assumption-state`. A company is added
 (`add-company`, in Companies) by its ticker alone and is followed at once: knowledge can be gathered and a thesis worked out. Its name,
 and the name of a competitor that a fact adds, is the official one from the list of US-listed companies (the ticker when the list
 has no such company), read through `NameOfListed`, the one thing Companies asks of the server; nobody sends or changes a name. Following is one value of
@@ -432,9 +433,9 @@ journal entries of the thesis, each with its edit or state change and the ids of
 one assumption is the entries that name it).
 
 What Threads attaches to: an assumption by its id, which survives rewording, so a thread follows the assumption and not its
-wording, and a replaced assumption's threads stay with the old id. A verdict that changes an assumption's state runs
-`change-assumption-state` with the verdict's event as `event`; a verdict "important, outside the thesis" runs
-`propose-thesis-change` with that event among the proposed assumption's `events`. Neither needs a new column here.
+wording, and a replaced assumption's threads stay with the old id. A thread of an assumption may hold a proposal
+of its new state, which names the events it follows from; a thread outside the thesis holds the proposal of the assumption
+it calls for. Neither needs a new column here.
 
 ## Threads
 
@@ -453,10 +454,10 @@ What the thesis made of the news (ADR 0002): verdicts on events and the threads 
 - `read_marks`: what the owner has read, per kind (thread, proposal, research) and subject, up to which row; an entry is unread
   while something newer than its mark exists, so a read thread comes back when it grows.
 
-Actions: `assign-verdict` (agent, Claude, the owner) needs an accepted thesis and a reason; a verdict that breaks or pressures
-an assumption runs `change-assumption-state` with the event, one "important, outside the thesis" runs `propose-thesis-change`
-with the drafted assumption and the event. `open-thread` and `extend-thread` (agent, Claude) need a verdict on the event that is
-not noise and a summary, and refuse an event already in the thread or a closed thread. `close-thread` (everyone; as noise only
+Actions: `assign-verdict` (agent, Claude, the owner) needs an accepted thesis and a reason, and changes no state.
+`open-thread` and `extend-thread` (agent, Claude) need a verdict on the event that is not noise and a summary; outside the
+thesis they carry the thread's one proposal (`propose-thesis-change` with the event), and for an assumption the new state the
+event calls for, which rewords the thread's waiting state proposal instead of adding a second. They refuse an event already in the thread or a closed thread. `close-thread` (everyone; as noise only
 the owner), `reopen-thread`, `mark-as-read` and `mark-as-unread` (the owner; the last is the screen's "Cofnij").
 
 Reads, the same for the screen and for MCP: `ThreadStore.ThreadsAsync(ticker)` (`company-threads`: every thread with its

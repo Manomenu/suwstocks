@@ -337,6 +337,7 @@ internal static partial class DefaultResearch
                                     assumption,
                                     title = $"Price move {day}",
                                     summary = why,
+                                    state = falls ? "under-pressure" : null,
                                 }
                             )
                         ),

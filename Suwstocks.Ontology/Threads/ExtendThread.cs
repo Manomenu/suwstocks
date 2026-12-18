@@ -14,7 +14,9 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
         + "thread comes back to the owner's reading list as unread. A closed thread is not extended: a story closed as noise stays closed. "
         + "A thread outside the thesis has one thesis proposal: when the new event changes what that assumption should say, send the "
         + "proposal again, reworded (proposal: the new draft), and it replaces the waiting one, keeping the events it follows from; "
-        + "it is refused once the owner has decided the proposal.";
+        + "it is refused once the owner has decided the proposal. A thread of an assumption proposes the assumption's new state (state) "
+        + "when this event moves where the assumption stands; a waiting state proposal of the thread is reworded instead of adding a second, and withdrawn when the new state is the one the assumption already has, "
+        + "and the state changes only when the owner accepts it.";
 
     public override IReadOnlySet<Actor> Actors => AllowedActors.Agents;
 
@@ -49,7 +51,7 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
         }
         if (input.Proposal is { } draft)
         {
-            if (thread.Proposal is not { } proposal)
+            if (thread.Assumption is not null || thread.Proposal is not { } proposal)
             {
                 return Refuse(ActionRefusal.ThreadIncomplete);
             }
@@ -73,6 +75,30 @@ public sealed class ExtendThread : ActionDefinition<ExtendThreadInput>
                 return Refuse(reason);
             }
             await ThesisStore.ReviseAsync(scope, proposal, edit.Shown, cancellationToken);
+        }
+        if (input.State is { } state)
+        {
+            if (thread.Assumption is not { } assumption || input.Proposal is not null)
+            {
+                return Refuse(ActionRefusal.ThreadIncomplete);
+            }
+            var (proposed, refused) = await StateProposals.ProposeAsync(
+                scope,
+                thread.Company,
+                assumption,
+                state,
+                @event.Id,
+                thread.Proposal,
+                cancellationToken
+            );
+            if (refused is { } stateRefusal)
+            {
+                return Refuse(stateRefusal);
+            }
+            if (proposed is { } pinned && pinned != thread.Proposal)
+            {
+                await ThreadStore.PinProposalAsync(scope, thread.Id, pinned, cancellationToken);
+            }
         }
         var entry = await ThreadStore.AddEventAsync(scope, thread.Id, @event.Id, summary, cancellationToken);
         return Done(thread.Company, new JournalSubject(JournalSubjectKind.ThreadEntry, entry));

@@ -11,6 +11,8 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
     public override string Description =>
         "Opens a thread: one story of a company followed over time, which belongs to one assumption (its id) or, without an assumption, "
         + "to the one thesis proposal the story calls for (proposal: the draft of the assumption to add, which waits for the owner). "
+        + "When the event moves where its assumption stands, the thread proposes the assumption's new state (state), which waits for the owner "
+        + "too: the state changes only when he accepts it. "
         + "It starts with one event that already has a verdict other than noise for that assumption (outside-thesis "
         + "without one), a short title of the story and a one-sentence summary of what happened, both in English; the thread then reaches the "
         + "owner's reading list. An event of a story that already has a thread extends that thread instead (extend-thread), "
@@ -57,6 +59,27 @@ public sealed class OpenThread : ActionDefinition<OpenThreadInput>
                 return Refuse(refused);
             }
             proposal = effect.Subject?.Id;
+        }
+        if (input.State is { } state)
+        {
+            if (input.Assumption is not { } assumption)
+            {
+                return Refuse(ActionRefusal.ThreadIncomplete);
+            }
+            var (proposed, refused) = await StateProposals.ProposeAsync(
+                scope,
+                @event.Company,
+                assumption,
+                state,
+                @event.Id,
+                pinned: null,
+                cancellationToken
+            );
+            if (refused is { } stateRefusal)
+            {
+                return Refuse(stateRefusal);
+            }
+            proposal = proposed;
         }
         var thread = await ThreadStore.OpenAsync(scope, @event.Company, input.Assumption, proposal, title, cancellationToken);
         var entry = await ThreadStore.AddEventAsync(scope, thread, @event.Id, summary, cancellationToken);

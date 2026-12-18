@@ -140,7 +140,9 @@ function CompanyView({
                     if (tabOf(new URLSearchParams(window.location.search), filled, opened) !== next) setParams(withTab(params, next));
                 }}
             >
-                {tab === "overview" && <Thesis thesis={thesis} history={thesisHistory} known={known} subjects={words} />}
+                {tab === "overview" && (
+                    <Thesis thesis={thesis} history={thesisHistory} triggers={threads.triggers} known={known} subjects={words} />
+                )}
                 {tab === "threads" && (
                     <>
                         <SegmentedControl

@@ -94,12 +94,12 @@ internal sealed class ResearchTools(
             ),
             ChatTool.Of(
                 Open,
-                "Opens a thread for an event with a verdict other than noise: its assumption's id, or for outside-thesis the proposal (the assumption the story calls for), a short title of the story and one sentence on what happened, in English.",
+                "Opens a thread for an event with a verdict other than noise: its assumption's id, with the assumption's new state (state) when the event moves where it stands, or for outside-thesis the proposal (the assumption the story calls for), a short title of the story and one sentence on what happened, in English.",
                 Schema<OpenThreadInput>(json)
             ),
             ChatTool.Of(
                 Extend,
-                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed; for a thread outside the thesis, send the proposal reworded only when this event changes what it should say.",
+                "Adds an event with a verdict other than noise to an open thread of the same story, with one sentence in English on what changed; for a thread outside the thesis, send the proposal reworded only when this event changes what it should say; for a thread of an assumption, send the assumption's new state (state) when this event moves where it stands.",
                 Schema<ExtendThreadInput>(json)
             ),
         ];

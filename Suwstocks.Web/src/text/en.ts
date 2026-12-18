@@ -398,6 +398,14 @@ export const en = {
             remove: (claim: string) => `without the assumption “${claim}”`,
         } satisfies Record<Schemas["AssumptionChangeKind"], (claim: string) => string>,
         stateChange: (claim: string, state: string) => `“${claim}”: ${state}`,
+        stateTo: (claim: string, state: string) => `assumption “${claim}” becomes ${state}`,
+        triggers: "Events judged against it",
+        outcomes: {
+            none: () => "no change",
+            waiting: (state: string) => `proposed ${state}, waiting for you`,
+            accepted: (state: string) => `you set it ${state}`,
+            rejected: (state: string) => `you did not set it ${state}`,
+        } satisfies Record<Schemas["TriggerOutcome"], (state: string) => string>,
         causedBy: (title: string) => `event: ${title}`,
         kinds: {
             "must-happen": "Must happen",

@@ -3290,7 +3290,8 @@
       "CompanyThreads": {
         "required": [
           "threads",
-          "verdicts"
+          "verdicts",
+          "triggers"
         ],
         "type": "object",
         "properties": {
@@ -3304,6 +3305,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Verdict"
+            }
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Trigger"
             }
           }
         }
@@ -3435,6 +3442,16 @@
               },
               {
                 "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionState"
               }
             ]
           },
@@ -4290,6 +4307,16 @@
               },
               {
                 "$ref": "#/components/schemas/AssumptionDraft"
+              }
+            ]
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionState"
               }
             ]
           },
@@ -5826,6 +5853,42 @@
           }
         }
       },
+      "StateEdit": {
+        "required": [
+          "assumption",
+          "claim",
+          "state",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AssumptionState"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        }
+      },
       "Statement": {
         "required": [
           "company",
@@ -5961,6 +6024,16 @@
             "items": {
               "$ref": "#/components/schemas/AssumptionEdit"
             }
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StateEdit"
+              }
+            ]
           }
         }
       },
@@ -6311,6 +6384,67 @@
             }
           }
         }
+      },
+      "Trigger": {
+        "required": [
+          "assumption",
+          "event",
+          "title",
+          "occurredOn",
+          "verdict",
+          "outcome",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "assumption": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "event": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/VerdictKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/TriggerOutcome"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssumptionState"
+              }
+            ]
+          }
+        }
+      },
+      "TriggerOutcome": {
+        "enum": [
+          "none",
+          "waiting",
+          "accepted",
+          "rejected"
+        ]
       },
       "ValueKind": {
         "enum": [

@@ -9,7 +9,7 @@ import { Profile } from "./Profile";
 import { readingListQuery } from "./reading/api";
 import { CheatSheet, useCheatSheet } from "./screen/CheatSheet";
 import { SCREENS, type ScreenName } from "./screen/screens";
-import { useShortcuts } from "./screen/useShortcuts";
+import { listenToShortcuts } from "./screen/listenToShortcuts";
 import { text } from "./text/text";
 
 function BarLink({ to, screen, children }: { to: "reading-list" | "followed"; screen: ScreenName; children: ReactNode }) {
@@ -25,13 +25,13 @@ export function TopBar({ screen }: { screen: ScreenName }) {
     const jump = useRef<HTMLInputElement>(null);
     const sheet = useCheatSheet();
     const unread = useQuery(readingListQuery).data?.length ?? 0;
-    useShortcuts("everywhere", {
+    const shortcuts = listenToShortcuts("everywhere", {
         "go-to-company": () => jump.current?.focus(),
         "show-keys": sheet.toggle,
     });
 
     return (
-        <header className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
+        <header ref={shortcuts} className="flex items-center justify-between gap-6 border-b border-border px-8 py-3">
             <div className="flex items-center gap-3">
                 <BackForward />
                 <BarLink to="reading-list" screen={screen}>

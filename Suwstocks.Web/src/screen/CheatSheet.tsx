@@ -1,6 +1,6 @@
 import { Button } from "@maniumek/suwfrontkit";
 import { ArrowDown, ArrowUp, CornerDownLeft, CornerUpLeft, Keyboard, type LucideIcon, Search } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { text } from "../text/text";
 import { KeyCap } from "./KeyCap";
@@ -16,26 +16,31 @@ const ICONS: Record<ShortcutId, LucideIcon> = {
     "open-entry": CornerDownLeft,
 };
 
+function closeOnEscape(close: () => void) {
+    return () => {
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            close();
+        };
+        window.addEventListener("keydown", onKey, true);
+        return () => {
+            window.removeEventListener("keydown", onKey, true);
+        };
+    };
+}
+
 export function useCheatSheet() {
     const [pinned, setPinned] = useState(false);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const shown = pinned || hovered || focused;
 
-    useEffect(() => {
-        if (!shown) return;
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            setPinned(false);
-            setHovered(false);
-            setFocused(false);
-        };
-        window.addEventListener("keydown", onKey, true);
-        return () => {
-            window.removeEventListener("keydown", onKey, true);
-        };
-    }, [shown]);
+    const close = () => {
+        setPinned(false);
+        setHovered(false);
+        setFocused(false);
+    };
 
     const toggle = () => {
         setPinned(!shown);
@@ -44,7 +49,7 @@ export function useCheatSheet() {
             setFocused(false);
         }
     };
-    return { shown, pinned, setPinned, setHovered, setFocused, toggle };
+    return { shown, pinned, setPinned, setHovered, setFocused, toggle, close };
 }
 
 type Sheet = ReturnType<typeof useCheatSheet>;
@@ -83,6 +88,7 @@ export function CheatSheet({ screen, sheet }: { screen: ScreenName; sheet: Sheet
             </Button>
             {sheet.shown && (
                 <dialog
+                    ref={closeOnEscape(sheet.close)}
                     open
                     id={id}
                     aria-label={text.keys.title}

@@ -1,7 +1,7 @@
 import type { components } from "../api/openapi";
 import { knowledgeHref } from "../screen/screens";
 import { editText, text } from "../text/text";
-import { ANCHORS, type CompanyKnowledge, type Fundamental, fundamentalAnchor, periodText } from "./knowledge";
+import { ANCHORS, type CompanyKnowledge, type CompanyPromise, type Fundamental, fundamentalAnchor, periodText } from "./knowledge";
 
 type Schemas = components["schemas"];
 
@@ -39,6 +39,20 @@ function watchAnchor(watch: AssumptionWatch, known: CompanyKnowledge): string | 
 export function watchHref(watch: AssumptionWatch, known: CompanyKnowledge): string | null {
     const anchor = watchAnchor(watch, known);
     return anchor === null ? null : knowledgeHref(anchor);
+}
+
+function samePeriod(watch: AssumptionWatch, promise: CompanyPromise): boolean {
+    return watch.period == null || promise.target.period == null || watch.period === promise.target.period;
+}
+
+export function promisesBehind(watch: AssumptionWatch, promises: CompanyPromise[]): CompanyPromise[] {
+    if (watch.indicator == null) return [];
+    const subject = (watch.subject?.name ?? "").toLowerCase();
+    return promises.filter(
+        (promise) =>
+            (promise.target.subject ?? "").toLowerCase() === subject &&
+            (promise.target.stage != null ? subject !== "" : promise.target.indicator === watch.indicator && samePeriod(watch, promise)),
+    );
 }
 
 export function watchText(watch: AssumptionWatch, known: CompanyKnowledge): string {

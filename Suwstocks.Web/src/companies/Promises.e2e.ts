@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import type { components } from "../api/openapi";
-import { EVIDENCE, act, done, fresh } from "../../e2e/actions";
+import { EVIDENCE, OWNER, act, done, fresh } from "../../e2e/actions";
 import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import { addCompany } from "../../e2e/research";
 
@@ -306,4 +306,53 @@ test("AC-company-promises-5: a promise past its deadline without the fact it poi
     await expectState(page, "Minęło", "past due");
     await expectState(page, "Przed nami", "pending");
     await expectState(page, "Kiedyś", "pending");
+});
+
+test("AC-company-promises-9: an assumption shows the promises of the slot or the initiative it looks at, with their source, and a later one appears by itself", async ({
+    page,
+}) => {
+    const ticker = await company(page);
+    const kasy = "Kasy samoobsługowe";
+    await done(page, "record-promise", promise(ticker, REVENUE_2026));
+    await done(page, "record-promise", promise(ticker, { ...REVENUE_2026, period: "2027" }, { words: "Przychód za 2027" }));
+    await done(
+        page,
+        "record-promise",
+        promise(ticker, { indicator: "initiative-stage", subject: { name: kasy }, stage: "deployed" }, { words: "Kasy w całej sieci" }),
+    );
+    const assumption = (claim: string, watch: Schemas["AssumptionWatch"]) => ({
+        change: "add",
+        draft: { kind: "must-happen", claim, watch, threshold: "poniżej 2,6 mld $", horizon: "do końca 2026" },
+    });
+    await done(
+        page,
+        "change-thesis",
+        {
+            company: ticker,
+            sentence: "Spółka dowozi zapowiedzi.",
+            assumptions: [
+                assumption("Przychód rośnie zgodnie z prognozą", { indicator: "revenue", period: "2026" }),
+                assumption("Kasy wchodzą do całej sieci", { indicator: "initiative-stage", subject: { name: kasy } }),
+            ],
+        },
+        OWNER,
+    );
+    await done(
+        page,
+        "record-promise",
+        promise(ticker, REVENUE_2026, { words: "Konsensus banku na 2026", author: { kind: "bank", name: "Bank" } }),
+    );
+
+    await page.goto(`/companies/${ticker}`);
+
+    const behind = (claim: string) =>
+        page.getByRole("listitem", { name: claim, exact: true }).getByRole("region", { name: "Promises it rests on", exact: true });
+    const revenueBehind = behind("Przychód rośnie zgodnie z prognozą");
+    await expect(revenueBehind.getByRole("listitem")).toHaveCount(2);
+    const guidance = revenueBehind.getByRole("listitem", { name: "Przychód 2,6–2,7 mld $ w 2026", exact: true });
+    await expect(guidance).toContainText("Zarząd spółki (company) · said 2026-02-24 · by 2026-12-31");
+    await expect(guidance).toContainText("pending");
+    await expect(guidance.getByRole("link")).toHaveCount(1);
+    await expect(revenueBehind.getByRole("listitem", { name: "Konsensus banku na 2026", exact: true })).toContainText("Bank (bank)");
+    await expect(behind("Kasy wchodzą do całej sieci").getByRole("listitem")).toHaveText([/^Kasy w całej sieci/u]);
 });

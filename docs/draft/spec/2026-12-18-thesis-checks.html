@@ -436,10 +436,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Spec</span>
   <h1>Złamany próg widzisz rano, a badacz zna powód Twojego „nie”</h1>
-  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>2026-12-18</span></div>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status approved">approved</span></span><span>2026-12-18</span></div>
   <ul class="marks">
-    <li class="mark">6 kryteriów</li>
-    <li class="mark waits">czeka na Twoją zgodę</li>
+    <li class="mark">8 kryteriów</li>
+    <li class="mark holds">zatwierdzony 19.12.2026</li>
     <li class="mark waits">2 pytania</li>
   </ul>
 </header>
@@ -449,8 +449,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p><b>Cel:</b> rano nic nie umyka i nie czytasz dwa razy tego samego. Przykład: założenie Axona „marża operacyjna co najmniej 20%”; raport kwartalny podaje 18%, a rano na liście czeka propozycja „złamane” z tą liczbą i jej źródłem. Gdy odrzucisz propozycję „Axon wchodzi w drony” słowami „to marketing, nie przychód”, badacz to wie i nie wraca z tym samym.</p>
   <ul class="leads">
     <li><b>Stan założenia zmieniasz tylko Ty.</b> Kod, tak jak badacz, tylko proponuje.<span class="note">AC-living-thesis-8, ADR 0001</span></li>
-    <li><b>Co da się policzyć, liczy kod, za 0 $.</b> Tak jak zapowiedź rozlicza się sama, bez modelu.<span class="note">Zasada „Enforce by structure”, spec Zapowiedzi spółki</span></li>
-    <li><b>Powód odrzucenia jest wymagany, piszesz go sam albo przez Claude'a.</b> W rozmowie Claude ujmuje go Twoimi słowami, na ekranie wpisujesz go ręcznie.<span class="note">Twoja decyzja, 18.12.2026</span></li>
+    <li><b>Co da się policzyć, liczy kod, za 0 $.</b> Tak jak zapowiedź rozlicza się sama, bez modelu.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: struktura, nie proza</a>; spec Zapowiedzi spółki</span></li>
+    <li><b>Każda Twoja decyzja o propozycji ma powód, piszesz go sam albo przez Claude'a.</b> Przy przyjęciu jest nim gotowe uzasadnienie propozycji, przy odrzuceniu Twoje zdanie; po roku wiesz, czemu teza się zmieniła albo nie.<span class="note">Twoja decyzja, 18.12.2026</span></li>
   </ul>
   <p class="muted">Usunięte: liczbowy próg dla każdego założenia, bo teza o opcjonalności albo inicjatywie nie ma jednej liczby; takie założenie zostaje ze słownym progiem, który ocenia badacz.</p>
 </section>
@@ -459,7 +459,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Jak to wygląda</h2>
   <div class="media-pair">
     <figure class="media before"><p>Założenie patrzy na marżę operacyjną, próg zapisany słowami. Nowa obserwacja 18% leży w wiedzy, a propozycja pojawi się tylko wtedy, gdy model w badaniu ją zauważy i połączy z założeniem.</p><figcaption>Przed: próg sprawdza tylko model</figcaption></figure>
-    <figure class="media after"><p>Założenie ma próg „marża operacyjna &lt; 20%”. Obserwacja 18% ze źródła pierwotnego od razu daje propozycję „złamane” w wątku założenia, z tą obserwacją jako dowodem. Przyjmujesz albo odrzucasz z powodem.</p><figcaption>Po: próg liczbowy sprawdza kod (AC-thesis-checks-3, AC-thesis-checks-4)</figcaption></figure>
+    <figure class="media after"><p>Założenie ma próg „marża operacyjna &lt; 20%”. Obserwacja 18% ze źródła pierwotnego od razu daje propozycję „złamane” w wątku założenia, z tą obserwacją jako dowodem. Uzasadnienie jest gotowe: „Marża operacyjna Q3 2026: 18%, próg &lt; 20%, raport 10-Q z 28.10.2026, zapisane 29.10.2026”. Przyjmujesz jednym kliknięciem; tylko odrzucenie prosi o Twój powód.</p><figcaption>Po: próg liczbowy sprawdza kod (AC-thesis-checks-3, AC-thesis-checks-4)</figcaption></figure>
   </div>
 </section>
 
@@ -469,12 +469,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="checks">
     <li><code>AC-thesis-checks-3</code> <b>Próg może być liczbą.</b> Założenie, które patrzy na wskaźnik liczbowy z przedmiotem, może mieć próg jako porównanie z liczbą (mniej niż, więcej niż) w jednostce wskaźnika, a jego słowny opis zostaje obok.</li>
     <li><code>AC-thesis-checks-4</code> <b>Przekroczony próg daje propozycję „złamane” bez modelu.</b> Gdy obowiązująca obserwacja ze źródła pierwotnego za najnowszy okres przekracza próg, wątek założenia niesie propozycję stanu „złamane” z tą obserwacją jako dowodem, za 0 $, a dziennik podaje kod aplikacji jako autora.</li>
+    <li><code>AC-thesis-checks-9</code> <b>Propozycja z progu ma gotowe uzasadnienie.</b> Propozycja „złamane” od kodu podaje słowami wskaźnik, okres, wartość, próg, dokument źródłowy z datą publikacji i chwilę zapisania obserwacji, więc przyjmujesz ją jednym kliknięciem, bez wpisywania czegokolwiek.</li>
     <li><code>AC-thesis-checks-5</code> <b>Ta sama obserwacja nie proponuje dwa razy.</b> Obserwacja, z której wyszła propozycja przyjęta albo odrzucona, nie tworzy jej ponownie; czekająca propozycja stanu tego założenia zostaje poprawiona zamiast dodać drugą.</li>
   </ul>
-  <h3>Gdy odrzucasz propozycję</h3>
+  <h3>Gdy decydujesz o propozycji</h3>
   <ul class="checks">
+    <li><code>AC-thesis-checks-10</code> <b>Przyjęcie zapisuje powód bez pisania.</b> „Przyjmij” zapisuje jako powód uzasadnienie propozycji, które przed przyjęciem możesz zmienić, a Claude podaje Twoje słowa, gdy je powiesz.</li>
     <li><code>AC-thesis-checks-6</code> <b>Odrzucenie wymaga powodu.</b> „Odrzuć” prosi o jedno zdanie powodu na liście i na stronie spółki, a odrzucenie bez powodu, także przez Claude'a, jest odmówione z komunikatem, że trzeba podać powód.</li>
-    <li><code>AC-thesis-checks-7</code> <b>Powód widać tam, gdzie decyzja.</b> Odrzucona propozycja w historii tezy i pod założeniem pokazuje swój powód.</li>
+    <li><code>AC-thesis-checks-7</code> <b>Powód widać tam, gdzie decyzja.</b> Przyjęta i odrzucona propozycja w historii tezy i pod założeniem pokazuje powód Twojej decyzji.</li>
     <li><code>AC-thesis-checks-8</code> <b>Badacz dostaje odrzucenia z powodem.</b> W następnym badaniu spółki badacz dostaje przy każdym założeniu i wątku jego odrzucone propozycje z treścią i powodem.</li>
   </ul>
 </section>

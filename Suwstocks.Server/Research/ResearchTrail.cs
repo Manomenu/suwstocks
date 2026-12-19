@@ -35,7 +35,7 @@ internal sealed class ResearchTrail(string company, long run)
             Ms: MillisecondsBetween(asked, answered)
         );
 
-    public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, ToolOutcome outcome)
+    public WorkLine Tool(DateTimeOffset called, DateTimeOffset answered, ToolFunction function, ToolOutcome outcome, string? script)
     {
         return new WorkLine(
             called,
@@ -45,12 +45,16 @@ internal sealed class ResearchTrail(string company, long run)
             Company: company,
             Run: run,
             Input: outcome.Journal is null ? InputOf(function.Arguments) : null,
+            Script: script,
             Bytes: Encoding.UTF8.GetByteCount(outcome.Result),
             Refusal: outcome.Refusal,
             Journal: outcome.Journal,
             Ms: MillisecondsBetween(called, answered)
         );
     }
+
+    public WorkLine Script(DateTimeOffset at, RanScript ran) =>
+        new(at, Actor.Agent, WorkStep.Script, Tool: ran.Tool, Company: company, Run: run, Input: ran.Input, Script: ran.Id);
 
     public WorkLine Ended(DateTimeOffset at, ResearchFailure? failure, BudgetOver over) =>
         new(

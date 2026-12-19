@@ -265,6 +265,14 @@ when a continuation fails, the step still carries the price of the parts already
 The model the budget dialog names and the entry it is priced as live in one place per model (`Anthropic:Models`,
 `OpenRouter:Names`), and the server does not start when the chosen model has none.
 
+Opus also gets a workspace of its own: Anthropic's code execution container (bash, Python, sqlite, files, no network),
+which lasts the whole research because the client sends back the last container it was given. Every tool of the
+researcher may be called from a script there (programmatic tool calling): the call comes back as an ordinary tool call
+that names its script, runs through the same tool as a direct one, and its line in the work log carries the script's
+id beside a `script` line with the code. The keys, the cost and the day of a replay stay on the server, since nothing
+reaches the outside from the container but those tools. A user message that answers a call from a script may hold
+only tool results, so the client sends the text that follows them (the count after each turn) as a system message.
+
 The Claude API reports tokens and searches, not dollars, and has no price list of its own: the price of a step is the
 usage times the prices of Opus in OpenRouter's public, keyless model list (`GET /api/v1/models`,
 equal to Anthropic's list prices, checked 2026-12-09), read at most once an hour; the last prices read stay while the

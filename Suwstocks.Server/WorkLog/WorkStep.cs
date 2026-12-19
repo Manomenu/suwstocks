@@ -5,4 +5,5 @@ internal enum WorkStep
     ToolCall,
     ModelCall,
     RunEnd,
+    Script,
 }

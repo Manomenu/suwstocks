@@ -17,6 +17,9 @@ internal sealed record ChatMessage(
     [JsonIgnore]
     public Shown? Shown { get; init; }
 
+    [JsonIgnore]
+    public string? Container { get; init; }
+
     public static ChatMessage System(string text) => new(ChatRole.System, text);
 
     public static ChatMessage Closing() => new(ChatRole.Closing, null);

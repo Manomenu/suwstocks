@@ -12,7 +12,8 @@ internal sealed record ModelTurn(
     int? CacheWriteTokens = null,
     int? CacheReadTokens = null,
     int? OutputTokens = null,
-    int Searches = 0
+    int Searches = 0,
+    string? Code = null
 )
 {
     public static ModelTurn Says(string text) => new(ModelTurnKind.Says, text);

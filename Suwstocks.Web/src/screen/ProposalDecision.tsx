@@ -51,7 +51,7 @@ export function ProposalDecision({
                     type="button"
                     disabled={deciding}
                     onClick={() => {
-                        onDecide(true, written ?? justification);
+                        onDecide(true, form?.rejecting === false ? (written ?? justification) : justification);
                     }}
                 >
                     <ActionLabel action="accept" />

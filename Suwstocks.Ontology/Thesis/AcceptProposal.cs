@@ -7,7 +7,7 @@ public sealed class AcceptProposal : ActionDefinition<ProposalDecisionInput>
     public override ActionName Name => ActionName.AcceptProposal;
 
     public override string Description =>
-        "Accepts a waiting thesis proposal on the owner's word, with his reason (reason): his own words when he gives them, otherwise the proposal's justification as he saw it. its change becomes the company's thesis, the first accepted thesis starts the company's research, which looks back over the last days the settings name, "
+        "Accepts a waiting thesis proposal on the owner's word, with his reason (reason): his own words when he gives them, otherwise the proposal's justification as he saw it. Its change becomes the company's thesis, the first accepted thesis starts the company's research, which looks back over the last days the settings name, "
         + "and a thread that belonged to the proposal moves to the assumption it added. A proposal of an assumption's new state changes that state "
         + "(change-assumption-state, with the latest event it follows from), and every other waiting proposal of the same state for that assumption "
         + "is accepted with it. "

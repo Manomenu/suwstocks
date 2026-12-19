@@ -395,6 +395,7 @@ export const en = {
         yourReason: "Your reason",
         rejectReason: "Why do you reject it?",
         horizon: "Horizon",
+        promisesBehind: "Promises it rests on",
         events: (kind: string) => `events: ${kind}`,
         proposals: "Proposals",
         proposal: "Proposal",

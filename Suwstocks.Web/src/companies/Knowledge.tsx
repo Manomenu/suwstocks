@@ -181,7 +181,7 @@ const SETTLED: Record<CompanyPromise["state"], boolean> = {
     "not-delivered": true,
 };
 
-function PromiseList({ promises }: { promises: CompanyPromise[] }) {
+export function PromiseList({ promises }: { promises: CompanyPromise[] }) {
     return (
         <ul className="flex flex-col gap-3">
             {promises.map((promise) => (

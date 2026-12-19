@@ -12,11 +12,13 @@ import { decide } from "./api";
 import { refusalText } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import type { CompanyKnowledge } from "./knowledge";
+import { PromiseList } from "./Knowledge";
 import {
     type Assumption,
     type CompanyThesis,
     historyOfAssumption,
     numericThresholdText,
+    promisesBehind,
     type ThesisHistoryEntry,
     watchHref,
     watchText,
@@ -82,6 +84,7 @@ function AssumptionItem({
     const href = watchHref(assumption.watch, known);
     const looksAt = watchText(assumption.watch, known);
     const counted = numericThresholdText(assumption, known);
+    const behind = promisesBehind(assumption.watch, known.promises);
     return (
         <li aria-label={assumption.claim} className="flex flex-col gap-2 border-l-2 border-border pl-3">
             <div className="flex flex-wrap items-baseline gap-x-2">
@@ -97,6 +100,12 @@ function AssumptionItem({
                 </Line>
                 <Line label={words.horizon}>{assumption.horizon}</Line>
             </dl>
+            {behind.length > 0 && (
+                <section aria-label={words.promisesBehind} className="flex flex-col gap-1">
+                    <span className="text-sm text-muted-foreground">{words.promisesBehind}</span>
+                    <PromiseList promises={behind} />
+                </section>
+            )}
             <Triggers triggers={triggers.filter((one) => String(one.assumption) === String(assumption.id))} />
             <JournalHistory
                 entries={historyOfAssumption(history, assumption).map((one) => one.entry)}

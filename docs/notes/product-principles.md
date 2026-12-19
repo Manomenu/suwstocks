@@ -56,5 +56,11 @@ neither a link nor a dated decision.
 - **One edition in the morning.** Goal: the owner reads once a day and is not pulled back in between. New entries arrive in
   the morning run; during the day an entry appears only as the result of his own decision. Refuses: a notification or a new
   entry during the day that no decision of his caused. Source: the owner's decision, written down 2026-12-08.
+- **What can be computed is computed by code.** Goal: a number the owner reads is the same every time it is read and costs
+  nothing. A number that a filing's data give or a rule can compute (the capital figures in XBRL, a red flag, an assumption's
+  numeric threshold) is taken or checked by code, for $0; the model is left what no table gives: who pays, the offering, the
+  competitors, the management, a judgement in words. Refuses: asking the model for a number the data already hold, and a
+  model run to check what a comparison of two numbers settles. Source: the owner's decisions, 2026-12-07 (capital from SEC
+  data), 2026-12-10 (red flags without a model) and 2026-12-19 (a principle of the product).
 - **Every fact is recorded once.** Goal: one answer to "what do we know and from where". Views only show it. Refuses: a second place
   that keeps its own copy or its own version of a fact. Source: the owner's product brief, 2026-12-05.

@@ -877,7 +877,10 @@ internal sealed partial class ResearchTools(
             var periods = ConsensusPeriods.Of(fetched.Match(estimates => estimates, _ => []));
             if (day.Replay)
             {
-                var reported = await ReportedEndsAsync(whose, cancellationToken);
+                if (await ReportedEndsAsync(whose, cancellationToken) is not { } reported)
+                {
+                    return ToolOutcome.Answer(NoConsensus(whose, AlphaVantageFailure.Unavailable));
+                }
                 periods =
                 [
                     .. periods.Where(period => reported.Any(end => Math.Abs(end.DayNumber - period.Ends.DayNumber) <= ReportedEndSlack)),
@@ -913,10 +916,10 @@ internal sealed partial class ResearchTools(
         );
     }
 
-    private async Task<IReadOnlyList<DateOnly>> ReportedEndsAsync(SecCompany whose, CancellationToken cancellationToken) =>
+    private async Task<IReadOnlyList<DateOnly>?> ReportedEndsAsync(SecCompany whose, CancellationToken cancellationToken) =>
         (await sec.ReadFactsAsync(whose.Cik, cancellationToken)).Match(
             found =>
-                (IReadOnlyList<DateOnly>)
+                (IReadOnlyList<DateOnly>?)
                     [
                         .. found
                             .Facts.Values.SelectMany(concepts => concepts.Values)
@@ -925,7 +928,7 @@ internal sealed partial class ResearchTools(
                             .Select(fact => fact.End)
                             .Distinct(),
                     ],
-            _ => []
+            _ => null
         );
 
     private static string NoConsensus(SecCompany whose, AlphaVantageFailure failure) =>

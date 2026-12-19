@@ -46,7 +46,7 @@ internal sealed partial class AlphaVantageClient(HttpClient http, IOptions<Alpha
                 return statements.Count > 0
                     ? ServiceReply<IReadOnlyList<StatementInput>, AlphaVantageFailure>.Of(statements)
                     : ServiceReply<IReadOnlyList<StatementInput>, AlphaVantageFailure>.Of(
-                        Failure(body.ErrorMessage, Logged(body.Information ?? body.Note ?? body.ErrorMessage, $"{ticker} {quarter}"))
+                        Empty(body.ErrorMessage, body.Information, body.Note, $"{ticker} {quarter}")
                     );
             },
             ServiceReply<IReadOnlyList<StatementInput>, AlphaVantageFailure>.Of
@@ -64,7 +64,7 @@ internal sealed partial class AlphaVantageClient(HttpClient http, IOptions<Alpha
                 body.Estimates is [_, ..] estimates
                     ? ServiceReply<IReadOnlyList<AlphaVantageEstimate>, AlphaVantageFailure>.Of(estimates)
                     : ServiceReply<IReadOnlyList<AlphaVantageEstimate>, AlphaVantageFailure>.Of(
-                        Failure(body.ErrorMessage, Logged(body.Information ?? body.Note ?? body.ErrorMessage, $"{ticker} consensus"))
+                        Empty(body.ErrorMessage, body.Information, body.Note, $"{ticker} consensus")
                     ),
             ServiceReply<IReadOnlyList<AlphaVantageEstimate>, AlphaVantageFailure>.Of
         );
@@ -118,6 +118,9 @@ internal sealed partial class AlphaVantageClient(HttpClient http, IOptions<Alpha
         }
         return message;
     }
+
+    private AlphaVantageFailure Empty(string? errorMessage, string? information, string? note, string what) =>
+        Failure(errorMessage, Logged(information ?? note ?? errorMessage, what));
 
     private static AlphaVantageFailure Failure(string? errorMessage, string? message) =>
         message switch

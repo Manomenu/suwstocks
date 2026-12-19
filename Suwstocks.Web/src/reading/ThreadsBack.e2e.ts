@@ -16,7 +16,7 @@ test.describe.configure({ mode: "serial", ...RESEARCH });
 
 const DAYS = weekdays(SESSIONS);
 const seed = (page: Page, ticker: string, changes: (day: string, index: number) => number) => seedPrices(page, ticker, DAYS, changes);
-const ENDED_DAY = DAYS[SESSIONS - 60] ?? "";
+const ENDED_DAY = DAYS[SESSIONS - 130] ?? "";
 const GOING_DAY = DAYS[SESSIONS - 45] ?? "";
 const RECENT_DAY = DAYS[SESSIONS - 10] ?? "";
 

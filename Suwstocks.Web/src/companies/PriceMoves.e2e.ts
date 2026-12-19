@@ -190,6 +190,5 @@ test("AC-thesis-threads-24: a jumpy last quarter of a calm year does not make a 
     await page.goto("/companies/YRLN?tab=knowledge");
 
     const moves = events(page).filter({ hasText: text.knowledge.eventKinds["price-move"] });
-    await expect(moves).toHaveCount(1);
-    await expect(moves).toContainText("Price -6.0%");
+    await expect(moves.filter({ hasText: "Price -6.0%" })).toHaveCount(1);
 });

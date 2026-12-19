@@ -443,11 +443,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 </header>
 
 <section data-role="goal">
-  <h2>Cel i stałe</h2>
-  <p><b>Cel: badanie zna to, co spółka i konkurenci, od których zależy teza, złożyli w SEC i powiedzieli na rozmowach wynikowych, także gdy stoi to w załączniku, na slajdzie albo na skanie, a nie w tekście dokumentu głównego.</b> Przykład: Axon złożył 5.11.2026 raport 8-K o wynikach, którego dokument główny to sama okładka. Przychód za III kwartał (909 mln $, +28% r/r) stoi dopiero w załączniku EX-99.1, a umowa o zwiększeniu udziału w Skydio do 37% w załączniku EX-10.1 drugiego raportu z tego dnia, obok 64 skanów stron.</p>
+  <h2>Cel i fakty</h2>
+  <p><b>Cel: badanie zna to, co spółka i konkurenci, od których zależy teza, złożyli w SEC i powiedzieli na rozmowach wynikowych, także gdy stoi to w załączniku, na slajdzie albo na skanie, a nie w tekście dokumentu głównego.</b> Przykład: Axon złożył 5.11.2026 raport 8-K o wynikach, którego dokument główny to sama okładka. Przychód za III kwartał (909 mln $, +28% r/r) stoi dopiero w załączniku EX-99.1, a umowa o zwiększeniu udziału w Skydio do 37% w załączniku EX-10.1 drugiego raportu z tego dnia, obok 64 skanów stron. <span class="muted">Twój cel.</span></p>
   <ul class="leads">
-    <li><b>Zgłoszenia SEC są za darmo, rozmowy mają 25 zapytań dziennie.</b> Rozmowy konkurentów dzielą ten sam limit co rozmowy badanej spółki.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/owner-preferences.md">Twoje preferencje: zakres (Alpha Vantage)</a></span></li>
-    <li><b>Fakt leży raz, przy tym, czego dotyczy.</b> Fakt o konkurencie jest w jego wiedzy, a fakt o relacji dwóch spółek pomiędzy nimi (AC-company-knowledge-21).<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada produktu</a>; Twoja decyzja z 17 grudnia</span></li>
+    <li><b>Zgłoszenia SEC są za darmo, rozmowy mają 25 zapytań dziennie.</b> Rozmowy konkurentów dzielą ten sam limit co rozmowy badanej spółki.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/owner-preferences.md">preferencje: zakres (Alpha Vantage)</a></span></li>
+    <li><b>Fakt leży raz, przy tym, czego dotyczy.</b> Fakt o konkurencie jest w jego wiedzy, a fakt o relacji dwóch spółek pomiędzy nimi (AC-company-knowledge-21).<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">zasada produktu</a>; Twoja decyzja z 17 grudnia</span></li>
     <li><b>Co i jak czytać, wybiera badacz; ogranicza go tylko budżet w dolarach.</b> Jedno ogólne narzędzie w jego rękach, bez listy załączników „istotnych” do przeczytania.<span class="note">Twoja decyzja z 17 grudnia; <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">zasady: swoboda w granicach celu, zdolne modele</a></span></li>
   </ul>
   <p class="muted">Usunięte: czytanie dokumentów dowolnej spółki, bo teza zależy tylko od konkurentów zapisanych w wiedzy.</p>
@@ -486,7 +486,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Że badacz przeczyta akurat istotne załączniki i wyniki konkurentów.</b> To zachowanie modelu; trzyma je test jakości na prawdziwym modelu, poza bramką.</li>
     <li><b>Dokumenty spoza spółki i jej konkurentów dostają odmowę.</b> Tego nie widać na ekranie, więc trzymają to testy serwera, bez numeru kryterium; powód odmowy jest w dzienniku pracy badacza.</li>
     <li><b>Że badacz poprawnie odczyta obraz.</b> To też zachowanie modelu i ten sam test jakości; model, który nie widzi obrazów, dostaje sam tekst dokumentu.</li>
-    <li><b>W powtórce historii tylko dokumenty z SEC.</b> Sieć jest wtedy wyłączona, a zgłoszenia SEC mają datę, więc badacz widzi tylko te złożone do danego dnia.</li>
+    <li><b>Że w powtórce historii badacz przeczyta w całości stronę z sieci.</b> Wyszukiwanie działa wtedy do danego dnia, ale kopii stron z tamtego dnia nie mamy, więc w całości czyta tylko dokumenty z SEC, a zgłoszenia SEC mają datę, więc widzi tylko te złożone do danego dnia. To odstępstwo od <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0007-every-process-runs-on-a-given-day.md">ADR 0007</a>; czeka na źródło kopii stron z danego dnia.</li>
   </ul>
   <div class="cols">
     <div class="chosen"><h4>Badacz widzi wszystkie dokumenty zgłoszenia i sam wybiera</h4><p>Umowa dostaw w EX-10 albo prognoza w EX-99.1 trafia do wiedzy, zanim pokażą ją liczby.</p></div>

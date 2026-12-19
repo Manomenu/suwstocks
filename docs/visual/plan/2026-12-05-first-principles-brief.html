@@ -408,9 +408,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <header class="doc-head">
   <span class="doc-kind">Plan</span>
   <h1>Ty mówisz, co jest stałe, a rozwiązanie budujemy dopiero od tego</h1>
-  <div class="doc-meta"><span>2026-12-05</span></div>
+  <div class="doc-meta"><span>2026-12-05, poprawione 2026-12-19</span></div>
   <ul class="marks">
-    <li class="mark">5 kroków</li>
+    <li class="mark">5 kroków + The Algorithm</li>
     <li class="mark holds">nic nie czeka na Ciebie</li>
   </ul>
 </header>
@@ -419,11 +419,11 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Podejście</h2>
   <p>Zaczynamy od celu i od tego, co naprawdę stałe, a nie od tego, co już gdzieś istnieje. Twoja część to kroki 1 i 2, reszta jest po mojej stronie.</p>
   <ol class="leads">
-    <li><b>Nazwij cel.</b> Wynik dla Ciebie, a nie sposób, w jaki ma powstać.</li>
-    <li><b>Oddziel stałe od nawyku.</b> Stałe to fakt, ograniczenie albo Twoja decyzja, a reszta to przyzwyczajenie.</li>
-    <li><b>Usuń, zanim ulepszysz.</b> Każde wymaganie musi obronić, że w ogóle powinno istnieć.</li>
-    <li><b>Zbuduj od stałego.</b> Najprostsza rzecz, która osiąga cel.</li>
-    <li><b>Porównaj ze zwykłym sposobem.</b> Zwykły wygrywa tylko wtedy, gdy jest lepszy.</li>
+    <li><b>Nazwij cel.</b> Wynik, który chcesz mieć, a nie narzędzie, którym chcesz go osiągnąć: dziura w ścianie, nie wiertarka.</li>
+    <li><b>Oddziel fakty od założeń.</b> Fakt da się sprawdzić: pomiar, dokumentacja, kontrakt, Twoja decyzja z podanym powodem. Założenie jest „prawdą”, bo tak było albo tak wszyscy robią. Ogranicza nas tylko to, co sprawdzone.</li>
+    <li><b>Usuń, zanim ulepszysz.</b> Każde wymaganie ma autora i musi obronić, że w ogóle powinno istnieć.</li>
+    <li><b>Zbuduj od faktów.</b> Najprostsza rzecz, która osiąga cel, złożona z części, które przetrwały sprawdzenie.</li>
+    <li><b>Porównaj ze zwykłym sposobem.</b> Zwykły wygrywa tylko wtedy, gdy jest lepszy. Zapisz przy tym przynajmniej jedną opcję, której nikt nie używa.</li>
   </ol>
   <div class="media-pair">
     <figure class="media before"><ol class="seq">
@@ -437,6 +437,142 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <li class="ok"><span class="who">Ty</span>czytasz krótką listę, która się kończy</li>
     </ol><figcaption>Od first principles: budujemy od celu i od stałych</figcaption></figure>
   </div>
+</section>
+
+<section data-role="analogy">
+  <h2>Analogia: dlaczego wciąga</h2>
+  <p>Większość ludzi rozwiązuje problemy przez kopiowanie: patrzy, jak inni to zrobili, i robi mniej więcej to samo. To rozumowanie przez analogię. Jest szybkie, wymaga mniej energii i przy codziennych problemach działa.</p>
+  <p>Przestaje działać, gdy problem jest trudny, nowy albo utknął, bo kopia niesie każde założenie starej odpowiedzi, również te błędne. Analogia rzutuje przeszłość na przyszłość.</p>
+  <table>
+    <tr><th>Rozumowanie przez analogię</th><th>Wniosek</th><th>Czego nie zapytano</th></tr>
+    <tr><td>Konie działają świetnie, ludzie są do nich przyzwyczajeni, jedzą trawę, benzyny nie ma gdzie kupić</td><td>nikt nie będzie chciał samochodu</td><td>czego ludzie naprawdę potrzebują</td></tr>
+    <tr><td>Baterie zawsze kosztowały 600 $/kWh</td><td>tanich aut elektrycznych nie będzie</td><td>z czego bateria jest zrobiona</td></tr>
+  </table>
+  <div class="callout decision" data-label="Reguła"><p>Gdy słyszysz „tak się zawsze robiło”, traktuj to jako twierdzenie do sprawdzenia, nie jako fakt.</p></div>
+</section>
+
+<section data-role="definition">
+  <h2>Czym jest first principle</h2>
+  <p>To coś, czego jesteś pewien (albo tak pewien, jak się da) i co nie opiera się na żadnym innym przekonaniu. Wszystko nad tym, czyli założenia i wnioski, można kwestionować. Na pierwszych zasadach się buduje.</p>
+  <div class="flow">
+    <div><h4>First principles</h4><p>fundament: to, co sprawdzone</p></div>
+    <div class="alt"><h4>Założenia</h4><p>do zakwestionowania</p></div>
+    <div class="alt"><h4>Wnioski</h4><p>wyprowadzone w górę z fundamentu</p></div>
+  </div>
+  <p>Metoda to dwa ruchy: sprowadź rzecz do najbardziej podstawowych prawd i zapytaj, czego jesteś pewien, a potem rozumuj w górę. Odpowiedź może wyglądać zupełnie inaczej niż ta, którą wszyscy skopiowali.</p>
+</section>
+
+<section data-role="goal">
+  <h2>Cel to wynik, nie narzędzie</h2>
+  <p>Najważniejszy krok. Ludzie mylą to, czego chcą, ze sposobem, w jaki zakładają, że to dostaną, i potem szukają tylko rozwiązań podobnych do pierwszego pomysłu.</p>
+  <div class="versus">
+    <div class="before"><b>„Chcę wiertarkę”</b><ul><li>porównujesz wiertarki przez całe popołudnie</li><li>rozwiązania spoza „wiertarek” nie istnieją</li></ul></div>
+    <div class="after"><b>„Chcę dziurę w ścianie”</b><ul><li>porównujesz każdy sposób: wiertarka, hak, sąsiad</li><li>narzędzie wybierasz na końcu</li></ul></div>
+  </div>
+  <p>Rakieta u Muska: celem nie był zakup rakiety, tylko orbita (a potem Mars) za cenę, na którą stać ludzi. Dopiero gdy cel oddzielono od zwykłej drogi, zbudowanie własnej rakiety stało się opcją.</p>
+  <div class="callout decision" data-label="Reguła"><p>Zapisuj cel jako wynik, który chcesz mieć, nigdy jako narzędzie, którego spodziewasz się użyć.</p></div>
+</section>
+
+<section data-role="facts">
+  <h2>Fakt czy założenie</h2>
+  <p>Najtrudniejsze w rozbijaniu problemu jest odróżnienie faktu od założenia. Założenia często brzmią jak fakty.</p>
+  <table>
+    <tr><th>Fakt: sprawdzony</th><th>Założenie: odziedziczone</th></tr>
+    <tr><td>z jakich surowców to jest</td><td>„zawsze tak było”</td></tr>
+    <tr><td>cena rynkowa tych surowców</td><td>„tyle to kosztuje”</td></tr>
+    <tr><td>prawa fizyki, kontrakt, dokumentacja</td><td>„wszyscy tak robią”</td></tr>
+    <tr><td>to, co sam zmierzyłeś</td><td>„taniej się nie da”</td></tr>
+  </table>
+  <p>Bateria: „kosztuje 600 $/kWh” brzmiało jak fakt o bateriach, a było faktem o cenie, którą ludzie dotąd płacili. Surowce na giełdzie kosztowały ok. 80 $/kWh. Luka między ceną a tym, z czego rzecz jest zrobiona, okazała się szansą.</p>
+  <div class="callout decision" data-label="Reguła"><p>Zapisz, w co wierzysz, i oznacz każdą linię: <b>sprawdzone</b> albo <b>odziedziczone</b>. Ograniczać Cię mogą tylko sprawdzone.</p></div>
+  <h3>Cena to nie prawo fizyki</h3>
+  <table>
+    <tr><th>Przypadek</th><th>Z czego to jest</th><th>Luka</th></tr>
+    <tr><td>Bateria (wywiad z 2012)</td><td>kobalt, nikiel, aluminium, węgiel, polimery na separator, stalowa puszka, wycenione na London Metal Exchange</td><td>ok. 80 $/kWh surowców wobec 600 $/kWh ceny</td></tr>
+    <tr><td>Rakieta (WIRED, 2012)</td><td>stopy aluminium klasy lotniczej, trochę tytanu, miedź, włókno węglowe, wycenione na rynku surowców</td><td>materiały to ok. 2% typowej ceny; w samochodzie Tesli ok. 20–25%</td></tr>
+  </table>
+  <p>Skoro materiały były tanie, wysoka cena brała się ze sposobu, w jaki rakiety zawsze budowano i sprzedawano. Zadaniem nie było przyjąć starą cenę, tylko znaleźć sposób, żeby złożyć te materiały w ogniwo albo zbudować rakietę samemu zamiast kupować gotową.</p>
+  <div class="callout decision" data-label="Reguły"><p>Nie kłóć się z ceną: zapytaj, z czego rzecz jest zrobiona i ile kosztują te części. Oddziel to, z czego coś jest, od tego, ile rynek za to brał. Gdy cena jest dużo wyższa niż koszt części, szukaj założeń ukrytych w tej luce.</p></div>
+  <h3>Trzy ruchy i co z nich masz</h3>
+  <div class="flow">
+    <div><h4>Rozbij</h4><p>Problem na części. Dla baterii: surowce, z których jest zrobiona.</p></div>
+    <div><h4>Sprawdź każdą część</h4><p>Co jest o niej na pewno prawdą? Odetnij to, co tylko założone albo odziedziczone.</p></div>
+    <div><h4>Zbuduj w górę</h4><p>Nowa odpowiedź z części, które przetrwały, nawet jeśli nikt jej tak dotąd nie zbudował.</p></div>
+  </div>
+  <p><b>Rezultat:</b> nowa odpowiedź zamiast poprawionej starej. Kopiowanie startuje od istniejącej odpowiedzi i ją dopasowuje; budowanie startuje od części i pyta, czym mogą się stać.</p>
+  <div class="callout decision" data-label="Reguła"><p>Buduj w górę od faktów, które sprawdziłeś, a nie w dół od odpowiedzi, której wszyscy już używają.</p></div>
+</section>
+
+<section data-role="limits">
+  <h2>Skąd pochodzi limit</h2>
+  <div class="pick">
+    <div class="if">Fizyka, Twój pomiar, kontrakt, prawo</div><div class="then muted">realny <small>projektuj wokół</small></div>
+    <div class="if">Dostawca, nawyk, „zwykła” cena, historia</div><div class="then ok">odziedziczony <small>da się ruszyć</small></div>
+  </div>
+  <div class="callout decision" data-label="Reguła"><p>Zanim zaakceptujesz limit, sprawdź, skąd pochodzi. „Tak zawsze było” to twierdzenie do sprawdzenia, nie fakt: historia to słaby powód i może Cię nie dotyczyć.</p></div>
+</section>
+
+<section data-role="algorithm">
+  <h2>The Algorithm: pięć kroków, w tej kolejności</h2>
+  <p>Każde rozwiązanie, które budujemy, przechodzi przez te kroki. Kolejność jest najważniejsza.</p>
+  <ol class="steps">
+    <li><b>Kwestionuj każde wymaganie i nazwij, kto je ustalił.</b> Autorem jest osoba, nie dział, więc da się ją zapytać „dlaczego?”. Bez tego kroku dostaniesz idealną odpowiedź na złe pytanie.</li>
+    <li><b>Usuń każdą część i każdy proces, jaki się da.</b> Jeśli nie przywracasz mniej więcej co dziesiątej usuniętej rzeczy, usuwasz za mało.</li>
+    <li><b>Upraszczaj i optymalizuj.</b> Dopiero to, co przetrwało usuwanie.</li>
+    <li><b>Przyspieszaj.</b> Skracaj cykl tego, co zostało.</li>
+    <li><b>Automatyzuj.</b> Na końcu, nigdy na początku.</li>
+  </ol>
+  <div class="callout warn" data-label="Najczęstszy błąd: kolejność od tyłu"><p>Musk mówi, że sam wielokrotnie przeszedł wszystkie pięć kroków od tyłu. Linia Modelu 3: zespół najpierw naprawiał automatyzację mat z włókna szklanego na baterii, potem ją przyspieszał, potem optymalizował klej. Dopiero pytanie „po co są te maty?” pokazało, że test z matami i bez nie dawał różnicy. Maty usunięto, a z nimi krok wymagający robotyki za 2 mln $.</p></div>
+  <div class="callout decision" data-label="Reguła"><p>Nie automatyzuj, nie przyspieszaj i nie poleruj kroku, dopóki nie zapytasz, czy w ogóle powinien istnieć.</p></div>
+</section>
+
+<section data-role="authors">
+  <h2>Kto ustalił wymaganie</h2>
+  <p>W moich projektach każde wymaganie ma zapisanego autora: <span class="tag accent">Ty</span> albo <span class="tag note">agent AI</span>. W specyfikacjach, tezach i planach zapisujemy to przy każdym wymaganiu, razem z powodem.</p>
+  <table>
+    <tr><th>Autor</th><th>Co to znaczy</th><th>Co z tym robimy</th></tr>
+    <tr><td><span class="tag accent">Ty</span> z powodem</td><td>stałe</td><td>budujemy na tym; kwestionujemy tylko, gdy zmieni się powód</td></tr>
+    <tr><td><span class="tag accent">Ty</span> bez powodu</td><td>pomysł</td><td>pytam o cel, który za nim stoi</td></tr>
+    <tr><td><span class="tag note">agent AI</span></td><td>propozycja</td><td>nie ogranicza nas, dopóki nie zatwierdzisz jej z powodem; wtedy autorem jesteś Ty</td></tr>
+  </table>
+  <p class="muted">Po co: wymaganie dopisane przez agenta łatwo bierze się za Twoje, a wtedy nikt nie umie powiedzieć, dlaczego istnieje.</p>
+</section>
+
+<section data-role="when">
+  <h2>Kiedy nie stosować</h2>
+  <p>First principles kosztuje dużo energii umysłowej, więc nie stosujemy go do każdej decyzji.</p>
+  <div class="pick">
+    <div class="if">Mały, znany problem</div><div class="then muted">kopiuj <small>szybciej i zwykle dobrze</small></div>
+    <div class="if">Duży, nowy albo utknięty problem</div><div class="then">first principles</div>
+    <div class="if">Zwykła odpowiedź jest droga</div><div class="then">first principles</div>
+    <div class="if">Wszyscy się zgadzają co do czegoś, czego dawno nikt nie sprawdzał</div><div class="then">first principles</div>
+  </div>
+  <p>W tych trzech ostatnich przypadkach skopiowana odpowiedź niesie najwięcej ukrytych założeń.</p>
+</section>
+
+<section data-role="paper">
+  <h2>Rozbij problem na jednej kartce</h2>
+  <p>Na papierze widzisz wszystkie przekonania naraz, w głowie nie.</p>
+  <ol class="leads">
+    <li>Zapisz problem w jednym zdaniu na górze.</li>
+    <li>Wypisz wszystko, w co o nim wierzysz, jedno przekonanie na linię.</li>
+    <li>Skreśl każde, które jest prawdą tylko dlatego, że inni tak robią albo zawsze tak było.</li>
+    <li>Zakreśl to, co zostało. To są Twoje first principles.</li>
+    <li>Zbuduj odpowiedź z zakreślonych faktów i zapisz przynajmniej jedną opcję, której nikt nie używa.</li>
+    <li>Przepuść to, co budujesz, przez The Algorithm, w kolejności.</li>
+  </ol>
+</section>
+
+<section data-role="detect">
+  <h2>Pięć pytań, które wykrywają założenie</h2>
+  <table>
+    <tr><th>Pytanie</th><th>Jak czytać odpowiedź</th></tr>
+    <tr><td>Co wiem na pewno?</td><td>Jeśli szczera odpowiedź to „wszyscy tak mówią”, to założenie.</td></tr>
+    <tr><td>Z czego to się składa?</td><td>Rozbij na części i wyceń albo przetestuj każdą osobno.</td></tr>
+    <tr><td>Kto ustalił to wymaganie?</td><td>Jeśli nikt nie umie wskazać osoby, kwestionuj.</td></tr>
+    <tr><td>Co się stanie, jeśli to usunę?</td><td>Jeśli nic się nie psuje, nigdy nie było potrzebne.</td></tr>
+    <tr><td>Co bym zbudował, gdyby nikt tego wcześniej nie zbudował?</td><td>Odpowiedź często pokazuje opcję, którą pomijasz.</td></tr>
+  </table>
 </section>
 
 <section data-role="think">
@@ -472,7 +608,39 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </ul>
 </section>
 
-<p class="muted">Szczegóły na pytanie: skąd pochodzi pięć kroków, więcej przykładów „pomysł czy wymaganie”, jak rozpoznać, że wpadliśmy w analogię.</p>
+<section data-role="whole">
+  <h2>Cała metoda w jednej sekwencji</h2>
+  <p>Użyj jej, gdy problem jest trudny, nowy albo utknął.</p>
+  <ol class="steps">
+    <li><b>Zauważ, że kopiujesz</b>, i nazwij założenie, które zaraz odziedziczysz.</li>
+    <li><b>Oddziel cel od narzędzia</b>, którego spodziewasz się użyć.</li>
+    <li><b>Rozbij problem na części</b> i posortuj fakty od założeń.</li>
+    <li><b>Sprawdź, skąd pochodzi każdy limit</b>: realny czy odziedziczony.</li>
+    <li><b>Zbuduj odpowiedź od faktów</b>, zaczynając od części.</li>
+    <li><b>Przetestuj nową odpowiedź w małej skali</b>, zanim się na nią zdecydujesz.</li>
+    <li><b>Przepuść ją przez The Algorithm</b>, w kolejności: kwestionuj, usuń, uprość, przyspiesz, zautomatyzuj.</li>
+  </ol>
+  <h3>Trzy zdania do zapamiętania</h3>
+  <ul class="leads">
+    <li><b>O analogii.</b> Jest szybsza i łatwiejsza, i właśnie dlatego przenosi stare założenia do nowych problemów.</li>
+    <li><b>O first principles.</b> Sprowadź rzecz do tego, czego jesteś pewien, i rozumuj w górę.</li>
+    <li><b>O kolejności.</b> Kwestionuj wymagania, usuń, uprość, przyspiesz, a dopiero potem automatyzuj. Od tyłu marnujesz pracę.</li>
+  </ul>
+  <p>Bateria za 600 $/kWh i rakieta droga względem materiałów wyglądały na sprawy zamknięte, dopóki ktoś nie zapytał, z czego są zrobione. Większość utkniętych problemów ma gdzieś taką lukę: między tym, ile coś kosztuje, a tym, czym jest.</p>
+  <div class="callout decision" data-label="Reguła"><p>Przed dużą decyzją sprowadź problem do tego, czego jesteś pewien, i dopiero od tego rozumuj w górę.</p></div>
+</section>
+
+<section data-role="coach">
+  <h2>Jak Cię pilnuję</h2>
+  <ul class="leads">
+    <li><b>Odbiegasz od first principles.</b> Mówię to w jednej linii i pytam: jaki jest cel? fakt czy założenie? kto to ustalił? co, jeśli tego nie będzie?</li>
+    <li><b>Odwracasz kolejność The Algorithm.</b> Zatrzymuję Cię: najpierw pytanie, czy krok ma istnieć, potem usuwanie, a automatyzacja na końcu.</li>
+    <li><b>Stosujesz metodę dobrze.</b> Mówię krótko, co dokładnie zrobiłeś dobrze.</li>
+    <li><b>Problem jest mały i znany.</b> Mówię „kopiujemy” i nie tracimy energii.</li>
+  </ul>
+</section>
+
+<p class="muted">Źródło: first principles i The Algorithm Elona Muska (wywiady z 2012 i późniejsze). Szczegóły na pytanie.</p>
 <!-- CONTENT END -->
 </main>
 </div>

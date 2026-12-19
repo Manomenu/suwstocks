@@ -111,7 +111,7 @@ async function shownAsEnded(page: Page, ticker: string): Promise<void> {
     await expect(page.getByText(/^Research running/u)).toHaveCount(0);
 }
 
-test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts no research, its button starts the first one, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
+test("AC-company-knowledge-30 AC-company-knowledge-31 AC-company-knowledge-36 AC-service-twin-11 AC-thesis-with-claude-4: adding a company starts no research, the owner starts the first one with its button, the bar and the page say it goes and its end says what it found, the researcher records as the agent and a correction in the conversation is Claude's, and with a thesis it judges the buy-back, opens its thread and reaches the list", async ({
     page,
 }) => {
     await page.goto("/companies/HLVD");

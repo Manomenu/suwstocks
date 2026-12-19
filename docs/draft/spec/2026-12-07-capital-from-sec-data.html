@@ -443,12 +443,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 </header>
 
 <section data-role="goal">
-  <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> po każdym badaniu widzisz liczbę akcji, dług netto, zwrot gotówki i wydatki na przejęcia zgodne z raportem spółki, za każdym razem tak samo. Przykład: IOT w czterech przebiegach dostało 6, 7 albo 15 faktów, a liczby kapitału raz były zapisane, a raz „nie znalezione”, choć 10-K je podaje.</p>
+  <h2>Cel i fakty</h2>
+  <p><b>Cel:</b> po każdym badaniu widzisz liczbę akcji, dług netto, zwrot gotówki i wydatki na przejęcia zgodne z raportem spółki, za każdym razem tak samo. Przykład: IOT w czterech przebiegach dostało 6, 7 albo 15 faktów, a liczby kapitału raz były zapisane, a raz „nie znalezione”, choć 10-K je podaje. Ten pomiar był na tanim modelu (DeepSeek, 2026-12-07); na zdolnym modelu błąd może być rzadszy, ale liczba z danych SEC liczona kodem wychodzi za każdym razem tak samo i za 0 $. <span class="muted">Twój cel.</span></p>
   <ul class="leads">
-    <li><b>SEC podaje te liczby jako gotowe dane liczbowe.</b> Każdy raport 10-K i 10-Q ma je oznaczone w XBRL, z rokiem i dokumentem.<span class="note">Dokumentacja SEC (EDGAR XBRL companyfacts); badacz już ich używa jako jednego z narzędzi</span></li>
-    <li><b>Każdy fakt ma źródło i jest zapisany raz.</b> Liczba z danych SEC wskazuje raport, z którego pochodzi.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: każdy fakt zapisany raz</a></span></li>
-    <li><b>Model zostaje do tego, czego żadna tabela nie poda.</b> Kto płaci, oferta, konkurenci, zarząd.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: co da się policzyć, liczy kod</a></span></li>
+    <li><b>SEC podaje te liczby jako gotowe dane liczbowe.</b> Każdy raport 10-K i 10-Q ma je oznaczone w XBRL, z rokiem i dokumentem.<span class="note">Fakt: <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">dokumentacja SEC (EDGAR XBRL companyfacts)</a>; badacz już ich używa jako jednego z narzędzi</span></li>
+    <li><b>Każdy fakt ma źródło i jest zapisany raz.</b> Liczba z danych SEC wskazuje raport, z którego pochodzi.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">zasada: każdy fakt zapisany raz</a></span></li>
+    <li><b>Model zostaje do tego, czego żadna tabela nie poda.</b> Kto płaci, oferta, konkurenci, zarząd.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">zasada: co da się policzyć, liczy kod</a></span></li>
   </ul>
   <p class="muted">Usunięte: proszenie modelu, żeby te liczby wygrzebał z 500 tys. znaków, bo to, co da się policzyć, nie potrzebuje zgadywania.</p>
 </section>
@@ -457,7 +457,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Jak to wygląda</h2>
   <div class="flow">
     <div><span class="tag accent">dane SEC</span><h4>Liczby kapitału</h4><p class="when">przed pierwszą turą badacza</p><ul><li>akcje, dług netto, zwrot gotówki, przejęcia</li></ul></div>
-    <div><span class="tag accent">badacz</span><h4>Reszta faktów</h4><p class="when">20 tur</p><ul><li>nie dostaje próśb o to, co już jest</li><li>szuka tego, czego SEC nie podał</li></ul></div>
+    <div><span class="tag accent">badacz</span><h4>Reszta faktów</h4><p class="when">do budżetu</p><ul><li>nie dostaje próśb o to, co już jest</li><li>szuka tego, czego SEC nie podał</li></ul></div>
     <div class="alt"><span class="tag note">Ty</span><h4>Wiedza o spółce</h4><p class="when">po badaniu</p><ul><li>każda liczba z raportem jako źródłem</li></ul></div>
   </div>
   <p class="muted">Pokazuje AC-capital-from-sec-data-1; to, że brakującej liczby szuka badacz i że nie jest proszony o zapisaną, trzyma AC-company-knowledge-35.</p>

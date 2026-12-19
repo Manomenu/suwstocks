@@ -1,8 +1,9 @@
 # The owner's preferences
 
-suwstocks is built for one investor, its owner, not for every way of investing. This file names the choices the
-product is tailored to: his style, his limits and his decisions about what to track. A rule of the product that exists
-only because of one of them says so where it appears (a spec, the interface: "Twoja decyzja") and points here.
+suwstocks serves many investors (the owner's decision, 2026-12-12); while it is built, its first user is its owner. This
+file names his own choices: his style, his limits and his decisions about what to track. A rule that exists only because
+of one of them says so where it appears (a spec, the interface: "Twoja decyzja") and points here; a rule that holds for
+every investor goes to `product-principles.md`.
 A new preference goes here the day the owner states it, with that date.
 
 ## Style

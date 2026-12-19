@@ -26,6 +26,8 @@ A new preference goes here the day the owner states it, with that date.
   several languages with one available ([ADR 0009](../adr/0009-english-interface-languages-by-dictionary.md)). His decision, 2026-12-13.
 - For his own use and about five friends who invest, free of charge, for now. While it is built, the integrations stay on
   his personal licences (such as a free data key); he fits the sources and their licences to the use when he deploys it. (2026-12-10, 2026-12-12)
+- Earnings call transcripts come from one source, Alpha Vantage on his free key: 25 requests a day, for personal use
+  only, shared by every company the research reads. (2026-12-10)
 - Monitoring budget about 120 PLN (about 30 USD) a month for 20 companies; first research is a separate yearly pool. (written down 2026-12-10)
 
 ## Not tailored on purpose

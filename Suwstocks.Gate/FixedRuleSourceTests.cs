@@ -226,6 +226,19 @@ public sealed partial class FixedRuleSourceTests
         );
 
     [Fact]
+    public void A_goal_section_named_otherwise_is_found() =>
+        Assert.Contains(
+            "otherwise than",
+            Assert.Single(
+                SourceProblems(
+                    """<section data-role="goal"><h2>Cel i stałe</h2><p><b>Cel:</b> a. <span class="muted">Twój cel.</span></p></section>""",
+                    _ => true
+                )
+            ),
+            StringComparison.Ordinal
+        );
+
+    [Fact]
     public void A_spec_without_a_goal_section_is_found() =>
         Assert.Contains(
             "Cel i fakty",

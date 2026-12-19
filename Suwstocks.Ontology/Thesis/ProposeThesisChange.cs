@@ -13,6 +13,8 @@ public sealed class ProposeThesisChange : ActionDefinition<ThesisChangeInput>
         + "(the assumption's id and its new draft: it keeps its identity and history), replace (the id and the draft of the one that replaces "
         + "it: a new history starts) or remove (only the id). A draft has a kind, a claim, what it looks at in the company's knowledge "
         + "(watch: an indicator with its subject and optionally a period, or an event kind), a breaking threshold and a time horizon. "
+        + "An assumption that looks at an indicator taking a number may also have a numeric threshold (numericThreshold: breaks below or above a number in the indicator's unit) beside the one in words: "
+        + "the app then checks every new fact of it itself and proposes the state broken when the latest period's fact crosses it, so only a threshold that can be counted gets one. "
         + "Every proposed assumption names the facts it follows from: facts (observation ids) or events (event ids) of the company's knowledge, "
         + "never an analyst's opinion or another company's price.";
 

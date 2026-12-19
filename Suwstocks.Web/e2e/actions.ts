@@ -1,6 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import type { components } from "../src/api/openapi";
+import { text } from "../src/text/text";
 import { addCompany, ownerResearches, researchRead, researchStartedBy } from "./research";
 
 type Schemas = components["schemas"];
@@ -68,3 +69,11 @@ export async function follow(page: Page, ticker: string): Promise<void> {
 }
 
 export const EVIDENCE = { kind: "quote", words: "The company reported the figure in its quarterly report." } as const;
+
+export async function rejectWithReason(proposal: Locator, reason: string): Promise<void> {
+    const reject = proposal.getByRole("button", { name: text.buttons.reject, exact: true });
+    const field = proposal.getByRole("textbox", { name: text.thesis.rejectReason, exact: true });
+    if (!(await field.isVisible())) await reject.click();
+    await field.fill(reason);
+    await reject.click();
+}

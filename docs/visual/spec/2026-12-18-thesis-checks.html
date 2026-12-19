@@ -440,7 +440,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <ul class="marks">
     <li class="mark">8 kryteriów</li>
     <li class="mark holds">zatwierdzony 19.12.2026</li>
-    <li class="mark waits">2 pytania</li>
+    <li class="mark holds">zbudowany 19.12.2026</li>
   </ul>
 </header>
 
@@ -448,9 +448,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Cel i stałe</h2>
   <p><b>Cel:</b> rano nic nie umyka i nie czytasz dwa razy tego samego. Przykład: założenie Axona „marża operacyjna co najmniej 20%”; raport kwartalny podaje 18%, a rano na liście czeka propozycja „złamane” z tą liczbą i jej źródłem. Gdy odrzucisz propozycję „Axon wchodzi w drony” słowami „to marketing, nie przychód”, badacz to wie i nie wraca z tym samym.</p>
   <ul class="leads">
-    <li><b>Stan założenia zmieniasz tylko Ty.</b> Kod, tak jak badacz, tylko proponuje.<span class="note">AC-living-thesis-8, ADR 0001</span></li>
-    <li><b>Co da się policzyć, liczy kod, za 0 $.</b> Tak jak zapowiedź rozlicza się sama, bez modelu.<span class="note">Zasada „Enforce by structure”, spec Zapowiedzi spółki</span></li>
-    <li><b>Każda Twoja decyzja o propozycji ma powód, piszesz go sam albo przez Claude'a.</b> Przy przyjęciu jest nim gotowe uzasadnienie propozycji, przy odrzuceniu Twoje zdanie; po roku wiesz, czemu teza się zmieniła albo nie.<span class="note">Twoja decyzja, 18.12.2026</span></li>
+    <li><b>Stan założenia zmieniasz tylko Ty.</b> Kod, tak jak badacz, tylko proponuje.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0001-operational-ontology.md">ADR 0001</a>; AC-living-thesis-8</span></li>
+    <li><b>Co da się policzyć, liczy kod, za 0 $.</b> Tak jak zapowiedź rozlicza się sama, bez modelu.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/notes/product-principles.md">Zasada: struktura, nie proza</a>; spec Zapowiedzi spółki</span></li>
+    <li><b>Każda Twoja decyzja o propozycji ma powód, piszesz go sam albo przez Claude'a.</b> Przy przyjęciu jest nim gotowe uzasadnienie propozycji, przy odrzuceniu Twoje zdanie; po roku wiesz, czemu teza się zmieniła albo nie.<span class="note">Twoja decyzja z 18 grudnia 2026</span></li>
   </ul>
   <p class="muted">Usunięte: liczbowy próg dla każdego założenia, bo teza o opcjonalności albo inicjatywie nie ma jednej liczby; takie założenie zostaje ze słownym progiem, który ocenia badacz.</p>
 </section>
@@ -468,7 +468,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h3>Gdy założenie patrzy na liczbę</h3>
   <ul class="checks">
     <li><code>AC-thesis-checks-3</code> <b>Próg może być liczbą.</b> Założenie, które patrzy na wskaźnik liczbowy z przedmiotem, może mieć próg jako porównanie z liczbą (mniej niż, więcej niż) w jednostce wskaźnika, a jego słowny opis zostaje obok.</li>
-    <li><code>AC-thesis-checks-4</code> <b>Przekroczony próg daje propozycję „złamane” bez modelu.</b> Gdy obowiązująca obserwacja ze źródła pierwotnego za najnowszy okres przekracza próg, wątek założenia niesie propozycję stanu „złamane” z tą obserwacją jako dowodem, za 0 $, a dziennik podaje kod aplikacji jako autora.</li>
+    <li><code>AC-thesis-checks-4</code> <b>Przekroczony próg daje propozycję „złamane” bez modelu.</b> Gdy obowiązująca obserwacja ze źródła pierwotnego za najnowszy okres przekracza próg, propozycja stanu „złamane” tego założenia czeka na liście do przeczytania i na stronie spółki z tą obserwacją jako dowodem, za 0 $, a dziennik podaje kod aplikacji jako autora.</li>
     <li><code>AC-thesis-checks-9</code> <b>Propozycja z progu ma gotowe uzasadnienie.</b> Propozycja „złamane” od kodu podaje słowami wskaźnik, okres, wartość, próg, dokument źródłowy z datą publikacji i chwilę zapisania obserwacji, więc przyjmujesz ją jednym kliknięciem, bez wpisywania czegokolwiek.</li>
     <li><code>AC-thesis-checks-5</code> <b>Ta sama obserwacja nie proponuje dwa razy.</b> Obserwacja, z której wyszła propozycja przyjęta albo odrzucona, nie tworzy jej ponownie; czekająca propozycja stanu tego założenia zostaje poprawiona zamiast dodać drugą.</li>
   </ul>
@@ -487,6 +487,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Że badacz nigdy nie powtórzy odrzuconej propozycji.</b> To zachowanie modelu; trzyma je test jakości na prawdziwym modelu, poza bramką.<span class="note">Zasady repozytorium: obietnica o tym, co pisze model, to test jakości.</span></li>
     <li><b>Że kod sam zmienia stan.</b> Kod proponuje, decyzja jest Twoja, także przy oczywistym przekroczeniu.<span class="note">AC-living-thesis-8</span></li>
     <li><b>Że kod ocenia słowny próg.</b> Słowny próg czyta badacz, bo nie da się go policzyć bez zgadywania.</li>
+    <li><b>Że „musi się wydarzyć” łamie się po minięciu horyzontu.</b> Horyzont jest dziś słowami; jako data przyjdzie z założeniem wskazującym zapowiedź.<span class="note">Rekomendacja przyjęta przy budowie, 19.12.2026</span></li>
+    <li><b>Że kod proponuje „pod presją”, gdy liczba zbliża się do progu.</b> „Blisko” byłoby liczbą, której nie umiemy uzasadnić; „pod presją” ocenia badacz.<span class="note">Rekomendacja przyjęta przy budowie, 19.12.2026</span></li>
   </ul>
   <div class="cols">
     <div class="rejected"><b>Każdy próg jako liczba.</b> „Axon utrzyma opcjonalność w nowych rynkach” nie ma liczby; wymuszenie jej daje próg zmyślony.</div>
@@ -494,25 +496,9 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
 </section>
 
-<section data-role="questions">
-  <h2>Do rozstrzygnięcia</h2>
-  <form class="questions">
-    <fieldset data-id="q1">
-      <legend>Czy „musi się wydarzyć” łamie się po horyzoncie bez liczby?</legend>
-      <p class="why">„Udział chmury ponad 50% do 2028” łamie się dopiero, gdy rok minie bez tej liczby, a horyzont jest dziś słowami.</p>
-      <label data-recommended><input type="radio" value="later"><span><b>Na później</b><small>teraz tylko przekroczenie progu; horyzont jako data przyjdzie z założeniem wskazującym zapowiedź</small></span></label>
-      <label><input type="radio" value="now"><span><b>Teraz</b><small>horyzont staje się datą, kod łamie po terminie</small></span></label>
-    </fieldset>
-    <fieldset data-id="q2">
-      <legend>Czy kod proponuje też „pod presją”, gdy liczba zbliża się do progu?</legend>
-      <p class="why">Wcześniejszy sygnał, ale „blisko” to wybrana przez nas liczba, której nie umiemy uzasadnić.</p>
-      <label data-recommended><input type="radio" value="no"><span><b>Nie</b><small>„pod presją” ocenia badacz</small></span></label>
-      <label><input type="radio" value="yes"><span><b>Tak</b><small>z progiem zbliżenia, który ustalisz</small></span></label>
-    </fieldset>
-  </form>
-</section>
 
-<p class="muted">Szczegóły na pytanie: jak próg liczbowy wygląda w rozmowie z Claude'em, które wskaźniki są liczbowe, jak kryteria dołączą do specyfikacji Żywa teza po zbudowaniu.</p>
+
+<p class="muted">Szczegóły na pytanie: jak próg liczbowy wygląda w rozmowie z Claude'em, które wskaźniki są liczbowe (kwota, procent, liczba sztuk, poziom czynnika).</p>
 <!-- CONTENT END -->
 </main>
 </div>

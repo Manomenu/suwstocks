@@ -187,7 +187,11 @@ public sealed class ThreadTests(TestDatabase database, ClassServer server) : ICl
         Assert.Equal(AssumptionState.Broken, proposal.Edit.State?.State);
         Assert.Equal([first, second], proposal.Edit.State?.Events.ToArray() ?? []);
 
-        var rejected = await Calls.RunAsync(client, "reject-proposal", new { proposal = proposal.Id });
+        var rejected = await Calls.RunAsync(
+            client,
+            "reject-proposal",
+            new { proposal = proposal.Id, reason = "One lawsuit does not break it." }
+        );
 
         Assert.True(rejected.IsSuccessStatusCode, await rejected.Content.ReadAsStringAsync(Cancellation));
         Assert.Equal(AssumptionState.Holds, await StateAsync(client, ticker));

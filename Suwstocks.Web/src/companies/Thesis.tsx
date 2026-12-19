@@ -1,17 +1,26 @@
-import { Alert, Anchor, Badge, Button, formatDate, Paper } from "@maniumek/suwfrontkit";
+import { Alert, Anchor, Badge, formatDate, Paper } from "@maniumek/suwfrontkit";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import type { components } from "../api/openapi";
 
-import { ActionLabel } from "../screen/ActionLabel";
+import { justificationOf } from "../screen/justification";
+import { ProposalDecision } from "../screen/ProposalDecision";
 import { COMPANY_ANCHORS } from "../screen/screens";
 import { editText, text } from "../text/text";
 import { decide } from "./api";
 import { refusalText } from "./follow";
 import { JournalHistory } from "./JournalHistory";
 import type { CompanyKnowledge } from "./knowledge";
-import { type Assumption, type CompanyThesis, historyOfAssumption, type ThesisHistoryEntry, watchHref, watchText } from "./thesis";
+import {
+    type Assumption,
+    type CompanyThesis,
+    historyOfAssumption,
+    numericThresholdText,
+    type ThesisHistoryEntry,
+    watchHref,
+    watchText,
+} from "./thesis";
 
 type Schemas = components["schemas"];
 
@@ -72,6 +81,7 @@ function AssumptionItem({
 }) {
     const href = watchHref(assumption.watch, known);
     const looksAt = watchText(assumption.watch, known);
+    const counted = numericThresholdText(assumption, known);
     return (
         <li aria-label={assumption.claim} className="flex flex-col gap-2 border-l-2 border-border pl-3">
             <div className="flex flex-wrap items-baseline gap-x-2">
@@ -81,7 +91,10 @@ function AssumptionItem({
             </div>
             <dl className="flex flex-col gap-1">
                 <Line label={words.looksAt}>{href === null ? looksAt : <Anchor href={href}>{looksAt}</Anchor>}</Line>
-                <Line label={words.breaksWhen}>{assumption.threshold}</Line>
+                <Line label={words.breaksWhen}>
+                    {assumption.threshold}
+                    {counted !== null && <span className="text-muted-foreground"> · {counted}</span>}
+                </Line>
                 <Line label={words.horizon}>{assumption.horizon}</Line>
             </dl>
             <Triggers triggers={triggers.filter((one) => String(one.assumption) === String(assumption.id))} />
@@ -102,7 +115,7 @@ function ProposalItem({
 }: {
     proposal: Proposal;
     facts: Map<string, string>;
-    onDecide: (accept: boolean) => void;
+    onDecide: (accept: boolean, reason: string | null) => void;
     deciding: boolean;
 }) {
     const basis = [
@@ -129,27 +142,7 @@ function ProposalItem({
                     {words.followsFrom}: {basis.join("; ")}
                 </p>
             )}
-            <div className="flex gap-2">
-                <Button
-                    type="button"
-                    disabled={deciding}
-                    onClick={() => {
-                        onDecide(true);
-                    }}
-                >
-                    <ActionLabel action="accept" />
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    disabled={deciding}
-                    onClick={() => {
-                        onDecide(false);
-                    }}
-                >
-                    <ActionLabel action="reject" />
-                </Button>
-            </div>
+            <ProposalDecision justification={justificationOf(proposal)} deciding={deciding} onDecide={onDecide} />
         </article>
     );
 }
@@ -169,7 +162,8 @@ export function Thesis({
 }) {
     const client = useQueryClient();
     const decision = useMutation({
-        mutationFn: ({ proposal, accept }: { proposal: Proposal["id"]; accept: boolean }) => decide(proposal, accept),
+        mutationFn: ({ proposal, accept, reason }: { proposal: Proposal["id"]; accept: boolean; reason: string | null }) =>
+            decide(proposal, accept, reason),
         onSettled: () => client.invalidateQueries(),
     });
     const waiting = thesis.proposals.filter((one) => !(decision.isPending && String(decision.variables.proposal) === String(one.id)));
@@ -216,8 +210,8 @@ export function Thesis({
                             proposal={proposal}
                             facts={subjects}
                             deciding={decision.isPending}
-                            onDecide={(accept) => {
-                                decision.mutate({ proposal: proposal.id, accept });
+                            onDecide={(accept, reason) => {
+                                decision.mutate({ proposal: proposal.id, accept, reason });
                             }}
                         />
                     ))}

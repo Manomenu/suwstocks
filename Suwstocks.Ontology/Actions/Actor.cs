@@ -13,4 +13,5 @@ public enum Actor
     MorningRun,
     OwnerInDebug,
     BasicsCheck,
+    ThresholdCheck,
 }

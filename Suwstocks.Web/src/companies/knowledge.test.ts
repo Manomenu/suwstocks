@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { asOfMoment, periodText, type Slot, valueText } from "./knowledge";
+import { periodText } from "../screen/numbers";
+import { asOfMoment, type Slot, valueText } from "./knowledge";
 
 function slot(kind: Slot["kind"]): Slot {
     return { id: 1, indicator: "net-debt", kind, period: null, observations: [] };

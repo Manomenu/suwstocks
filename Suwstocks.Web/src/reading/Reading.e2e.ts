@@ -4,7 +4,7 @@ import { asClaude, MCP_DOOR, textOf } from "../../e2e/claude-desktop";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { entriesOf } from "../../e2e/history";
-import { AGENT, EVIDENCE, OWNER, act, done, fresh, readEverything } from "../../e2e/actions";
+import { AGENT, EVIDENCE, OWNER, act, done, fresh, readEverything, rejectWithReason } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 import { SOLO } from "../../e2e/tags";
 
@@ -521,7 +521,7 @@ test("AC-thesis-threads-26: accepting a proposal moves its thread to the assumpt
 
     const rejected = await outside(page, "Konkurent kupuje dostawcę");
     await page.goto("/");
-    await entry(page, rejected.ticker, rejected.title).getByRole("button", { name: text.buttons.reject, exact: true }).click();
+    await rejectWithReason(entry(page, rejected.ticker, rejected.title), "To tylko plotka.");
     await expect(entry(page, rejected.ticker, rejected.title)).toHaveCount(0);
     await page.goto(`/companies/${rejected.ticker}?tab=threads`);
     const thread = threadsRegion(page).getByRole("article", { name: rejected.title, exact: true });
@@ -685,7 +685,7 @@ test("AC-thesis-threads-60 AC-thesis-threads-61: a rejected state keeps the stat
     await proposing("Pozew o abonament");
     await page.goto("/");
 
-    await entry(page, company.ticker, "Pozew o abonament").getByRole("button", { name: text.buttons.reject, exact: true }).click();
+    await rejectWithReason(entry(page, company.ticker, "Pozew o abonament"), "Pozew bez szans.");
     await expect(entry(page, company.ticker, "Pozew o abonament")).toHaveCount(0);
     await page.goto(`/companies/${company.ticker}`);
     await expect(growthOf(page)).toContainText(stateOf("holds"));
@@ -740,7 +740,12 @@ test("AC-thesis-threads-62: under each assumption stand the events judged agains
     });
     const waiting = ((await (await page.request.get(`/api/companies/${company.ticker}/thesis`)).json()) as Schemas["CompanyThesis"])
         .proposals;
-    await done(page, "reject-proposal", { proposal: waiting.find((one) => one.edit.state?.state === "broken")?.id }, OWNER);
+    await done(
+        page,
+        "reject-proposal",
+        { proposal: waiting.find((one) => one.edit.state?.state === "broken")?.id, reason: "Jeden kwartał to za mało." },
+        OWNER,
+    );
 
     await page.goto(`/companies/${company.ticker}`);
 

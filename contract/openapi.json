@@ -2248,6 +2248,7 @@
           "change-empty",
           "assumption-incomplete",
           "watch-invalid",
+          "numeric-threshold-invalid",
           "assumption-unknown",
           "basis-missing",
           "basis-unknown",
@@ -2281,7 +2282,8 @@
           "owner-via-agent",
           "morning-run",
           "owner-in-debug",
-          "basics-check"
+          "basics-check",
+          "threshold-check"
         ]
       },
       "AddCompanyInput": {
@@ -2351,7 +2353,8 @@
           "watch",
           "threshold",
           "horizon",
-          "state"
+          "state",
+          "numericThreshold"
         ],
         "type": "object",
         "properties": {
@@ -2380,6 +2383,16 @@
           },
           "state": {
             "$ref": "#/components/schemas/AssumptionState"
+          },
+          "numericThreshold": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumericThreshold"
+              }
+            ]
           }
         }
       },
@@ -2502,6 +2515,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "numericThreshold": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NumericThreshold"
+              }
             ]
           }
         }
@@ -4081,6 +4104,34 @@
           "medium",
           "high"
         ]
+      },
+      "NumericThreshold": {
+        "required": [
+          "breaks",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "breaks": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ThresholdSide"
+              }
+            ]
+          },
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
       },
       "Observation": {
         "required": [
@@ -5886,6 +5937,16 @@
               ],
               "format": "int64"
             }
+          },
+          "crossing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ThresholdCrossing"
+              }
+            ]
           }
         }
       },
@@ -6086,7 +6147,8 @@
         "required": [
           "id",
           "proposedAt",
-          "edit"
+          "edit",
+          "reason"
         ],
         "type": "object",
         "properties": {
@@ -6104,6 +6166,12 @@
           },
           "edit": {
             "$ref": "#/components/schemas/ThesisEdit"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6351,6 +6419,74 @@
             "format": "int64"
           }
         }
+      },
+      "ThresholdCrossing": {
+        "required": [
+          "observation",
+          "indicator",
+          "period",
+          "value",
+          "kind",
+          "threshold",
+          "documentKind",
+          "document",
+          "publishedOn",
+          "recordedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "observation": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "indicator": {
+            "$ref": "#/components/schemas/Indicator"
+          },
+          "period": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ValueKind"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/NumericThreshold"
+          },
+          "documentKind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "document": {
+            "type": "string"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ThresholdSide": {
+        "enum": [
+          "below",
+          "above"
+        ]
       },
       "TradeDirection": {
         "enum": [

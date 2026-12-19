@@ -1,7 +1,8 @@
 import type { components } from "../api/openapi";
 import { knowledgeHref } from "../screen/screens";
 import { editText, text } from "../text/text";
-import { ANCHORS, type CompanyKnowledge, type Fundamental, fundamentalAnchor, periodText } from "./knowledge";
+import { numberText, periodText } from "../screen/numbers";
+import { ANCHORS, type CompanyKnowledge, type Fundamental, fundamentalAnchor } from "./knowledge";
 
 type Schemas = components["schemas"];
 
@@ -48,6 +49,19 @@ export function watchText(watch: AssumptionWatch, known: CompanyKnowledge): stri
     const subject = ticker == null ? watch.subject?.name : (competitor ?? ticker);
     const parts = [watch.indicator == null ? null : knowledge.indicators[watch.indicator], subject, periodText(watch.period ?? null)];
     return parts.filter((part) => part != null && part !== "").join(" · ");
+}
+
+function valueKindOf(indicator: Schemas["Indicator"], known: CompanyKnowledge): Schemas["ValueKind"] {
+    const fundamentals = [...known.revenueEngines, ...known.costLines, ...known.initiatives, ...known.competitors];
+    const slots = [...known.result, ...known.capital, ...known.management, ...fundamentals.flatMap((one) => one.slots)];
+    return slots.find((slot) => slot.indicator === indicator)?.kind ?? "number";
+}
+
+export function numericThresholdText(assumption: Assumption, known: CompanyKnowledge): string | null {
+    const numeric = assumption.numericThreshold;
+    const indicator = assumption.watch.indicator;
+    if (numeric?.breaks == null || numeric.number == null || indicator == null) return null;
+    return thesis.numericThreshold(thesis.sides[numeric.breaks], numberText(valueKindOf(indicator, known), numeric.number));
 }
 
 function stateText(state: StateChange): string {

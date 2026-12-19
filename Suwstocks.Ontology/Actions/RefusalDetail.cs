@@ -62,6 +62,8 @@ public static class RefusalDetail
                 "Every assumption needs its kind, a claim, what it looks at, a breaking threshold and a time horizon, none of them blank; a removal names only the assumption.",
             ActionRefusal.WatchInvalid =>
                 "An assumption looks at one thing in the company's knowledge: either an indicator (with the subject its part needs and, optionally, a period that fits it) or an event kind, never both.",
+            ActionRefusal.NumericThresholdInvalid =>
+                "A numeric threshold needs the side it breaks on (below or above) and a number in the unit of what the assumption looks at, and only an assumption that looks at an indicator taking a number (an amount, a percentage, a count or a factor's level) has one; keep the threshold in words otherwise.",
             ActionRefusal.AssumptionUnknown =>
                 "No current assumption of this company has this id, or the change names it twice: read the company's thesis for the ids.",
             ActionRefusal.BasisMissing =>

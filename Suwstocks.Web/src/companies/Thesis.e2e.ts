@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { components } from "../api/openapi";
 import { text } from "../text/text";
 import { journalWithoutResearch } from "../../e2e/history";
-import { AGENT, EVIDENCE, OWNER, act, done, fresh } from "../../e2e/actions";
+import { AGENT, EVIDENCE, OWNER, act, done, fresh, rejectWithReason } from "../../e2e/actions";
 import { nextRefresh } from "../../e2e/live";
 
 type Schemas = components["schemas"];
@@ -208,7 +208,7 @@ test("AC-living-thesis-14: the product proposes a first version and you reject i
 
     await expect(proposals(page)).toContainText(`${text.thesis.followsFrom}: Growth rate · Q3 2025, Chmura dowodów: 31%`);
     const rejected = page.waitForResponse((response) => response.url().endsWith("/api/actions/reject-proposal"));
-    await proposals(page).getByRole("button", { name: "Reject", exact: true }).click();
+    await rejectWithReason(proposals(page), "To marketing, nie przychód.");
     expect((await rejected).ok()).toBe(true);
     await expect(proposals(page)).toHaveCount(0);
     await owns(page, ticker, [added("Moje założenie")], "Moje własne zdanie.");

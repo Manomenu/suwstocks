@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Suwstocks.Ontology.Actions;
 
-public sealed class ActionPipeline(NpgsqlDataSource dataSource, TimeProvider clock)
+public sealed class ActionPipeline(NpgsqlDataSource dataSource, TimeProvider clock, IEnumerable<ActionFollower> followers)
 {
     private const string WriteEntry = $"""
         INSERT INTO journal (at, actor, action, company, subject_kind, subject_id, reason)
@@ -35,16 +35,26 @@ public sealed class ActionPipeline(NpgsqlDataSource dataSource, TimeProvider clo
         {
             return ActionOutcome<JournalEntry>.Of(reason);
         }
-        var along = new List<JournalEntry>();
-        foreach (var ran in scope.Along)
+        var ranBefore = scope.Along.Count;
+        foreach (var follower in followers)
         {
-            along.Add(await WriteAsync(scope, ran.Actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
+            await follower.FollowAsync(action.Name, effect, scope, cancellationToken);
+        }
+        var written = new List<JournalEntry>();
+        foreach (var ran in scope.Along.Take(ranBefore))
+        {
+            written.Add(await WriteAsync(scope, ran.Actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
         }
         var entry = await WriteAsync(scope, actor, action.Name, effect, input.Reason, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        foreach (var written in along.Append(entry))
+        written.Add(entry);
+        foreach (var ran in scope.Along.Skip(ranBefore))
         {
-            Ran?.Invoke(this, new ActionRanEventArgs(written));
+            written.Add(await WriteAsync(scope, ran.Actor, ran.Action, ran.Effect, ran.Reason, cancellationToken));
+        }
+        await transaction.CommitAsync(cancellationToken);
+        foreach (var one in written)
+        {
+            Ran?.Invoke(this, new ActionRanEventArgs(one));
         }
         return ActionOutcome<JournalEntry>.Of(entry);
     }

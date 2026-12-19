@@ -148,8 +148,8 @@ export function startFollowing(ticker: string): Promise<JournalEntry> {
     return dataOf(api.POST("/api/actions/start-following-company", { body: { ticker } }));
 }
 
-export function decide(proposal: number | string, accept: boolean): Promise<JournalEntry> {
-    const body = { proposal };
+export function decide(proposal: number | string, accept: boolean, reason: string | null): Promise<JournalEntry> {
+    const body = { proposal, reason };
     return dataOf(accept ? api.POST("/api/actions/accept-proposal", { body }) : api.POST("/api/actions/reject-proposal", { body }));
 }
 

@@ -7,5 +7,6 @@ public sealed record Assumption(
     AssumptionWatch Watch,
     string Threshold,
     string Horizon,
-    AssumptionState State
+    AssumptionState State,
+    NumericThreshold? NumericThreshold
 );

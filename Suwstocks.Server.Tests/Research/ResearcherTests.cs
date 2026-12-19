@@ -877,7 +877,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.True(Asks(lookingBack, old));
         Assert.Contains("close_thread", lookingBack.ToolNames);
         Assert.IsType<ResearchFinished>(back.State);
-        Assert.Equal(new LookedBack(90, 1, 0), back.LookedBack());
+        Assert.Equal(new LookedBack(365, 1, 0), back.LookedBack());
         Assert.False(Asks(aMonth, later));
         Assert.DoesNotContain("close_thread", aMonth.ToolNames);
         Assert.Null(Assert.IsType<ResearchFinished>(again.State).LookedBack);
@@ -1058,7 +1058,7 @@ public sealed class ResearcherTests(TestDatabase database, ClassServer server) :
         Assert.Equal((true, 7), (refusedFirst.Finished(), refusedFirst.Questions.Count));
         Assert.StartsWith("Not finished: the questions 1, 2, 3, 4, 5, 6 have no answer.", refusal, StringComparison.Ordinal);
         Assert.Equal((true, false), (foundWithoutAnswer.Finished(), foundWithoutAnswer.Questions.Any(question => question.Found)));
-        Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-90)))], askedAfterTheThesis);
+        Assert.Equal([new FinnhubAsked(Brannock, Day(today.AddDays(-365)))], askedAfterTheThesis);
         Assert.Equal(
             [new FinnhubAsked(Brannock, Day(today.AddDays(-1))), new FinnhubAsked("CNDR", Day(today.AddDays(-1)))],
             askedInTheNext

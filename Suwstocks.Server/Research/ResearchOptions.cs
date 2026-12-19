@@ -9,7 +9,7 @@ internal sealed class ResearchOptions
     public int MaxCharactersPerRead { get; init; } = 100_000;
 
     [Range(1, 365)]
-    public int BackDays { get; init; } = 90;
+    public int BackDays { get; init; } = 365;
 
     public int ReadLength(int? asked) => Math.Clamp(asked ?? MaxCharactersPerRead, 1, MaxCharactersPerRead);
 

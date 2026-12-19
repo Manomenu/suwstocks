@@ -58,7 +58,8 @@ neither a link nor a dated decision.
   Source: the owner's decisions, 2026-12-06 and 2026-12-10; ADR 0008.
 - **One edition in the morning.** Goal: the owner reads once a day and is not pulled back in between. New entries arrive in
   the morning run; during the day an entry appears only as the result of his own decision. Refuses: a notification or a new
-  entry during the day that no decision of his caused. Source: the owner's decision, written down 2026-12-08.
+  entry during the day that no decision of his caused. Source: the owner's decision, written down 2026-12-08; on 2026-12-19
+  he kept it without the exception of his first rule (a broken assumption at once), which waits in "Na później".
 - **What can be computed is computed by code.** Goal: a number the owner reads is the same every time it is read and costs
   nothing. A number that a filing's data give or a rule can compute (the capital figures in XBRL, a red flag, an assumption's
   numeric threshold) is taken or checked by code, for $0; the model is left what no table gives: who pays, the offering, the

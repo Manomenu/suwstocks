@@ -36,6 +36,27 @@ A new preference goes here the day the owner states it, with that date.
   licence. An option nobody uses, not tried yet: the company's own free recording of the call, transcribed by us.
 - Monitoring budget about 6 PLN (about 1.5 USD) a month per company (120 PLN for his 20); first research is a separate yearly pool. (written down 2026-12-10, per company 2026-12-19)
 
+## Windows and rules he approved as proposed (2026-12-19)
+
+An agent proposed each of these; the owner kept it with its reason on 2026-12-19, so it is his decision. None was measured:
+each comes back when a measurement shows it is wrong.
+
+- The facts with one source document are reviewed once a month ([ADR 0006](../adr/0006-one-company-knowledge-for-all-users.md),
+  [ADR 0011](../adr/0011-a-confirmation-is-another-source-document.md)): the review's cost grows with the facts, and a month is
+  enough until someone shows it is too rare.
+- A company listed for less than a year measures its usual swing from 60 sessions: with fewer than about three months of
+  prices the deviation jumps from one day to the next.
+- The first research after the first thesis looks back a year (it was 90 days): the thesis starts with the whole cycle of
+  reports, the same as the four quarters of promises, and not from too little context; older stories that still matter are
+  found too.
+- Insider trades (Form 4) of the last month in every research: research runs every morning, so a month covers gaps, and older
+  trades are already recorded.
+- Promises of the last four quarters: a year holds a whole cycle of yearly and quarterly forecasts.
+- One edition in the morning has no exception for a broken assumption: the exception of his first rule waits in "Na później".
+- The app's own back and forward arrows stay: it runs in Claude Desktop, which has no browser buttons, and without them you
+  cannot return from a competitor to the company.
+- The last state stays on screen with "No connection": when the server is down you see yesterday's edition, not an empty screen.
+
 ## Not tailored on purpose
 
 - Whatever the style, the product does not advise: the principle in `product-principles.md`.

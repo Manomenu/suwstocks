@@ -6,7 +6,7 @@ import { numberText, periodText } from "./numbers";
 
 type Schemas = components["schemas"];
 
-export function crossingText(crossing: Schemas["ThresholdCrossing"]): string {
+function crossingText(crossing: Schemas["ThresholdCrossing"]): string {
     const { thesis, knowledge } = text;
     const fact = [knowledge.indicators[crossing.indicator], periodText(crossing.period ?? null)].filter((part) => part !== null).join(" ");
     const { breaks, number } = crossing.threshold;

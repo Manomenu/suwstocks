@@ -94,7 +94,7 @@ test("AC-thesis-threads-34 AC-thesis-threads-35 AC-service-twin-15: research of 
     expect(second.questions).toHaveLength(6);
 });
 
-test("AC-thesis-threads-36: a finish that leaves a question unanswered is refused, and the research finishes once every question has an answer, nothing found included", async ({
+test("AC-thesis-threads-36: a finish that leaves a question unanswered is refused and the research goes on, and it finishes once every question has an answer, nothing found included", async ({
     page,
 }) => {
     await followed(page);

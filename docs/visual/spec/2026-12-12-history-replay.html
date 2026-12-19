@@ -442,10 +442,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 </header>
 
 <section data-role="goal">
-  <h2>Cel i stałe</h2>
-  <p><b>Cel: sprawdzasz system bez czekania tygodniami. Wybierasz spółkę i dzień z przeszłości, a potem dzień po dniu żyjesz z nią tak, jak żyłbyś naprawdę: czytasz poranek, poprawiasz tezę i przechodzisz do następnego dnia.</b> Przykład: AXON od 12 czerwca 2026. Pierwsze badanie, teza z Claude'em, a 7 sierpnia rano widzisz, że ruszyło się założenie o subskrypcjach, i dopisujesz do tezy próg. To samo umie zrobić Claude, gdy każesz mu przetestować system.</p>
+  <h2>Cel i fakty</h2>
+  <p><b>Cel: sprawdzasz system bez czekania tygodniami. Wybierasz spółkę i dzień z przeszłości, a potem dzień po dniu żyjesz z nią tak, jak żyłbyś naprawdę: czytasz poranek, poprawiasz tezę i przechodzisz do następnego dnia.</b> Przykład: AXON od 12 czerwca 2026. Pierwsze badanie, teza z Claude'em, a 7 sierpnia rano widzisz, że ruszyło się założenie o subskrypcjach, i dopisujesz do tezy próg. To samo umie zrobić Claude, gdy każesz mu przetestować system. <span class="muted">Twój cel.</span></p>
   <ul class="leads">
-    <li><b>Powtórka zachowuje się jak produkt, a źródła jak w swoim dniu.</b> Te same procesy, polecenia, narzędzia i budżet w dolarach; pamięć samego modelu przyjmujesz świadomie.<span class="note">Twoja stała z 10 grudnia, ADR 0007</span></li>
+    <li><b>Powtórka zachowuje się jak produkt, a źródła jak w swoim dniu.</b> Te same procesy, polecenia, narzędzia i budżet w dolarach; pamięć samego modelu przyjmujesz świadomie.<span class="note">Twoja decyzja z 10 grudnia, ADR 0007</span></li>
     <li><b>Powtórka jest narzędziem trybu debug.</b> Wdrożona aplikacja jej nie ma, a spółka z powtórki jest osobna od tej, którą widzisz na co dzień.<span class="note">Twoja decyzja z 12 grudnia, spec „Tryb debug”</span></li>
   </ul>
   <p class="muted">Usunięte: ręczny test poranka (sprawdza go powtórka), samoczynny bieg do dziś (dzień zmienia się, gdy Ty albo Claude skończycie z bieżącym), osobny limit i koszt z góry (budżet dzienny już to robi).</p>
@@ -487,7 +487,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Ocenę „czy system miał rację”.</b> Najpierw przechodzisz dni sam; porównanie z tym, co się potem stało, przyjdzie, gdy będzie wiadomo, czego w nim szukać.</li>
   </ul>
   <div class="cols">
-    <div class="chosen"><h4>Wyszukiwarka z kopiami stron, wymienna w konfiguracji</h4><p>W powtórce badacz szuka w kopiach stron z jej dnia, także na Opusie, który wtedy używa tego samego narzędzia co inni zamiast własnego. W produkcie szuka w żywej sieci, dopóki kopie stron są limitowane (Perplexity daje 50 zapytań). Za narzędziem stoi Perplexity Time Machine albo Parallel Lookback, wybrane w konfiguracji.</p></div>
+    <div class="chosen"><h4>Wyszukiwarka z kopiami stron, wymienna w konfiguracji</h4><p>W powtórce badacz szuka w kopiach stron z jej dnia, także na Opusie, który wtedy używa tego samego narzędzia co inni zamiast własnego. W produkcie szuka w żywej sieci, dopóki kopie stron są limitowane (Perplexity ma dawać 50 zapytań; dokumentacja tego nie podaje, sprawdzone 2026-12-19). Za narzędziem stoi Perplexity Time Machine albo Parallel Lookback, wybrane w konfiguracji.</p></div>
     <div class="chosen"><h4>Rozmowa wynikowa od dnia raportu</h4><p>Usługa transkryptów nie podaje dnia rozmowy, więc w powtórce rozmowa za kwartał jest widoczna od dnia, w którym spółka złożyła raport za ten kwartał. To zwykle kilka tygodni po rozmowie: powtórka widzi ją później niż Ty w życiu, ale nigdy za wcześnie.</p></div>
     <div class="chosen"><h4>Powtórka to osobne uruchomienie aplikacji</h4><p>Przy starcie aplikacji wybierasz powtórkę i dostajesz jej własną bazę; zwykłe spółki w tym czasie czekają. Jedna spółka z powtórką w tej samej bazie wymagałaby własnego zegara w każdym zapytaniu.</p></div>
     <div class="rejected"><h4>Filtr dat na zwykłej wyszukiwarce</h4><p>Strona o wynikach z maja, poprawiona w sierpniu, przechodzi przez filtr z treścią z sierpnia; w badaniu ACL 2026 tak wyciekała odpowiedź w 41–55% pytań.</p></div>

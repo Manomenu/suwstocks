@@ -10,8 +10,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 ## Start here
 
-- `docs/notes/artifacts.md`: every published page (brief, ontology map, specs) with its artifact link and local
-  source, in reading order.
+- `docs/notes/artifacts.md`: every published page (brief, ontology map, specs) with its artifact link and local source, in reading order.
 - `docs/adr/0001-operational-ontology.md`: the accepted design decisions and the mistakes to avoid; `docs/adr/0002-verdict-outside-thesis-and-build-in-repo.md`: what 0001 got refined by; read both.
 - `docs/adr/0003-first-version-shape.md`: what the first version builds, the layers, the action registry and its three doors.
 - `docs/adr/0004-owner-via-agent-and-thesis-text.md`: the actor `owner-via-agent` and the thesis as a short text; refines 0002 and 0003.
@@ -31,7 +30,8 @@ edge a few words (longer ends in "…"); the rest goes as points into the `node-
 
 - `docs/draft/spec/`: the specs written ahead of their features. A spec moves to `docs/visual/spec/` when its feature is
   built, together with the tests that guard its criteria; the gate reads only that folder.
-- `docs/visual/plan/`: the first-principles brief, the roadmap, the ontology map, "Na później" and the pages of research and decisions.
+- `docs/visual/plan/`: the first-principles brief (`2026-12-05-first-principles-brief.html`, the repository's own copy of the method
+  every decision of approach follows, so no rule depends on an outside page), the roadmap, the ontology map, "Na później" and the pages of research and decisions.
 - `docs/adr/`: decisions that span features; never edited, superseded by a new file.
 
 ## Commands
@@ -46,7 +46,7 @@ edge a few words (longer ends in "…"); the rest goes as points into the `node-
 
 ## Rules
 
-- A number or a rule in the code that shapes what the product shows or what the researcher does (a window, a threshold, a limit, a rule in a prompt) is named in a spec, an ADR or `docs/notes/owner-preferences.md`, with its reason written there, citing an external source (a paper, a dataset) where it helps but never one of our own research pages, which are ephemeral; a purely technical value (a timeout, a retry) is not in scope. Each `/suwgate:garden` run lists the ones it finds unbacked, at most ten, each with a proposal: write down the backing, ask the owner, or remove it; it changes none of them itself.
+- A number or a rule in the code that shapes what the product shows or what the researcher does (a window, a threshold, a limit, a rule in a prompt) is named in a spec, an ADR or `docs/notes/owner-preferences.md`, with its reason written there, citing an external source (a paper, a dataset) where it helps but never one of our own research pages, which are ephemeral; a purely technical value (a timeout, a retry) is not in scope. Each `/suwgate:garden` run lists the ones it finds unbacked, at most ten, each with a proposal: write down the backing, ask the owner, or remove it; it changes none of them itself. Each run also audits the specs, ADRs and notes against the first-principles brief: a goal that is a tool, an assumption or an inherited limit (a vendor's, a habit's, a price's) shown as a fact, a requirement whose author or reason is missing or that an agent wrote and the owner never approved, a reason that no longer holds, a decision never tried small. It lists at most ten findings for the owner, each with its place, the quote and a proposal, and changes none of them itself.
 - This app holds only its wiring, its own config and its feature code. What every app needs (the gate and the .NET guards, the server
   defaults and the database, the look and the components) comes from the shared packages: npm `@maniumek/suwgate` and `@maniumek/suwfrontkit`,
   NuGet `Suwgate.*` and `Suwbackkit.*`. A fix or a missing piece goes to that package, never as a copy here.

@@ -26,13 +26,16 @@ neither a link nor a dated decision.
   where the server could refuse or the tool could say what it takes before the mistake is made. Source: the owner's decision, 2026-12-08.
 - **Freedom inside the goal.** Goal: the researcher reaches the goal cheaper and better by choosing its own way. The server guards
   only the goal's invariants (the budget, every required fact recorded or named as missing, nothing written but through an action);
-  how many searches, reads or steps, and in what order, is the model's choice. Microsoft's Freehand harness (December 2026, one tool,
-  a short prompt, few guardrails) beat the vendors' own harnesses on frontier models at about half the cost, so a guardrail earns its place by a
+  how many searches, reads or steps, and in what order, is the model's choice. By analogy only, since it measured coding agents, not research:
+  Microsoft's Freehand harness (December 2026, one tool,
+  a short prompt, few guardrails) beat the vendors' own harnesses on frontier models at about half the cost; the evidence for
+  the researcher itself is its quality measurement (`just quality-researcher`), so a guardrail earns its place by a
   measured run on a capable model, not by a guess. Refuses: a cap on
   searches per step, on turns or on reads, a fixed sequence of phases, and a prompt rule about strategy, where the goal's invariant
   already holds. Source: the owner's decision, 2026-12-09.
-- **Attention saved is the measure.** Goal: minutes a day for twenty companies. Refuses: an entry, a screen or a number that adds
-  reading without a decision of the owner behind it, such as raw news shown to him. Source: the owner's product brief, 2026-12-05.
+- **Attention saved is the measure.** Goal: few minutes a day per followed company, so the measure fits any
+  investor whatever the number of companies he follows; it is the time until the list is empty, never time spent in the app. Refuses: an entry, a screen or a number that adds
+  reading without a decision of the owner behind it, such as raw news shown to him. Source: the owner's product brief, 2026-12-05; measured per company, the owner's decision, 2026-12-19.
 - **The product does not advise.** Goal: the decision stays the owner's. It sorts signal from noise against the thesis and shows
   facts. Refuses: any text that says what to do with the shares ("undervalued", "a good moment", "sell"). Source: the owner's product brief, 2026-12-05.
 - **Impact is a change in the investor, not traffic.** Goal: the people who use suwstocks hold theses, know their process and
@@ -63,4 +66,4 @@ neither a link nor a dated decision.
   model run to check what a comparison of two numbers settles. Source: the owner's decisions, 2026-12-07 (capital from SEC
   data), 2026-12-10 (red flags without a model) and 2026-12-19 (a principle of the product).
 - **Every fact is recorded once.** Goal: one answer to "what do we know and from where". Views only show it. Refuses: a second place
-  that keeps its own copy or its own version of a fact. Source: the owner's product brief, 2026-12-05.
+  that keeps its own copy or its own version of a fact. Source: ADR 0001, decision 4, accepted by the owner, 2026-12-05.

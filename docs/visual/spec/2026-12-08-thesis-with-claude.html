@@ -444,12 +444,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 </header>
 
 <section data-role="goal">
-  <h2>Cel i stałe</h2>
-  <p><b>Cel:</b> to, czego nie robisz codziennie w sekundy, mówisz Claude'owi w rozmowie obok aplikacji, a on zmienia tezę, wiedzę i wątki tak samo jak ekran i widzi je tak samo jak Ty. Przykład: „zamknij wątek o pozwie jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie, a otwarta lista od razu ją pokazuje.</p>
+  <h2>Cel i fakty</h2>
+  <p><b>Cel:</b> to, czego nie robisz codziennie w sekundy, mówisz Claude'owi w rozmowie obok aplikacji, a on zmienia tezę, wiedzę i wątki tak samo jak ekran i widzi je tak samo jak Ty. Przykład: „zamknij wątek o pozwie jako szum” to ta sama akcja kliknięta na ekranie i wypowiedziana w rozmowie, a otwarta lista od razu ją pokazuje. <span class="muted">Twój cel.</span></p>
   <ul class="leads">
-    <li><b>Ontologię zmienia tylko nazwana akcja z jednej zamkniętej listy.</b> Ty na ekranie, Claude w rozmowie i badacz w aplikacji zmieniają ją tak samo, a każda akcja zostawia wpis: kto, kiedy i dlaczego.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0001-operational-ontology.md">ADR 0001</a> i <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0003-first-version-shape.md">0003</a></span></li>
-    <li><b>Treść tezy zmieniasz tylko Ty.</b> Claude wykonuje Twoje akcje wyłącznie na Twoje wyraźne polecenie, a wpis mówi „Ty, przez Claude'a”.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0004-owner-via-agent-and-thesis-text.md">ADR 0004</a></span></li>
-    <li><b>U Ciebie i na serwerze Claude łączy się inaczej, tylko tam, gdzie musi.</b> Łącznik Claude'a łączy się z chmury Anthropic i nie widzi aplikacji na Twoim komputerze.<span class="note"><a href="https://github.com/Manomenu/suwstocks/blob/master/AGENTS.md">AGENTS.md: środowisko lokalne jak najbliższe wdrożonemu</a></span></li>
+    <li><b>Ontologię zmienia tylko nazwana akcja z jednej zamkniętej listy.</b> Ty na ekranie, Claude w rozmowie i badacz w aplikacji zmieniają ją tak samo, a każda akcja zostawia wpis: kto, kiedy i dlaczego.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0001-operational-ontology.md">ADR 0001</a> i <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0003-first-version-shape.md">0003</a></span></li>
+    <li><b>Treść tezy zmieniasz tylko Ty.</b> Claude wykonuje Twoje akcje wyłącznie na Twoje wyraźne polecenie, a wpis mówi „Ty, przez Claude'a”.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/docs/adr/0004-owner-via-agent-and-thesis-text.md">ADR 0004</a></span></li>
+    <li><b>U Ciebie i na serwerze Claude łączy się inaczej, tylko tam, gdzie musi.</b> Łącznik Claude'a łączy się z chmury Anthropic i nie widzi aplikacji na Twoim komputerze.<span class="note">Twoja decyzja: <a href="https://github.com/Manomenu/suwstocks/blob/master/AGENTS.md">AGENTS.md: środowisko lokalne jak najbliższe wdrożonemu</a></span></li>
   </ul>
 </section>
 
@@ -458,7 +458,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p>Lista akcji na start; przybywa ich tyle, ile potrzeba.</p>
   <table>
     <tr><th>Akcja</th><th>Kto może</th><th>Co zmienia</th></tr>
-    <tr><td>Zbadaj spółkę</td><td>aplikacja sama: co rano jako „poranny przebieg”, a po dodaniu spółki i po pierwszej tezie automatycznie, po Twojej decyzji; Ty przez Claude'a</td><td>uruchamia badacza, który wypełnia wiedzę i ocenia nowe zdarzenia; badanie wie, jak daleko wstecz patrzy</td></tr>
+    <tr><td>Zbadaj spółkę</td><td>pierwsze Ty, na stronie spółki albo przez Claude'a; kolejne aplikacja sama: po pierwszej tezie i co rano jako „poranny przebieg”</td><td>uruchamia badacza, który wypełnia wiedzę i ocenia nowe zdarzenia; badanie wie, jak daleko wstecz patrzy</td></tr>
     <tr><td>Zakończ badanie</td><td>tylko badacz</td><td>wynik badania: ile faktów, zdarzeń i dokumentów zapisał albo dlaczego je przerwał</td></tr>
     <tr><td>Zapisz obserwację</td><td>agent, Claude, Ty</td><td>wartość slotu ze źródłem</td></tr>
     <tr><td>Zapisz zdarzenie</td><td>agent, Claude</td><td>nowe zdarzenie albo kolejne źródło istniejącego</td></tr>
@@ -499,7 +499,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><code>AC-thesis-with-claude-1</code> <b>Claude czyta tę samą ontologię co ekran.</b> Tezę, założenia, wątki, wiedzę o spółce i listę do przeczytania Claude widzi w tym samym stanie, w jakim pokazuje je aplikacja.</li>
     <li><code>AC-thesis-with-claude-2</code> <b>Claude zmienia ją tymi samymi akcjami.</b> Zmiana zrobiona w rozmowie z Claude'em jest tą samą akcją co na ekranie, a dziennik spółki zapisuje, że wykonał ją Claude.</li>
     <li><code>AC-thesis-with-claude-3</code> <b>Twoje akcje Claude wykonuje tylko na Twoje wyraźne polecenie.</b> Przyjęcie propozycji, zmianę tezy i śledzenie spółki Claude wykona w rozmowie, gdy wprost o to poprosisz, a dziennik spółki zapisuje ją jako Twoją, przez Claude'a.</li>
-    <li><code>AC-thesis-with-claude-4</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Badanie spółki zaczyna się samo po dodaniu spółki, zapisane w dzienniku spółki jako wykonane automatycznie po Twojej decyzji, albo gdy poprosisz o nie Claude'a; badacz zapisuje wiedzę tymi samymi akcjami, a dziennik zapisuje jego wpisy jako badacza, a poprawkę zrobioną w rozmowie jako Claude'a.</li>
+    <li><code>AC-thesis-with-claude-4</code> <b>Badacz wypełnia wiedzę, Claude ją poprawia.</b> Pierwsze badanie spółki zlecasz Ty, przyciskiem na stronie spółki albo prosząc Claude'a; kolejne zaczynają się same, po przyjęciu pierwszej tezy i co rano, zapisane w dzienniku spółki jako wykonane automatycznie po Twojej decyzji; badacz zapisuje wiedzę tymi samymi akcjami, a dziennik zapisuje jego wpisy jako badacza, a poprawkę zrobioną w rozmowie jako Claude'a.</li>
     <li><code>AC-thesis-with-claude-5</code> <b>Otwarty ekran sam pokazuje zmianę.</b> Akcja wykonana przez Claude'a albo badacza zmienia otwartą listę, stronę spółki i liczbę w pasku bez przeładowania i bez klikania.</li>
   </ul>
   <h3>Gdy podłączasz Claude Desktop</h3>
@@ -530,7 +530,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <li><b>Na ekranie są tylko akcje, które robisz codziennie w sekundy.</b> Przyjmujesz albo odrzucasz propozycję, zamykasz wątek jako szum i zaczynasz albo przestajesz śledzić spółkę; resztę mówisz Claude'owi, który wykonuje te same akcje.</li>
     <li><b>Nie ma edytora tezy ani wiedzy.</b> Tezę i wiedzę poprawiasz z Claude'em w rozmowie, gdzie łatwiej powiedzieć, co jest nie tak.</li>
     <li><b>Lista jest zamknięta, ale nie ma limitu.</b> Akcji jest tyle, ile potrzeba, a nowa wchodzi przez zmianę tej specyfikacji.</li>
-    <li><b>Dziennik akcji, nie event sourcing.</b> Stan nie jest odtwarzany z dziennika, bo jedna osoba i 20 spółek tego nie potrzebują.</li>
+    <li><b>Dziennik akcji, nie event sourcing.</b> Stan nie jest odtwarzany z dziennika, bo żadna funkcja tego nie potrzebuje: stan z danego dnia dają daty obserwacji i zdarzeń (odczyt „na dzień”), a dziennik mówi, kto co zmienił i dlaczego. Wrócimy do tego, gdy któraś funkcja będzie musiała odtworzyć stan, którego daty nie oddają.</li>
     <li><b>Ekrany nie są częścią ontologii.</b> Aplikacja czerpie wyłącznie z ontologii i zmienia ją tylko akcjami.</li>
   </ul>
   <div class="cols">

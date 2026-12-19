@@ -131,7 +131,7 @@ public sealed class ThesisTests(TestDatabase database, ClassServer server) : ICl
             }
         );
 
-        await Calls.RunAsync(client, "reject-proposal", new { proposal });
+        await Calls.RunAsync(client, "reject-proposal", new { proposal, reason = "Marketing, not revenue." });
         var again = await Calls.RunAsync(client, "accept-proposal", new { proposal });
 
         Assert.Equal("proposal-unknown", await Calls.RefusalOf(again));

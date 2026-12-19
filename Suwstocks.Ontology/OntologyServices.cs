@@ -47,6 +47,7 @@ public static class OntologyServices
         services.AddSingleton<RegisteredAction, RejectProposal>();
         services.AddSingleton<RegisteredAction, ChangeAssumptionState>();
         services.AddSingleton<RegisteredAction, ReportNoThesis>();
+        services.AddSingleton<ActionFollower, ThresholdFollower>();
         services.AddSingleton<ThreadStore>();
         services.AddSingleton<RegisteredAction, AssignVerdict>();
         services.AddSingleton<RegisteredAction, OpenThread>();

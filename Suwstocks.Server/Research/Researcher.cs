@@ -161,7 +161,12 @@ internal sealed partial class Researcher(
             : NewsCheck.None;
         tally.News = newsCheck.Read;
         var ontology = accepted is not null
-            ? ResearchPrompt.Thesis(accepted, thesis, (await threads.ThreadsAsync(ticker, cancellationToken)).Threads)
+            ? ResearchPrompt.Thesis(
+                accepted,
+                thesis,
+                (await threads.ThreadsAsync(ticker, cancellationToken)).Threads,
+                await theses.RejectedAsync(ticker, cancellationToken)
+            )
                 + await MovesAsync(ticker, since, check, cancellationToken)
                 + await BackAsync(ticker, since, tally.BackDays, cancellationToken)
                 + newsCheck.Prompt

@@ -16,8 +16,11 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
     private const string SelectCurrent =
         $"SELECT {AssumptionRow.Columns} WHERE a.company = @company AND a.removed_at IS NULL ORDER BY a.position, a.id";
 
-    private static readonly string SelectWaiting =
-        $"SELECT id, proposed_at AS ProposedAt, edit::text AS Edit FROM thesis_changes WHERE company = @company AND status = '{KebabCase.Of(ProposalStatus.Waiting)}' ORDER BY id";
+    private static readonly string SelectWaiting = $"""
+        SELECT tc.id, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit, proposed.reason
+        FROM thesis_changes tc {WaitingRow.ProposedReason}
+        WHERE tc.company = @company AND tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}' ORDER BY tc.id
+        """;
 
     private const string ContentChange = "jsonb_typeof(edit -> 'state') IS DISTINCT FROM 'object'";
 
@@ -83,8 +86,31 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             thesis?.Status ?? new NoThesisYet(),
             rethink,
             [.. assumptions.Select(one => one.ToAssumption())],
-            [.. waiting.Select(row => new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), EditOf(row.Edit)))]
+            [.. waiting.Select(row => new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), EditOf(row.Edit), row.Reason))]
         );
+    }
+
+    private static readonly string SelectRejected = $"""
+        SELECT tc.id, tc.edit::text AS Edit, rj.reason,
+            (SELECT min(t.id) FROM threads t WHERE t.proposal = tc.id) AS Thread
+        FROM thesis_changes tc
+        LEFT JOIN LATERAL (
+            SELECT j.reason FROM journal j
+            WHERE j.subject_kind = '{KebabCase.Of(JournalSubjectKind.ThesisChange)}' AND j.subject_id = tc.id::text
+                AND j.action = '{KebabCase.Of(ActionName.RejectProposal)}'
+            ORDER BY j.id DESC LIMIT 1
+        ) rj ON true
+        WHERE tc.company = @company AND tc.status = '{KebabCase.Of(ProposalStatus.Rejected)}'
+        ORDER BY tc.id
+        """;
+
+    public async Task<IReadOnlyList<RejectedProposal>> RejectedAsync(Ticker company, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<RejectedRow>(
+            new CommandDefinition(SelectRejected, new { company = company.Value }, cancellationToken: cancellationToken)
+        );
+        return [.. rows.Select(row => new RejectedProposal(row.Id, EditOf(row.Edit), row.Reason, row.Thread))];
     }
 
     public async Task<IReadOnlyList<ThesisHistoryEntry>> HistoryAsync(Ticker company, CancellationToken cancellationToken)
@@ -158,8 +184,10 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
         scope.Connection.ExecuteScalarAsync<long>(
             scope.Command(
                 """
-                INSERT INTO assumptions (company, position, kind, claim, indicator, subject, competitor, period, event_kind, threshold, horizon, added_at)
-                VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon, @now)
+                INSERT INTO assumptions (company, position, kind, claim, indicator, subject, competitor, period, event_kind, threshold, horizon,
+                    threshold_breaks, threshold_number, added_at)
+                VALUES (@company, @position, @kind, @claim, @indicator, @subject, @competitor, @period, @eventKind, @threshold, @horizon,
+                    @thresholdBreaks, @thresholdNumber, @now)
                 RETURNING id
                 """,
                 DraftParameters(
@@ -180,7 +208,8 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
             scope.Command(
                 """
                 UPDATE assumptions SET kind = @kind, claim = @claim, indicator = @indicator, subject = @subject, competitor = @competitor,
-                    period = @period, event_kind = @eventKind, threshold = @threshold, horizon = @horizon
+                    period = @period, event_kind = @eventKind, threshold = @threshold, horizon = @horizon,
+                    threshold_breaks = @thresholdBreaks, threshold_number = @thresholdNumber
                 WHERE id = @id
                 """,
                 DraftParameters(draft, new { id }),
@@ -203,6 +232,8 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                 eventKind = draft.Watch.Event is { } kind ? KebabCase.Of(kind) : null,
                 threshold = draft.Threshold,
                 horizon = draft.Horizon,
+                thresholdBreaks = draft.NumericThreshold?.Breaks is { } breaks ? KebabCase.Of(breaks) : null,
+                thresholdNumber = draft.NumericThreshold?.Number,
             }
         );
         return parameters;
@@ -320,6 +351,44 @@ public sealed class ThesisStore(NpgsqlDataSource dataSource)
                     now = scope.Now,
                     assumption = state.Assumption,
                     state = KebabCase.Of(state.State),
+                },
+                cancellationToken
+            )
+        );
+
+    internal static async Task<(long Id, ThesisEdit Edit)?> WaitingStateAsync(
+        ActionScope scope,
+        long assumption,
+        CancellationToken cancellationToken
+    ) =>
+        await scope.Connection.QueryFirstOrDefaultAsync<WaitingRow>(
+            scope.Command(
+                """
+                SELECT id, proposed_at AS ProposedAt, edit::text AS Edit, NULL::text AS Reason FROM thesis_changes
+                WHERE status = @waiting AND (edit -> 'state' ->> 'assumption')::bigint = @assumption
+                ORDER BY id DESC LIMIT 1 FOR UPDATE
+                """,
+                new { assumption, waiting = KebabCase.Of(ProposalStatus.Waiting) },
+                cancellationToken
+            )
+        )
+            is { } row
+            ? (row.Id, EditOf(row.Edit))
+            : null;
+
+    internal static Task<bool> DecidedOnAsync(ActionScope scope, long assumption, long observation, CancellationToken cancellationToken) =>
+        scope.Connection.ExecuteScalarAsync<bool>(
+            scope.Command(
+                """
+                SELECT EXISTS (SELECT 1 FROM thesis_changes
+                    WHERE status <> @waiting AND (edit -> 'state' ->> 'assumption')::bigint = @assumption
+                        AND (edit -> 'state' -> 'crossing' ->> 'observation')::bigint = @observation)
+                """,
+                new
+                {
+                    assumption,
+                    observation,
+                    waiting = KebabCase.Of(ProposalStatus.Waiting),
                 },
                 cancellationToken
             )

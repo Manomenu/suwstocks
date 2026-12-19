@@ -1,6 +1,7 @@
 import { formatDate } from "@maniumek/suwfrontkit";
 
 import type { components } from "../api/openapi";
+import { formatted, numberText, periodText } from "../screen/numbers";
 import { text } from "../text/text";
 
 type Schemas = components["schemas"];
@@ -35,27 +36,12 @@ export function fundamentalAnchor(fundamental: Fundamental, part: NamedPart): st
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function formatted(options: Intl.NumberFormatOptions, value: number): string {
-    return new Intl.NumberFormat(text.locale, { maximumFractionDigits: 1, ...options }).format(value);
-}
-
-const NUMBER_TEXT: Record<Schemas["ValueKind"], (value: number) => string> = {
-    text: String,
-    money: (value) => formatted({ style: "currency", currency: knowledge.currency, notation: "compact", minimumFractionDigits: 0 }, value),
-    percent: (value) => formatted({ style: "percent" }, value / 100),
-    count: (value) => formatted({ notation: "compact" }, value),
-    year: String,
-    flag: String,
-    stage: String,
-    number: (value) => formatted({}, value),
-};
-
 function shownValue(kind: Schemas["ValueKind"], value: ObservationValue): string {
     switch (value.kind) {
         case "text":
             return value.text;
         case "number":
-            return NUMBER_TEXT[kind](Number(value.number));
+            return numberText(kind, value.number);
         case "flag":
             return value.flag ? knowledge.yes : knowledge.no;
         case "stage":
@@ -78,12 +64,6 @@ export function valueText(slot: Slot, observation: Observation): string {
     return shownValue(slot.kind, observation.value);
 }
 
-export function periodText(period: string | null): string | null {
-    if (period === null) return null;
-    const [year = period, quarter] = period.split("-Q");
-    return quarter === undefined ? year : knowledge.quarter(quarter, year);
-}
-
 export function slotLabel(slot: Pick<Slot, "indicator" | "period">): string {
     const period = periodText(slot.period);
     const indicator = knowledge.indicators[slot.indicator];
@@ -96,8 +76,8 @@ export function promiseTarget(promise: CompanyPromise): string {
         .filter((part) => part !== null && part !== undefined)
         .join(" · ");
     if (target.stage != null) return `${label}: ${knowledge.stages[target.stage]}`;
-    const low = NUMBER_TEXT[target.kind](Number(target.low));
-    const high = NUMBER_TEXT[target.kind](Number(target.high));
+    const low = numberText(target.kind, Number(target.low));
+    const high = numberText(target.kind, Number(target.high));
     return `${label}: ${low === high ? low : `${low}–${high}`}`;
 }
 

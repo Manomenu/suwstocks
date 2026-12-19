@@ -6,7 +6,9 @@ import { useLocation } from "wouter";
 import { useNow } from "../api/clock";
 import { companyPath } from "../screen/screens";
 import { ActionLabel } from "../screen/ActionLabel";
+import { justificationOf } from "../screen/justification";
 import { KeyCap } from "../screen/KeyCap";
+import { ProposalDecision } from "../screen/ProposalDecision";
 import { Bone, ScreenState } from "../screen/ScreenState";
 import { ThreadTitle } from "../screen/ThreadTitle";
 import { ThreadTimeline, TimelineEntry } from "../screen/Timeline";
@@ -113,7 +115,7 @@ function EntryItem({
     selected: boolean;
     failure: string | null;
     onOpen: () => void;
-    onDecide: (accept: boolean) => void;
+    onDecide: (accept: boolean, reason: string | null) => void;
     onNoise: () => void;
 }) {
     const pin = pinText(entry);
@@ -163,25 +165,7 @@ function EntryItem({
             )}
             {failure !== null && <Alert variant="destructive">{failure}</Alert>}
             {entry.proposal !== null && (
-                <div className="flex gap-2">
-                    <Button
-                        type="button"
-                        onClick={() => {
-                            onDecide(true);
-                        }}
-                    >
-                        <ActionLabel action="accept" />
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                            onDecide(false);
-                        }}
-                    >
-                        <ActionLabel action="reject" />
-                    </Button>
-                </div>
+                <ProposalDecision justification={justificationOf(entry.proposal)} deciding={false} onDecide={onDecide} />
             )}
         </li>
     );
@@ -266,8 +250,8 @@ function EntryList({
     const unread = useListChange(({ entry }: ListChange) => markAsUnread(entry), "restore");
     const noise = useListChange(({ entry }: ListChange) => closeAsNoise(entry), "remove");
     const reopened = useListChange(({ entry }: ListChange) => reopen(entry), "restore");
-    const decided = useListChange(async ({ entry, accept }: ListChange & { accept: boolean }) => {
-        await decide(entry.proposal?.id ?? 0, accept);
+    const decided = useListChange(async ({ entry, accept, reason }: ListChange & { accept: boolean; reason: string | null }) => {
+        await decide(entry.proposal?.id ?? 0, accept, reason);
         if (entry.kind === "thread") await markAsRead(entry);
     }, "remove");
 
@@ -337,9 +321,9 @@ function EntryList({
                             onOpen={() => {
                                 open(item);
                             }}
-                            onDecide={(accept) => {
+                            onDecide={(accept, reason) => {
                                 setFailure(null);
-                                decided.mutate({ entry: item, accept }, { onError: failed(item) });
+                                decided.mutate({ entry: item, accept, reason }, { onError: failed(item) });
                             }}
                             onNoise={() => {
                                 leave(item, reading.closedAsNoise, reopened);

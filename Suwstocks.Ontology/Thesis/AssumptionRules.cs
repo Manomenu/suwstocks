@@ -18,10 +18,23 @@ internal static class AssumptionRules
         {
             return ActionOutcome<CheckedDraft>.Of(ActionRefusal.AssumptionIncomplete);
         }
-        return Watch(watch, company) is { } looksAt
-            ? ActionOutcome<CheckedDraft>.Of(new CheckedDraft(kind, claim, looksAt, threshold, horizon))
-            : ActionOutcome<CheckedDraft>.Of(ActionRefusal.WatchInvalid);
+        if (Watch(watch, company) is not { } looksAt)
+        {
+            return ActionOutcome<CheckedDraft>.Of(ActionRefusal.WatchInvalid);
+        }
+        if (draft.NumericThreshold is { } numeric && !Countable(numeric, looksAt))
+        {
+            return ActionOutcome<CheckedDraft>.Of(ActionRefusal.NumericThresholdInvalid);
+        }
+        return ActionOutcome<CheckedDraft>.Of(new CheckedDraft(kind, claim, looksAt, threshold, horizon, draft.NumericThreshold));
     }
+
+    private static readonly ValueKind[] Numeric = [ValueKind.Money, ValueKind.Percent, ValueKind.Count, ValueKind.Number];
+
+    private static bool Countable(NumericThreshold numeric, CheckedWatch watch) =>
+        numeric is { Breaks: not null, Number: not null }
+        && watch.Indicator is { } indicator
+        && Numeric.Contains(IndicatorRule.Of(indicator).Kind);
 
     public static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 

@@ -117,7 +117,12 @@ internal static class ResearchPrompt
             ]
         );
 
-    public static string Thesis(AcceptedThesis accepted, CompanyThesis thesis, IReadOnlyList<CompanyThread> threads) =>
+    public static string Thesis(
+        AcceptedThesis accepted,
+        CompanyThesis thesis,
+        IReadOnlyList<CompanyThread> threads,
+        IReadOnlyList<RejectedProposal> rejected
+    ) =>
         string.Join(
             '\n',
             [
@@ -127,7 +132,7 @@ internal static class ResearchPrompt
                 .. thesis.Assumptions.Select(one =>
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}{Proposed(one, thesis)}): {one.Claim}; breaks when: {one.Threshold}; horizon: {one.Horizon}"
+                        $"- assumption {one.Id} ({KebabCase.Of(one.Kind)}, {KebabCase.Of(one.State)}{Proposed(one, thesis)}): {one.Claim}; breaks when: {one.Threshold}{Counted(one)}; horizon: {one.Horizon}"
                     )
                 ),
                 "Its open threads:",
@@ -136,6 +141,44 @@ internal static class ResearchPrompt
                     .Select(thread =>
                         string.Create(CultureInfo.InvariantCulture, $"- thread {thread.Id} ({Pinned(thread, thesis)}): {thread.Title}")
                     ),
+                .. Rejected(rejected),
+            ]
+        );
+
+    private static string Counted(Assumption assumption) =>
+        assumption.NumericThreshold is { Breaks: { } breaks, Number: { } number }
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $" (the app checks it itself: breaks {KebabCase.Of(breaks)} {number}, and proposes broken when the latest period crosses it)"
+            )
+            : "";
+
+    private static IEnumerable<string> Rejected(IReadOnlyList<RejectedProposal> rejected) =>
+        rejected.Count == 0
+            ? []
+            :
+            [
+                "Proposals the owner rejected, with his reason: do not propose the same again unless something new answers his reason.",
+                .. rejected.Select(one =>
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"- {RejectedWhere(one)}: {RejectedWhat(one.Edit)}; his reason: {one.Reason ?? "none given"}"
+                    )
+                ),
+            ];
+
+    private static string RejectedWhere(RejectedProposal proposal) =>
+        proposal.Edit.State is { } state ? $"assumption {state.Assumption}"
+        : proposal.Thread is { } thread ? string.Create(CultureInfo.InvariantCulture, $"thread {thread}")
+        : "the thesis";
+
+    private static string RejectedWhat(ThesisEdit edit) =>
+        string.Join(
+            "; ",
+            [
+                .. edit.Sentence is { } sentence ? [$"the thesis text \"{sentence}\""] : Array.Empty<string>(),
+                .. edit.Assumptions.Select(one => $"{KebabCase.Of(one.Change)} the assumption \"{one.Claim}\""),
+                .. edit.State is { } state ? [$"the state {KebabCase.Of(state.State)} of \"{state.Claim}\""] : Array.Empty<string>(),
             ]
         );
 

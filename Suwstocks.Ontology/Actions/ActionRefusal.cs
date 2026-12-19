@@ -36,6 +36,7 @@ public enum ActionRefusal
     ChangeEmpty,
     AssumptionIncomplete,
     WatchInvalid,
+    NumericThresholdInvalid,
     AssumptionUnknown,
     BasisMissing,
     BasisUnknown,

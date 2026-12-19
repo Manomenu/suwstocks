@@ -59,9 +59,10 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
 
     private static readonly string SelectWaitingProposals = $"""
         SELECT tc.id, tc.company, c.name AS CompanyName, tc.proposed_at AS ProposedAt, tc.edit::text AS Edit,
-            m.subject IS NULL AS Unread
+            m.subject IS NULL AS Unread, proposed.reason
         FROM thesis_changes tc
         JOIN companies c ON c.ticker = tc.company
+        {WaitingRow.ProposedReason}
         LEFT JOIN read_marks m ON m.kind = '{KebabCase.Of(ReadingEntryKind.Proposal)}' AND m.subject = tc.id
         WHERE tc.status = '{KebabCase.Of(ProposalStatus.Waiting)}'
         ORDER BY tc.id
@@ -115,7 +116,9 @@ public sealed class ThreadStore(NpgsqlDataSource dataSource, ResearchStore resea
         }
         var threads = (await connection.QueryAsync<UnreadThreadRow>(Command(SelectUnreadThreads))).ToList();
         var waiting = (await connection.QueryAsync<WaitingProposalRow>(Command(SelectWaitingProposals)))
-            .Select(row => (row, proposal: new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), ThesisStore.EditOf(row.Edit))))
+            .Select(row =>
+                (row, proposal: new ThesisProposal(row.Id, new DateTimeOffset(row.ProposedAt), ThesisStore.EditOf(row.Edit), row.Reason))
+            )
             .ToList();
         var readRuns = (
             await connection.QueryAsync<long>(

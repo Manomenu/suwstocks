@@ -12,7 +12,6 @@ import {
     isEmpty,
     type NamedPart,
     type Observation,
-    periodText,
     type CompanyPromise,
     promiseTarget,
     type Slot,
@@ -22,6 +21,7 @@ import {
     valueText,
     tradeText,
 } from "./knowledge";
+import { periodText } from "../screen/numbers";
 import { companyPath } from "../screen/screens";
 import { SourceLink } from "../screen/SourceLink";
 

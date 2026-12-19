@@ -16,6 +16,8 @@ public sealed record AssumptionRow(
     string? EventKind,
     string Threshold,
     string Horizon,
+    string? ThresholdBreaks,
+    decimal? ThresholdNumber,
     string? State,
     DateTime? StateAt,
     long? StateId
@@ -23,7 +25,7 @@ public sealed record AssumptionRow(
 {
     internal const string Columns = """
         a.id, a.company, a.position, a.kind, a.claim, a.indicator, a.subject, a.competitor, a.period, a.event_kind AS EventKind,
-        a.threshold, a.horizon, latest.state, latest.at AS StateAt, latest.id AS StateId
+        a.threshold, a.horizon, a.threshold_breaks AS ThresholdBreaks, a.threshold_number AS ThresholdNumber, latest.state, latest.at AS StateAt, latest.id AS StateId
         FROM assumptions a
         LEFT JOIN LATERAL (SELECT s.id, s.state, s.at FROM assumption_states s WHERE s.assumption = a.id ORDER BY s.id DESC LIMIT 1) latest ON true
         """;
@@ -44,6 +46,12 @@ public sealed record AssumptionRow(
             ).Shown,
             Threshold,
             Horizon,
-            CurrentState
+            CurrentState,
+            NumericThreshold
         );
+
+    internal NumericThreshold? NumericThreshold =>
+        ThresholdBreaks is { } side && ThresholdNumber is { } number
+            ? new NumericThreshold(KebabCase.Parse<ThresholdSide>(side), number)
+            : null;
 }

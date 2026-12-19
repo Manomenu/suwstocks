@@ -4,6 +4,7 @@ import { type DefaultParams, Redirect, useLocation, useRouter } from "wouter";
 
 import { CallScreen } from "./companies/CallScreen";
 import { CompanyScreen } from "./companies/CompanyScreen";
+import { ConsensusScreen } from "./companies/ConsensusScreen";
 import { DebugPanel } from "./companies/DebugPanel";
 import { FollowedScreen } from "./companies/FollowedScreen";
 import { ReadingListScreen } from "./reading/ReadingListScreen";
@@ -16,6 +17,7 @@ const VIEWS: Record<ScreenName, (params: DefaultParams) => ReactNode> = {
     followed: () => <FollowedScreen />,
     company: (params) => <CompanyScreen ticker={params["ticker"] ?? ""} />,
     call: (params) => <CallScreen ticker={params["ticker"] ?? ""} quarter={params["quarter"] ?? ""} />,
+    consensus: (params) => <ConsensusScreen ticker={params["ticker"] ?? ""} day={params["day"] ?? ""} />,
 };
 
 export function App() {

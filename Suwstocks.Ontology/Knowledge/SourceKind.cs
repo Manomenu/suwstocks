@@ -9,6 +9,7 @@ public enum SourceKind
     Filing,
     Announcement,
     Transcript,
+    Consensus,
     Regulator,
     Court,
     Press,

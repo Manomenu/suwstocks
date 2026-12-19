@@ -22,6 +22,7 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
     private const string Text = "text";
     private const string Sql = "sql";
     private const string Quarter = "2026Q3";
+    private const string Day = "2026-12-18";
 
     private TestApp App => server.App;
 
@@ -184,6 +185,11 @@ public sealed class McpDoorTests(TestDatabase database, ClassServer server) : IC
             {
                 path = path.Replace("{quarter}", Quarter, StringComparison.Ordinal);
                 arguments["quarter"] = Quarter;
+            }
+            if (read.Route.Contains("{day}", StringComparison.Ordinal))
+            {
+                path = path.Replace("{day}", Day, StringComparison.Ordinal);
+                arguments["day"] = Day;
             }
             if (RequiredArguments(tools[read.Name].ProtocolTool).Contains(Text))
             {

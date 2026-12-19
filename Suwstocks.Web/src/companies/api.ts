@@ -85,6 +85,22 @@ export function callQuery(ticker: string, quarter: string) {
     });
 }
 
+export type Consensus = Schemas["Consensus"];
+
+export function consensusQuery(ticker: string, day: string) {
+    return queryOptions({
+        queryKey: ["consensus", ticker, day],
+        queryFn: async (): Promise<Consensus | null> => {
+            try {
+                return await dataOf(api.GET("/api/companies/{ticker}/consensus/{day}", { params: { path: { ticker, day } } }));
+            } catch (error) {
+                if (error instanceof ApiError && error.status === 404) return null;
+                throw error;
+            }
+        },
+    });
+}
+
 export function companyQuery(ticker: string, asOf: string | null) {
     return queryOptions({
         queryKey: ["company", ticker, asOf],

@@ -17,7 +17,7 @@ internal sealed class AlphaVantageState(TimeProvider clock, int requestsPerDay)
         }
     }
 
-    internal bool Admit(string key, string symbol, string quarter)
+    internal bool Admit(string key, string symbol, string? quarter)
     {
         lock (gate)
         {

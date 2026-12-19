@@ -500,6 +500,46 @@
         }
       }
     },
+    "/api/companies/{ticker}/consensus/{day}": {
+      "get": {
+        "tags": [
+          "KnowledgeEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consensus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/companies/{ticker}/thesis": {
       "get": {
         "tags": [
@@ -2162,6 +2202,54 @@
           }
         }
       }
+    },
+    "/api/actions/keep-consensus": {
+      "post": {
+        "tags": [
+          "Suwstocks.Server"
+        ],
+        "parameters": [
+          {
+            "name": "Actor",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepConsensusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefusalOfActionRefusalAndMistakeOfActionRefusal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2212,7 +2300,8 @@
           "mark-as-unread",
           "set-daily-budget",
           "record-basics",
-          "keep-transcript"
+          "keep-transcript",
+          "keep-consensus"
         ]
       },
       "ActionRefusal": {
@@ -2229,6 +2318,9 @@
           "evidence-missing",
           "quote-not-said",
           "transcript-invalid",
+          "consensus-invalid",
+          "consensus-unknown",
+          "consensus-not-in-copy",
           "subject-invalid",
           "indicator-missing",
           "period-invalid",
@@ -3331,6 +3423,236 @@
           }
         }
       },
+      "Consensus": {
+        "required": [
+          "company",
+          "readOn",
+          "url",
+          "periods"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "readOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsensusPeriod"
+            }
+          }
+        }
+      },
+      "ConsensusCopy": {
+        "required": [
+          "company",
+          "readOn"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "readOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ConsensusHorizon": {
+        "enum": [
+          "fiscal-year",
+          "fiscal-quarter"
+        ]
+      },
+      "ConsensusPeriod": {
+        "required": [
+          "period",
+          "ends",
+          "horizon",
+          "revenueAverage",
+          "revenueLow",
+          "revenueHigh",
+          "revenueAnalysts",
+          "epsAverage",
+          "epsLow",
+          "epsHigh",
+          "epsAnalysts",
+          "epsAverage7DaysAgo",
+          "epsAverage30DaysAgo",
+          "epsAverage60DaysAgo",
+          "epsAverage90DaysAgo",
+          "epsUpLast7Days",
+          "epsDownLast7Days",
+          "epsUpLast30Days",
+          "epsDownLast30Days"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "ends": {
+            "type": "string",
+            "format": "date"
+          },
+          "horizon": {
+            "$ref": "#/components/schemas/ConsensusHorizon"
+          },
+          "revenueAverage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revenueLow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revenueHigh": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revenueAnalysts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "epsAverage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsLow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsHigh": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsAnalysts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "epsAverage7DaysAgo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsAverage30DaysAgo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsAverage60DaysAgo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsAverage90DaysAgo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "epsUpLast7Days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "epsDownLast7Days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "epsUpLast30Days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "epsDownLast30Days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "DailyClose": {
         "required": [
           "day",
@@ -3891,6 +4213,40 @@
         ]
       },
       "JsonElement": { },
+      "KeepConsensusInput": {
+        "required": [
+          "company",
+          "readOn",
+          "url",
+          "periods"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "readOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsensusPeriod"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "KeepTranscriptInput": {
         "required": [
           "company",
@@ -4401,6 +4757,7 @@
           "regulator",
           "customer",
           "bank",
+          "analysts",
           "other"
         ]
       },
@@ -5679,6 +6036,16 @@
                 "$ref": "#/components/schemas/Evidence"
               }
             ]
+          },
+          "consensus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ConsensusCopy"
+              }
+            ]
           }
         }
       },
@@ -5722,6 +6089,7 @@
           "filing",
           "announcement",
           "transcript",
+          "consensus",
           "regulator",
           "court",
           "press",

@@ -56,6 +56,10 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
             }
             address = address with { Owner = FactOwner.OfFactor(factor), Subject = null };
         }
+        if (author.Kind == PromiseAuthorKind.Analysts && !await ConsensusHoldsAsync(scope, sourceInput, address, cancellationToken))
+        {
+            return Refuse(ActionRefusal.ConsensusNotInCopy);
+        }
         if (
             (await KnowledgeStore.AddSourceAsync(scope, sourceInput, evidenceNeeded: true, cancellationToken)).IsRefused(
                 out var source,
@@ -79,6 +83,19 @@ public sealed class RecordPromise : ActionDefinition<RecordPromiseInput>
         await PromiseStore.BackAsync(scope, promise, source, sourceInput.Evidence, cancellationToken);
         return Done(company.Value, new JournalSubject(JournalSubjectKind.Promise, promise));
     }
+
+    private static async Task<bool> ConsensusHoldsAsync(
+        ActionScope scope,
+        SourceInput source,
+        PromiseAddress address,
+        CancellationToken cancellationToken
+    ) =>
+        source.Kind == SourceKind.Consensus
+        && address is { Indicator: Indicator.Revenue, Subject: null, Low: { } low, High: { } high }
+        && await ConsensusStore.CopyOfAsync(scope, source.Url, cancellationToken) is { } copy
+        && copy.Copy.Company == address.Owner.Company
+        && copy.Copy.ReadOn == source.PublishedOn
+        && copy.Copy.Periods.Any(period => period.Period == address.Period && period.RevenueLow == low && period.RevenueHigh == high);
 
     private static PromiseAddress? Checked(PromiseTargetInput? target, Ticker company)
     {

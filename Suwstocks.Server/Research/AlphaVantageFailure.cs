@@ -1,6 +1,6 @@
 namespace Suwstocks.Server.Research;
 
-internal enum TranscriptFailure
+internal enum AlphaVantageFailure
 {
     NotConfigured,
     NotFound,

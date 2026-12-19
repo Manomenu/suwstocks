@@ -32,6 +32,12 @@ public static class RefusalDetail
                 "A transcript source's evidence is a quote of the key sentences of the statement it names, word for word as read_transcript gives them; join parts left out with ...",
             ActionRefusal.TranscriptInvalid =>
                 "Send the transcript's quarter (such as 2026Q3), its url and at least one statement, each with its speaker and words.",
+            ActionRefusal.ConsensusInvalid =>
+                "Send the day the consensus was read, its url and at least one period, each with its label (2027 or 2026-Q3) and the day it ends.",
+            ActionRefusal.ConsensusUnknown =>
+                "A consensus source must be the url of the analysts' consensus you read with read_consensus, as it gives it.",
+            ActionRefusal.ConsensusNotInCopy =>
+                "An analysts' promise is the consensus as read: author kind analysts, a consensus source from read_consensus, and the company's revenue of one period it lists, with that period's lowest and highest revenue estimate as low and high.",
             ActionRefusal.SubjectInvalid =>
                 "Name the revenue engine, the initiative or the factor, give a competitor's ticker (another company's), and send no subject for capital and management.",
             ActionRefusal.IndicatorMissing => "Every fact names its indicator: send one of the indicators the contract lists.",

@@ -35,6 +35,8 @@ internal static class ResearchPrompt
           of the 8-K of 2026-11-05" and the day it was filed (publishedOn, YYYY-MM-DD).
           What management said on a call names the statement it comes from: its url from read_transcript, kind
           "transcript", a title such as "Earnings call 2026Q3" and the day of the call.
+          The analysts' consensus (read_consensus) is what the market expects, never a fact of the company: it is only an
+          analysts' promise, cited as read_consensus tells.
         - Every source carries its evidence, in English, so the reader trusts the fact without opening the document: kind
           "quote" with the one to three key sentences that back the fact, word for word (translated into English when the
           document is in another language; a call's statement word for word, parts left out joined with ...), or, only

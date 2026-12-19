@@ -21,3 +21,4 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Dowód przy fakcie | [2026-12-12-fact-evidence.html](2026-12-12-fact-evidence.html) | <https://claude.ai/artifact/NrdaoXXtb2EjkgmgfyVGHD> | 2026-12-13 |
 | Powtórka historii | [2026-12-12-history-replay.html](2026-12-12-history-replay.html) | <https://claude.ai/artifact/MtmiEyM6eHStNt15yL2uyi> | 2026-12-13 |
 | Załączniki SEC i konkurenci | [2026-12-17-filings-and-competitors.html](2026-12-17-filings-and-competitors.html) | <https://claude.ai/artifact/4H9mvPsR9TWcUXZ1jAPdnK> | 2026-12-17 |
+| Konsensus analityków | [2026-12-18-analyst-consensus.html](2026-12-18-analyst-consensus.html) | <https://claude.ai/artifact/XQxjuTnbTM4AGmgkuZwNwR> | 2026-12-18 |

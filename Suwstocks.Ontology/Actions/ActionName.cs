@@ -32,4 +32,5 @@ public enum ActionName
     SetDailyBudget,
     RecordBasics,
     KeepTranscript,
+    KeepConsensus,
 }

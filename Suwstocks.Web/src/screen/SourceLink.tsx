@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import type { components } from "../api/openapi";
-import { callPath } from "./screens";
+import { callPath, consensusPath } from "./screens";
 import { text } from "../text/text";
 
 type Source = components["schemas"]["Source"];
@@ -18,11 +18,17 @@ export function SourceLink({ source, label }: { source: Source; label: string })
     const [open, setOpen] = useState(false);
     const said = source.statement ?? null;
     const evidence = source.evidence ?? null;
-    const link = (
-        <Anchor href={source.url} target="_blank" rel="noreferrer" title={source.title}>
-            {label}
-        </Anchor>
-    );
+    const copy = source.consensus ?? null;
+    const link =
+        copy === null ? (
+            <Anchor href={source.url} target="_blank" rel="noreferrer" title={source.title}>
+                {label}
+            </Anchor>
+        ) : (
+            <Anchor href={consensusPath(copy.company, copy.readOn)} title={source.title}>
+                {label}
+            </Anchor>
+        );
     if (evidence === null && said === null) return link;
     const toggle = () => setOpen(!open);
     return (

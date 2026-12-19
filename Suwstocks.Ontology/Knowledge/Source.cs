@@ -7,10 +7,11 @@ public sealed record Source(
     string Title,
     DateOnly PublishedOn,
     Statement? Statement = null,
-    Evidence? Evidence = null
+    Evidence? Evidence = null,
+    ConsensusCopy? Consensus = null
 )
 {
-    internal static readonly SourceKind[] Secondary = [SourceKind.Press, SourceKind.Other];
+    internal static readonly SourceKind[] Secondary = [SourceKind.Press, SourceKind.Consensus, SourceKind.Other];
 
     internal bool Primary => !Secondary.Contains(Kind);
 }

@@ -11,7 +11,7 @@ source; the artifact is its published copy. Maintained by `vdoc.py register`, so
 | Wątki tezy | [2026-12-05-thesis-threads.html](2026-12-05-thesis-threads.html) | <https://claude.ai/artifact/T7LE3rQuz95bCDn5f42byP> | 2026-12-12 |
 | Tryb debug | [2026-12-07-debug-mode.html](2026-12-07-debug-mode.html) | <https://claude.ai/artifact/S3SfNQvejkrkeinNhWk7c3> | 2026-12-07 |
 | Log pracy Claude'a i badacza | [2026-12-07-work-trace.html](2026-12-07-work-trace.html) | <https://claude.ai/artifact/Q8ViHmQNHzb5jYzLPiHhRJ> | 2026-12-08 |
-| Zapowiedzi spółki | [2026-12-08-company-promises.html](2026-12-08-company-promises.html) | <https://claude.ai/artifact/M2eb36zgApMihan8ZqAnSs> | 2026-12-10 |
+| Zapowiedzi spółki | [2026-12-08-company-promises.html](2026-12-08-company-promises.html) | <https://claude.ai/artifact/M2eb36zgApMihan8ZqAnSs> | 2026-12-18 |
 | Śledzone spółki | [2026-12-08-followed-companies.html](2026-12-08-followed-companies.html) | <https://claude.ai/artifact/TjjfM4cd8Ev6QhgJ7bqgkX> | 2026-12-12 |
 | Czerwone flagi | [2026-12-08-investment-basics.html](2026-12-08-investment-basics.html) | <https://claude.ai/artifact/TbDMy6iULUxtu7sw49GnMs> | 2026-12-12 |
 | Budżet badania | [2026-12-08-research-budget.html](2026-12-08-research-budget.html) | <https://claude.ai/artifact/7AJnQ8mdesW6cWWFsLSkLK> | 2026-12-10 |

@@ -16,7 +16,7 @@ test.describe.configure({ mode: "serial", ...RESEARCH });
 
 const DAYS = weekdays(SESSIONS);
 const seed = (page: Page, ticker: string, changes: (day: string, index: number) => number) => seedPrices(page, ticker, DAYS, changes);
-const ENDED_DAY = DAYS[SESSIONS - 60] ?? "";
+const ENDED_DAY = DAYS[SESSIONS - 130] ?? "";
 const GOING_DAY = DAYS[SESSIONS - 45] ?? "";
 const RECENT_DAY = DAYS[SESSIONS - 10] ?? "";
 
@@ -24,7 +24,7 @@ test.afterAll(async ({ request }) => {
     await clearPrices(request);
 });
 
-test("AC-thesis-threads-31 AC-company-knowledge-30: accepting the first thesis starts research by itself that looks back 90 days, keeps going stories on the list, closes ended ones, says how many of each, and the next research looks back no further than a month", async ({
+test("AC-thesis-threads-31 AC-company-knowledge-30: accepting the first thesis starts research by itself that looks back a year, keeps going stories on the list, closes ended ones, says how many of each, and the next research looks back no further than a month", async ({
     page,
 }) => {
     await seed(page, "SPY", () => 0);
@@ -55,7 +55,7 @@ test("AC-thesis-threads-31 AC-company-knowledge-30: accepting the first thesis s
 
     const entries = page.getByRole("list", { name: text.reading.entries, exact: true }).getByRole("listitem");
     const research = page.getByRole("listitem", { name: text.reading.entryLabel(TICKER, text.reading.research), exact: true });
-    await expect(research).toContainText(text.reading.lookedBack(90, 2, 1));
+    await expect(research).toContainText(text.reading.lookedBack(365, 2, 1));
     await expect(entries.filter({ hasText: `Price move ${GOING_DAY}` })).toHaveCount(1);
     await expect(entries.filter({ hasText: `Price move ${RECENT_DAY}` })).toHaveCount(1);
     await expect(entries.filter({ hasText: `Price move ${ENDED_DAY}` })).toHaveCount(0);

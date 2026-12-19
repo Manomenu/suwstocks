@@ -381,6 +381,7 @@ export const en = {
         looksAt: "Looks at",
         breaksWhen: "Broken when",
         horizon: "Horizon",
+        promisesBehind: "Promises it rests on",
         events: (kind: string) => `events: ${kind}`,
         proposals: "Proposals",
         proposal: "Proposal",

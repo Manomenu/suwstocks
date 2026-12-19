@@ -96,7 +96,7 @@ function offering(ticker: string, engine: string, url: string) {
     };
 }
 
-test("AC-call-transcripts-1: a source from a call, at a fact and at an event of a thread, shows the speaker, the role, opened the key sentences and one more click the whole statement", async ({
+test("AC-call-transcripts-1: a source from a call, at a fact and at an event of a thread, shows the speaker and the role, and under the quote one more click opens the whole statement", async ({
     page,
 }) => {
     const url = await statementRead(page);

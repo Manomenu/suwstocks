@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Suwstocks.Ontology</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Suwbackkit.Postgres" />
+    <PackageReference Include="Dapper" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Database/Migrations/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

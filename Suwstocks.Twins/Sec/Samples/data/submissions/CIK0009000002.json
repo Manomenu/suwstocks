@@ -1,0 +1,32 @@
+{
+  "cik": "9000002",
+  "entityType": "operating",
+  "sic": "2834",
+  "sicDescription": "Pharmaceutical Preparations",
+  "name": "Quarant Bio Inc.",
+  "tickers": ["QRNT"],
+  "exchanges": ["Nasdaq"],
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0009000002-26-000004", "0009000002-26-000001"],
+      "filingDate": ["2026-09-15", "2026-06-02"],
+      "reportDate": ["2026-09-14", ""],
+      "acceptanceDateTime": ["2026-09-15T12:00:31.000Z", "2026-06-02T20:14:55.000Z"],
+      "act": ["34", "33"],
+      "form": ["8-K", "S-1"],
+      "fileNumber": ["001-49002", "333-290002"],
+      "filmNumber": ["261100204", "261100201"],
+      "items": ["7.01,8.01", ""],
+      "core_type": ["8-K", "S-1"],
+      "size": [7120, 18855],
+      "isXBRL": [0, 0],
+      "isInlineXBRL": [0, 0],
+      "primaryDocument": ["qrnt-20260914.htm", "qrnt-s1.htm"],
+      "primaryDocDescription": ["8-K", "S-1"]
+    },
+    "files": []
+  }
+}

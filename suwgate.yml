@@ -1,0 +1,14 @@
+profiles: [web, dotnet, database]
+directories:
+  web: Suwstocks.Web
+dev:
+  name: suwstocks
+  ports:
+    server: 6370
+    web: 3370
+    e2eServer: 6371
+    e2eWeb: 3371
+    database: 5603
+    stack: 8260
+  server:
+    project: Suwstocks.Server
